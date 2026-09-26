@@ -1,0 +1,10 @@
+
+# User files
+*.user
+
+# dotnet standards
+[Bb]in/
+[Oo]bj/
+
+# JetBrains
+/.idea/

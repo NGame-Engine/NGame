@@ -32,10 +32,7 @@ public static class SceneSetup
 
 
 
-public class TestEntityAdder(
-	IEcs ecs,
-	IAssetStorage assetStorage
-)
+public class TestEntityAdder(IEcs ecs)
 {
 	public void AddTestEntities()
 	{

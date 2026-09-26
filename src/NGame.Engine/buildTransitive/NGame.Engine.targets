@@ -22,7 +22,11 @@
     </Target>
 
 
-    <Target Name="NgGenerateAssetFiles" DependsOnTargets="NgFindMissingAssetFiles" Outputs="%(_MissingNgAsset.Identity)">
+    <Target
+        Name="NgGenerateAssetFiles"
+        DependsOnTargets="NgFindMissingAssetFiles"
+        Condition="@(_MissingNgAsset) != ''"
+        Outputs="%(_MissingNgAsset.Identity)">
         <ItemGroup>
             <_FileLines Remove="@(_FileLines)"/>
             <_FileLines Include='{'/>

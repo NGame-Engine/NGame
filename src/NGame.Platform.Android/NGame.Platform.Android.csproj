@@ -14,7 +14,7 @@
         <Description>A Game Engine Embracing the .NET Ecosystem</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageIcon>nuget-logo.png</PackageIcon>
-        <PackageTags>$(PackageTags) Android</PackageTags>
+        <PackageTags>$(PackageTags);Android</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>

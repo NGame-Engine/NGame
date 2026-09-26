@@ -15,7 +15,7 @@
         <RepositoryUrl>https://codeberg.org/NGame/NGame.Engine</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <PackageTags>NGame Game</PackageTags>
+        <PackageTags>NGame;Game</PackageTags>
         <IncludeSymbols>true</IncludeSymbols>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     </PropertyGroup>
