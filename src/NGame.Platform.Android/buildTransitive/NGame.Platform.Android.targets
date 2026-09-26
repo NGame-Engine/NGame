@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+
+    <Target
+        Name="NgAndroidBuild"
+        BeforeTargets="BeforeBuild"
+        DependsOnTargets="NgAssetsPacking_Build">
+
+        <ItemGroup>
+            <NgStoredAppSettings Remove="*"/>
+        </ItemGroup>
+        <ReadLinesFromFile File="$(SolutionDir).ngame/appsettingspath.txt">
+            <Output TaskParameter="Lines" ItemName="NgStoredAppSettings"/>
+        </ReadLinesFromFile>
+        <Copy SourceFiles="@(NgStoredAppSettings)" DestinationFolder="$(OutputPath)$(NgAssetsPackOutputDirectory)"/>
+
+        <ItemGroup>
+            <NgAssetPacks Include="$(OutputPath)$(NgAssetsPackOutputDirectory)**"/>
+            <AndroidAsset
+                Include="@(NgAssetPacks)"
+                Link="%(RecursiveDir)%(FileName)%(Extension)"/>
+        </ItemGroup>
+
+        <Message Importance="high" Text="===== BeforeBuild NgAssetPacks: @(NgAssetPacks)"/>
+        <Message Importance="high" Text="===== BeforeBuild AndroidAsset: @(AndroidAsset)"/>
+
+    </Target>
+
+
+    <Target Name="NgAndroidClean" BeforeTargets="Clean">
+        <RemoveDir Directories="$(OutputPath)$(NgAssetsPackOutputDirectory)"/>
+    </Target>
+
+
+</Project>

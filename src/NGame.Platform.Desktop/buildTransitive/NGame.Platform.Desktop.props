@@ -1,0 +1,16 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+
+    <ItemGroup>
+        <Shader
+            Include="**/*.comp;**/*.vert;**/*.frag"
+            Exclude="$(BaseOutputPath)/**/*;$(BaseIntermediateOutputPath)**/*"
+            Visible="false"/>
+
+        <NgAssetData Include="@(Shader)" Visible="true">
+            <Discriminator>NGame.Plugin.OpenGl2d.Shader</Discriminator>
+        </NgAssetData>
+    </ItemGroup>
+
+
+</Project>

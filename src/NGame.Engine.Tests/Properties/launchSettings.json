@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "NGame.Engine.Tests": {
+      "commandName": "Executable",
+      "workingDirectory": "./",
+      "executablePath": "dotnet",
+      "commandLineArgs": "test --collect:\"XPlat Code Coverage\""
+    }
+  }
+}

@@ -1,0 +1,113 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+    <PropertyGroup>
+        <NgAppSettingsPath>appsettings.json</NgAppSettingsPath>
+        <NgAppSettingsPathFile>$(SolutionDir).ngame/appsettingspath.txt</NgAppSettingsPathFile>
+        <NgAssetPackPath>_assetpacks/$(MSBuildProjectName).ngpack</NgAssetPackPath>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <AvailableItemName Include="NgAsset"/>
+        <AvailableItemName Include="NgAssetData"/>
+
+        <Content
+            Include="appsettings.json"
+            Condition="Exists('appsettings.json')"
+            CopyToOutputDirectory="PreserveNewest"/>
+
+        <NgAsset
+            Include="**/*.ng.json"
+            Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)">
+            <!-- %(Filename) gives us "File.m", we remove ".m" with GetFileNameWithoutExtension -->
+            <DependentUpon>$([System.IO.Path]::GetFileNameWithoutExtension('%(Filename)'))</DependentUpon>
+        </NgAsset>
+    </ItemGroup>
+
+    <ItemGroup>
+        <NgAssetData Include="**/*.wav" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)">
+            <Discriminator>NGame.Engine.AudioClip</Discriminator>
+        </NgAssetData>
+        <NgAssetData Include="**/*.otf;**/*.ttf" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)">
+            <Discriminator>NGame.Graphics.Font</Discriminator>
+        </NgAssetData>
+        <NgAssetData Include="**/*.png" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)">
+            <Discriminator>NGame.Engine.Texture</Discriminator>
+        </NgAssetData>
+    </ItemGroup>
+
+    <UsingTask
+        TaskName="NgAssets_CreatePack_Task"
+        TaskFactory="RoslynCodeTaskFactory"
+        AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+        <ParameterGroup>
+            <Assets ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true"/>
+            <FileName ParameterType="System.String" Required="true"/>
+        </ParameterGroup>
+        <Task>
+            <Using Namespace="System.IO.Compression"/>
+            <Code Type="Fragment" Language="cs">
+                <![CDATA[
+		void CopyFileToZipArchive(
+			string fileSourcePath,
+			ZipArchive zipArchive,
+			string targetFilePath
+		)
+		{
+			using var sourceStream = File.OpenRead(fileSourcePath);
+			var targetPath = targetFilePath.Replace('\\', '/');
+			var zipArchiveEntry = zipArchive.CreateEntry(targetPath);
+			using var zipStream = zipArchiveEntry.Open();
+			sourceStream.CopyTo(zipStream);
+		}
+
+
+		Directory.CreateDirectory(Path.GetDirectoryName(FileName)!);
+
+		using var fileStream = File.Open(FileName, FileMode.Create);
+		using var zipArchive = new ZipArchive(fileStream, ZipArchiveMode.Create);
+
+		foreach (var asset in Assets)
+		{
+			var jsonFilePath = asset.ItemSpec;
+			var dataFilePath = asset.GetMetadata("Data");
+			var compiledFilePath = asset.GetMetadata("Compiled");
+
+
+			if (string.IsNullOrEmpty(dataFilePath))
+			{
+				CopyFileToZipArchive(jsonFilePath, zipArchive, jsonFilePath);
+				continue;
+			}
+
+
+			if (string.IsNullOrEmpty(compiledFilePath))
+			{
+				CopyFileToZipArchive(jsonFilePath, zipArchive, jsonFilePath);
+				CopyFileToZipArchive(dataFilePath, zipArchive, dataFilePath);
+				continue;
+			}
+
+
+			var targetDirectory =
+				Path.GetDirectoryName(jsonFilePath) ??
+				throw new InvalidOperationException("targetDirectory null");
+
+			var dataTargetPath =
+				Path.Combine(
+					targetDirectory,
+					Path.GetFileName(compiledFilePath)
+				);
+
+			var jsonTargetPath = $"{dataTargetPath}.ng.json";
+
+			CopyFileToZipArchive(jsonFilePath, zipArchive, jsonTargetPath);
+			CopyFileToZipArchive(compiledFilePath, zipArchive, dataTargetPath);
+		}
+                ]]>
+            </Code>
+        </Task>
+    </UsingTask>
+
+
+</Project>

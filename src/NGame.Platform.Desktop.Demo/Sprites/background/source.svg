@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="120mm"
+   height="120mm"
+   viewBox="0 0 120 120"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   sodipodi:docname="source.svg"
+   inkscape:export-filename="background.png"
+   inkscape:export-xdpi="108.37334"
+   inkscape:export-ydpi="108.37334"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="1.0267829"
+     inkscape:cx="367.65317"
+     inkscape:cy="338.4357"
+     inkscape:window-width="949"
+     inkscape:window-height="1079"
+     inkscape:window-x="1261"
+     inkscape:window-y="226"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="layer1"
+     showgrid="true">
+    <inkscape:grid
+       id="grid1"
+       units="mm"
+       originx="0"
+       originy="0"
+       spacingx="10"
+       spacingy="10"
+       empcolor="#0099e5"
+       empopacity="0.30196078"
+       color="#0099e5"
+       opacity="0.14901961"
+       empspacing="3"
+       enabled="true"
+       visible="true" />
+  </sodipodi:namedview>
+  <defs
+     id="defs1">
+    <pattern
+       inkscape:collect="always"
+       xlink:href="#Checkerboard"
+       preserveAspectRatio="xMidYMid"
+       id="pattern13"
+       patternTransform="scale(10)"
+       x="0"
+       y="0" />
+    <pattern
+       inkscape:collect="always"
+       style="fill:#a9a9a9"
+       patternUnits="userSpaceOnUse"
+       width="2"
+       height="2"
+       patternTransform="translate(0,0) scale(10,10)"
+       id="Checkerboard"
+       inkscape:stockid="Checkerboard"
+       preserveAspectRatio="xMidYMid"
+       inkscape:isstock="true"
+       inkscape:label="Checkerboard">
+      <rect
+   style="stroke:none"
+   x="0"
+   y="0"
+   width="1"
+   height="1"
+   id="rect209" />
+
+      <rect
+   style="stroke:none"
+   x="1"
+   y="1"
+   width="1"
+   height="1"
+   id="rect211" />
+
+    </pattern>
+    <rect
+       x="0"
+       y="113.38583"
+       width="453.54331"
+       height="340.15748"
+       id="rect8" />
+    <rect
+       x="0"
+       y="0"
+       width="453.54331"
+       height="453.54331"
+       id="rect7" />
+    <rect
+       x="0"
+       y="0"
+       width="453.5433"
+       height="453.5433"
+       id="rect6" />
+    <rect
+       x="75.590551"
+       y="75.590551"
+       width="302.3622"
+       height="302.3622"
+       id="rect1" />
+    <rect
+       x="75.590551"
+       y="75.590551"
+       width="302.3622"
+       height="302.3622"
+       id="rect3" />
+    <rect
+       x="75.590551"
+       y="75.590551"
+       width="302.3622"
+       height="302.3622"
+       id="rect4" />
+    <rect
+       x="75.590551"
+       y="75.590551"
+       width="302.3622"
+       height="302.3622"
+       id="rect5" />
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:url(#pattern13);fill-opacity:1;stroke-width:1"
+       id="rect12"
+       width="120"
+       height="120"
+       x="0"
+       y="0" />
+  </g>
+</svg>

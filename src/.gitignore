@@ -1,0 +1,13 @@
+
+# Ignore local NuGet packages for testing
+/LocalNugetFeed/
+
+# User files
+*.user
+
+# dotnet standards
+/*/[Bb]in/
+/*/[Oo]bj/
+
+# JetBrains
+/.idea/
