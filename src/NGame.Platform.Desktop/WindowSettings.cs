@@ -1,6 +1,6 @@
 using Silk.NET.Maths;
 
-namespace NGame.Platform.Desktop.Graphics;
+namespace NGame.Platform.Desktop;
 
 
 

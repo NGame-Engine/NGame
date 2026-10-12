@@ -1,3 +1,4 @@
+using NGame.Engine;
 using NGame.Inputs.Desktop;
 
 namespace NGame.Platform.Desktop.Inputs;
@@ -7,7 +8,7 @@ namespace NGame.Platform.Desktop.Inputs;
 internal class DesktopRawInputRaiserFactory(
 	InputContextWrapper inputContextWrapper,
 	DesktopRawInputListener desktopRawInputListener
-)
+) : IFactory<DesktopRawInputRaiser>
 {
 	public DesktopRawInputRaiser Create()
 	{

@@ -23,7 +23,6 @@ public static class UpdateLoopInstaller
 
 			builder.Services.AddSingleton<IUpdateTimer, UpdateTimer>();
 			builder.Services.AddSingleton<UpdateableLogger>();
-			builder.Services.AddSingleton<ThreadThrottler>();
 
 			return builder;
 		}

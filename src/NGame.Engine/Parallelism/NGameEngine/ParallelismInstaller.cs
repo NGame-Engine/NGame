@@ -16,9 +16,8 @@ public static class ParallelismInstaller
 		this IHostApplicationBuilder builder
 	)
 	{
-		builder.Services.AddSingleton<OperationRequestScheduler>();
-		builder.Services.AddSingleton<IOperationRequestScheduler>(
-			services => services.GetRequiredService<OperationRequestScheduler>());
+		builder.Services
+			.AddSingleton<IOperationRequestScheduler, OperationRequestScheduler>();
 
 		builder.Services.AddSingleton<CoroutineUpdater>();
 
@@ -29,5 +28,5 @@ public static class ParallelismInstaller
 	public static IHost UseParallelism(this IHost app) =>
 		app
 			.UseUpdateable<CoroutineUpdater>()
-			.UseUpdateable<OperationRequestScheduler>();
+			.UseUpdateable<IOperationRequestScheduler>();
 }

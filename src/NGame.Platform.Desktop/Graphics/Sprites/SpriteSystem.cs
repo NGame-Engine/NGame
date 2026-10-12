@@ -2,7 +2,6 @@ using System.Drawing;
 using System.Numerics;
 using NGame.Ecs;
 using NGame.Engine;
-using NGame.UpdateLoop;
 using Silk.NET.OpenGL;
 
 namespace NGame.Platform.Desktop.Graphics.Sprites;
@@ -20,7 +19,7 @@ internal class SpriteSystem(
 	uint program,
 	int startIndexLocation,
 	TextureRegistry textureRegistry
-) : IPipeline, IComponentChangeListener<SpriteRenderer>, IUpdateable
+) : ISystem<SpriteRenderer>
 {
 	private readonly List<SpriteBufferObject> _spriteBufferObjects = [];
 
@@ -63,11 +62,7 @@ internal class SpriteSystem(
 	{
 		var query = new UpdateIntermediateList(_spriteBufferObjects);
 		ecs.Execute<UpdateIntermediateList, Transform, SpriteRenderer>(ref query);
-	}
 
-
-	public void Render()
-	{
 		gl.Enable(EnableCap.Blend);
 		gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
 

@@ -1,5 +1,3 @@
-using NGame.UpdateLoop;
-
 #pragma warning disable IDE0130
 // ReSharper disable once CheckNamespace
 namespace NGame.Engine;
@@ -11,6 +9,4 @@ public class UpdateLoopOptions
 {
 	public TimeSpan? FixedTimeStep { get; set; }
 	public bool ForceOneUpdatePerDraw { get; set; }
-
-	public ThreadThrottler ThreadThrottler { get; set; } = new();
 }

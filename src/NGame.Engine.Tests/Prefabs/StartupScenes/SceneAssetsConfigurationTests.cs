@@ -1,6 +1,5 @@
 using System.Text.Json;
 using NGame.Prefabs;
-using NGame.Prefabs.StartupScenes;
 
 namespace NGame.Engine.Tests.Prefabs.StartupScenes;
 

@@ -4,13 +4,6 @@ namespace NGame.Ecs.Components;
 
 
 
-public interface IComponentEventHub
-{
-	IComponentEventSet<T> For<T>();
-}
-
-
-
 public interface IComponentEventSet<out T>
 {
 	event ReactToComponent<T>? Added;
@@ -23,15 +16,16 @@ public delegate void ReactToComponent<in T>(Entity entity, T component);
 
 
 
-internal interface IComponentEventInvoker
+internal interface IComponentEventHub
 {
+	IComponentEventSet<T> For<T>();
 	void InvokeAdded(Entity entity, Type type, object component);
 	void InvokeRemoving(Entity entity, Type type, object component);
 }
 
 
 
-internal class ComponentEventHub : IComponentEventHub, IComponentEventInvoker
+internal class ComponentEventHub : IComponentEventHub
 {
 	private readonly Dictionary<Type, ComponentEventSet> _componentEventSets = [];
 

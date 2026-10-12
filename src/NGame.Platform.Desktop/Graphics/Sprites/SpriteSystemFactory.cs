@@ -12,7 +12,7 @@ internal class SpriteSystemFactory(
 	GL gl,
 	IAssetProvider assetProvider,
 	TextureRegistry textureRegistry
-)
+) : IFactory<SpriteSystem>
 {
 	public unsafe SpriteSystem Create()
 	{

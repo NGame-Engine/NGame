@@ -6,7 +6,7 @@ namespace NGame.Platform.Desktop.Inputs;
 
 
 
-public static class DesktopInputSetup
+public static class DesktopInputInstaller
 {
 	public static IHostApplicationBuilder AddDesktopInput(
 		this IHostApplicationBuilder builder
@@ -14,13 +14,10 @@ public static class DesktopInputSetup
 	{
 		builder.Services.AddSingleton<InputContextWrapper>();
 
-		builder.Services.AddTransient<DesktopRawInputRaiserFactory>();
-		builder.Services.AddSingleton(services =>
-			services.GetRequiredService<DesktopRawInputRaiserFactory>().Create());
+		builder.Services
+			.AddFactory<DesktopRawInputRaiser, DesktopRawInputRaiserFactory>();
 
-		builder.Services.AddTransient<StaticInputListenerFactory>();
-		builder.Services.AddSingleton(services =>
-			services.GetRequiredService<StaticInputListenerFactory>().Create());
+		builder.Services.AddFactory<StaticInputListener, StaticInputListenerFactory>();
 
 		builder.Services.AddSingleton<IStaticInputListener>(services =>
 			services.GetRequiredService<StaticInputListener>()

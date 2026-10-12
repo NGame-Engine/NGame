@@ -1,0 +1,5 @@
+{
+  "$schema": "https://ngame-engine.net/schemas/asset/v1/schema.json",
+  "$asset": "NGame.Plugin.OpenGl2d.Shader",
+  "Id": "8fd0501b-824c-4bac-b185-b5ae56c8e698"
+}

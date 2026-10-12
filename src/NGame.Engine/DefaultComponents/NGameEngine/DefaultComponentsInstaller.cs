@@ -32,7 +32,6 @@ public static class DefaultComponentsInstaller
 			app.UseComponentSerializer(DefaultComponentContext.Default.Transform);
 			app.UseComponentSerializer(DefaultComponentContext.Default.TransformChild);
 			app.UseComponentSerializer(DefaultComponentContext.Default.Camera);
-			app.UseComponentSerializer(DefaultComponentContext.Default.GuiRenderer);
 			app.UseComponentSerializer(DefaultComponentContext.Default.SpriteRenderer);
 			app.UseComponentSerializer(DefaultComponentContext.Default.TileMapRenderer);
 

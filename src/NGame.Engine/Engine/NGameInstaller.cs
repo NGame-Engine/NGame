@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.ApplicationLifecycle;
 
@@ -27,6 +28,26 @@ public static class NGameInstaller
 
 
 
+	extension(IServiceCollection services)
+	{
+		public IServiceCollection AddFactory<
+			TService,
+			[DynamicallyAccessedMembers(
+				DynamicallyAccessedMemberTypes.PublicConstructors)]
+			TFactory>()
+			where TService : class
+			where TFactory : class, IFactory<TService>
+		{
+			services.AddTransient<TFactory>();
+			services.AddSingleton(serviceProvider =>
+				serviceProvider.GetRequiredService<TFactory>().Create());
+
+			return services;
+		}
+	}
+
+
+
 	extension(IHost app)
 	{
 		public IHost UseNGame() =>
@@ -37,4 +58,11 @@ public static class NGameInstaller
 				.UseParallelism()
 				.UsePrefabs();
 	}
+}
+
+
+
+public interface IFactory<out TService> where TService : class
+{
+	TService Create();
 }

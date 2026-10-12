@@ -1,7 +1,8 @@
 dotnet new uninstall NGame.Templates
 Remove-Item bin/**/*.nupkg
 
-dotnet pack
+$version = Get-Date -Format "0.0.1-yyyyMMdd.HHmmss"
+dotnet pack --version $version
 
 $latestNupkgFile = Get-ChildItem -Path .\bin\Release -Recurse -Filter "*.nupkg" |
                    Where-Object { -not $_.PSIsContainer } |

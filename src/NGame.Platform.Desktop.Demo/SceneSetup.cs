@@ -2,8 +2,8 @@ using System.Drawing;
 using System.Numerics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using NGame.Assets;
 using NGame.Engine;
+using NGame.Platform.Desktop.Demo.Gui;
 
 namespace NGame.Platform.Desktop.Demo;
 
@@ -99,7 +99,7 @@ public class TestEntityAdder(IEcs ecs)
 
 
 		ecs
-			.AddEntity("colour sheet 1", Guid.NewGuid())
+			.AddEntity("colour sheet 1")
 			.WithComponents([
 				new Transform
 				{
@@ -118,7 +118,7 @@ public class TestEntityAdder(IEcs ecs)
 			]);
 
 		ecs
-			.AddEntity("colour sheet 2", Guid.NewGuid())
+			.AddEntity("colour sheet 2")
 			.WithComponents([
 				new Transform { Position = new Vector3(-3, 2, 0) },
 				new SpriteRenderer
@@ -133,7 +133,7 @@ public class TestEntityAdder(IEcs ecs)
 			]);
 
 		ecs
-			.AddEntity("colour sheet 3", Guid.NewGuid())
+			.AddEntity("colour sheet 3")
 			.WithComponents([
 				new Transform
 				{
@@ -150,6 +150,31 @@ public class TestEntityAdder(IEcs ecs)
 					SpriteRectangle = new Rectangle(0, 0, 128, 128)
 				}
 			]);
+
+		ecs
+			.AddEntity("TheGui")
+			.WithComponents([
+				new GuiRenderer
+				{
+					GuiDefinition = new GameGui
+					{
+						Id = Guid.Parse("6103f620-0ef5-4a7c-b0bb-a2087ab55b19")
+					}
+				}
+			]);
+
+		ecs
+			.AddEntity("A Piece of Text")
+			.WithComponents([
+				new FontRenderer
+				{
+					Font = new Font
+					{
+						Id = Guid.Parse("2e0b178a-03b2-4f9c-8c20-09ebbc9134e7")
+					},
+					Size = 54
+				}
+			]);
 	}
 
 
@@ -161,7 +186,7 @@ public class TestEntityAdder(IEcs ecs)
 	)
 	{
 		ecs
-			.AddEntity(name, Guid.NewGuid())
+			.AddEntity(name)
 			.WithComponents([
 				new Transform
 				{

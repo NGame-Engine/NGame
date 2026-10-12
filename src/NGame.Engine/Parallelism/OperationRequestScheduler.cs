@@ -4,7 +4,7 @@ namespace NGame.Parallelism;
 
 
 
-public interface IOperationRequestScheduler
+public interface IOperationRequestScheduler : IUpdateable
 {
 	IRunningOperation<TProgress, TResult> Schedule<TProgress, TResult>(
 		IOperationRequest<TProgress, TResult> operationRequest

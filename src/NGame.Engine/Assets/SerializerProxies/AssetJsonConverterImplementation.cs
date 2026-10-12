@@ -37,23 +37,24 @@ internal sealed class AssetJsonConverterImplementation(
 	public Asset? Read(ref Utf8JsonReader reader)
 	{
 		using var doc = JsonDocument.ParseValue(ref reader);
-		if (doc.RootElement.ValueKind == JsonValueKind.Null) return null;
+		var rootElement = doc.RootElement;
+		if (rootElement.ValueKind == JsonValueKind.Null) return null;
 
-		var json = doc.RootElement.GetRawText();
-		
-		// todo split this up 
+		var json = rootElement.GetRawText();
+
+		if (!rootElement.TryGetProperty(DiscriminatorKey, out var discriminatorValue))
+		{
+			throw new InvalidOperationException(
+				$"No $asset discriminator in JSON: {json}");
+		}
+
 		var discriminator =
-			doc
-				.RootElement
-				.TryGetProperty(DiscriminatorKey, out var discriminatorValue)
-				? discriminatorValue.GetString()?? throw new InvalidOperationException(
-					$"Null $asset discriminator in JSON: {json}")
-				: throw new InvalidOperationException(
-					$"No $asset discriminator in JSON: {json}");
+			discriminatorValue.GetString()
+			?? throw new InvalidOperationException(
+				$"Null $asset discriminator in JSON: {json}");
 
 		var assetId =
-			doc
-				.RootElement
+			rootElement
 				.TryGetProperty(nameof(Asset.Id), out var idValue)
 				? idValue.GetGuid()
 				: throw new InvalidOperationException($"No Id in JSON: {json}");

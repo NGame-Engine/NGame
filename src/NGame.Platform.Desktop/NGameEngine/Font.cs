@@ -5,5 +5,5 @@ namespace NGame.Engine;
 
 
 
-[Component(Discriminator = "NGame.Engine.GuiRenderer")]
-public class GuiRenderer;
+[Asset(Discriminator = "NGame.Platform.Desktop.Font")]
+public class Font : Asset;

@@ -10,6 +10,11 @@
         <NgAssetData Include="@(Shader)" Visible="true">
             <Discriminator>NGame.Plugin.OpenGl2d.Shader</Discriminator>
         </NgAssetData>
+
+
+        <NgAssetData Include="**/*.xmmp" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)">
+            <Discriminator>NGame.Engine.UserInterface</Discriminator>
+        </NgAssetData>
     </ItemGroup>
 
 

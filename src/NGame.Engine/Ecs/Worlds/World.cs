@@ -6,7 +6,7 @@ namespace NGame.Ecs.Worlds;
 
 
 
-internal class World(IComponentEventInvoker componentEventInvoker)
+internal class World(IComponentEventHub componentEventHub)
 {
 	private readonly Dictionary<Archetype, ChunkList> _chunkLists = [];
 	private readonly Dictionary<Entity, KeyLocation> _keyLocations = [];
@@ -44,7 +44,7 @@ internal class World(IComponentEventInvoker componentEventInvoker)
 		_keyLocations.Add(key, keyLocation);
 		foreach (var component in components)
 		{
-			componentEventInvoker.InvokeAdded(key, component.Key, component.Value);
+			componentEventHub.InvokeAdded(key, component.Key, component.Value);
 		}
 	}
 
@@ -59,7 +59,7 @@ internal class World(IComponentEventInvoker componentEventInvoker)
 
 		components.Add(type, component);
 		_keyLocations[key] = AddEntity(key, components);
-		componentEventInvoker.InvokeAdded(key, type, component);
+		componentEventHub.InvokeAdded(key, type, component);
 	}
 
 
@@ -84,7 +84,7 @@ internal class World(IComponentEventInvoker componentEventInvoker)
 		var oldChunk = keyLocation.Chunk;
 		var componentSet = oldChunk.GetComponentSet(key);
 		var components = componentSet.Components;
-		componentEventInvoker.InvokeRemoving(key, type, components[type]);
+		componentEventHub.InvokeRemoving(key, type, components[type]);
 
 		RemoveEntity(key, keyLocation);
 
@@ -102,7 +102,7 @@ internal class World(IComponentEventInvoker componentEventInvoker)
 
 		foreach (var type in components.Keys)
 		{
-			componentEventInvoker.InvokeRemoving(key, type, components[type]);
+			componentEventHub.InvokeRemoving(key, type, components[type]);
 		}
 
 		_keyLocations.Remove(key);

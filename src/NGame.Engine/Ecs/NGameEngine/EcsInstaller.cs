@@ -16,22 +16,13 @@ public static class EcsInstaller
 {
 	extension(IHostApplicationBuilder builder)
 	{
-		// ReSharper disable once UnusedMethodReturnValue.Global
 		public IHostApplicationBuilder AddEcs()
 		{
-			builder.Services.AddSingleton<EcsImplementation>();
-			builder.Services.AddSingleton<IEcs>(services =>
-				services.GetRequiredService<EcsImplementation>());
+			builder.Services.AddSingleton<IEcs, EcsImplementation>();
 			builder.Services.AddSingleton<World>();
 			builder.Services.AddSingleton<ChangeBuffer>();
 			builder.Services.AddSingleton<QueryExecutor>();
-
-			builder.Services.AddSingleton<ComponentEventHub>();
-			builder.Services.AddSingleton<IComponentEventHub>(s =>
-				s.GetRequiredService<ComponentEventHub>());
-			builder.Services.AddSingleton<IComponentEventInvoker>(s =>
-				s.GetRequiredService<ComponentEventHub>());
-
+			builder.Services.AddSingleton<IComponentEventHub, ComponentEventHub>();
 			builder.Services.AddSingleton<FrameChangeApplier>();
 
 			return builder;

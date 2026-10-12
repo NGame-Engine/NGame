@@ -93,10 +93,9 @@ internal class CameraSystem(
 		var transformMatrix = transform.Matrix;
 		Matrix4x4.Invert(transformMatrix, out var viewMatrix);
 		var cameraMatrix = viewMatrix * PerspectiveMatrix;
+		var sceneBufferObject = new SceneBufferObject { cameraTransform = cameraMatrix };
 
-		globalDataBuffer.UpdateData(
-			gl,
-			new SceneBufferObject { cameraTransform = cameraMatrix }
-		);
+		globalDataBuffer.BindBufferBase(gl);
+		globalDataBuffer.UpdateData(gl, sceneBufferObject);
 	}
 }

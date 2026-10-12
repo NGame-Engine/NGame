@@ -1,7 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NGame.Engine;
+using NGame.Platform.Desktop.Graphics.Common;
+using NGame.Platform.Desktop.Graphics.Gui;
 using NGame.Platform.Desktop.Graphics.Scenes;
 using NGame.Platform.Desktop.Graphics.Sprites;
+using NGame.Platform.Desktop.Graphics.Texts;
+using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 
@@ -19,9 +24,7 @@ public static class OpenGl2DInstaller
 			builder.Configuration.GetSection(WindowSettings.JsonKey)
 		);
 
-		builder.Services.AddTransient<ViewFactory>();
-		builder.Services.AddSingleton(services =>
-			services.GetRequiredService<ViewFactory>().Create());
+		builder.Services.AddFactory<IView, ViewFactory>();
 
 		builder.Services.AddSingleton(services =>
 			services.GetRequiredService<IView>().CreateOpenGL());
@@ -29,13 +32,16 @@ public static class OpenGl2DInstaller
 		builder.Services.AddSingleton(services =>
 			GlobalDataBuffer.Create(services.GetRequiredService<GL>()));
 
-		builder.Services.AddSingleton<OpenGlRenderer>();
+		builder.Services.AddSingleton<ScreenClearer>();
 
 		builder.Services.AddSingleton<TextureRegistry>();
+		builder.Services.AddFactory<QuadShader, QuadShaderFactory>();
 
 		builder
 			.AddCamera()
-			.AddSprites();
+			.AddSprites()
+			.AddGui()
+			.AddText();
 
 
 		builder.Services.AddTransient<ViewEventConnector>();
@@ -47,12 +53,25 @@ public static class OpenGl2DInstaller
 
 	extension(IHost app)
 	{
-		internal IHost UsePipeline<TPipeline>()
-			where TPipeline : IPipeline
+		internal IHost BeforeViewDestroyed<TService>(Action<TService> action)
+			where TService : notnull
 		{
-			var openGlRenderer = app.Services.GetRequiredService<OpenGlRenderer>();
-			var pipeline = app.Services.GetRequiredService<TPipeline>();
-			openGlRenderer.AddPipeline(pipeline);
+			var view = app.Services.GetRequiredService<IView>();
+			var service = app.Services.GetRequiredService<TService>();
+			view.Closing += () => action(service);
+
+			return app;
+		}
+
+
+		public IHost WhenResizingFramebuffer<TService>(
+			Func<TService, Action<Vector2D<int>>> action
+		)
+			where TService : notnull
+		{
+			var lifeCycle = app.Services.GetRequiredService<IView>();
+			var service = app.Services.GetRequiredService<TService>();
+			lifeCycle.FramebufferResize += action(service);
 
 			return app;
 		}
@@ -64,9 +83,15 @@ public static class OpenGl2DInstaller
 				app.Services.GetRequiredService<ViewEventConnector>();
 			viewEventConnector.ConnectViewEvents();
 
+			app.WhenResizingFramebuffer((INGameMyraRenderer x) => x.Resize);
+
 			app
+				.UseUpdateable<ScreenClearer>()
 				.UseCamera()
-				.UseSprites();
+				.UseSprites()
+				.UseGui()
+				.UseText()
+				.BeforeViewDestroyed((TextureRegistry x) => x.UnloadAll());
 
 			return app;
 		}

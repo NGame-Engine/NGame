@@ -1,11 +1,12 @@
 using Microsoft.Extensions.Options;
+using NGame.Engine;
 using Silk.NET.Windowing;
 
-namespace NGame.Platform.Desktop.Graphics;
+namespace NGame.Platform.Desktop;
 
 
 
-public class ViewFactory(IOptions<WindowSettings> windowOptions)
+public class ViewFactory(IOptions<WindowSettings> windowOptions) : IFactory<IView>
 {
 	/// <summary>
 	/// OpenGL ES 3.1 allows the much more efficient

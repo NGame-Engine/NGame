@@ -32,6 +32,7 @@
 
     <ItemGroup>
       <PackageReference Include="Microsoft.SourceLink.Gitea" PrivateAssets="All" />
+      <PackageReference Include="Myra.PlatformAgnostic" />
       <PackageReference Include="Silk.NET.Input" />
       <PackageReference Include="Silk.NET.OpenGL" />
       <PackageReference Include="Silk.NET.Windowing" />

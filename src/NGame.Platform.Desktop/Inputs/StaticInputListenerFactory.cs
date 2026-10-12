@@ -1,12 +1,18 @@
+using NGame.Engine;
+using Silk.NET.Windowing;
+
 namespace NGame.Platform.Desktop.Inputs;
 
 
 
-internal class StaticInputListenerFactory(InputContextWrapper inputContextWrapper)
+internal class StaticInputListenerFactory(
+	IView view,
+	InputContextWrapper inputContextWrapper
+) : IFactory<StaticInputListener>
 {
 	public StaticInputListener Create()
 	{
-		var staticInputListener = new StaticInputListener();
+		var staticInputListener = new StaticInputListener(view);
 
 		foreach (var keyboard in inputContextWrapper.InputContext.Keyboards)
 		{

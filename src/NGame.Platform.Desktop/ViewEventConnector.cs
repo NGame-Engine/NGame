@@ -4,7 +4,7 @@ using NGame.UpdateLoop;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 
-namespace NGame.Platform.Desktop.Graphics;
+namespace NGame.Platform.Desktop;
 
 
 
@@ -12,11 +12,8 @@ internal class ViewEventConnector(
 	IUpdateTimer updateTimer,
 	IView view,
 	GL gl,
-	OpenGlRenderer openGlRenderer,
-	ThreadThrottler threadThrottler,
 	DefaultInGameLifeCycle defaultInGameLifeCycle,
-	CameraSystem cameraSystem,
-	TextureRegistry textureRegistry
+	CameraSystem cameraSystem
 )
 {
 	public void ConnectViewEvents()
@@ -26,12 +23,6 @@ internal class ViewEventConnector(
 
 		view.Update += _ => updateTimer.RunUpdates();
 
-		view.Render += _ =>
-		{
-			openGlRenderer.Render();
-			threadThrottler.Throttle(out long _);
-		};
-
 		view.FocusChanged += isFocusedNow =>
 		{
 			if (isFocusedNow) defaultInGameLifeCycle.Resume();
@@ -39,7 +30,5 @@ internal class ViewEventConnector(
 		};
 
 		view.Closing += defaultInGameLifeCycle.Destroy;
-		view.Closing += openGlRenderer.Destroy;
-		view.Closing += textureRegistry.UnloadAll;
 	}
 }

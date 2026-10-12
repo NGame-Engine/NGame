@@ -10,7 +10,6 @@
 
 
     <Target Name="NgFindMissingAssetFiles">
-        <Message Text="Ensuring asset file for %(NgAssetData.Identity)"/>
         <ItemGroup>
             <_MissingNgAsset
                 Include="@(NgAssetData->'%(Identity).ng.json')"
@@ -41,7 +40,7 @@
 
 
     <!-- Removing an asset would not be noticed by msbuild without keeping track of them in assets.txt -->
-    <Target Name="NgWriteAssetList" DependsOnTargets="NgGenerateAssetFiles">
+    <Target Name="NgWriteAssetList" DependsOnTargets="NgFindMissingAssetFiles;NgGenerateAssetFiles">
         <WriteLinesToFile
             File="$(IntermediateOutputPath)_assetpacks/assets.txt"
             Lines="@(NgAssetData);@(NgAsset)"

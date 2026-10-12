@@ -1,0 +1,15 @@
+<Project>
+  <Project.ExportOptions />
+  <Grid ColumnSpacing="8" RowSpacing="8" ZIndex="-3">
+    <Label Text="Hello There" />
+    <ComboView Grid.Column="1">
+      <Label Text="Red" TextColor="#FE3930FF" />
+      <Label Text="Blue" TextColor="#0379FFFF" />
+      <Label Text="Green" TextColor="#4BD961FF" />
+      <Label Text="Yellow" TextColor="#FFCC01FF" />
+    </ComboView>
+    <Button Padding="8" Id="TheButton" Grid.Row="1" >
+      <Label Text="Press it!" />
+    </Button>
+  </Grid>
+</Project>

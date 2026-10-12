@@ -69,12 +69,15 @@ dotnet_style_prefer_conditional_expression_over_return = true:silent
 
 # XML project files
 [*.{csproj,vbproj,vcxproj,vcxproj.filters,proj,projitems,shproj}]
-indent_size = 4
+indent_size = 2
+resharper_xmldoc_keep_user_linebreaks = true
+space_before_self_closing = true
 
 # XML config files
 [*.{props,targets,ruleset,config,nuspec,resx,vsixmanifest,vsct}]
-indent_size = 4
+indent_size = 2
 resharper_xmldoc_keep_user_linebreaks = true
+space_before_self_closing = true
 
 
 ###############################

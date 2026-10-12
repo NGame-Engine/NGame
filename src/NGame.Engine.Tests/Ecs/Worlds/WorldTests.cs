@@ -13,7 +13,7 @@ public class WorldTests
 	public void Constructor_ShouldInitializeCorrectly()
 	{
 		// Arrange
-		var componentEventInvoker = Substitute.For<IComponentEventInvoker>();
+		var componentEventInvoker = Substitute.For<IComponentEventHub>();
 
 		// Act
 		var world = new World(componentEventInvoker);
@@ -27,7 +27,7 @@ public class WorldTests
 	public void AddNewEntity_ShouldAddEntityToWorld()
 	{
 		// Arrange
-		var componentEventInvoker = Substitute.For<IComponentEventInvoker>();
+		var componentEventInvoker = Substitute.For<IComponentEventHub>();
 		var world = new World(componentEventInvoker);
 
 		var entity = new Entity();
@@ -57,7 +57,7 @@ public class WorldTests
 	public void AddNewComponent_ShouldAddComponentToExistingEntity()
 	{
 		// Arrange
-		var componentEventInvoker = Substitute.For<IComponentEventInvoker>();
+		var componentEventInvoker = Substitute.For<IComponentEventHub>();
 		var world = new World(componentEventInvoker);
 
 		var entity = new Entity();
@@ -84,7 +84,7 @@ public class WorldTests
 	public void UpdateComponent_ShouldUpdateExistingComponent()
 	{
 		// Arrange
-		var componentEventInvoker = Substitute.For<IComponentEventInvoker>();
+		var componentEventInvoker = Substitute.For<IComponentEventHub>();
 		var world = new World(componentEventInvoker);
 
 		var entity = new Entity();
@@ -108,7 +108,7 @@ public class WorldTests
 	public void DestroyComponent_ShouldRemoveSpecificComponent()
 	{
 		// Arrange
-		var componentEventInvoker = Substitute.For<IComponentEventInvoker>();
+		var componentEventInvoker = Substitute.For<IComponentEventHub>();
 		var world = new World(componentEventInvoker);
 
 		var entity = new Entity();
@@ -138,7 +138,7 @@ public class WorldTests
 	public void DestroyKey_ShouldRemoveEntityAndAllComponents()
 	{
 		// Arrange
-		var componentEventInvoker = Substitute.For<IComponentEventInvoker>();
+		var componentEventInvoker = Substitute.For<IComponentEventHub>();
 		var world = new World(componentEventInvoker);
 
 		var entity = new Entity();
@@ -165,7 +165,7 @@ public class WorldTests
 	public void GetFittingChunkLists_ShouldReturnMatchingChunkLists()
 	{
 		// Arrange
-		var componentEventInvoker = Substitute.For<IComponentEventInvoker>();
+		var componentEventInvoker = Substitute.For<IComponentEventHub>();
 		var world = new World(componentEventInvoker);
 
 		var entity1 = new Entity();

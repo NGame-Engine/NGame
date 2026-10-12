@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Engine;
 
@@ -12,9 +11,7 @@ public static class SpritesInstaller
 		this IHostApplicationBuilder builder
 	)
 	{
-		builder.Services.AddTransient<SpriteSystemFactory>();
-		builder.Services.AddSingleton(services =>
-			services.GetRequiredService<SpriteSystemFactory>().Create());
+		builder.Services.AddFactory<SpriteSystem, SpriteSystemFactory>();
 
 		return builder;
 	}
@@ -22,7 +19,6 @@ public static class SpritesInstaller
 
 	public static IHost UseSprites(this IHost app) =>
 		app
-			.UseUpdateable<SpriteSystem>()
-			.UseComponentListener<SpriteSystem, SpriteRenderer>()
-			.UsePipeline<SpriteSystem>();
+			.UseSystem<SpriteSystem, SpriteRenderer>()
+			.BeforeViewDestroyed<SpriteSystem>(x => x.Destroy());
 }
