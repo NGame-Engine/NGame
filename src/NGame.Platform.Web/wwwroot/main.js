@@ -28,5 +28,17 @@ pauseButton.addEventListener('click', e => {
     e.preventDefault();
 });
 
+
+// ======================================
+if (!exports.Renderer.Start()) throw new Error("WebGL2 init failed");
+
+function loop(t) {
+    exports.Renderer.Frame(t);
+    requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+// ======================================
+
+
 // run the C# Main() method and keep the runtime process running and executing further API calls
 await runMain();
