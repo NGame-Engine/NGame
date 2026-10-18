@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NGame.Engine;
 using Silk.NET.Maths;
-using Silk.NET.OpenGL;
 
 namespace NGame.Platform.Desktop.Graphics.Scenes;
 
@@ -13,7 +12,6 @@ internal class CameraSystem(
 	ILogger<CameraSystem> logger,
 	IOptions<WindowSettings> windowOptions,
 	IEcs ecs,
-	GL gl,
 	GlobalDataBuffer globalDataBuffer
 )
 	: ISystem<Camera>
@@ -95,7 +93,6 @@ internal class CameraSystem(
 		var cameraMatrix = viewMatrix * PerspectiveMatrix;
 		var sceneBufferObject = new SceneBufferObject { cameraTransform = cameraMatrix };
 
-		globalDataBuffer.BindBufferBase(gl);
-		globalDataBuffer.UpdateData(gl, sceneBufferObject);
+		globalDataBuffer.UpdateData(sceneBufferObject);
 	}
 }

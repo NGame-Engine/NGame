@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Engine;
+using NGame.Platform.Desktop.Graphics.Apis;
 using NGame.Platform.Desktop.Graphics.Common;
 using NGame.Platform.Desktop.Graphics.Gui;
 using NGame.Platform.Desktop.Graphics.Scenes;
@@ -30,7 +31,9 @@ public static class OpenGl2DInstaller
 			services.GetRequiredService<IView>().CreateOpenGL());
 
 		builder.Services.AddSingleton(services =>
-			GlobalDataBuffer.Create(services.GetRequiredService<GL>()));
+			GlobalDataBuffer.Create(services.GetRequiredService<IGraphicsApi>()));
+		
+		builder.Services.AddSingleton<IGraphicsApi, GraphicsApi>();
 
 		builder.Services.AddSingleton<ScreenClearer>();
 

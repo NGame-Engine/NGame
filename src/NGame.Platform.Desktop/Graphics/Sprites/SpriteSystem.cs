@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Numerics;
 using NGame.Ecs;
 using NGame.Engine;
-using Silk.NET.OpenGL;
+using NGame.Platform.Desktop.Graphics.Apis;
 
 namespace NGame.Platform.Desktop.Graphics.Sprites;
 
@@ -10,7 +10,7 @@ namespace NGame.Platform.Desktop.Graphics.Sprites;
 
 internal class SpriteSystem(
 	IEcs ecs,
-	GL gl,
+	IGraphicsApi graphicsApi,
 	uint vertexArray,
 	uint vertexBuffer,
 	uint indicesLength,
@@ -63,22 +63,15 @@ internal class SpriteSystem(
 		var query = new UpdateIntermediateList(_spriteBufferObjects);
 		ecs.Execute<UpdateIntermediateList, Transform, SpriteRenderer>(ref query);
 
-		gl.Enable(EnableCap.Blend);
-		gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+		graphicsApi.EnableBlend();
 
-		gl.BindVertexArray(vertexArray);
-		gl.UseProgram(program);
+		graphicsApi.BindVertexArray(vertexArray);
+		graphicsApi.UseProgram(program);
 
+		graphicsApi.SetBufferData(
+			BufferTarget.Storage, instancesBuffer, [.. _spriteBufferObjects]);
 
-		gl.BindBuffer(BufferTargetARB.ShaderStorageBuffer, instancesBuffer);
-
-		gl.BufferData(
-			BufferTargetARB.ShaderStorageBuffer,
-			(ReadOnlySpan<SpriteBufferObject>)_spriteBufferObjects.ToArray(),
-			BufferUsageARB.DynamicDraw
-		);
-
-		gl.BindBufferBase(BufferTargetARB.ShaderStorageBuffer, 1, instancesBuffer);
+		graphicsApi.UseBuffer(BufferTarget.Storage, instancesBuffer, 1);
 
 
 		if (_spriteBufferObjects.Count == 0) return;
@@ -107,30 +100,21 @@ internal class SpriteSystem(
 	}
 
 
-	private unsafe void DrawSprites(uint textureId, int startIndex, int spriteSetLength)
+	private void DrawSprites(uint textureId, int startIndex, int spriteSetLength)
 	{
-		gl.ActiveTexture(TextureUnit.Texture0);
-		gl.BindTexture(TextureTarget.Texture2D, textureId);
-
-		gl.Uniform1(startIndexLocation, startIndex);
-
-		gl.DrawElementsInstanced(
-			PrimitiveType.Triangles,
-			indicesLength,
-			DrawElementsType.UnsignedInt,
-			(void*)0,
-			(uint)spriteSetLength
-		);
+		graphicsApi.BindTexture(textureId);
+		graphicsApi.Uniform(startIndexLocation, startIndex);
+		graphicsApi.DrawTrianglesInstanced(indicesLength, (uint)spriteSetLength);
 	}
 
 
 	public void Destroy()
 	{
-		gl.DeleteBuffer(instancesBuffer);
-		gl.DeleteBuffer(vertexBuffer);
-		gl.DeleteBuffer(elementBuffer);
-		gl.DeleteVertexArray(vertexArray);
-		gl.DeleteProgram(program);
+		graphicsApi.DeleteBuffer(instancesBuffer);
+		graphicsApi.DeleteBuffer(vertexBuffer);
+		graphicsApi.DeleteBuffer(elementBuffer);
+		graphicsApi.DeleteVertexArray(vertexArray);
+		graphicsApi.DeleteProgram(program);
 	}
 
 

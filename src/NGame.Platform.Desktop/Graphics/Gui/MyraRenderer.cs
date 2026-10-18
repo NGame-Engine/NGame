@@ -4,9 +4,10 @@ using FontStashSharp;
 using FontStashSharp.Interfaces;
 using Myra;
 using Myra.Platform;
+using NGame.Engine;
+using NGame.Platform.Desktop.Graphics.Apis;
 using NGame.Platform.Desktop.Graphics.Common;
 using Silk.NET.Maths;
-using Silk.NET.OpenGL;
 using Rectangle = System.Drawing.Rectangle;
 
 namespace NGame.Platform.Desktop.Graphics.Gui;
@@ -22,7 +23,7 @@ public interface INGameMyraRenderer : IMyraRenderer
 
 
 public class MyraRenderer(
-	GL gl,
+	IGraphicsApi graphicsApi,
 	ITexture2DManager textureManager,
 	QuadShader quadShader,
 	int maxQuadsPerBatch,
@@ -36,7 +37,7 @@ public class MyraRenderer(
 {
 	private int _quadCount;
 	private GlTexture? _currentTexture;
-	private int _currentFilter = (int)GLEnum.Linear;
+	private TextureFiltering _currentFilter = TextureFiltering.Linear;
 	private Size _windowSize = windowSize;
 
 	public ITexture2DManager TextureManager { get; } = textureManager;
@@ -54,26 +55,23 @@ public class MyraRenderer(
 
 
 	private void ApplyScissor() =>
-		gl.Scissor(
+		graphicsApi.Scissor(
 			Scissor.X,
 			_windowSize.Height - (Scissor.Y + Scissor.Height),
-			(uint)Math.Max(0, Scissor.Width),
-			(uint)Math.Max(0, Scissor.Height)
+			Math.Max(0, Scissor.Width),
+			Math.Max(0, Scissor.Height)
 		);
 
 
 	public void Resize(Vector2D<int> vector2D) => _windowSize = vector2D.ToSize();
 
 
-	public unsafe void Begin(TextureFiltering textureFiltering)
+	public void Begin(TextureFiltering textureFiltering)
 	{
-		gl.Enable(EnableCap.ScissorTest);
+		graphicsApi.EnableScissor();
 		ApplyScissor();
 
-		_currentFilter =
-			textureFiltering == TextureFiltering.Linear
-				? (int)GLEnum.Linear
-				: (int)GLEnum.Nearest;
+		_currentFilter = textureFiltering;
 
 		var projection =
 			Matrix4x4.CreateOrthographicOffCenter(
@@ -85,14 +83,9 @@ public class MyraRenderer(
 				1
 			);
 
-		gl.UseProgram(quadShader.ProgramId);
+		graphicsApi.UseProgram(quadShader.ProgramId);
 
-		gl.UniformMatrix4(
-			quadShader.ProjectionLocation,
-			1,
-			false,
-			(float*)&projection
-		);
+		graphicsApi.UniformMatrix4(quadShader.ProjectionLocation, projection);
 	}
 
 
@@ -139,7 +132,7 @@ public class MyraRenderer(
 	public void End()
 	{
 		Flush(null);
-		gl.Disable(EnableCap.ScissorTest);
+		graphicsApi.DisableScissor();
 	}
 
 
@@ -152,53 +145,36 @@ public class MyraRenderer(
 	}
 
 
-	private unsafe void DrawQuads(GlTexture texture, int quadCount)
+	private void DrawQuads(GlTexture texture, int quadCount)
 	{
-		gl.ActiveTexture(TextureUnit.Texture0);
-		gl.BindTexture(TextureTarget.Texture2D, texture.Handle);
+		graphicsApi.BindTexture(texture.Handle);
 
-		gl.TexParameter(
-			TextureTarget.Texture2D,
-			TextureParameterName.TextureMinFilter,
-			_currentFilter
-		);
-
-		gl.TexParameter(
-			TextureTarget.Texture2D,
-			TextureParameterName.TextureMagFilter,
-			_currentFilter
-		);
-
-		gl.BindVertexArray(vao);
-		gl.BindBuffer(BufferTargetARB.ArrayBuffer, vbo);
-		fixed (QuadVertex* vptr = vertices)
+		if (_currentFilter == TextureFiltering.Linear)
 		{
-			gl.BufferSubData(
-				BufferTargetARB.ArrayBuffer,
-				0,
-				(nuint)(quadCount * 4 * sizeof(QuadVertex)),
-				vptr
-			);
+			graphicsApi.SetFilters(
+				texture.Handle, SamplerFilter.Linear, SamplerFilter.Linear);
+		}
+		else
+		{
+			graphicsApi.SetFilters(
+				texture.Handle, SamplerFilter.Nearest, SamplerFilter.Nearest);
 		}
 
-		gl.Enable(EnableCap.Blend);
-		gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+		graphicsApi.BindVertexArray(vao);
 
-		gl.DrawElements(
-			PrimitiveType.Triangles,
-			(uint)(quadCount * 6),
-			DrawElementsType.UnsignedInt,
-			null
-		);
+		graphicsApi.UpdateBuffer(BufferTarget.Array, vbo, vertices);
+
+		graphicsApi.EnableBlend();
+		graphicsApi.DrawTriangleElements(quadCount * 6);
 	}
 
 
 	public void Destroy()
 	{
-		gl.DeleteVertexArray(vao);
-		gl.DeleteBuffer(vbo);
-		gl.DeleteBuffer(ibo);
-		gl.DeleteProgram(quadShader.ProgramId);
+		graphicsApi.DeleteVertexArray(vao);
+		graphicsApi.DeleteBuffer(vbo);
+		graphicsApi.DeleteBuffer(ibo);
+		graphicsApi.DeleteProgram(quadShader.ProgramId);
 	}
 
 

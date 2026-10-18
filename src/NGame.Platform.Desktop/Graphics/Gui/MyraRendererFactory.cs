@@ -1,8 +1,8 @@
 using System.Drawing;
 using FontStashSharp.Interfaces;
 using NGame.Engine;
+using NGame.Platform.Desktop.Graphics.Apis;
 using NGame.Platform.Desktop.Graphics.Common;
-using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 
 namespace NGame.Platform.Desktop.Graphics.Gui;
@@ -11,7 +11,7 @@ namespace NGame.Platform.Desktop.Graphics.Gui;
 
 public class MyraRendererFactory(
 	IView view,
-	GL gl,
+	IGraphicsApi graphicsApi,
 	ITexture2DManager textureManager,
 	QuadShader quadShader
 ) : IFactory<INGameMyraRenderer>
@@ -19,7 +19,7 @@ public class MyraRendererFactory(
 	private const int MaxQuadsPerBatch = 2048;
 
 
-	public unsafe INGameMyraRenderer Create()
+	public INGameMyraRenderer Create()
 	{
 		var silkWindowSize = view.FramebufferSize;
 		var windowSize = silkWindowSize.ToSize();
@@ -40,69 +40,21 @@ public class MyraRendererFactory(
 			indices[o + 5] = (uint)(v + 3);
 		}
 
-		var vao = gl.GenVertexArray();
-		var vbo = gl.GenBuffer();
-		var ibo = gl.GenBuffer();
+		var vao = graphicsApi.GenVertexArray();
+		graphicsApi.BindVertexArray(vao);
 
-		gl.BindVertexArray(vao);
-
-		gl.BindBuffer(BufferTargetARB.ArrayBuffer, vbo);
-
-		gl.BufferData(
-			BufferTargetARB.ArrayBuffer,
-			(nuint)(vertices.Length * sizeof(QuadVertex)),
-			null,
-			BufferUsageARB.DynamicDraw
-		);
+		var vbo = graphicsApi.CreateBuffer(BufferTarget.Array, vertices);
 
 
-		gl.BindBuffer(BufferTargetARB.ElementArrayBuffer, ibo);
-		fixed (uint* indexPointer = indices)
-		{
-			gl.BufferData(
-				BufferTargetARB.ElementArrayBuffer,
-				(nuint)(indices.Length * sizeof(uint)),
-				indexPointer,
-				BufferUsageARB.StaticDraw
-			);
-		}
+		var ibo = graphicsApi.CreateBuffer(
+			BufferTarget.ElementArray, indices, BufferUsage.StaticDraw);
 
-		uint stride = (uint)sizeof(QuadVertex);
-		gl.EnableVertexAttribArray(0);
-		gl.VertexAttribPointer(
-			0,
-			3,
-			VertexAttribPointerType.Float,
-			false,
-			stride,
-			(void*)0
-		);
-
-		gl.EnableVertexAttribArray(1);
-		gl.VertexAttribPointer(
-			1,
-			4,
-			VertexAttribPointerType.Float,
-			false,
-			stride,
-			(void*)(3 * sizeof(float))
-		);
-
-		gl.EnableVertexAttribArray(2);
-		gl.VertexAttribPointer(
-			2,
-			2,
-			VertexAttribPointerType.Float,
-			false,
-			stride,
-			(void*)(7 * sizeof(float))
-		);
-
-		gl.BindVertexArray(0);
+		graphicsApi.UpdateBuffer(BufferTarget.ElementArray, ibo, indices);
 
 
-		return new MyraRenderer(
-			gl,
+		graphicsApi.DefineVertexAttributesF([3, 4, 2]);
+
+		return new MyraRenderer(graphicsApi,
 			textureManager,
 			quadShader,
 			MaxQuadsPerBatch,

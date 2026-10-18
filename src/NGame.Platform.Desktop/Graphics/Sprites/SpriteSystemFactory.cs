@@ -1,7 +1,7 @@
 using System.Text;
 using NGame.Assets;
 using NGame.Engine;
-using Silk.NET.OpenGL;
+using NGame.Platform.Desktop.Graphics.Apis;
 
 namespace NGame.Platform.Desktop.Graphics.Sprites;
 
@@ -9,37 +9,29 @@ namespace NGame.Platform.Desktop.Graphics.Sprites;
 
 internal class SpriteSystemFactory(
 	IEcs ecs,
-	GL gl,
+	IGraphicsApi graphicsApi,
 	IAssetProvider assetProvider,
 	TextureRegistry textureRegistry
 ) : IFactory<SpriteSystem>
 {
-	public unsafe SpriteSystem Create()
+	public SpriteSystem Create()
 	{
-		var vertexArray = gl.GenVertexArray();
-		gl.BindVertexArray(vertexArray);
-
-		float[] vertices =
-		[
-			0f, 0f, 0f,
-			1f, 1f, 0f,
-			0f, 1f, 0f,
-			1f, 0f, 0f,
-		];
+		var vertexArray = graphicsApi.GenVertexArray();
+		graphicsApi.BindVertexArray(vertexArray);
 
 
-		var vertexBuffer = gl.GenBuffer();
-		gl.BindBuffer(BufferTargetARB.ArrayBuffer, vertexBuffer);
-
-		fixed (float* buf = vertices)
-		{
-			gl.BufferData(
-				BufferTargetARB.ArrayBuffer,
-				(nuint)(vertices.Length * sizeof(float)),
-				buf,
-				BufferUsageARB.StaticDraw
+		var vertexBuffer =
+			graphicsApi.CreateBuffer(
+				BufferTarget.Array,
+				[
+					0f, 0f, 0f,
+					1f, 1f, 0f,
+					0f, 1f, 0f,
+					1f, 0f, 0f,
+				],
+				BufferUsage.StaticDraw
 			);
-		}
+
 
 		uint[] indices =
 		[
@@ -47,99 +39,35 @@ internal class SpriteSystemFactory(
 			3U, 1U, 0U
 		];
 
-		var elementBuffer = gl.GenBuffer();
-		{
-			gl.BindBuffer(BufferTargetARB.ElementArrayBuffer, elementBuffer);
-		}
-
-		fixed (uint* buf = indices)
-		{
-			gl.BufferData(
-				BufferTargetARB.ElementArrayBuffer,
-				(nuint)(indices.Length * sizeof(uint)),
-				buf,
-				BufferUsageARB.StaticDraw
-			);
-		}
+		var elementBuffer =
+			graphicsApi.CreateBuffer(
+				BufferTarget.ElementArray, indices, BufferUsage.StaticDraw);
 
 
-		var vertexShaderBytes = assetProvider.GetData(
-			Guid.Parse("ecff4ed9-4800-445f-9e82-f0a1a1b1c56f"));
-		var vertexShaderCode = Encoding.UTF8.GetString(vertexShaderBytes);
+		var vertexAssetId = Guid.Parse("ecff4ed9-4800-445f-9e82-f0a1a1b1c56f");
+		var vertexShaderBytes = assetProvider.GetData(vertexAssetId);
+		var vertexSource = Encoding.UTF8.GetString(vertexShaderBytes);
 
-		var vertexShader = gl.CreateShader(ShaderType.VertexShader);
-		gl.ShaderSource(vertexShader, vertexShaderCode);
+		var fragmentAssetId = Guid.Parse("d244aab6-9105-4658-ab92-1e9e8e398946");
+		var fragmentShaderBytes = assetProvider.GetData(fragmentAssetId);
+		var fragmentSource = Encoding.UTF8.GetString(fragmentShaderBytes);
 
-		gl.CompileShader(vertexShader);
+		var program = graphicsApi.CompileShader(vertexSource, fragmentSource);
 
-		gl.GetShader(vertexShader, ShaderParameterName.CompileStatus, out var vStatus);
-		if (vStatus != (int)GLEnum.True)
-			throw new Exception("Vertex shader failed to compile: " +
-								gl.GetShaderInfoLog(vertexShader));
+		var startIndexLocation = graphicsApi.GetUniformLocation(program, "startIndex");
 
 
-		var fragmentShaderBytes = assetProvider.GetData(
-			Guid.Parse("d244aab6-9105-4658-ab92-1e9e8e398946"));
-		var fragmentShaderCode = Encoding.UTF8.GetString(fragmentShaderBytes);
-
-		var fragmentShader = gl.CreateShader(ShaderType.FragmentShader);
-		gl.ShaderSource(fragmentShader, fragmentShaderCode);
-
-		gl.CompileShader(fragmentShader);
-
-		gl.GetShader(fragmentShader, ShaderParameterName.CompileStatus, out var fStatus);
-		if (fStatus != (int)GLEnum.True)
-		{
-			throw new Exception("Fragment shader failed to compile: " +
-								gl.GetShaderInfoLog(fragmentShader));
-		}
+		graphicsApi.DefineVertexAttributesF([3]);
 
 
-		var program = gl.CreateProgram();
-
-		gl.AttachShader(program, vertexShader);
-		gl.AttachShader(program, fragmentShader);
-
-		gl.LinkProgram(program);
-
-		gl.GetProgram(program, ProgramPropertyARB.LinkStatus, out var lStatus);
-		if (lStatus != (int)GLEnum.True)
-		{
-			throw new Exception(
-				"Program failed to link: " + gl.GetProgramInfoLog(program));
-		}
-
-		gl.DetachShader(program, vertexShader);
-		gl.DetachShader(program, fragmentShader);
-		gl.DeleteShader(vertexShader);
-		gl.DeleteShader(fragmentShader);
-
-		var startIndexLocation = gl.GetUniformLocation(program, "startIndex");
-		if (startIndexLocation == -1)
-		{
-			throw new Exception("startIndex uniform not found on shader.");
-		}
-
-		const uint stride = 3 * sizeof(float);
-
-		const uint positionLoc = 0U;
-		gl.EnableVertexAttribArray(positionLoc);
-		gl.VertexAttribPointer(
-			positionLoc,
-			3,
-			VertexAttribPointerType.Float,
-			false,
-			stride,
-			(void*)0
-		);
-
-
-		var instancesBuffer = gl.GenBuffers(1U);
+		var instancesBuffer =
+			graphicsApi.CreateBuffer(
+				BufferTarget.Storage, Array.Empty<SpriteBufferObject>());
 
 
 		return new SpriteSystem(
 			ecs,
-			gl,
+			graphicsApi,
 			vertexArray,
 			vertexBuffer,
 			(uint)indices.Length,

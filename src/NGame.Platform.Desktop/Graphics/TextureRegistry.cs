@@ -1,12 +1,9 @@
 using System.Drawing;
 using Microsoft.Extensions.Logging;
 using NGame.Assets;
-using NGame.Engine;
-using Silk.NET.OpenGL;
+using NGame.Platform.Desktop.Graphics.Apis;
 using StbImageSharp;
-using NGWrapMode = NGame.Engine.TextureWrapMode;
 using Texture = NGame.Engine.Texture;
-using TextureWrapMode = Silk.NET.OpenGL.TextureWrapMode;
 
 namespace NGame.Platform.Desktop.Graphics;
 
@@ -18,7 +15,7 @@ internal record TextureKey(uint TextureId, Size Size);
 
 internal class TextureRegistry(
 	ILogger<TextureRegistry> logger,
-	GL gl,
+	IGraphicsApi graphicsApi,
 	IAssetProvider assetProvider
 )
 {
@@ -43,71 +40,15 @@ internal class TextureRegistry(
 		var imageResult =
 			ImageResult.FromMemory(imageFileData, ColorComponents.RedGreenBlueAlpha);
 
-		var textureId = gl.GenTexture();
-		gl.ActiveTexture(TextureUnit.Texture0);
-		gl.BindTexture(TextureTarget.Texture2D, textureId);
+		var textureId =
+			graphicsApi.CreateTexture(
+				imageResult.Width, imageResult.Height, imageResult.Data);
 
-		gl.TexImage2D(
-			TextureTarget.Texture2D,
-			0,
-			InternalFormat.Rgba,
-			(uint)imageResult.Width,
-			(uint)imageResult.Height,
-			0,
-			PixelFormat.Rgba,
-			PixelType.UnsignedByte,
-			(ReadOnlySpan<byte>)imageResult.Data
-		);
+		graphicsApi.SetWrapMode(textureId, texture.WrapModeU, texture.WrapModeV);
+		graphicsApi.SetFilters(textureId, texture.MinFilter, texture.MagFilter);
 
-		gl.TextureParameter(
-			textureId,
-			TextureParameterName.TextureWrapS,
-			texture.WrapModeU switch
-			{
-				NGWrapMode.Repeat => (int)TextureWrapMode.Repeat,
-				NGWrapMode.ClampToBorder => (int)TextureWrapMode.ClampToBorder,
-				NGWrapMode.ClampToEdge => (int)TextureWrapMode.ClampToEdge,
-				NGWrapMode.MirroredRepeat => (int)TextureWrapMode.MirroredRepeat,
-				_ => throw new ArgumentOutOfRangeException()
-			}
-		);
-
-		gl.TextureParameter(
-			textureId,
-			TextureParameterName.TextureWrapT,
-			texture.WrapModeV switch
-			{
-				NGWrapMode.Repeat => (int)TextureWrapMode.Repeat,
-				NGWrapMode.ClampToBorder => (int)TextureWrapMode.ClampToBorder,
-				NGWrapMode.ClampToEdge => (int)TextureWrapMode.ClampToEdge,
-				NGWrapMode.MirroredRepeat => (int)TextureWrapMode.MirroredRepeat,
-				_ => throw new ArgumentOutOfRangeException()
-			}
-		);
-
-		gl.TextureParameter(
-			textureId,
-			TextureParameterName.TextureMinFilter,
-			texture.MinFilter switch
-			{
-				SamplerFilter.Nearest => (int)TextureMagFilter.Nearest,
-				SamplerFilter.Linear => (int)TextureMagFilter.Linear,
-				_ => throw new ArgumentOutOfRangeException()
-			}
-		);
-
-		gl.TextureParameter(
-			textureId,
-			TextureParameterName.TextureMagFilter,
-			texture.MagFilter switch
-			{
-				SamplerFilter.Nearest => (int)TextureMagFilter.Nearest,
-				SamplerFilter.Linear => (int)TextureMagFilter.Linear,
-				_ => throw new ArgumentOutOfRangeException()
-			}
-		);
-
-		gl.GenerateMipmap(TextureTarget.Texture2D);
+		graphicsApi.BindTexture(textureId);
+		graphicsApi.GenerateMipmap();
 
 
 		var size = new Size(imageResult.Width, imageResult.Height);
@@ -122,7 +63,7 @@ internal class TextureRegistry(
 	{
 		var samplerKey = _keys[texture];
 		_keys.Remove(texture);
-		gl.DeleteTexture(samplerKey.TextureId);
+		graphicsApi.DeleteTexture(samplerKey.TextureId);
 	}
 
 

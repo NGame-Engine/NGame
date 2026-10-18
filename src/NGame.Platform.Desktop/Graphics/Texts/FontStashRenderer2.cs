@@ -1,14 +1,14 @@
 using System.Numerics;
 using FontStashSharp.Interfaces;
+using NGame.Platform.Desktop.Graphics.Apis;
 using NGame.Platform.Desktop.Graphics.Common;
-using Silk.NET.OpenGL;
 
 namespace NGame.Platform.Desktop.Graphics.Texts;
 
 
 
 public class FontStashRenderer2(
-	GL gl,
+	IGraphicsApi graphicsApi,
 	ITexture2DManager textureManager,
 	QuadVertex[] vertices,
 	uint vao,
@@ -25,10 +25,10 @@ public class FontStashRenderer2(
 	public ITexture2DManager TextureManager { get; } = textureManager;
 
 
-	public unsafe void Begin(Matrix4x4 projection)
+	public void Begin(Matrix4x4 projection)
 	{
-		gl.UseProgram(quadShader.ProgramId);
-		gl.UniformMatrix4(quadShader.ProjectionLocation, 1, false, (float*)&projection);
+		graphicsApi.UseProgram(quadShader.ProgramId);
+		graphicsApi.UniformMatrix4(quadShader.ProjectionLocation, projection);
 	}
 
 
@@ -67,32 +67,13 @@ public class FontStashRenderer2(
 	}
 
 
-	private unsafe void DrawQuads(GlTexture tex, int quadCount)
+	private  void DrawQuads(GlTexture tex, int quadCount)
 	{
-		gl.ActiveTexture(TextureUnit.Texture0);
-		gl.BindTexture(TextureTarget.Texture2D, tex.Handle);
-
-		gl.BindVertexArray(vao);
-		gl.BindBuffer(BufferTargetARB.ArrayBuffer, vbo);
-		fixed (QuadVertex* vptr = vertices)
-		{
-			gl.BufferSubData(
-				BufferTargetARB.ArrayBuffer,
-				0,
-				(nuint)(quadCount * 4 * sizeof(QuadVertex)),
-				vptr
-			);
-		}
-
-		gl.Enable(EnableCap.Blend);
-		gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
-
-		gl.DrawElements(
-			PrimitiveType.Triangles,
-			(uint)(quadCount * 6),
-			DrawElementsType.UnsignedInt,
-			null
-		);
+		graphicsApi.BindTexture(tex.Handle);
+		graphicsApi.BindVertexArray(vao);
+		graphicsApi.UpdateBuffer(BufferTarget.Array, vbo, vertices);
+		graphicsApi.EnableBlend();
+		graphicsApi.DrawTriangleElements(quadCount * 6);
 	}
 
 
@@ -105,9 +86,9 @@ public class FontStashRenderer2(
 
 	public void Destroy()
 	{
-		gl.DeleteVertexArray(vao);
-		gl.DeleteBuffer(vbo);
-		gl.DeleteBuffer(ibo);
-		gl.DeleteProgram(quadShader.ProgramId);
+		graphicsApi.DeleteVertexArray(vao);
+		graphicsApi.DeleteBuffer(vbo);
+		graphicsApi.DeleteBuffer(ibo);
+		graphicsApi.DeleteProgram(quadShader.ProgramId);
 	}
 }

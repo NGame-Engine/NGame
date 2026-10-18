@@ -1,14 +1,14 @@
+using NGame.Platform.Desktop.Graphics.Apis;
 using NGame.UpdateLoop;
-using Silk.NET.OpenGL;
 
 namespace NGame.Platform.Desktop.Graphics;
 
 
 
-public class ScreenClearer(GL gl) : IUpdateable
+public class ScreenClearer(IGraphicsApi graphicsApi) : IUpdateable
 {
 	public void Update()
 	{
-		gl.Clear(ClearBufferMask.ColorBufferBit);
+		graphicsApi.ClearScreen();
 	}
 }

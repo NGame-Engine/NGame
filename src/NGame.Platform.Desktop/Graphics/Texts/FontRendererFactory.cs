@@ -1,14 +1,14 @@
 using FontStashSharp.Interfaces;
 using NGame.Engine;
+using NGame.Platform.Desktop.Graphics.Apis;
 using NGame.Platform.Desktop.Graphics.Common;
-using Silk.NET.OpenGL;
 
 namespace NGame.Platform.Desktop.Graphics.Texts;
 
 
 
 public class FontRendererFactory(
-	GL gl,
+	IGraphicsApi graphicsApi,
 	ITexture2DManager textureManager,
 	QuadShader quadShader
 ) : IFactory<IFontRenderer>
@@ -16,9 +16,15 @@ public class FontRendererFactory(
 	private const int MaxQuadsPerBatch = 2048;
 
 
-	public unsafe IFontRenderer Create()
+	public IFontRenderer Create()
 	{
+		var vao = graphicsApi.GenVertexArray();
+		graphicsApi.BindVertexArray(vao);
+
+
 		var vertices = new QuadVertex[MaxQuadsPerBatch * 4];
+		var vbo = graphicsApi.CreateBuffer(BufferTarget.Array, vertices);
+
 
 		var indices = new uint[MaxQuadsPerBatch * 6];
 		for (int i = 0; i < MaxQuadsPerBatch; i++)
@@ -32,68 +38,14 @@ public class FontRendererFactory(
 			indices[o + 5] = (uint)(v + 3);
 		}
 
-		var vao = gl.GenVertexArray();
-		var vbo = gl.GenBuffer();
-		var ibo = gl.GenBuffer();
-
-		gl.BindVertexArray(vao);
-
-		gl.BindBuffer(BufferTargetARB.ArrayBuffer, vbo);
-
-		gl.BufferData(
-			BufferTargetARB.ArrayBuffer,
-			(nuint)(vertices.Length * sizeof(QuadVertex)),
-			null,
-			BufferUsageARB.DynamicDraw);
-
-		gl.BindBuffer(BufferTargetARB.ElementArrayBuffer, ibo);
-		fixed (uint* iptr = indices)
-		{
-			gl.BufferData(
-				BufferTargetARB.ElementArrayBuffer,
-				(nuint)(indices.Length * sizeof(uint)),
-				iptr,
-				BufferUsageARB.StaticDraw
-			);
-		}
-
-		uint stride = (uint)sizeof(QuadVertex);
-
-		gl.EnableVertexAttribArray(0);
-		gl.VertexAttribPointer(
-			0,
-			3,
-			VertexAttribPointerType.Float,
-			false,
-			stride,
-			(void*)0
-		);
-
-		gl.EnableVertexAttribArray(1);
-		gl.VertexAttribPointer(
-			1,
-			4,
-			VertexAttribPointerType.Float,
-			false,
-			stride,
-			(void*)(3 * sizeof(float))
-		);
-
-		gl.EnableVertexAttribArray(2);
-		gl.VertexAttribPointer(
-			2,
-			2,
-			VertexAttribPointerType.Float,
-			false,
-			stride,
-			(void*)(7 * sizeof(float))
-		);
-
-		gl.BindVertexArray(0);
+		var ibo =
+			graphicsApi.CreateBuffer(
+				BufferTarget.ElementArray, indices, BufferUsage.StaticDraw);
 
 
-		return new FontStashRenderer2(
-			gl,
+		graphicsApi.DefineVertexAttributesF([3, 4, 2]);
+
+		return new FontStashRenderer2(graphicsApi,
 			textureManager,
 			vertices,
 			vao,

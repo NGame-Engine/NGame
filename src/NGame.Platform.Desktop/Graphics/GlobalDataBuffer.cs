@@ -1,30 +1,23 @@
-using Silk.NET.OpenGL;
+using NGame.Platform.Desktop.Graphics.Apis;
 
 namespace NGame.Platform.Desktop.Graphics;
 
 
 
-public class GlobalDataBuffer(uint bufferId)
+public class GlobalDataBuffer(uint bufferId, IGraphicsApi graphicsApi)
 {
-	public static GlobalDataBuffer Create(GL gl)
+	public static GlobalDataBuffer Create(IGraphicsApi graphicsApi)
 	{
-		var bufferId = gl.GenBuffers(1U);
-		return new GlobalDataBuffer(bufferId);
+		var bufferId = graphicsApi.CreateBuffer(
+			BufferTarget.Storage, new SceneBufferObject[1]);
+
+		return new GlobalDataBuffer(bufferId, graphicsApi);
 	}
 
 
-	public void BindBufferBase(GL gl) =>
-		gl.BindBufferBase(BufferTargetARB.ShaderStorageBuffer, 0, bufferId);
-
-
-	internal void UpdateData(GL gl, SceneBufferObject sceneBufferObject)
+	internal void UpdateData(SceneBufferObject sceneBufferObject)
 	{
-		gl.BindBuffer(BufferTargetARB.ShaderStorageBuffer, bufferId);
-
-		gl.BufferData(
-			BufferTargetARB.ShaderStorageBuffer,
-			[sceneBufferObject],
-			BufferUsageARB.DynamicDraw
-		);
+		graphicsApi.UpdateBuffer(BufferTarget.Storage, bufferId, [sceneBufferObject]);
+		graphicsApi.UseBuffer(BufferTarget.Storage, bufferId);
 	}
 }

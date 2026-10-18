@@ -11,8 +11,8 @@ namespace NGame.Engine;
 public class Texture : Asset
 {
 	public Size Size { get; set; } = new(100, 100);
-	public TextureWrapMode WrapModeU { get; set; } = TextureWrapMode.Repeat;
-	public TextureWrapMode WrapModeV { get; set; } = TextureWrapMode.Repeat;
+	public WrapMode WrapModeU { get; set; } = WrapMode.Repeat;
+	public WrapMode WrapModeV { get; set; } = WrapMode.Repeat;
 	public SamplerFilter MinFilter { get; set; } = SamplerFilter.Linear;
 	public SamplerFilter MagFilter { get; set; } = SamplerFilter.Linear;
 	public MipmapMode MipmapMode { get; set; } = MipmapMode.Linear;
@@ -24,7 +24,7 @@ public class Texture : Asset
 
 
 
-public enum TextureWrapMode
+public enum WrapMode
 {
 	Repeat,
 	ClampToBorder,
