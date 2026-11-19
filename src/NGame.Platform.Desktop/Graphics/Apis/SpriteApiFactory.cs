@@ -1,27 +1,29 @@
 using System.Text;
 using NGame.Assets;
 using NGame.Engine;
-using NGame.Platform.Desktop.Graphics.Apis;
+using NGame.Platform.Desktop.Graphics.Sprites;
+using Silk.NET.OpenGL;
 
-namespace NGame.Platform.Desktop.Graphics.Sprites;
+namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-internal class SpriteSystemFactory(
-	IEcs ecs,
-	IGraphicsApi graphicsApi,
+internal class SpriteApiFactory(
+	GL gl,
+	ShaderApi shaderApi,
 	IAssetProvider assetProvider,
-	TextureRegistry textureRegistry
-) : IFactory<SpriteSystem>
+	TextureApi textureApi,
+	BufferApi bufferApi
+) : IFactory<SpriteApi>
 {
-	public SpriteSystem Create()
+	public SpriteApi Create()
 	{
-		var vertexArray = graphicsApi.GenVertexArray();
-		graphicsApi.BindVertexArray(vertexArray);
+		var vertexArray = gl.GenVertexArray();
+		gl.BindVertexArray(vertexArray);
 
 
 		var vertexBuffer =
-			graphicsApi.CreateBuffer(
+			bufferApi.CreateBuffer(
 				BufferTarget.Array,
 				[
 					0f, 0f, 0f,
@@ -40,7 +42,7 @@ internal class SpriteSystemFactory(
 		];
 
 		var elementBuffer =
-			graphicsApi.CreateBuffer(
+			bufferApi.CreateBuffer(
 				BufferTarget.ElementArray, indices, BufferUsage.StaticDraw);
 
 
@@ -52,30 +54,30 @@ internal class SpriteSystemFactory(
 		var fragmentShaderBytes = assetProvider.GetData(fragmentAssetId);
 		var fragmentSource = Encoding.UTF8.GetString(fragmentShaderBytes);
 
-		var program = graphicsApi.CompileShader(vertexSource, fragmentSource);
+		var program = shaderApi.CompileShader(vertexSource, fragmentSource);
 
-		var startIndexLocation = graphicsApi.GetUniformLocation(program, "startIndex");
+		var startIndexLocation = shaderApi.GetUniformLocation(program, "startIndex");
 
 
-		graphicsApi.DefineVertexAttributesF([3]);
+		bufferApi.DefineVertexAttributesF([3]);
 
 
 		var instancesBuffer =
-			graphicsApi.CreateBuffer(
+			bufferApi.CreateBuffer(
 				BufferTarget.Storage, Array.Empty<SpriteBufferObject>());
 
 
-		return new SpriteSystem(
-			ecs,
-			graphicsApi,
+		return new SpriteApi(
+			gl,
+			textureApi,
+			bufferApi,
 			vertexArray,
 			vertexBuffer,
 			(uint)indices.Length,
 			elementBuffer,
 			instancesBuffer,
 			program,
-			startIndexLocation,
-			textureRegistry
+			startIndexLocation
 		);
 	}
 }

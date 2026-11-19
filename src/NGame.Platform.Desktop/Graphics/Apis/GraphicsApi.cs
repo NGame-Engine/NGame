@@ -1,27 +1,66 @@
 using System.Drawing;
+using NGame.Engine;
 using Silk.NET.OpenGL;
 
 namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public partial class GraphicsApi(GL gl) : IGraphicsApi
-{
-	public void SetViewPort(Rectangle rectangle) => gl.Viewport(rectangle);
+public record TextureKey(uint Handle, Size Size);
 
+
+
+public interface IGraphicsApi
+{
+	TextureRegistry TextureRegistry { get; }
+	QuadApi QuadApi { get; }
+
+	void SetViewPort(Rectangle rectangle);
+	void ClearScreen();
+	
+	void DrawSprites(ReadOnlySpan<GpuSprite> sprites);
+
+	void AddText(Entity entity, byte[]? fontBytes, int size);
+	void DrawTexts();
+	void RemoveText(Entity entity);
+
+	void Destroy();
+}
+
+
+
+internal class GraphicsApi(
+	GL gl,
+	SpriteApi spriteApi,
+	TextApi textApi,
+	QuadApi quadApi,
+	TextureRegistry textureRegistry
+) : IGraphicsApi
+{
+	public TextureRegistry TextureRegistry { get; } = textureRegistry;
+	public QuadApi QuadApi { get; } = quadApi;
+
+	public void SetViewPort(Rectangle rectangle) => gl.Viewport(rectangle);
+	
 	public void ClearScreen() => gl.Clear(ClearBufferMask.ColorBufferBit);
 
-	public void EnableScissor() => gl.Enable(EnableCap.ScissorTest);
-	public void DisableScissor() => gl.Disable(EnableCap.ScissorTest);
+	public void DrawSprites(ReadOnlySpan<GpuSprite> sprites) =>
+		spriteApi.DrawSprites(sprites);
 
 
-	public void EnableBlend()
+	public void AddText(Entity entity, byte[]? fontBytes, int size) =>
+		textApi.Add(entity, fontBytes, size);
+
+
+	public void DrawTexts() => textApi.DrawTexts();
+	public void RemoveText(Entity entity) => textApi.Remove(entity);
+
+
+	public void Destroy()
 	{
-		gl.Enable(EnableCap.Blend);
-		gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+		spriteApi.Destroy();
+		textApi.Destroy();
+		QuadApi.Destroy();
+		TextureRegistry.UnloadAllTextures();
 	}
-
-
-	public void Scissor(int x, int y, int width, int height) =>
-		gl.Scissor(x, y, (uint)width, (uint)height);
 }

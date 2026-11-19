@@ -2,15 +2,18 @@ using FontStashSharp.Interfaces;
 using NGame.Engine;
 using NGame.Platform.Desktop.Graphics.Apis;
 using NGame.Platform.Desktop.Graphics.Common;
+using Silk.NET.OpenGL;
 
 namespace NGame.Platform.Desktop.Graphics.Texts;
 
 
 
 public class FontRendererFactory(
-	IGraphicsApi graphicsApi,
+	GL gl,
 	ITexture2DManager textureManager,
-	QuadShader quadShader
+	QuadShader quadShader,
+	TextureApi textureApi, 
+	BufferApi bufferApi
 ) : IFactory<IFontRenderer>
 {
 	private const int MaxQuadsPerBatch = 2048;
@@ -18,12 +21,12 @@ public class FontRendererFactory(
 
 	public IFontRenderer Create()
 	{
-		var vao = graphicsApi.GenVertexArray();
-		graphicsApi.BindVertexArray(vao);
+		var vao = gl.GenVertexArray();
+		gl.BindVertexArray(vao);
 
 
 		var vertices = new QuadVertex[MaxQuadsPerBatch * 4];
-		var vbo = graphicsApi.CreateBuffer(BufferTarget.Array, vertices);
+		var vbo = bufferApi.CreateBuffer(BufferTarget.Array, vertices);
 
 
 		var indices = new uint[MaxQuadsPerBatch * 6];
@@ -39,14 +42,17 @@ public class FontRendererFactory(
 		}
 
 		var ibo =
-			graphicsApi.CreateBuffer(
+			bufferApi.CreateBuffer(
 				BufferTarget.ElementArray, indices, BufferUsage.StaticDraw);
 
 
-		graphicsApi.DefineVertexAttributesF([3, 4, 2]);
+		bufferApi.DefineVertexAttributesF([3, 4, 2]);
 
-		return new FontStashRenderer2(graphicsApi,
+		return new FontStashRenderer2(
+			gl,
 			textureManager,
+			textureApi,
+			bufferApi,
 			vertices,
 			vao,
 			vbo,

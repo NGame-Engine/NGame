@@ -10,15 +10,8 @@ namespace NGame.Platform.Desktop.Graphics.Sprites;
 
 internal class SpriteSystem(
 	IEcs ecs,
-	IGraphicsApi graphicsApi,
-	uint vertexArray,
-	uint vertexBuffer,
-	uint indicesLength,
-	uint elementBuffer,
-	uint instancesBuffer,
-	uint program,
-	int startIndexLocation,
-	TextureRegistry textureRegistry
+	TextureAssetLoader textureAssetLoader,
+	IGraphicsApi graphicsApi
 ) : ISystem<SpriteRenderer>
 {
 	private readonly List<SpriteBufferObject> _spriteBufferObjects = [];
@@ -26,13 +19,13 @@ internal class SpriteSystem(
 
 	public void Add(Entity entity, SpriteRenderer component)
 	{
-		var samplerKey = textureRegistry.Get(component.Texture!);
+		var samplerKey = textureAssetLoader.Get(component.Texture!);
 
 		var spriteBufferObject = new SpriteBufferObject
 		{
 			Transform = Matrix4x4.Identity,
 			Color = component.Color.ToVector4(),
-			TextureId = samplerKey.TextureId,
+			TextureId = samplerKey.Handle,
 			SpriteRectangle =
 				ToRelativeVector4(component.SpriteRectangle, samplerKey.Size),
 			Offset = component.Offset
@@ -58,63 +51,27 @@ internal class SpriteSystem(
 	}
 
 
+
+
 	public void Update()
 	{
 		var query = new UpdateIntermediateList(_spriteBufferObjects);
 		ecs.Execute<UpdateIntermediateList, Transform, SpriteRenderer>(ref query);
 
-		graphicsApi.EnableBlend();
-
-		graphicsApi.BindVertexArray(vertexArray);
-		graphicsApi.UseProgram(program);
-
-		graphicsApi.SetBufferData(
-			BufferTarget.Storage, instancesBuffer, [.. _spriteBufferObjects]);
-
-		graphicsApi.UseBuffer(BufferTarget.Storage, instancesBuffer, 1);
-
-
-		if (_spriteBufferObjects.Count == 0) return;
-
-
-		var startIndex = 0;
-		var spriteSetLength = 1;
-		var textureId = _spriteBufferObjects[0].TextureId;
-		for (var index = 1; index < _spriteBufferObjects.Count; index++)
-		{
-			var loopTextureId = _spriteBufferObjects[index].TextureId;
-
-			if (loopTextureId == textureId)
-			{
-				spriteSetLength++;
-				continue;
-			}
-
-			DrawSprites(textureId, startIndex, spriteSetLength);
-			startIndex = index;
-			spriteSetLength = 1;
-			textureId = loopTextureId;
-		}
-
-		DrawSprites(textureId, startIndex, spriteSetLength);
-	}
-
-
-	private void DrawSprites(uint textureId, int startIndex, int spriteSetLength)
-	{
-		graphicsApi.BindTexture(textureId);
-		graphicsApi.Uniform(startIndexLocation, startIndex);
-		graphicsApi.DrawTrianglesInstanced(indicesLength, (uint)spriteSetLength);
-	}
-
-
-	public void Destroy()
-	{
-		graphicsApi.DeleteBuffer(instancesBuffer);
-		graphicsApi.DeleteBuffer(vertexBuffer);
-		graphicsApi.DeleteBuffer(elementBuffer);
-		graphicsApi.DeleteVertexArray(vertexArray);
-		graphicsApi.DeleteProgram(program);
+		graphicsApi.DrawSprites(
+			_spriteBufferObjects
+				.Select(x=>
+					new GpuSprite
+					{
+						Transform = x.Transform,
+						Color = x.Color,
+						SpriteRectangle = x.SpriteRectangle,
+						TextureId = x.TextureId,
+						Offset = x.Offset
+					}
+				)
+				.ToArray()
+			);
 	}
 
 

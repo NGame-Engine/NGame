@@ -30,17 +30,14 @@ public static class OpenGl2DInstaller
 		builder.Services.AddSingleton(services =>
 			services.GetRequiredService<IView>().CreateOpenGL());
 
-		builder.Services.AddSingleton(services =>
-			GlobalDataBuffer.Create(services.GetRequiredService<IGraphicsApi>()));
-		
-		builder.Services.AddSingleton<IGraphicsApi, GraphicsApi>();
+		builder.Services.AddFactory<GlobalDataBuffer, GlobalDataBufferFactory>();
 
 		builder.Services.AddSingleton<ScreenClearer>();
 
-		builder.Services.AddSingleton<TextureRegistry>();
 		builder.Services.AddFactory<QuadShader, QuadShaderFactory>();
 
 		builder
+			.AddGraphicsApi()
 			.AddCamera()
 			.AddSprites()
 			.AddGui()
@@ -86,15 +83,14 @@ public static class OpenGl2DInstaller
 				app.Services.GetRequiredService<ViewEventConnector>();
 			viewEventConnector.ConnectViewEvents();
 
-			app.WhenResizingFramebuffer((INGameMyraRenderer x) => x.Resize);
-
 			app
+				.UseGraphicsApi()
 				.UseUpdateable<ScreenClearer>()
 				.UseCamera()
 				.UseSprites()
 				.UseGui()
 				.UseText()
-				.BeforeViewDestroyed((TextureRegistry x) => x.UnloadAll());
+				.BeforeViewDestroyed((IGraphicsApi x) => x.Destroy());
 
 			return app;
 		}

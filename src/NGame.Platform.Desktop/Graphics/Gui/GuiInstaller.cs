@@ -16,7 +16,7 @@ public static class GuiInstaller
 	{
 		builder.Services.AddSingleton<GuiRendererSystem>();
 		builder.Services.AddSingleton<IMyraPlatform, MyraPlatform>();
-		builder.Services.AddFactory<INGameMyraRenderer, MyraRendererFactory>();
+		builder.Services.AddSingleton<IMyraRenderer, MyraRenderer>();
 
 		return builder;
 	}
@@ -30,7 +30,6 @@ public static class GuiInstaller
 		return app
 			.UseComponentSerializer(GraphicsComponentContext.Default.GuiRenderer)
 			.UseSystem<GuiRendererSystem, GuiRenderer>()
-			.BeforeViewDestroyed<GuiRendererSystem>(x => x.Destroy())
-			.BeforeViewDestroyed<INGameMyraRenderer>(x => x.Destroy());
+			.BeforeViewDestroyed<GuiRendererSystem>(x => x.Destroy());
 	}
 }

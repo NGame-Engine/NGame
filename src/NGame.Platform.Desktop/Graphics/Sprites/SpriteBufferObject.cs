@@ -21,6 +21,7 @@ internal struct SpriteBufferObject
 
 	public Vector2 Offset
 	{
+		readonly get => new(TextureIdAndOffset.X, TextureIdAndOffset.Y);
 		set
 		{
 			TextureIdAndOffset.X = value.X;

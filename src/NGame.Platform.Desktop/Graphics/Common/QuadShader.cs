@@ -16,7 +16,7 @@ public class QuadShader(uint programId, int projectionLocation)
 
 
 public class QuadShaderFactory(
-	IGraphicsApi graphicsApi,
+	ShaderApi shaderApi,
 	IAssetProvider assetProvider
 ) : IFactory<QuadShader>
 {
@@ -30,10 +30,10 @@ public class QuadShaderFactory(
 		var fragmentSourceBytes = assetProvider.GetData(fragmentAssetId);
 		var fragmentSource = Encoding.UTF8.GetString(fragmentSourceBytes);
 
-		uint programId = graphicsApi.CompileShader(vertexSource, fragmentSource);
+		uint programId = shaderApi.CompileShader(vertexSource, fragmentSource);
 
 		var projectionLocation =
-			graphicsApi.GetUniformLocation(programId, "uProjection");
+			shaderApi.GetUniformLocation(programId, "uProjection");
 
 		return new QuadShader(programId, projectionLocation);
 	}

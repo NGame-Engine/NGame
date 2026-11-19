@@ -30,7 +30,6 @@ public static class TextInstaller
 		return app
 			.UseComponentSerializer(GraphicsComponentContext.Default.FontRenderer)
 			.UseSystem<TextSystem, FontRenderer>()
-			.BeforeViewDestroyed<TextSystem>(x => x.Destroy())
 			.BeforeViewDestroyed<IFontRenderer>(x => x.Destroy());
 	}
 }

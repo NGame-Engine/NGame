@@ -4,12 +4,8 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public partial class GraphicsApi
+public  class BufferApi(GL gl)
 {
-	public uint GenVertexArray() => gl.GenVertexArray();
-	public void BindVertexArray(uint id) => gl.BindVertexArray(id);
-
-
 	public unsafe void DefineVertexAttributesF(IList<int> sizes)
 	{
 		var stride = (uint)sizes.Sum() * sizeof(float);
@@ -32,10 +28,7 @@ public partial class GraphicsApi
 			index += size * sizeof(float);
 		}
 	}
-
-
-	public void DeleteVertexArray(uint id) => gl.DeleteVertexArray(id);
-
+	
 
 	public uint CreateBuffer<TData>(
 		BufferTarget target,
@@ -57,7 +50,7 @@ public partial class GraphicsApi
 		BufferTarget bufferTarget,
 		uint bufferId,
 		ReadOnlySpan<TData> data,
-		BufferUsage usage
+		BufferUsage usage = BufferUsage.DynamicDraw
 	) where TData : unmanaged
 	{
 		var bufferTargetArb = MapBufferTarget(bufferTarget);
@@ -77,13 +70,6 @@ public partial class GraphicsApi
 		gl.BindBuffer(bufferTargetArb, bufferId);
 		gl.BufferSubData(bufferTargetArb, 0, data);
 	}
-
-
-	public void UseBuffer(BufferTarget bufferTarget, uint bufferId, uint index) =>
-		gl.BindBufferBase(MapBufferTarget(bufferTarget), index, bufferId);
-
-
-	public void DeleteBuffer(uint id) => gl.DeleteBuffer(id);
 
 
 	private static BufferTargetARB MapBufferTarget(BufferTarget target) =>

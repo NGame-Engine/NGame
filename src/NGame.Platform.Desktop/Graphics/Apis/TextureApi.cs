@@ -6,7 +6,7 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public partial class GraphicsApi
+public class TextureApi(GL gl)
 {
 	public uint CreateTexture(int width, int height, ReadOnlySpan<byte> data)
 	{
@@ -87,10 +87,4 @@ public partial class GraphicsApi
 			(int)modeT.ToSilkNet()
 		);
 	}
-
-
-	public void GenerateMipmap() => gl.GenerateMipmap(TextureTarget.Texture2D);
-
-
-	public void DeleteTexture(uint textureId) => gl.DeleteTexture(textureId);
 }

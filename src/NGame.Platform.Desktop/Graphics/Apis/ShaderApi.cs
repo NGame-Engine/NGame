@@ -1,11 +1,10 @@
-using System.Numerics;
 using Silk.NET.OpenGL;
 
 namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public partial class GraphicsApi
+public class ShaderApi(GL gl)
 {
 	public uint CompileShader(string vertexSource, string fragmentSource)
 	{
@@ -48,21 +47,4 @@ public partial class GraphicsApi
 			? throw new Exception("startIndex uniform not found on shader.")
 			: location;
 	}
-
-
-	public void UseProgram(uint shaderId) => gl.UseProgram(shaderId);
-
-	public void Uniform(int id, int value) => gl.Uniform1(id, value);
-
-
-	public unsafe void UniformMatrix4(int location, Matrix4x4 matrix) =>
-		gl.UniformMatrix4(
-			location,
-			1,
-			false,
-			(float*)&matrix
-		);
-
-
-	public void DeleteProgram(uint id) => gl.DeleteProgram(id);
 }

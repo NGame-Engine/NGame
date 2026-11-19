@@ -1,25 +1,25 @@
 using System.Drawing;
-using FontStashSharp.Interfaces;
 using NGame.Engine;
-using NGame.Platform.Desktop.Graphics.Apis;
 using NGame.Platform.Desktop.Graphics.Common;
+using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 
-namespace NGame.Platform.Desktop.Graphics.Gui;
+namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public class MyraRendererFactory(
+public class QuadApiFactory(
 	IView view,
-	IGraphicsApi graphicsApi,
-	ITexture2DManager textureManager,
-	QuadShader quadShader
-) : IFactory<INGameMyraRenderer>
+	GL gl,
+	QuadShader quadShader,
+	TextureApi textureApi,
+	BufferApi bufferApi
+) : IFactory<QuadApi>
 {
 	private const int MaxQuadsPerBatch = 2048;
 
 
-	public INGameMyraRenderer Create()
+	public QuadApi Create()
 	{
 		var silkWindowSize = view.FramebufferSize;
 		var windowSize = silkWindowSize.ToSize();
@@ -40,23 +40,26 @@ public class MyraRendererFactory(
 			indices[o + 5] = (uint)(v + 3);
 		}
 
-		var vao = graphicsApi.GenVertexArray();
-		graphicsApi.BindVertexArray(vao);
+		var vao = gl.GenVertexArray();
+		gl.BindVertexArray(vao);
 
-		var vbo = graphicsApi.CreateBuffer(BufferTarget.Array, vertices);
+		var vbo = bufferApi.CreateBuffer(BufferTarget.Array, vertices);
 
 
-		var ibo = graphicsApi.CreateBuffer(
+		var ibo = bufferApi.CreateBuffer(
 			BufferTarget.ElementArray, indices, BufferUsage.StaticDraw);
 
-		graphicsApi.UpdateBuffer(BufferTarget.ElementArray, ibo, indices);
+		bufferApi.UpdateBuffer(BufferTarget.ElementArray, ibo, indices);
 
 
-		graphicsApi.DefineVertexAttributesF([3, 4, 2]);
+		bufferApi.DefineVertexAttributesF([3, 4, 2]);
 
-		return new MyraRenderer(graphicsApi,
-			textureManager,
+
+		return new QuadApi(
+			gl,
 			quadShader,
+			textureApi,
+			bufferApi,
 			MaxQuadsPerBatch,
 			windowSize,
 			scissor,

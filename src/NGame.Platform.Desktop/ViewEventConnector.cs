@@ -19,8 +19,9 @@ internal class ViewEventConnector(
 {
 	public void ConnectViewEvents()
 	{
-		view.Resize += vector2D =>
-			graphicsApi.SetViewPort(new Rectangle(Point.Empty, vector2D.ToSize()));
+		view.Resize += vector2D => graphicsApi.SetViewPort(
+			new Rectangle(Point.Empty, vector2D.ToSize())
+		);
 
 		view.Resize += cameraSystem.SetScreenSize;
 		view.Update += _ => updateTimer.RunUpdates();

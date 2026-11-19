@@ -2,14 +2,17 @@ using System.Numerics;
 using FontStashSharp.Interfaces;
 using NGame.Platform.Desktop.Graphics.Apis;
 using NGame.Platform.Desktop.Graphics.Common;
+using Silk.NET.OpenGL;
 
 namespace NGame.Platform.Desktop.Graphics.Texts;
 
 
 
 public class FontStashRenderer2(
-	IGraphicsApi graphicsApi,
+	GL gl,
 	ITexture2DManager textureManager,
+	TextureApi textureApi,
+	BufferApi bufferApi,
 	QuadVertex[] vertices,
 	uint vao,
 	uint vbo,
@@ -20,15 +23,21 @@ public class FontStashRenderer2(
 	: IFontRenderer
 {
 	private int _quadCount;
-	private GlTexture? _currentTexture;
+	private TextureKey? _currentTexture;
 
 	public ITexture2DManager TextureManager { get; } = textureManager;
 
 
-	public void Begin(Matrix4x4 projection)
+	public unsafe void Begin(Matrix4x4 projection)
 	{
-		graphicsApi.UseProgram(quadShader.ProgramId);
-		graphicsApi.UniformMatrix4(quadShader.ProjectionLocation, projection);
+		gl.UseProgram(quadShader.ProgramId);
+
+		gl.UniformMatrix4(
+			quadShader.ProjectionLocation,
+			1,
+			false,
+			(float*)&projection
+		);
 	}
 
 
@@ -40,7 +49,7 @@ public class FontStashRenderer2(
 		ref VertexPositionColorTexture bottomRight
 	)
 	{
-		var glTexture = (GlTexture?)texture;
+		var glTexture = (TextureKey?)texture;
 
 		if (!Equals(glTexture, _currentTexture) || _quadCount == maxQuadsPerBatch)
 		{
@@ -58,7 +67,7 @@ public class FontStashRenderer2(
 	}
 
 
-	private void Flush(GlTexture? nextTexture)
+	private void Flush(TextureKey? nextTexture)
 	{
 		if (_quadCount > 0) DrawQuads(_currentTexture!, _quadCount);
 
@@ -67,13 +76,21 @@ public class FontStashRenderer2(
 	}
 
 
-	private  void DrawQuads(GlTexture tex, int quadCount)
+	private unsafe void DrawQuads(TextureKey tex, int quadCount)
 	{
-		graphicsApi.BindTexture(tex.Handle);
-		graphicsApi.BindVertexArray(vao);
-		graphicsApi.UpdateBuffer(BufferTarget.Array, vbo, vertices);
-		graphicsApi.EnableBlend();
-		graphicsApi.DrawTriangleElements(quadCount * 6);
+		textureApi.BindTexture(tex.Handle);
+		gl.BindVertexArray(vao);
+		bufferApi.UpdateBuffer(BufferTarget.Array, vbo, vertices);
+
+		gl.Enable(EnableCap.Blend);
+		gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+
+		gl.DrawElements(
+			PrimitiveType.Triangles,
+			(uint)quadCount * 6,
+			DrawElementsType.UnsignedInt,
+			null
+		);
 	}
 
 
@@ -86,9 +103,9 @@ public class FontStashRenderer2(
 
 	public void Destroy()
 	{
-		graphicsApi.DeleteVertexArray(vao);
-		graphicsApi.DeleteBuffer(vbo);
-		graphicsApi.DeleteBuffer(ibo);
-		graphicsApi.DeleteProgram(quadShader.ProgramId);
+		gl.DeleteVertexArray(vao);
+		gl.DeleteBuffer(vbo);
+		gl.DeleteBuffer(ibo);
+		gl.DeleteProgram(quadShader.ProgramId);
 	}
 }
