@@ -60,7 +60,7 @@ public class TextApi(IFontRenderer fontStashRenderer)
 		{
 			fontEntry.SpriteFontBase!.DrawText(
 				fontStashRenderer,
-				"Hello!",
+				"Hello from TextApi!",
 				new Vector2(0, 0),
 				FSColor.Crimson
 			);

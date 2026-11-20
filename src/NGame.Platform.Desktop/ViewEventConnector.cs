@@ -12,14 +12,14 @@ namespace NGame.Platform.Desktop;
 internal class ViewEventConnector(
 	IUpdateTimer updateTimer,
 	IView view,
-	IGraphicsApi graphicsApi,
+	LowLevelCalls lowLevelCalls,
 	DefaultInGameLifeCycle defaultInGameLifeCycle,
 	CameraSystem cameraSystem
 )
 {
 	public void ConnectViewEvents()
 	{
-		view.Resize += vector2D => graphicsApi.SetViewPort(
+		view.Resize += vector2D => lowLevelCalls.SetViewPort(
 			new Rectangle(Point.Empty, vector2D.ToSize())
 		);
 

@@ -5,10 +5,10 @@ namespace NGame.Platform.Desktop.Graphics;
 
 
 
-public class ScreenClearer(IGraphicsApi graphicsApi) : IUpdateable
+public class ScreenClearer(LowLevelCalls lowLevelCalls) : IUpdateable
 {
 	public void Update()
 	{
-		graphicsApi.ClearScreen();
+		lowLevelCalls.ClearScreen();
 	}
 }

@@ -9,7 +9,7 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 internal class TextureAssetLoader(
 	ILogger<TextureAssetLoader> logger,
-	IGraphicsApi graphicsApi,
+	TextureRegistry textureRegistry,
 	IAssetProvider assetProvider
 )
 {
@@ -35,15 +35,16 @@ internal class TextureAssetLoader(
 			ImageResult.FromMemory(imageFileData, ColorComponents.RedGreenBlueAlpha);
 
 		var samplerKey =
-			graphicsApi.TextureRegistry.LoadTexture(
-				imageResult.Data,
-				imageResult.Width,
-				imageResult.Height,
-				texture.MinFilter,
-				texture.MagFilter,
-				texture.WrapModeU,
-				texture.WrapModeV
-			);
+			textureRegistry
+				.CreateTexture()
+				.WithSize(imageResult.Width, imageResult.Height)
+				.WithData(imageResult.Data)
+				.WithMipmaps()
+				.WithMinFilter(texture.MinFilter)
+				.WithMaxFilter(texture.MagFilter)
+				.WithWrapModeS(texture.WrapModeU)
+				.WithWrapModeT(texture.WrapModeV)
+				.Build();
 
 		_keys[texture] = samplerKey;
 		return samplerKey;
@@ -54,6 +55,6 @@ internal class TextureAssetLoader(
 	{
 		var textureKey = _keys[texture];
 		_keys.Remove(texture);
-		graphicsApi.TextureRegistry.UnloadTexture(textureKey);
+		textureRegistry.UnloadTexture(textureKey);
 	}
 }

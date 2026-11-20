@@ -4,31 +4,22 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public  class BufferApi(GL gl)
+public class BufferApi(LowLevelCalls lowLevelCalls)
 {
-	public unsafe void DefineVertexAttributesF(IList<int> sizes)
+	public void DefineVertexAttributesF(IList<int> sizes)
 	{
 		var stride = (uint)sizes.Sum() * sizeof(float);
 		var index = 0;
 
 		for (uint i = 0; i < sizes.Count; i++)
 		{
-			gl.EnableVertexAttribArray(i);
+			lowLevelCalls.EnableVertexAttribArray(i);
 			var size = sizes[(int)i];
-
-			gl.VertexAttribPointer(
-				i,
-				size,
-				VertexAttribPointerType.Float,
-				false,
-				stride,
-				(void*)index
-			);
-
+			lowLevelCalls.VertexAttribPointerF(i, size, stride, index);
 			index += size * sizeof(float);
 		}
 	}
-	
+
 
 	public uint CreateBuffer<TData>(
 		BufferTarget target,
@@ -38,11 +29,7 @@ public  class BufferApi(GL gl)
 	{
 		var bufferTargetArb = MapBufferTarget(target);
 		var bufferUsageArb = MapBufferUsage(usage);
-
-		var bufferId = gl.GenBuffer();
-		gl.BindBuffer(bufferTargetArb, bufferId);
-		gl.BufferData(bufferTargetArb, [.. data], bufferUsageArb);
-		return bufferId;
+		return lowLevelCalls.CreateBuffer([.. data], bufferTargetArb, bufferUsageArb);
 	}
 
 
@@ -54,8 +41,8 @@ public  class BufferApi(GL gl)
 	) where TData : unmanaged
 	{
 		var bufferTargetArb = MapBufferTarget(bufferTarget);
-		gl.BindBuffer(bufferTargetArb, bufferId);
-		gl.BufferData(bufferTargetArb, data, MapBufferUsage(usage));
+		var bufferUsageArb = MapBufferUsage(usage);
+		lowLevelCalls.SetBufferData(bufferId, data, bufferTargetArb, bufferUsageArb);
 	}
 
 
@@ -67,8 +54,14 @@ public  class BufferApi(GL gl)
 		where TData : unmanaged
 	{
 		var bufferTargetArb = MapBufferTarget(bufferTarget);
-		gl.BindBuffer(bufferTargetArb, bufferId);
-		gl.BufferSubData(bufferTargetArb, 0, data);
+		lowLevelCalls.UpdateBuffer(bufferId, data, bufferTargetArb);
+	}
+
+
+	public void BindBufferBase(BufferTarget bufferTarget, uint index, uint buffer)
+	{
+		var bufferTargetArb = MapBufferTarget(bufferTarget);
+		lowLevelCalls.BindBufferBase(bufferTargetArb, index, buffer);
 	}
 
 

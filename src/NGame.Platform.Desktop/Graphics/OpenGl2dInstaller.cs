@@ -89,8 +89,7 @@ public static class OpenGl2DInstaller
 				.UseCamera()
 				.UseSprites()
 				.UseGui()
-				.UseText()
-				.BeforeViewDestroyed((IGraphicsApi x) => x.Destroy());
+				.UseText();
 
 			return app;
 		}

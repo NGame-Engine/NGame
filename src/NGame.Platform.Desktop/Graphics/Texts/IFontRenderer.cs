@@ -9,5 +9,4 @@ public interface IFontRenderer : IFontStashRenderer2
 {
 	void Begin(Matrix4x4 projection);
 	void End();
-	void Destroy();
 }

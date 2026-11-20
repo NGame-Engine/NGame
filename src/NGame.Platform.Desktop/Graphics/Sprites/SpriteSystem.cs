@@ -11,7 +11,7 @@ namespace NGame.Platform.Desktop.Graphics.Sprites;
 internal class SpriteSystem(
 	IEcs ecs,
 	TextureAssetLoader textureAssetLoader,
-	IGraphicsApi graphicsApi
+	SpriteApi spriteApi
 ) : ISystem<SpriteRenderer>
 {
 	private readonly List<SpriteBufferObject> _spriteBufferObjects = [];
@@ -58,7 +58,7 @@ internal class SpriteSystem(
 		var query = new UpdateIntermediateList(_spriteBufferObjects);
 		ecs.Execute<UpdateIntermediateList, Transform, SpriteRenderer>(ref query);
 
-		graphicsApi.DrawSprites(
+		spriteApi.DrawSprites(
 			_spriteBufferObjects
 				.Select(x=>
 					new GpuSprite

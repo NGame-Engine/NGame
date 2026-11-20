@@ -25,7 +25,16 @@ public static class TextureExtensions
 
 	extension(SamplerFilter samplerFilter)
 	{
-		public TextureMagFilter ToSilkNet() =>
+		public TextureMinFilter ToSilkNetMin() =>
+			samplerFilter switch
+			{
+				SamplerFilter.Nearest => TextureMinFilter.Nearest,
+				SamplerFilter.Linear => TextureMinFilter.Linear,
+				_ => throw new ArgumentOutOfRangeException()
+			};
+
+
+		public TextureMagFilter ToSilkNetMag() =>
 			samplerFilter switch
 			{
 				SamplerFilter.Nearest => TextureMagFilter.Nearest,

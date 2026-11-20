@@ -1,18 +1,13 @@
-using System.Drawing;
 using NGame.Engine;
 using NGame.Platform.Desktop.Graphics.Common;
-using Silk.NET.OpenGL;
-using Silk.NET.Windowing;
 
 namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
 public class QuadApiFactory(
-	IView view,
-	GL gl,
+	LowLevelCalls lowLevelCalls,
 	QuadShader quadShader,
-	TextureApi textureApi,
 	BufferApi bufferApi
 ) : IFactory<QuadApi>
 {
@@ -21,17 +16,13 @@ public class QuadApiFactory(
 
 	public QuadApi Create()
 	{
-		var silkWindowSize = view.FramebufferSize;
-		var windowSize = silkWindowSize.ToSize();
-
-		var scissor = new Rectangle(Point.Empty, windowSize);
-
 		var vertices = new QuadVertex[MaxQuadsPerBatch * 4];
 
 		var indices = new uint[MaxQuadsPerBatch * 6];
 		for (int i = 0; i < MaxQuadsPerBatch; i++)
 		{
-			int v = i * 4, o = i * 6;
+			var v = i * 4;
+			var o = i * 6;
 			indices[o + 0] = (uint)(v + 0);
 			indices[o + 1] = (uint)(v + 1);
 			indices[o + 2] = (uint)(v + 2);
@@ -40,8 +31,8 @@ public class QuadApiFactory(
 			indices[o + 5] = (uint)(v + 3);
 		}
 
-		var vao = gl.GenVertexArray();
-		gl.BindVertexArray(vao);
+		var vao = lowLevelCalls.GenVertexArray();
+		lowLevelCalls.BindVertexArray(vao);
 
 		var vbo = bufferApi.CreateBuffer(BufferTarget.Array, vertices);
 
@@ -51,22 +42,18 @@ public class QuadApiFactory(
 
 		bufferApi.UpdateBuffer(BufferTarget.ElementArray, ibo, indices);
 
-
 		bufferApi.DefineVertexAttributesF([3, 4, 2]);
+		
+		var mesh = new Mesh(vao, vbo, ibo);
 
 
 		return new QuadApi(
-			gl,
+			lowLevelCalls,
 			quadShader,
-			textureApi,
 			bufferApi,
 			MaxQuadsPerBatch,
-			windowSize,
-			scissor,
 			vertices,
-			vao,
-			vbo,
-			ibo
+			mesh
 		);
 	}
 }

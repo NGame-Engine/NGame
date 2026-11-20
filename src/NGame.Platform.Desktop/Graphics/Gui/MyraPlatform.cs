@@ -11,7 +11,7 @@ namespace NGame.Platform.Desktop.Graphics.Gui;
 
 internal class MyraPlatform(
 	IView view,
-	IMyraRenderer myraRenderer,
+	INgMyraRenderer myraRenderer,
 	InputContextWrapper inputContextWrapper
 ) : IMyraPlatform
 {

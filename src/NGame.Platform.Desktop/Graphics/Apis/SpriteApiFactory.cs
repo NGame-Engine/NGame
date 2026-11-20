@@ -10,9 +10,9 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 internal class SpriteApiFactory(
 	GL gl,
+	LowLevelCalls lowLevelCalls,
 	ShaderApi shaderApi,
 	IAssetProvider assetProvider,
-	TextureApi textureApi,
 	BufferApi bufferApi
 ) : IFactory<SpriteApi>
 {
@@ -45,6 +45,8 @@ internal class SpriteApiFactory(
 			bufferApi.CreateBuffer(
 				BufferTarget.ElementArray, indices, BufferUsage.StaticDraw);
 
+		bufferApi.DefineVertexAttributesF([3]);
+
 
 		var vertexAssetId = Guid.Parse("ecff4ed9-4800-445f-9e82-f0a1a1b1c56f");
 		var vertexShaderBytes = assetProvider.GetData(vertexAssetId);
@@ -59,9 +61,6 @@ internal class SpriteApiFactory(
 		var startIndexLocation = shaderApi.GetUniformLocation(program, "startIndex");
 
 
-		bufferApi.DefineVertexAttributesF([3]);
-
-
 		var instancesBuffer =
 			bufferApi.CreateBuffer(
 				BufferTarget.Storage, Array.Empty<SpriteBufferObject>());
@@ -69,7 +68,7 @@ internal class SpriteApiFactory(
 
 		return new SpriteApi(
 			gl,
-			textureApi,
+			lowLevelCalls,
 			bufferApi,
 			vertexArray,
 			vertexBuffer,

@@ -6,7 +6,7 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 internal class SpriteApi(
 	GL gl,
-	TextureApi textureApi,
+	LowLevelCalls lowLevelCalls,
 	BufferApi bufferApi,
 	uint vertexArray,
 	uint vertexBuffer,
@@ -21,15 +21,13 @@ internal class SpriteApi(
 	{
 		if (sprites.Length == 0) return;
 
-		gl.Enable(EnableCap.Blend);
-		gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
-
-		gl.BindVertexArray(vertexArray);
-		gl.UseProgram(program);
+		lowLevelCalls.EnableDefaultBlending();
+		lowLevelCalls.BindVertexArray(vertexArray);
+		lowLevelCalls.UseProgram(program);
 
 		bufferApi.SetBufferData(BufferTarget.Storage, instancesBuffer, sprites);
-		gl.BindBufferBase(BufferTargetARB.ShaderStorageBuffer, 1, instancesBuffer);
-
+		lowLevelCalls.BindBufferBase(BufferTargetARB.ShaderStorageBuffer, 1u,
+			instancesBuffer);
 
 
 		var startIndex = 0;
@@ -55,11 +53,9 @@ internal class SpriteApi(
 	}
 
 
-
-
 	private void DrawSprites(uint textureId, int startIndex, int spriteSetLength)
 	{
-		textureApi.BindTexture(textureId);
+		lowLevelCalls.BindTexture(textureId);
 		gl.Uniform1(startIndexLocation, startIndex);
 
 		gl.DrawElementsInstanced(

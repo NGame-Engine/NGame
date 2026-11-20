@@ -1,7 +1,7 @@
 <Project>
   <Project.ExportOptions />
   <Grid ColumnSpacing="8" RowSpacing="8" ZIndex="-3">
-    <Label Text="Hello There" />
+    <Label Text="Hello From Myra GUI" />
     <ComboView Grid.Column="1">
       <Label Text="Red" TextColor="#FE3930FF" />
       <Label Text="Blue" TextColor="#0379FFFF" />

@@ -1,83 +1,30 @@
-using System.Drawing;
 using System.Numerics;
 using FontStashSharp.Interfaces;
-using Myra;
-using NGame.Engine;
 using NGame.Platform.Desktop.Graphics.Common;
-using Silk.NET.Maths;
-using Silk.NET.OpenGL;
-using Rectangle = System.Drawing.Rectangle;
 
 namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
 public class QuadApi(
-	GL gl,
+	LowLevelCalls lowLevelCalls,
 	QuadShader quadShader,
-	TextureApi textureApi,
 	BufferApi bufferApi,
 	int maxQuadsPerBatch,
-	Size windowSize,
-	Rectangle scissor,
 	QuadVertex[] vertices,
-	uint vao,
-	uint vbo,
-	uint ibo
+	Mesh mesh
 )
 {
 	private int _quadCount;
 	private TextureKey? _currentTexture;
-	private TextureFiltering _currentFilter = TextureFiltering.Linear;
-	private Size _windowSize = windowSize;
-	private Rectangle _scissor = scissor;
-
-	public void Resize(Vector2D<int> vector2D) => _windowSize = vector2D.ToSize();
 
 
-	public Rectangle GetScissor() => _scissor;
-
-
-	public void SetScissor(Rectangle scissor)
+	public void PrepareQuadShader(Matrix4x4 projection)
 	{
-		_scissor = scissor;
-		ApplyScissor();
-	}
-
-
-	private void ApplyScissor() =>
-		gl.Scissor(
-			_scissor.X,
-			_windowSize.Height - (_scissor.Y + _scissor.Height),
-			(uint)Math.Max(0, _scissor.Width),
-			(uint)Math.Max(0, _scissor.Height)
-		);
-
-
-	public unsafe void PrepareForDrawingQuads(TextureFiltering textureFiltering)
-	{
-		gl.Enable(EnableCap.ScissorTest);
-		ApplyScissor();
-
-		_currentFilter = textureFiltering;
-
-		var projection =
-			Matrix4x4.CreateOrthographicOffCenter(
-				0,
-				_windowSize.Width,
-				_windowSize.Height,
-				0,
-				-1,
-				1
-			);
-
-		gl.UseProgram(quadShader.ProgramId);
-
-		gl.UniformMatrix4(
+		lowLevelCalls.PrepareQuadShader(
+			quadShader.ProgramId,
 			quadShader.ProjectionLocation,
-			1,
-			false,
-			(float*)&projection
+			projection
 		);
 	}
 
@@ -109,7 +56,6 @@ public class QuadApi(
 	public void FinishDrawingQuads()
 	{
 		Flush(null);
-		gl.Disable(EnableCap.ScissorTest);
 	}
 
 
@@ -124,37 +70,18 @@ public class QuadApi(
 
 	private unsafe void DrawTriangles(TextureKey texture, int quadCount)
 	{
-		textureApi.BindTexture(texture.Handle);
+		lowLevelCalls.BindTexture(texture.Handle);
+		lowLevelCalls.BindVertexArray(mesh.VertexArray);
+		mesh.UpdateBuffer(bufferApi, vertices);
 
-		var samplerFilter =
-			_currentFilter == TextureFiltering.Linear
-				? SamplerFilter.Linear
-				: SamplerFilter.Nearest;
-
-		textureApi.SetFilters(texture.Handle, samplerFilter, samplerFilter);
-
-
-		gl.BindVertexArray(vao);
-
-		bufferApi.UpdateBuffer(BufferTarget.Array, vbo, vertices);
-
-		gl.Enable(EnableCap.Blend);
-		gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
-
-		gl.DrawElements(
-			PrimitiveType.Triangles,
-			(uint)quadCount * 6,
-			DrawElementsType.UnsignedInt,
-			null
-		);
+		lowLevelCalls.EnableDefaultBlending();
+		lowLevelCalls.DrawTriangles((uint)quadCount * 6);
 	}
 
 
 	public void Destroy()
 	{
-		gl.DeleteVertexArray(vao);
-		gl.DeleteBuffer(vbo);
-		gl.DeleteBuffer(ibo);
-		gl.DeleteProgram(quadShader.ProgramId);
+		mesh.Destroy(lowLevelCalls);
+		lowLevelCalls.DeleteProgram(quadShader.ProgramId);
 	}
 }

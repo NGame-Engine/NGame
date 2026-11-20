@@ -16,7 +16,7 @@ public static class GuiInstaller
 	{
 		builder.Services.AddSingleton<GuiRendererSystem>();
 		builder.Services.AddSingleton<IMyraPlatform, MyraPlatform>();
-		builder.Services.AddSingleton<IMyraRenderer, MyraRenderer>();
+		builder.Services.AddSingleton<INgMyraRenderer, MyraRenderer>();
 
 		return builder;
 	}

@@ -8,8 +8,8 @@ namespace NGame.Platform.Desktop.Graphics.Texts;
 
 public class TextSystem(
 	IAssetProvider assetProvider,
-	IGraphicsApi graphicsApi
-	)
+	TextApi textApi
+)
 	: ISystem<FontRenderer>
 {
 	public void Add(Entity entity, FontRenderer component)
@@ -18,14 +18,14 @@ public class TextSystem(
 			component.Font != null
 				? assetProvider.GetData(component.Font.Id)
 				: null;
-		
-		graphicsApi.AddText(entity, fontBytes, component.Size);
+
+		textApi.Add(entity, fontBytes, component.Size);
 	}
 
 
 	public void Remove(Entity entity, FontRenderer component) =>
-		graphicsApi.RemoveText(entity);
+		textApi.Remove(entity);
 
 
-	public void Update() => graphicsApi.DrawTexts();
+	public void Update() => textApi.DrawTexts();
 }

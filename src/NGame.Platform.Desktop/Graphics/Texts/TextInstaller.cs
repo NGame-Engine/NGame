@@ -16,7 +16,7 @@ public static class TextInstaller
 	)
 	{
 		builder.Services.AddSingleton<TextSystem>();
-		builder.Services.AddFactory<IFontRenderer, FontRendererFactory>();
+		builder.Services.AddSingleton<IFontRenderer, FontStashRenderer2>();
 		builder.Services.AddSingleton<ITexture2DManager, Texture2DManager>();
 		builder.Services.AddSingleton<ITextShapingInfoProvider, FontSystem>();
 
@@ -29,7 +29,6 @@ public static class TextInstaller
 	{
 		return app
 			.UseComponentSerializer(GraphicsComponentContext.Default.FontRenderer)
-			.UseSystem<TextSystem, FontRenderer>()
-			.BeforeViewDestroyed<IFontRenderer>(x => x.Destroy());
+			.UseSystem<TextSystem, FontRenderer>();
 	}
 }
