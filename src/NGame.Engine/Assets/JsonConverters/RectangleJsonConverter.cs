@@ -24,5 +24,5 @@ public class RectangleJsonConverter : JsonConverter<Rectangle>
 
 
 	public override void Write(Utf8JsonWriter writer, Rectangle value, JsonSerializerOptions options) =>
-		writer.WriteStringValue($"{value.X};{value.Y};{value.Width};{value.Height}");
+		writer.WriteStringValue(FormattableString.Invariant($"{value.X};{value.Y};{value.Width};{value.Height}"));
 }

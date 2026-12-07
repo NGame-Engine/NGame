@@ -91,6 +91,8 @@ public static class OpenGl2DInstaller
 				.UseGui()
 				.UseText();
 
+			app.BeforeViewDestroyed((GlobalDataBuffer x) => x.Destroy());
+
 			return app;
 		}
 	}

@@ -1,14 +1,15 @@
 using NGame.Engine;
 using NGame.Platform.Desktop.Graphics.Common;
+using Silk.NET.OpenGL;
 
 namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public class QuadApiFactory(
+internal class QuadApiFactory(
+	GL gl,
 	LowLevelCalls lowLevelCalls,
-	QuadShader quadShader,
-	BufferApi bufferApi
+	QuadShader quadShader
 ) : IFactory<QuadApi>
 {
 	private const int MaxQuadsPerBatch = 2048;
@@ -16,7 +17,51 @@ public class QuadApiFactory(
 
 	public QuadApi Create()
 	{
+		var vao = lowLevelCalls.GenVertexArray();
+		lowLevelCalls.BindVertexArray(vao);
+
+
+		var bindingIndex = 0u;
 		var vertices = new QuadVertex[MaxQuadsPerBatch * 4];
+		var vertexBuffer = GlVertexBuffer.Create(
+			lowLevelCalls,
+			BufferTargetARB.ArrayBuffer,
+			BufferUsageARB.DynamicDraw,
+			vertices,
+			bindingIndex
+		);
+
+		gl.VertexAttribFormat(
+			0u,
+			3,
+			VertexAttribType.Float,
+			false,
+			0u
+		);
+
+		gl.VertexAttribBinding(0u, bindingIndex);
+		gl.EnableVertexAttribArray(0u);
+
+		gl.VertexAttribFormat(
+			1u,
+			4,
+			VertexAttribType.Float,
+			false,
+			3u * sizeof(float)
+		);
+		gl.VertexAttribBinding(1u, bindingIndex);
+		gl.EnableVertexAttribArray(1u);
+
+		gl.VertexAttribFormat(
+			2u,
+			2,
+			VertexAttribType.Float,
+			false,
+			7u * sizeof(float)
+		);
+		gl.VertexAttribBinding(2u, bindingIndex);
+		gl.EnableVertexAttribArray(2u);
+
 
 		var indices = new uint[MaxQuadsPerBatch * 6];
 		for (int i = 0; i < MaxQuadsPerBatch; i++)
@@ -31,29 +76,22 @@ public class QuadApiFactory(
 			indices[o + 5] = (uint)(v + 3);
 		}
 
-		var vao = lowLevelCalls.GenVertexArray();
-		lowLevelCalls.BindVertexArray(vao);
-
-		var vbo = bufferApi.CreateBuffer(BufferTarget.Array, vertices);
-
-
-		var ibo = bufferApi.CreateBuffer(
-			BufferTarget.ElementArray, indices, BufferUsage.StaticDraw);
-
-		bufferApi.UpdateBuffer(BufferTarget.ElementArray, ibo, indices);
-
-		bufferApi.DefineVertexAttributesF([3, 4, 2]);
-		
-		var mesh = new Mesh(vao, vbo, ibo);
+		var indexBuffer = GlBuffer.Create(
+			lowLevelCalls,
+			BufferTargetARB.ElementArrayBuffer,
+			BufferUsageARB.StaticDraw,
+			indices
+		);
 
 
 		return new QuadApi(
 			lowLevelCalls,
 			quadShader,
-			bufferApi,
 			MaxQuadsPerBatch,
 			vertices,
-			mesh
+			vao,
+			vertexBuffer,
+			indexBuffer
 		);
 	}
 }

@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Numerics;
 using NGame.Ecs;
 using NGame.Engine;
@@ -9,104 +8,160 @@ namespace NGame.Platform.Desktop.Graphics.Sprites;
 
 
 internal class SpriteSystem(
+	GlobalDataBuffer globalDataBuffer,
 	IEcs ecs,
-	TextureAssetLoader textureAssetLoader,
-	SpriteApi spriteApi
+	LowLevelCalls lowLevelCalls,
+	uint vertexArray,
+	GlVertexBuffer vertexBuffer,
+	AtlasBuffer atlasBuffer,
+	SpriteSorter spriteSorter,
+	uint program
 ) : ISystem<SpriteRenderer>
 {
-	private readonly List<SpriteBufferObject> _spriteBufferObjects = [];
+	private readonly Dictionary<Entity, SpriteMaterial> _materials = [];
 
 
-	public void Add(Entity entity, SpriteRenderer component)
-	{
-		var samplerKey = textureAssetLoader.Get(component.Texture!);
-
-		var spriteBufferObject = new SpriteBufferObject
-		{
-			Transform = Matrix4x4.Identity,
-			Color = component.Color.ToVector4(),
-			TextureId = samplerKey.Handle,
-			SpriteRectangle =
-				ToRelativeVector4(component.SpriteRectangle, samplerKey.Size),
-			Offset = component.Offset
-		};
-
-		_spriteBufferObjects.Add(spriteBufferObject);
-	}
+	public void Add(Entity entity, SpriteRenderer component) =>
+		_materials[entity] = ResolveMaterial(entity, component);
 
 
-	private static Vector4 ToRelativeVector4(Rectangle rectangle, Size size) =>
-		new()
-		{
-			X = (float)rectangle.X / size.Width,
-			Y = (float)rectangle.Y / size.Height,
-			Z = (float)rectangle.Width / size.Width,
-			W = (float)rectangle.Height / size.Height
-		};
-
-
-	public void Remove(Entity entity, SpriteRenderer component)
-	{
-		_spriteBufferObjects.RemoveAt(_spriteBufferObjects.Count - 1);
-	}
-
-
+	public void Remove(Entity entity, SpriteRenderer component) =>
+		_materials.Remove(entity);
 
 
 	public void Update()
 	{
-		var query = new UpdateIntermediateList(_spriteBufferObjects);
-		ecs.Execute<UpdateIntermediateList, Transform, SpriteRenderer>(ref query);
+		spriteSorter.PrepareFrame();
 
-		spriteApi.DrawSprites(
-			_spriteBufferObjects
-				.Select(x=>
-					new GpuSprite
-					{
-						Transform = x.Transform,
-						Color = x.Color,
-						SpriteRectangle = x.SpriteRectangle,
-						TextureId = x.TextureId,
-						Offset = x.Offset
-					}
-				)
-				.ToArray()
+		var query = new CollectSprites(this, spriteSorter);
+		query.SetFrameData(globalDataBuffer.CameraAabb);
+		ecs.Execute<CollectSprites, Transform, SpriteRenderer>(ref query);
+
+		if (spriteSorter.VisibleCount == 0) return;
+
+		if (spriteSorter.CapacityHasChanged)
+		{
+			vertexBuffer.SetBufferData(new GpuSprite[spriteSorter.Capacity]);
+		}
+
+
+		var sortResult = spriteSorter.Sort();
+
+		atlasBuffer.BindBufferBase();
+		
+		vertexBuffer.UpdateData(sortResult.Sprites);
+
+		lowLevelCalls.EnableDefaultBlending();
+		lowLevelCalls.BindVertexArray(vertexArray);
+		lowLevelCalls.UseProgram(program);
+
+		foreach (var batch in sortResult.Batches)
+		{
+			DrawSprites(batch.TextureId, batch.StartIndex, batch.Count);
+		}
+	}
+
+
+	private SpriteMaterial ResolveMaterial(Entity entity, SpriteRenderer component)
+	{
+		var textureAtlas =
+			component.TextureAtlas
+			?? throw new InvalidOperationException(
+				$"SpriteRenderer on entity '{entity.Name}' has no TextureAtlas"
 			);
+
+		var atlasId = textureAtlas.Id;
+
+		if (!atlasBuffer.AtlasIsLoaded(atlasId)) atlasBuffer.LoadAtlas(textureAtlas);
+
+		var textureId = atlasBuffer.GetTextureId(textureAtlas);
+		var rectangleId = atlasBuffer.GetRectangleId(atlasId, component.SpriteName);
+
+		return new SpriteMaterial
+		{
+			TextureId = textureId,
+			RectangleId = rectangleId,
+			Offset = component.Offset
+		};
+	}
+
+
+	private static ScreenRectangle GetWorldBounds(in Matrix4x4 m, Vector2 offset)
+	{
+		var cx = 0.5f - offset.X;
+		var cy = 0.5f - offset.Y;
+
+		var centerX = cx * m.M11 + cy * m.M21 + m.M41;
+		var centerY = cx * m.M12 + cy * m.M22 + m.M42;
+
+		var halfX = 0.5f * (MathF.Abs(m.M11) + MathF.Abs(m.M21));
+		var halfY = 0.5f * (MathF.Abs(m.M12) + MathF.Abs(m.M22));
+
+		return new ScreenRectangle
+		{
+			Left = centerX - halfX,
+			Right = centerX + halfX,
+			Bottom = centerY - halfY,
+			Top = centerY + halfY
+		};
+	}
+
+
+	private void DrawSprites(uint textureId, int startIndex, int spriteSetLength)
+	{
+		lowLevelCalls.BindTexture(textureId);
+		vertexBuffer.BindVertexBuffer(startIndex);
+
+		lowLevelCalls.DrawTrianglesInstanced(0, 4u, (uint)spriteSetLength);
+	}
+
+
+	public void Destroy()
+	{
+		vertexBuffer.Delete();
+		lowLevelCalls.DeleteVertexArray(vertexArray);
+		lowLevelCalls.DeleteProgram(program);
+		atlasBuffer.Delete();
 	}
 
 
 
-	private class UpdateIntermediateList(
-		List<SpriteBufferObject> spriteBufferObjects
-	)
-		: IQuery<Transform, SpriteRenderer>
+	private sealed class CollectSprites(
+		SpriteSystem system,
+		SpriteSorter spriteSorter
+	) : IQuery<Transform, SpriteRenderer>
 	{
-		private int _counter;
+		private ScreenRectangle _cameraAabb;
+
+
+		public void SetFrameData(ScreenRectangle cameraAabb)
+		{
+			_cameraAabb = cameraAabb;
+		}
 
 
 		public void Execute(
 			Span<Entity> entities,
-			Span<Transform> component1Span,
-			Span<SpriteRenderer> component2Span
+			Span<Transform> transforms,
+			Span<SpriteRenderer> renderers
 		)
 		{
 			for (var i = 0; i < entities.Length; i++)
 			{
-				var spriteBufferObject = spriteBufferObjects[_counter];
+				ref readonly var renderer = ref renderers[i];
 
-				spriteBufferObject.Transform = component1Span[i].Matrix;
+				if (!system._materials.TryGetValue(entities[i], out var material))
+				{
+					material = system.ResolveMaterial(entities[i], renderer);
+					system._materials[entities[i]] = material;
+				}
 
-				var spriteRenderer = component2Span[i];
-				spriteBufferObject.Color = spriteRenderer.Color.ToVector4();
-				//var samplerKey = textureRegistry.Get(spriteRenderer.Texture!);
-				//spriteBufferObject.TextureIndex = samplerKey.Index;
-				//spriteBufferObject.SpriteRectangle = spriteRenderer.SpriteRectangle
-				//.ToRelativeVector4(samplerKey.Size);
-				//spriteBufferObject.Offset = spriteRenderer.Offset;
+				var matrix = transforms[i].Matrix;
 
-				spriteBufferObjects[_counter] = spriteBufferObject;
+				var worldBounds = GetWorldBounds(matrix, material.Offset);
+				if (!_cameraAabb.Overlaps(worldBounds)) continue;
 
-				_counter++;
+				spriteSorter.Add(renderer, material, matrix);
 			}
 		}
 	}

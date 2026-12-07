@@ -12,7 +12,9 @@ public static class SpritesInstaller
 		this IHostApplicationBuilder builder
 	)
 	{
-		builder.Services.AddSingleton<SpriteSystem>();
+		builder.Services.AddFactory<SpriteSystem, SpriteSystemFactory>();
+		builder.Services.AddSingleton<SpriteSorter>();
+		builder.Services.AddFactory<AtlasBuffer, AtlasBufferFactory>();
 
 		return builder;
 	}
@@ -20,5 +22,6 @@ public static class SpritesInstaller
 
 	public static IHost UseSprites(this IHost app) =>
 		app
-			.UseSystem<SpriteSystem, SpriteRenderer>();
+			.UseSystem<SpriteSystem, SpriteRenderer>()
+			.BeforeViewDestroyed((SpriteSystem x) => x.Destroy());
 }

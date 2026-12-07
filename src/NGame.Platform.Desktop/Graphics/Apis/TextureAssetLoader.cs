@@ -34,12 +34,15 @@ internal class TextureAssetLoader(
 		var imageResult =
 			ImageResult.FromMemory(imageFileData, ColorComponents.RedGreenBlueAlpha);
 
+		var textureBuilder = textureRegistry
+			.CreateTexture()
+			.WithSize(imageResult.Width, imageResult.Height)
+			.WithData(imageResult.Data);
+
+		if (texture.GenerateMipMap) textureBuilder.WithMipmaps();
+
 		var samplerKey =
-			textureRegistry
-				.CreateTexture()
-				.WithSize(imageResult.Width, imageResult.Height)
-				.WithData(imageResult.Data)
-				.WithMipmaps()
+			textureBuilder
 				.WithMinFilter(texture.MinFilter)
 				.WithMaxFilter(texture.MagFilter)
 				.WithWrapModeS(texture.WrapModeU)

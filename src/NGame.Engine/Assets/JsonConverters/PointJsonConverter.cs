@@ -22,5 +22,5 @@ public class PointJsonConverter : JsonConverter<Point>
 
 
 	public override void Write(Utf8JsonWriter writer, Point value, JsonSerializerOptions options) =>
-		writer.WriteStringValue($"{value.X};{value.Y}");
+		writer.WriteStringValue(FormattableString.Invariant($"{value.X};{value.Y}"));
 }

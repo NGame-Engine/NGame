@@ -40,37 +40,18 @@ public class LowLevelCalls(GL gl)
 	#endregion
 
 
-	#region Meshes
+	#region VertexArrays
 
+	public uint GenVertexArray() => gl.GenVertexArray();
 	public void BindVertexArray(uint vertexArray) => gl.BindVertexArray(vertexArray);
-	public void EnableVertexAttribArray(uint index) => gl.EnableVertexAttribArray(index);
 
 
-	public unsafe void VertexAttribPointerF(uint index, int size, uint stride, int offset)
-		=> gl.VertexAttribPointer(
-			index,
-			size,
-			VertexAttribPointerType.Float,
-			false,
-			stride,
-			(void*)offset
-		);
-
-
-	public void DeleteMesh(uint vertexArray, uint vertexBuffer, uint indexBuffer)
-	{
-		gl.DeleteVertexArray(vertexArray);
-		gl.DeleteBuffer(vertexBuffer);
-		gl.DeleteBuffer(indexBuffer);
-	}
+	public void DeleteVertexArray(uint vertexArray) => gl.DeleteVertexArray(vertexArray);
 
 	#endregion
 
 
 	#region Buffers
-
-	public uint GenVertexArray() => gl.GenVertexArray();
-
 
 	public uint CreateBuffer<TData>(
 		ReadOnlySpan<TData> data,
@@ -112,7 +93,7 @@ public class LowLevelCalls(GL gl)
 
 	public void UpdateBuffer<TData>(
 		uint bufferId,
-		ReadOnlySpan<TData> data,
+		in ReadOnlySpan<TData> data,
 		BufferTargetARB bufferTargetArb
 	) where TData : unmanaged
 	{
@@ -128,6 +109,18 @@ public class LowLevelCalls(GL gl)
 
 	public void BindBufferBase(BufferTargetARB targetArb, uint index, uint handle) =>
 		gl.BindBufferBase(targetArb, index, handle);
+
+
+	public void BindVertexBuffer(
+		uint bindingIndex,
+		uint bufferId,
+		nint offset,
+		uint stride
+	) =>
+		gl.BindVertexBuffer(bindingIndex, bufferId, offset, stride);
+
+
+	public void DeleteBuffer(uint bufferId) => gl.DeleteBuffer(bufferId);
 
 	#endregion
 
@@ -150,6 +143,9 @@ public class LowLevelCalls(GL gl)
 	}
 
 
+	public void DeleteShader(uint shaderId) => gl.DeleteShader(shaderId);
+
+
 	public uint CompileShader(uint vertexShaderId, uint fragmentShaderId)
 	{
 		uint programId = gl.CreateProgram();
@@ -163,6 +159,13 @@ public class LowLevelCalls(GL gl)
 		gl.DeleteShader(fragmentShaderId);
 
 		return programId;
+	}
+
+
+	public string GetProgramError(uint programId)
+	{
+		gl.GetProgram(programId, ProgramPropertyARB.LinkStatus, out int success);
+		return success == 0 ? gl.GetProgramInfoLog(programId) : "";
 	}
 
 
@@ -277,6 +280,15 @@ public class LowLevelCalls(GL gl)
 			count,
 			DrawElementsType.UnsignedInt,
 			null
+		);
+
+
+	public void DrawTrianglesInstanced(int first, uint count, uint instanceCount) =>
+		gl.DrawArraysInstanced(
+			PrimitiveType.TriangleStrip,
+			first,
+			count,
+			instanceCount
 		);
 
 	#endregion

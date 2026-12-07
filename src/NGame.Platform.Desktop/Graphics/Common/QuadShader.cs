@@ -1,5 +1,3 @@
-using System.Text;
-using NGame.Assets;
 using NGame.Engine;
 using NGame.Platform.Desktop.Graphics.Apis;
 
@@ -15,21 +13,12 @@ public class QuadShader(uint programId, int projectionLocation)
 
 
 
-public class QuadShaderFactory(
-	ShaderApi shaderApi,
-	IAssetProvider assetProvider
-) : IFactory<QuadShader>
+public class QuadShaderFactory(ShaderApi shaderApi) : IFactory<QuadShader>
 {
 	public QuadShader Create()
 	{
-		var vertexAssetId = Guid.Parse("b16c5edc-1afe-4a4e-9cfd-ebc58c4da8f9");
-		var vertexSourceBytes = assetProvider.GetData(vertexAssetId);
-		var vertexSource = Encoding.UTF8.GetString(vertexSourceBytes);
-
-		var fragmentAssetId = Guid.Parse("8fd0501b-824c-4bac-b185-b5ae56c8e698");
-		var fragmentSourceBytes = assetProvider.GetData(fragmentAssetId);
-		var fragmentSource = Encoding.UTF8.GetString(fragmentSourceBytes);
-
+		var vertexSource = Resources.VertexShader.GetUtf8String();
+		var fragmentSource = Resources.FragmentShader.GetUtf8String();
 		uint programId = shaderApi.CompileShader(vertexSource, fragmentSource);
 
 		var projectionLocation =

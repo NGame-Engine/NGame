@@ -18,11 +18,13 @@ public struct QuadVertex
 		new()
 		{
 			Position = src.Position,
-			Color = new Vector4(
-				src.Color.R / 255f,
-				src.Color.G / 255f,
-				src.Color.B / 255f,
-				src.Color.A / 255f),
+			Color =
+				new Vector4(
+					src.Color.R / 255f,
+					src.Color.G / 255f,
+					src.Color.B / 255f,
+					src.Color.A / 255f
+				),
 			TexCoord = src.TextureCoordinate
 		};
 }

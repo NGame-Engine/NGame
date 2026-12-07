@@ -18,9 +18,7 @@ public static class GraphicsApiInstaller
 		builder.Services.AddSingleton<TextureRegistry>();
 		builder.Services.AddSingleton<TextureAssetLoader>();
 
-		builder.Services.AddSingleton<BufferApi>();
 		builder.Services.AddSingleton<ShaderApi>();
-		builder.Services.AddFactory<SpriteApi, SpriteApiFactory>();
 		builder.Services.AddSingleton<TextApi>();
 		builder.Services.AddFactory<QuadApi, QuadApiFactory>();
 
@@ -33,6 +31,5 @@ public static class GraphicsApiInstaller
 			.WhenResizingFramebuffer((INgMyraRenderer x) => x.Resize)
 			.BeforeViewDestroyed((QuadApi x) => x.Destroy())
 			.BeforeViewDestroyed((TextApi x) => x.Destroy())
-			.BeforeViewDestroyed((SpriteApi x) => x.Destroy())
 			.BeforeViewDestroyed((TextureRegistry x) => x.UnloadAllTextures());
 }

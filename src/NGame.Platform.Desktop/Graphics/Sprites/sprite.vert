@@ -1,38 +1,33 @@
 #version 310 es
 
-in vec3 aPosition;
-
-
-layout (binding = 0) readonly buffer GlobalBuffer {
+layout (std140, binding = 0) uniform GlobalBuffer {
     mat4 cameraTransform;
 } globalBuffer;
 
-struct ObjectData {
-    mat4 model;
-    vec4 color;
-    vec4 spriteRectangle;
-    vec4 textureIdAndOffset;
+layout (std140, binding = 1) uniform SpriteRectangle {
+    vec4 spriteRectangles[1024];
 };
-layout (binding = 1) readonly buffer ObjectBuffer {
-    ObjectData objects[];
-} objectBuffer;
 
-uniform int startIndex;
+layout(location = 0) in vec4 aColor;
+layout(location = 1) in vec4 aMatrixPart1;
+layout(location = 2) in vec4 aPositionAndOffset;
+layout(location = 3) in ivec4 aSpriteRectangleIndex;
 
-out vec4 color;
+
+flat out vec4 color;
 out vec2 frag_texCoords;
 
 void main()
 {
-    ObjectData objectData = objectBuffer.objects[startIndex + gl_InstanceID];
-    color = objectData.color;
-    vec2 offset = objectData.textureIdAndOffset.xy;
+    // Triangle strip corners: (0,0) (1,0) (0,1) (1,1)
+    vec2 corner = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1));
 
-    float relativeFragCoordX = aPosition.x * objectData.spriteRectangle.z;
-    float relativeFragCoordY = (1.0 - aPosition.y) * objectData.spriteRectangle.w;
-    vec2 relativeFragCoord = vec2(relativeFragCoordX, relativeFragCoordY);
-    frag_texCoords = objectData.spriteRectangle.xy + relativeFragCoord;
+    color = aColor;
+    vec2 offset = aPositionAndOffset.zw;
 
-    gl_Position = globalBuffer.cameraTransform * objectData.model *
-    vec4(aPosition.xy - offset, aPosition.z, 1.0);
+    vec4 aSpriteRectangle = spriteRectangles[aSpriteRectangleIndex.x];
+    frag_texCoords = aSpriteRectangle.xy + vec2(corner.x, 1.0 - corner.y) * aSpriteRectangle.zw;
+
+    vec2 position = mat2(aMatrixPart1) * (corner.xy - offset) + aPositionAndOffset.xy;
+    gl_Position = globalBuffer.cameraTransform * vec4(position, 0, 1.0);
 }

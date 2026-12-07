@@ -2,16 +2,6 @@
 
 
     <ItemGroup>
-        <Shader
-            Include="**/*.comp;**/*.vert;**/*.frag"
-            Exclude="$(BaseOutputPath)/**/*;$(BaseIntermediateOutputPath)**/*"
-            Visible="false"/>
-
-        <NgAssetData Include="@(Shader)" Visible="true">
-            <Discriminator>NGame.Plugin.OpenGl2d.Shader</Discriminator>
-        </NgAssetData>
-
-
         <NgAssetData Include="**/*.xmmp" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)">
             <Discriminator>NGame.Engine.UserInterface</Discriminator>
         </NgAssetData>

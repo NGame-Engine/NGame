@@ -22,5 +22,5 @@ public class SizeJsonConverter : JsonConverter<Size>
 
 
 	public override void Write(Utf8JsonWriter writer, Size value, JsonSerializerOptions options) =>
-		writer.WriteStringValue($"{value.Width};{value.Height}");
+		writer.WriteStringValue(FormattableString.Invariant($"{value.Width};{value.Height}"));
 }

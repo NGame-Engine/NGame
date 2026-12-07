@@ -22,5 +22,5 @@ public class Vector2JsonConverter : JsonConverter<Vector2>
 
 
 	public override void Write(Utf8JsonWriter writer, Vector2 value, JsonSerializerOptions options) =>
-		writer.WriteStringValue($"{value.X},{value.Y}");
+		writer.WriteStringValue(FormattableString.Invariant($"{value.X},{value.Y}"));
 }

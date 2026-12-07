@@ -9,10 +9,11 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 public class QuadApi(
 	LowLevelCalls lowLevelCalls,
 	QuadShader quadShader,
-	BufferApi bufferApi,
 	int maxQuadsPerBatch,
 	QuadVertex[] vertices,
-	Mesh mesh
+	uint vao,
+	GlVertexBuffer vertexBuffer,
+	GlBuffer indexBuffer
 )
 {
 	private int _quadCount;
@@ -68,11 +69,13 @@ public class QuadApi(
 	}
 
 
-	private unsafe void DrawTriangles(TextureKey texture, int quadCount)
+	private void DrawTriangles(TextureKey texture, int quadCount)
 	{
 		lowLevelCalls.BindTexture(texture.Handle);
-		lowLevelCalls.BindVertexArray(mesh.VertexArray);
-		mesh.UpdateBuffer(bufferApi, vertices);
+		lowLevelCalls.BindVertexArray(vao);
+
+		vertexBuffer.UpdateData(vertices);
+		vertexBuffer.BindVertexBuffer();
 
 		lowLevelCalls.EnableDefaultBlending();
 		lowLevelCalls.DrawTriangles((uint)quadCount * 6);
@@ -81,7 +84,9 @@ public class QuadApi(
 
 	public void Destroy()
 	{
-		mesh.Destroy(lowLevelCalls);
+		lowLevelCalls.DeleteVertexArray(vao);
+		vertexBuffer.Delete();
+		indexBuffer.Delete();
 		lowLevelCalls.DeleteProgram(quadShader.ProgramId);
 	}
 }

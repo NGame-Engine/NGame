@@ -54,17 +54,22 @@ public class TestEntityAdder(IEcs ecs)
 			.WithComponents([
 				new Transform
 				{
-					Position = new Vector3(0, 0, -5.0f),
+					Position = new Vector3(0, 0, 5.0f),
 					Scale = new Vector3(10, 10, 1)
 				},
 				new SpriteRenderer
 				{
-					Texture = new Texture
+					TextureAtlas = new TextureAtlas
 					{
-						Id = Guid.Parse("77480204-8a15-4911-a499-619eab91f05b"),
-						Size = new Size(512, 512)
+						Id = Guid.NewGuid(),
+						Texture = new Texture
+						{
+							Id = Guid.Parse("77480204-8a15-4911-a499-619eab91f05b"),
+							Size = new Size(512, 512)
+						},
+						Sprites = [new Sprite("all", new Rectangle(0, 0, 512, 512))]
 					},
-					SpriteRectangle = new Rectangle(0, 0, 512, 512)
+					SpriteName = "all"
 				}
 			]);
 
@@ -80,7 +85,8 @@ public class TestEntityAdder(IEcs ecs)
 			"Right",
 			new Vector3(2, 0, 0),
 			Guid.Parse("d3ac74d1-ceaf-4347-bf5b-72a6699eb244"),
-			new Size(128, 128)
+			new Size(128, 128),
+			Color.Crimson
 		);
 
 		AddSprite(
@@ -97,6 +103,36 @@ public class TestEntityAdder(IEcs ecs)
 			new Size(128, 128)
 		);
 
+		for (int i = 0; i < 1_000; i++)
+		{
+			var range = 20f;
+			var x = range - Random.Shared.NextSingle() * 2 * range;
+			var y = range - Random.Shared.NextSingle() * 2 * range;
+			AddSprite(
+				$"Left-{i}",
+				new Vector3(x, y, 1f),
+				Guid.Parse("25e14d34-f26c-496f-b234-7d8e17a01a19"),
+				new Size(128, 128)
+			);
+		}
+
+
+		var colourSheetAtlas =
+			new TextureAtlas
+			{
+				Id = Guid.Parse("E593F538-90A5-4D45-BD05-F5FF23C96B38"),
+				Texture = new Texture
+				{
+					Id = Guid.Parse("7eff9524-d478-407a-bff7-7c87551963f1"),
+					Size = new Size(512, 512)
+				},
+				Sprites = [
+					new Sprite("all", new Rectangle(0, 0, 128, 128)),
+					new Sprite("bottomleft", new Rectangle(0, 0, 64, 64)),
+					new Sprite("topleft", new Rectangle(0, 64, 64, 64)),
+					new Sprite("right", new Rectangle(64, 0, 64, 64)),
+				]
+			};
 
 		ecs
 			.AddEntity("colour sheet 1")
@@ -108,32 +144,13 @@ public class TestEntityAdder(IEcs ecs)
 				},
 				new SpriteRenderer
 				{
-					Texture = new Texture
-					{
-						Id = Guid.Parse("7eff9524-d478-407a-bff7-7c87551963f1"),
-						Size = new Size(128, 128)
-					},
-					SpriteRectangle = new Rectangle(0, 0, 128, 128)
+					TextureAtlas = colourSheetAtlas,
+					SpriteName = "all"
 				}
 			]);
 
 		ecs
 			.AddEntity("colour sheet 2")
-			.WithComponents([
-				new Transform { Position = new Vector3(-3, 2, 0) },
-				new SpriteRenderer
-				{
-					Texture = new Texture
-					{
-						Id = Guid.Parse("7eff9524-d478-407a-bff7-7c87551963f1"),
-						Size = new Size(128, 128)
-					},
-					SpriteRectangle = new Rectangle(0, 0, 128, 128)
-				}
-			]);
-
-		ecs
-			.AddEntity("colour sheet 3")
 			.WithComponents([
 				new Transform
 				{
@@ -142,12 +159,30 @@ public class TestEntityAdder(IEcs ecs)
 				},
 				new SpriteRenderer
 				{
-					Texture = new Texture
-					{
-						Id = Guid.Parse("7eff9524-d478-407a-bff7-7c87551963f1"),
-						Size = new Size(128, 128)
-					},
-					SpriteRectangle = new Rectangle(0, 0, 128, 128)
+					TextureAtlas = colourSheetAtlas,
+					SpriteName = "all"
+				}
+			]);
+
+		ecs
+			.AddEntity("colour sheet 3")
+			.WithComponents([
+				new Transform { Position = new Vector3(2, 4, 0) },
+				new SpriteRenderer
+				{
+					TextureAtlas = colourSheetAtlas,
+					SpriteName = "topleft"
+				}
+			]);
+
+		ecs
+			.AddEntity("colour sheet 4")
+			.WithComponents([
+				new Transform { Position = new Vector3(2, 2, 0) },
+				new SpriteRenderer
+				{
+					TextureAtlas = colourSheetAtlas,
+					SpriteName = "bottomleft"
 				}
 			]);
 
@@ -182,7 +217,8 @@ public class TestEntityAdder(IEcs ecs)
 		string name,
 		Vector3 position,
 		Guid textureId,
-		Size textureSize
+		Size textureSize,
+		Color? color = null
 	)
 	{
 		ecs
@@ -194,12 +230,19 @@ public class TestEntityAdder(IEcs ecs)
 				},
 				new SpriteRenderer
 				{
-					Texture = new Texture
+					TextureAtlas = new TextureAtlas
 					{
-						Id = textureId,
-						Size = textureSize
+						Id = Guid.NewGuid(),
+						Texture = new Texture
+						{
+							Id = textureId,
+							Size = textureSize
+						},
+						Sprites =
+							[new Sprite("all", new Rectangle(Point.Empty, textureSize))]
 					},
-					SpriteRectangle = new Rectangle(Point.Empty, textureSize)
+					SpriteName = "all",
+					Color = color ?? Color.White
 				}
 			]);
 	}

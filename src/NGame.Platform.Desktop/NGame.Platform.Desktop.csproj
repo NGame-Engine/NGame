@@ -43,6 +43,10 @@
       <ProjectReference Include="..\NGame.Engine\NGame.Engine.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <EmbeddedResource Include="**/*.frag;**/*.vert" />
+    </ItemGroup>
+
     <Import Project="../NGame.Engine/buildTransitive/NGame.Engine.targets"/>
 
 </Project>

@@ -24,7 +24,7 @@ internal class CameraSystem(
 
 	private Entity? CameraEntity { get; set; }
 	private Camera? Camera { get; set; }
-	private Matrix4x4 PerspectiveMatrix { get; set; }
+	private Matrix4x4 Projection { get; set; }
 
 
 	public void Add(Entity entity, Camera component)
@@ -48,7 +48,7 @@ internal class CameraSystem(
 		var aspectRatio = (float)newSize.Y / newSize.X;
 		var size = Camera!.OrthographicSize;
 
-		PerspectiveMatrix =
+		Projection =
 			Camera.ViewType switch
 			{
 				ViewType.Perspective =>
@@ -88,11 +88,43 @@ internal class CameraSystem(
 		}
 
 		var transform = ecs.GetComponent<Transform>(CameraEntity);
-		var transformMatrix = transform.Matrix;
-		Matrix4x4.Invert(transformMatrix, out var viewMatrix);
-		var cameraMatrix = viewMatrix * PerspectiveMatrix;
-		var sceneBufferObject = new SceneBufferObject { cameraTransform = cameraMatrix };
+		var cameraWorld = transform.Matrix;
+		Matrix4x4.Invert(cameraWorld, out var viewMatrix);
 
-		globalDataBuffer.UpdateData(sceneBufferObject);
+		var viewProjection = viewMatrix * Projection;
+
+		var cameraAabb = GetCameraAabb(viewProjection);
+
+		globalDataBuffer.UpdateData(viewProjection, cameraAabb);
+	}
+
+
+	private static ScreenRectangle GetCameraAabb(Matrix4x4 viewProjection)
+	{
+		if (!Matrix4x4.Invert(viewProjection, out Matrix4x4 normalizedToWorld))
+		{
+			throw new InvalidOperationException(
+				$"Failed to invert matrix {viewProjection}");
+		}
+
+		Span<Vector2> normalizedCorners =
+			[new(-1f, -1f), new(1f, -1f), new(1f, 1f), new(-1f, 1f)];
+		
+		var aabb = new ScreenRectangle
+		{
+			Bottom = float.MaxValue,
+			Left = float.MaxValue,
+			Top = float.MinValue,
+			Right = float.MinValue
+		};
+		
+		foreach (var normalizedCorner in normalizedCorners)
+		{
+			var normalizedCorner3 = new Vector3(normalizedCorner, 0f);
+			var world = Vector3.Transform(normalizedCorner3, normalizedToWorld);
+			aabb.GrowToInclude(world.X, world.Y);
+		}
+
+		return aabb;
 	}
 }

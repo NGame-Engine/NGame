@@ -27,5 +27,5 @@ public class ColorJsonConverter : JsonConverter<Color>
 
 
 	public override void Write(Utf8JsonWriter writer, Color value, JsonSerializerOptions options) =>
-		writer.WriteStringValue($"{value.A}{Separator}{value.R}{Separator}{value.G}{Separator}{value.B}");
+		writer.WriteStringValue(FormattableString.Invariant($"{value.A}{Separator}{value.R}{Separator}{value.G}{Separator}{value.B}"));
 }

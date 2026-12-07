@@ -10,20 +10,7 @@ namespace NGame.Engine;
 [Component(Discriminator = "NGame.Engine.TileMapRenderer")]
 public class TileMapRenderer
 {
-	public bool HasChanged { get; set; }
-
-	public Texture? Texture
-	{
-		get;
-		set => SetValue(out field, value);
-	}
-
-
-	private void SetValue<TValue>(out TValue field, TValue value)
-	{
-		field = value;
-		HasChanged = true;
-	}
+	public Texture? Texture { get; set; }
 }
 
 
