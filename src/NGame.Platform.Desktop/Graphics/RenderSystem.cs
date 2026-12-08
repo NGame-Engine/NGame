@@ -1,0 +1,34 @@
+using NGame.Platform.Desktop.Graphics.Apis;
+using NGame.Platform.Desktop.Graphics.Gui;
+using NGame.Platform.Desktop.Graphics.Sprites;
+using NGame.Platform.Desktop.Graphics.Texts;
+using NGame.UpdateLoop;
+
+namespace NGame.Platform.Desktop.Graphics;
+
+
+
+internal class RenderSystem(
+	LowLevelCalls lowLevelCalls,
+	CameraUpdater cameraUpdater,
+	SpriteSystem spriteSystem,
+	GuiRendererSystem guiRendererSystem,
+	TextSystem textSystem
+	): IUpdateable
+{
+	public void Update()
+	{
+		lowLevelCalls.ClearScreen();
+		cameraUpdater.Update();
+		spriteSystem.Update();
+		guiRendererSystem.Update();
+		textSystem.Update();
+	}
+
+
+	public void Destroy()
+	{
+		spriteSystem.Destroy();
+		guiRendererSystem.Destroy();
+	}
+}

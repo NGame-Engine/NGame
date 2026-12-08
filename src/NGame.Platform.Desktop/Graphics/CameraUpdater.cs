@@ -1,20 +1,21 @@
 using System.Numerics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using NGame.Ecs;
 using NGame.Engine;
 using Silk.NET.Maths;
 
-namespace NGame.Platform.Desktop.Graphics.Scenes;
+namespace NGame.Platform.Desktop.Graphics;
 
 
 
-internal class CameraSystem(
-	ILogger<CameraSystem> logger,
+internal class CameraUpdater(
+	ILogger<CameraUpdater> logger,
 	IOptions<WindowSettings> windowOptions,
 	IEcs ecs,
 	GlobalDataBuffer globalDataBuffer
 )
-	: ISystem<Camera>
+	: IComponentChangeListener<Camera>
 {
 	/// <summary>
 	/// Allows us to use positive X = right, positive Y = up and positive Z = forward
@@ -109,7 +110,7 @@ internal class CameraSystem(
 
 		Span<Vector2> normalizedCorners =
 			[new(-1f, -1f), new(1f, -1f), new(1f, 1f), new(-1f, 1f)];
-		
+
 		var aabb = new ScreenRectangle
 		{
 			Bottom = float.MaxValue,
@@ -117,7 +118,7 @@ internal class CameraSystem(
 			Top = float.MinValue,
 			Right = float.MinValue
 		};
-		
+
 		foreach (var normalizedCorner in normalizedCorners)
 		{
 			var normalizedCorner3 = new Vector3(normalizedCorner, 0f);

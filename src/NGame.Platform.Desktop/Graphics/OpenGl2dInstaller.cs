@@ -1,10 +1,13 @@
+using FontStashSharp;
+using FontStashSharp.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Myra;
+using Myra.Platform;
 using NGame.Engine;
 using NGame.Platform.Desktop.Graphics.Apis;
 using NGame.Platform.Desktop.Graphics.Common;
 using NGame.Platform.Desktop.Graphics.Gui;
-using NGame.Platform.Desktop.Graphics.Scenes;
 using NGame.Platform.Desktop.Graphics.Sprites;
 using NGame.Platform.Desktop.Graphics.Texts;
 using Silk.NET.Maths;
@@ -30,18 +33,41 @@ public static class OpenGl2DInstaller
 		builder.Services.AddSingleton(services =>
 			services.GetRequiredService<IView>().CreateOpenGL());
 
-		builder.Services.AddFactory<GlobalDataBuffer, GlobalDataBufferFactory>();
+		builder.Services.AddSingleton<RenderSystem>();
 
-		builder.Services.AddSingleton<ScreenClearer>();
+
+		builder.Services.AddSingleton<CameraUpdater>();
+
+
+		builder.Services.AddSingleton<LowLevelCalls>();
+
+		builder.Services.AddSingleton<TextureRegistry>();
+		builder.Services.AddSingleton<TextureAssetLoader>();
+
+		builder.Services.AddSingleton<ShaderApi>();
+		builder.Services.AddSingleton<TextApi>();
+		builder.Services.AddFactory<QuadApi, QuadApiFactory>();
+
+
+		builder.Services.AddFactory<GlobalDataBuffer, GlobalDataBufferFactory>();
 
 		builder.Services.AddFactory<QuadShader, QuadShaderFactory>();
 
-		builder
-			.AddGraphicsApi()
-			.AddCamera()
-			.AddSprites()
-			.AddGui()
-			.AddText();
+
+		builder.Services.AddSingleton<TextSystem>();
+		builder.Services.AddSingleton<IFontRenderer, FontStashRenderer2>();
+		builder.Services.AddSingleton<ITexture2DManager, Texture2DManager>();
+		builder.Services.AddSingleton<ITextShapingInfoProvider, FontSystem>();
+
+
+		builder.Services.AddSingleton<GuiRendererSystem>();
+		builder.Services.AddSingleton<IMyraPlatform, MyraPlatform>();
+		builder.Services.AddSingleton<INgMyraRenderer, MyraRenderer>();
+
+
+		builder.Services.AddFactory<SpriteSystem, SpriteSystemFactory>();
+		builder.Services.AddSingleton<SpriteSorter>();
+		builder.Services.AddFactory<AtlasBuffer, AtlasBufferFactory>();
 
 
 		builder.Services.AddTransient<ViewEventConnector>();
@@ -83,17 +109,23 @@ public static class OpenGl2DInstaller
 				app.Services.GetRequiredService<ViewEventConnector>();
 			viewEventConnector.ConnectViewEvents();
 
-			app
-				.UseGraphicsApi()
-				.UseUpdateable<ScreenClearer>()
-				.UseCamera()
-				.UseSprites()
-				.UseGui()
-				.UseText();
+			var myraPlatform = app.Services.GetRequiredService<IMyraPlatform>();
+			MyraEnvironment.Platform = myraPlatform;
 
-			app.BeforeViewDestroyed((GlobalDataBuffer x) => x.Destroy());
-
-			return app;
+			return app
+				.UseUpdateable<RenderSystem>()
+				.UseComponentListener<CameraUpdater, Camera>()
+				.UseComponentListener<SpriteSystem, SpriteRenderer>()
+				.UseComponentSerializer(GraphicsComponentContext.Default.GuiRenderer)
+				.UseComponentListener<GuiRendererSystem, GuiRenderer>()
+				.UseComponentSerializer(GraphicsComponentContext.Default.FontRenderer)
+				.UseComponentListener<TextSystem, FontRenderer>()
+				.WhenResizingFramebuffer((INgMyraRenderer x) => x.Resize)
+				.BeforeViewDestroyed((QuadApi x) => x.Destroy())
+				.BeforeViewDestroyed((TextApi x) => x.Destroy())
+				.BeforeViewDestroyed((TextureRegistry x) => x.UnloadAllTextures())
+				.BeforeViewDestroyed((GlobalDataBuffer x) => x.Destroy())
+				.BeforeViewDestroyed((RenderSystem x) => x.Destroy());
 		}
 	}
 }

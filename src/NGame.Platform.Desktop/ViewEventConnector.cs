@@ -1,7 +1,7 @@
 using System.Drawing;
 using NGame.ApplicationLifecycle;
+using NGame.Platform.Desktop.Graphics;
 using NGame.Platform.Desktop.Graphics.Apis;
-using NGame.Platform.Desktop.Graphics.Scenes;
 using NGame.UpdateLoop;
 using Silk.NET.Windowing;
 
@@ -14,7 +14,7 @@ internal class ViewEventConnector(
 	IView view,
 	LowLevelCalls lowLevelCalls,
 	DefaultInGameLifeCycle defaultInGameLifeCycle,
-	CameraSystem cameraSystem
+	CameraUpdater cameraUpdater
 )
 {
 	public void ConnectViewEvents()
@@ -23,7 +23,7 @@ internal class ViewEventConnector(
 			new Rectangle(Point.Empty, vector2D.ToSize())
 		);
 
-		view.Resize += cameraSystem.SetScreenSize;
+		view.Resize += cameraUpdater.SetScreenSize;
 		view.Update += _ => updateTimer.RunUpdates();
 
 		view.FocusChanged += isFocusedNow =>
