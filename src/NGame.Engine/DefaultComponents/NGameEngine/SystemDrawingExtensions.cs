@@ -1,14 +1,26 @@
 using System.Drawing;
 using System.Numerics;
 
-namespace NGame.Platform.Desktop.Graphics;
+#pragma warning disable IDE0130
+// ReSharper disable once CheckNamespace
+namespace NGame.Engine;
+#pragma warning restore IDE0130
 
 
 
 public static class SystemDrawingExtensions
 {
-	public static Vector4 ToVector4(this Color color) =>
-		new Vector4(color.R, color.G, color.B, color.A) / 255f;
+	extension(Color color)
+	{
+		public Vector4 ToVector4() => new(color.R, color.G, color.B, color.A);
+	}
+
+
+
+	extension(Size size)
+	{
+		public Vector2 ToVector2() => new(size.Width, size.Height);
+	}
 
 
 

@@ -16,7 +16,7 @@ internal class SpriteSystem(
 	AtlasBuffer atlasBuffer,
 	SpriteSorter spriteSorter,
 	uint program
-) : ISystem<SpriteRenderer>
+) : IComponentChangeListener<SpriteRenderer>
 {
 	private readonly Dictionary<Entity, SpriteMaterial> _materials = [];
 

@@ -10,6 +10,7 @@ using NGame.Platform.Desktop.Graphics.Common;
 using NGame.Platform.Desktop.Graphics.Gui;
 using NGame.Platform.Desktop.Graphics.Sprites;
 using NGame.Platform.Desktop.Graphics.Texts;
+using NGame.Platform.Desktop.Graphics.TileMaps;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
@@ -65,6 +66,11 @@ public static class OpenGl2DInstaller
 		builder.Services.AddSingleton<INgMyraRenderer, MyraRenderer>();
 
 
+		builder.Services.AddFactory<TileMapSystem, TileMapSystemFactory>();
+		builder.Services.AddSingleton<TileMapInstanceFactory>();
+		builder.Services.AddSingleton<DrawTileMapsQuery>();
+
+
 		builder.Services.AddFactory<SpriteSystem, SpriteSystemFactory>();
 		builder.Services.AddSingleton<SpriteSorter>();
 		builder.Services.AddFactory<AtlasBuffer, AtlasBufferFactory>();
@@ -115,6 +121,7 @@ public static class OpenGl2DInstaller
 			return app
 				.UseUpdateable<RenderSystem>()
 				.UseComponentListener<CameraUpdater, Camera>()
+				.UseComponentListener<TileMapSystem, TileMapRenderer>()
 				.UseComponentListener<SpriteSystem, SpriteRenderer>()
 				.UseComponentSerializer(GraphicsComponentContext.Default.GuiRenderer)
 				.UseComponentListener<GuiRendererSystem, GuiRenderer>()

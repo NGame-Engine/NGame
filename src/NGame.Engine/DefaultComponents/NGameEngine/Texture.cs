@@ -1,5 +1,3 @@
-using System.Drawing;
-
 #pragma warning disable IDE0130
 // ReSharper disable once CheckNamespace
 namespace NGame.Engine;
@@ -10,7 +8,6 @@ namespace NGame.Engine;
 [Asset(Discriminator = "NGame.Engine.Texture")]
 public class Texture : Asset
 {
-	public Size Size { get; set; } = new(100, 100);
 	public WrapMode WrapModeU { get; set; } = WrapMode.Repeat;
 	public WrapMode WrapModeV { get; set; } = WrapMode.Repeat;
 	public SamplerFilter MinFilter { get; set; } = SamplerFilter.Linear;

@@ -10,9 +10,10 @@ public class GlVertexBuffer(
 	uint id,
 	BufferTargetARB bufferTarget,
 	BufferUsageARB bufferUsage,
+	int count,
 	uint bindingIndex,
 	uint stride
-) : GlBuffer(lowLevelCalls, id, bufferTarget, bufferUsage)
+) : GlBuffer(lowLevelCalls, id, bufferTarget, bufferUsage, count)
 {
 	public static GlVertexBuffer Create<TData>(
 		LowLevelCalls levelCalls,
@@ -28,6 +29,7 @@ public class GlVertexBuffer(
 			id,
 			bufferTargetArb,
 			bufferUsageArb,
+			data.Length,
 			bindingIndex,
 			(uint)Unsafe.SizeOf<TData>()
 		);
@@ -35,5 +37,5 @@ public class GlVertexBuffer(
 
 
 	public void BindVertexBuffer(int offset = 0) =>
-		LevelCalls.BindVertexBuffer(bindingIndex, Id, (nint)(offset * stride), stride);
+		LowLevelCalls.BindVertexBuffer(bindingIndex, Id, (nint)(offset * stride), stride);
 }

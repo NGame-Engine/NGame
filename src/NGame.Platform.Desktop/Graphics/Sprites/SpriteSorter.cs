@@ -36,7 +36,7 @@ internal class SpriteSorter
 		EnsureCapacity(VisibleCount + 1);
 
 		ref var sprite = ref _gpuSprites[VisibleCount];
-		sprite.Color = renderer.Color.ToVector4();
+		sprite.Color = renderer.Color.ToVector4() / 255f;
 		sprite.RectangleId = material.RectangleId;
 		sprite.Offset = material.Offset;
 		sprite.Transform = matrix;

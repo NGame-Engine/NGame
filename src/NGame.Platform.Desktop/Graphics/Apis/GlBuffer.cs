@@ -8,13 +8,15 @@ public class GlBuffer(
 	LowLevelCalls lowLevelCalls,
 	uint id,
 	BufferTargetARB bufferTarget,
-	BufferUsageARB bufferUsage
+	BufferUsageARB bufferUsage,
+	int count
 )
 {
-	public LowLevelCalls LevelCalls { get; } = lowLevelCalls;
-	public uint Id { get; } = id;
-	public BufferTargetARB BufferTarget { get; private set; } = bufferTarget;
-	public BufferUsageARB BufferUsage { get; private set; } = bufferUsage;
+	public int Count { get; private set; } = count;
+	protected uint Id { get; } = id;
+	protected LowLevelCalls LowLevelCalls { get; } = lowLevelCalls;
+	private BufferTargetARB BufferTarget { get; set; } = bufferTarget;
+	private BufferUsageARB BufferUsage { get; set; } = bufferUsage;
 
 
 	public static GlBuffer Create<TData>(
@@ -25,7 +27,8 @@ public class GlBuffer(
 	) where TData : unmanaged
 	{
 		var id = levelCalls.CreateBuffer(data, bufferTargetArb, bufferUsageArb);
-		return new GlBuffer(levelCalls, id, bufferTargetArb, bufferUsageArb);
+		var count = data.Length;
+		return new GlBuffer(levelCalls, id, bufferTargetArb, bufferUsageArb, count);
 	}
 
 
@@ -37,24 +40,25 @@ public class GlBuffer(
 	{
 		BufferTarget = bufferTargetArb ?? BufferTarget;
 		BufferUsage = bufferUsageArb ?? BufferUsage;
-		LevelCalls.SetBufferData(Id, data, BufferTarget, BufferUsage);
+		LowLevelCalls.SetBufferData(Id, data, BufferTarget, BufferUsage);
+		Count = data.Length;
 	}
 
 
 	public void UpdateData<TData>(ReadOnlySpan<TData> data) where TData : unmanaged =>
-		LevelCalls.UpdateBuffer(Id, data, BufferTarget);
+		LowLevelCalls.UpdateBuffer(Id, data, BufferTarget);
 
 
 	public void BindBufferBase(uint index) =>
-		LevelCalls.BindBufferBase(BufferTarget, index, Id);
+		LowLevelCalls.BindBufferBase(BufferTarget, index, Id);
 
 
 	public void BindVertexBuffer(uint bindingIndex, nint offset, uint stride) =>
-		LevelCalls.BindVertexBuffer(bindingIndex, Id, offset, stride);
+		LowLevelCalls.BindVertexBuffer(bindingIndex, Id, offset, stride);
 
 
 	public void Delete()
 	{
-		LevelCalls.DeleteBuffer(Id);
+		LowLevelCalls.DeleteBuffer(Id);
 	}
 }

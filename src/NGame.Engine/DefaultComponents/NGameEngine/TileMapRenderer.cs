@@ -1,3 +1,4 @@
+using System.Drawing;
 using System.Numerics;
 
 #pragma warning disable IDE0130
@@ -10,13 +11,27 @@ namespace NGame.Engine;
 [Component(Discriminator = "NGame.Engine.TileMapRenderer")]
 public class TileMapRenderer
 {
-	public Texture? Texture { get; set; }
+	public Size RectangleSize { get; set; }
+	public List<Tile> Tiles { get; set; } = [];
 }
 
 
 
-public class Tile(int spriteIndex, Vector3 position)
+public struct Tile
 {
-	public int SpriteIndex { get; } = spriteIndex;
-	public Vector3 Position { get; } = position;
+	public IntVector2 GridPosition { get; set; }
+	public Texture? Texture { get; set; }
+	public IntVector2 UvPosition { get; set; }
 }
+
+
+
+public record struct IntVector2(int X, int Y)
+{
+	public static Vector2 operator *(IntVector2 vector2, Vector2 other) =>
+		new(vector2.X * other.X, vector2.Y * other.Y);
+
+
+	public static Vector2 operator /(IntVector2 vector2, Vector2 other) =>
+		new(vector2.X / other.X, vector2.Y / other.Y);
+};

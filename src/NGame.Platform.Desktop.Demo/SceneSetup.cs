@@ -49,27 +49,41 @@ public class TestEntityAdder(IEcs ecs)
 			]);
 
 
+		var tileMapTexture = new Texture
+		{
+			Id = Guid.Parse("88576e3d-82ee-4542-beb1-3b7cdf7ea931"),
+			MinFilter = SamplerFilter.Nearest,
+			MagFilter = SamplerFilter.Nearest
+		};
+
 		ecs
-			.AddEntity("Background", Guid.NewGuid())
+			.AddEntity("TileMap")
 			.WithComponents([
 				new Transform
 				{
-					Position = new Vector3(0, 0, 5.0f),
-					Scale = new Vector3(10, 10, 1)
+					Position = new Vector3(-5, -5, 4.0f),
+					Scale = new Vector3(1, 1, 1)
 				},
-				new SpriteRenderer
+				new TileMapRenderer
 				{
-					TextureAtlas = new TextureAtlas
-					{
-						Id = Guid.NewGuid(),
-						Texture = new Texture
-						{
-							Id = Guid.Parse("77480204-8a15-4911-a499-619eab91f05b"),
-							Size = new Size(512, 512)
-						},
-						Sprites = [new Sprite("all", new Rectangle(0, 0, 512, 512))]
-					},
-					SpriteName = "all"
+					RectangleSize = new Size(16, 16),
+					Tiles = Enumerable
+						.Range(0, 10)
+						.SelectMany(x => Enumerable
+							.Range(0, 10)
+							.Select(y =>
+								new Tile
+								{
+									GridPosition = new IntVector2(x, y),
+									Texture = tileMapTexture,
+									UvPosition =
+										new IntVector2(
+											Random.Shared.Next(4) * 16,
+											Random.Shared.Next(4) * 16
+										)
+								}
+							))
+						.ToList()
 				}
 			]);
 
@@ -103,19 +117,6 @@ public class TestEntityAdder(IEcs ecs)
 			new Size(128, 128)
 		);
 
-		for (int i = 0; i < 1_000; i++)
-		{
-			var range = 20f;
-			var x = range - Random.Shared.NextSingle() * 2 * range;
-			var y = range - Random.Shared.NextSingle() * 2 * range;
-			AddSprite(
-				$"Left-{i}",
-				new Vector3(x, y, 1f),
-				Guid.Parse("25e14d34-f26c-496f-b234-7d8e17a01a19"),
-				new Size(128, 128)
-			);
-		}
-
 
 		var colourSheetAtlas =
 			new TextureAtlas
@@ -123,10 +124,10 @@ public class TestEntityAdder(IEcs ecs)
 				Id = Guid.Parse("E593F538-90A5-4D45-BD05-F5FF23C96B38"),
 				Texture = new Texture
 				{
-					Id = Guid.Parse("7eff9524-d478-407a-bff7-7c87551963f1"),
-					Size = new Size(512, 512)
+					Id = Guid.Parse("7eff9524-d478-407a-bff7-7c87551963f1")
 				},
-				Sprites = [
+				Sprites =
+				[
 					new Sprite("all", new Rectangle(0, 0, 128, 128)),
 					new Sprite("bottomleft", new Rectangle(0, 0, 64, 64)),
 					new Sprite("topleft", new Rectangle(0, 64, 64, 64)),
@@ -235,8 +236,7 @@ public class TestEntityAdder(IEcs ecs)
 						Id = Guid.NewGuid(),
 						Texture = new Texture
 						{
-							Id = textureId,
-							Size = textureSize
+							Id = textureId
 						},
 						Sprites =
 							[new Sprite("all", new Rectangle(Point.Empty, textureSize))]
