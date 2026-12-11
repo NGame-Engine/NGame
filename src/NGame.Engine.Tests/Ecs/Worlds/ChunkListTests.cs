@@ -119,14 +119,14 @@ public class ChunkListTests
 		var archetype = new Archetype([.. componentValues.Keys]);
 		var chunkList = new ChunkList(archetype);
 		var entity = new Entity();
-		chunkList.GetChunkWithSpace().AddKey(entity, componentValues);
+		var rowIndex = chunkList.GetChunkWithSpace().AddKey(entity, componentValues);
 
 		// Act
 		var chunk = chunkList.GetChunkWithSpace();
 
 		// Assert
-		var componentSet = chunk.GetComponentSet(entity);
-		var componentTypes = componentSet.Components.Keys;
+		var componentSet = chunk.GetComponents(rowIndex);
+		var componentTypes = componentSet.Keys;
 		componentTypes.Should().BeEquivalentTo([typeof(int), typeof(string)]);
 	}
 }

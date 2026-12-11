@@ -13,18 +13,30 @@ internal class EcsImplementation(
 ) : IEcs
 {
 	IEntityBuilder IEcs.AddEntity(string name, Guid? prefabId) =>
-		changeBuffer.AddEntity(new Entity { Name = name, PrefabId = prefabId });
+		changeBuffer.AddEntity(name, prefabId);
 
 
 	void IEcs.AddNewComponent<TComponent>(Entity entity, TComponent component) =>
 		changeBuffer.AddNewComponent(entity, component);
 
 
-	public TComponent? GetOptionalComponent<TComponent>(Entity entity) =>
-		GetComponents(entity)
-			.TryGetComponent<TComponent>(out var component)
+	public TComponent? GetOptionalComponent<TComponent>(Entity entity)
+	{
+		if (changeBuffer.TryGetComponent<TComponent>(entity, out var pendingComponent))
+		{
+			return pendingComponent;
+		}
+
+		if (!world.HasEntity(entity))
+		{
+			throw new InvalidOperationException(
+				$"Entity with ID {entity.Id} does not exist");
+		}
+
+		return world.TryGetComponent<TComponent>(entity, out var component)
 			? component
 			: default;
+	}
 
 
 	void IEcs.UpdateExistingComponent<TComponent>(Entity entity, TComponent component)
@@ -33,7 +45,7 @@ internal class EcsImplementation(
 
 		if (changeSet != null)
 		{
-			changeSet.ComponentsToUpdate.Add((typeof(TComponent), component));
+			changeSet.UpdateComponent(component);
 			return;
 		}
 
@@ -41,8 +53,13 @@ internal class EcsImplementation(
 	}
 
 
+	bool IEcs.IsAlive(Entity entity) =>
+		world.HasEntity(entity)
+		|| changeBuffer.GetOptionalChangeSet(entity)?.IsNew == true;
+
+
 	void IEcs.DestroyEntity(Entity entity) =>
-		changeBuffer.DestroyKey(entity);
+		changeBuffer.DestroyEntity(entity);
 
 
 	void IEcs.ApplyChanges() =>
@@ -116,12 +133,4 @@ internal class EcsImplementation(
 			TComponent1, TComponent2, TComponent3, TComponent4,
 			TComponent5, TComponent6, TComponent7, TComponent8,
 			TComponent9>(ref query);
-
-
-	private ComponentSet GetComponents(Entity entity) =>
-		changeBuffer.GetComponents(entity)
-		?? world.GetComponents(entity)
-		?? throw new InvalidOperationException(
-			$"Entity with ID {entity.Id} does not exist"
-		);
 }

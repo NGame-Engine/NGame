@@ -8,13 +8,13 @@ namespace NGame.Engine.Tests.Ecs.Components;
 public class ComponentEventHubTests
 {
 	[Fact]
-	public void InvokeAdded_NoEventSets_NoError()
+	public void NotifyAdded_NoEventSets_NoError()
 	{
 		// Arrange
 		var componentEventHub = new ComponentEventHub();
 
 		// Act
-		componentEventHub.InvokeAdded(new Entity(), typeof(int), 123);
+		componentEventHub.NotifyAdded(new Entity(), typeof(int), 123);
 
 
 		// Assert
@@ -22,7 +22,7 @@ public class ComponentEventHubTests
 
 
 	[Fact]
-	public void InvokeAdded_HasEventSet_CallsEventSet()
+	public void NotifyAdded_HasEventSet_CallsEventSet()
 	{
 		// Arrange
 		var componentEventHub = new ComponentEventHub();
@@ -31,7 +31,8 @@ public class ComponentEventHubTests
 		componentEventHub.For<int>().Added += (_, _) => hasBeenCalled = true;
 
 		// Act
-		componentEventHub.InvokeAdded(new Entity(), typeof(int), 123);
+		componentEventHub.NotifyAdded(new Entity(), typeof(int), 123);
+		componentEventHub.FlushEvents();
 
 
 		// Assert
@@ -40,14 +41,14 @@ public class ComponentEventHubTests
 
 
 	[Fact]
-	public void InvokeRemoving_NoEventSets_NoError()
+	public void NotifyRemoving_NoEventSets_NoError()
 	{
 		// Arrange
 		var componentEventHub = new ComponentEventHub();
 
 
 		// Act
-		componentEventHub.InvokeRemoving(new Entity(), typeof(int), 123);
+		componentEventHub.NotifyRemoving(new Entity(), typeof(int), 123);
 
 
 		// Assert
@@ -55,7 +56,7 @@ public class ComponentEventHubTests
 
 
 	[Fact]
-	public void InvokeRemoving_HasEventSet_CallsEventSet()
+	public void NotifyRemoving_HasEventSet_CallsEventSet()
 	{
 		// Arrange
 		var componentEventHub = new ComponentEventHub();
@@ -65,7 +66,8 @@ public class ComponentEventHubTests
 
 
 		// Act
-		componentEventHub.InvokeRemoving(new Entity(), typeof(int), 123);
+		componentEventHub.NotifyRemoving(new Entity(), typeof(int), 123);
+		componentEventHub.FlushEvents();
 
 
 		// Assert

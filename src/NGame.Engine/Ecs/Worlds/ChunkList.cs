@@ -9,6 +9,7 @@ internal class ChunkList(Archetype archetype)
 	private readonly List<Chunk> _chunks = [];
 
 
+	public Archetype Archetype => archetype;
 	public Span<Chunk> ChunkSpan => CollectionsMarshal.AsSpan(_chunks);
 	public bool HasChunks => _chunks.Count > 0;
 

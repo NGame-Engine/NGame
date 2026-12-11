@@ -23,6 +23,8 @@ public interface IEcs
 		where TComponent : notnull;
 
 
+	bool IsAlive(Entity entity);
+
 	void DestroyEntity(Entity entity);
 
 	void ApplyChanges();

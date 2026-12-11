@@ -6,7 +6,7 @@ namespace NGame.Prefabs.Serializers;
 
 
 
-internal interface IPrefabSerializer
+public interface IPrefabSerializer
 {
 	Prefab Deserialize(JsonNode jsonNode);
 }

@@ -9,14 +9,23 @@ namespace NGame.Engine.Tests.Ecs.Worlds;
 
 public class WorldTests
 {
+	private static World CreateWorld(IComponentEventHub? componentEventHub = null)
+	{
+		componentEventHub ??= Substitute.For<IComponentEventHub>();
+
+		return new World(
+			componentEventHub,
+			new TypeSetComparer(),
+			new TypeFullNameComparer()
+		);
+	}
+
+
 	[Fact]
 	public void Constructor_ShouldInitializeCorrectly()
 	{
-		// Arrange
-		var componentEventInvoker = Substitute.For<IComponentEventHub>();
-
 		// Act
-		var world = new World(componentEventInvoker);
+		var world = CreateWorld();
 
 		// Assert
 		world.Should().NotBeNull();
@@ -27,8 +36,8 @@ public class WorldTests
 	public void AddNewEntity_ShouldAddEntityToWorld()
 	{
 		// Arrange
-		var componentEventInvoker = Substitute.For<IComponentEventHub>();
-		var world = new World(componentEventInvoker);
+		var componentEventHub = Substitute.For<IComponentEventHub>();
+		var world = CreateWorld(componentEventHub);
 
 		var entity = new Entity();
 		var components = new Dictionary<Type, object>
@@ -41,14 +50,13 @@ public class WorldTests
 		world.AddNewEntity(entity, components);
 
 		// Assert
-		componentEventInvoker.Received(1).InvokeAdded(entity, typeof(int), 42);
-		componentEventInvoker.Received(1).InvokeAdded(entity, typeof(string), "Test");
+		componentEventHub.Received(1).NotifyAdded(entity, typeof(int), 42);
+		componentEventHub.Received(1).NotifyAdded(entity, typeof(string), "Test");
 
-		var componentSet = world.GetComponents(entity);
-		componentSet!.TryGetComponent(out int optionalInt);
+		world.TryGetComponent(entity, out int optionalInt);
 		optionalInt.Should().Be(42);
 
-		componentSet.TryGetComponent(out string optionalString);
+		world.TryGetComponent(entity, out string optionalString);
 		optionalString.Should().Be("Test");
 	}
 
@@ -57,8 +65,8 @@ public class WorldTests
 	public void AddNewComponent_ShouldAddComponentToExistingEntity()
 	{
 		// Arrange
-		var componentEventInvoker = Substitute.For<IComponentEventHub>();
-		var world = new World(componentEventInvoker);
+		var componentEventHub = Substitute.For<IComponentEventHub>();
+		var world = CreateWorld(componentEventHub);
 
 		var entity = new Entity();
 		var components = new Dictionary<Type, object>
@@ -68,14 +76,16 @@ public class WorldTests
 		world.AddNewEntity(entity, components);
 
 		// Act
-		world.AddNewComponent(entity, typeof(string), "NewComponent");
+		world.AddNewComponents(
+			entity,
+			new Dictionary<Type, object> { { typeof(string), "NewComponent" } }
+		);
 
 		// Assert
-		componentEventInvoker.Received(1)
-			.InvokeAdded(entity, typeof(string), "NewComponent");
+		componentEventHub.Received(1)
+			.NotifyAdded(entity, typeof(string), "NewComponent");
 
-		var componentSet = world.GetComponents(entity);
-		componentSet!.TryGetComponent(out string optionalString);
+		world.TryGetComponent(entity, out string optionalString);
 		optionalString.Should().Be("NewComponent");
 	}
 
@@ -84,8 +94,8 @@ public class WorldTests
 	public void UpdateComponent_ShouldUpdateExistingComponent()
 	{
 		// Arrange
-		var componentEventInvoker = Substitute.For<IComponentEventHub>();
-		var world = new World(componentEventInvoker);
+		var componentEventHub = Substitute.For<IComponentEventHub>();
+		var world = CreateWorld(componentEventHub);
 
 		var entity = new Entity();
 		var components = new Dictionary<Type, object>
@@ -98,8 +108,7 @@ public class WorldTests
 		world.UpdateComponent(entity, 99);
 
 		// Assert
-		var componentSet = world.GetComponents(entity);
-		componentSet!.TryGetComponent(out int updatedComponent);
+		world.TryGetComponent(entity, out int updatedComponent);
 		updatedComponent.Should().Be(99);
 	}
 
@@ -108,8 +117,8 @@ public class WorldTests
 	public void DestroyComponent_ShouldRemoveSpecificComponent()
 	{
 		// Arrange
-		var componentEventInvoker = Substitute.For<IComponentEventHub>();
-		var world = new World(componentEventInvoker);
+		var componentEventHub = Substitute.For<IComponentEventHub>();
+		var world = CreateWorld(componentEventHub);
 
 		var entity = new Entity();
 		var components = new Dictionary<Type, object>
@@ -123,41 +132,13 @@ public class WorldTests
 		world.DestroyComponent(entity, typeof(int));
 
 		// Assert
-		componentEventInvoker.Received(1).InvokeRemoving(entity, typeof(int), 42);
+		componentEventHub.Received(1).NotifyRemoving(entity, typeof(int), 42);
 
-		var componentSet = world.GetComponents(entity);
-		var hasInt = componentSet!.TryGetComponent(out int _);
+		var hasInt = world.TryGetComponent(entity, out int _);
 		hasInt.Should().Be(false);
 
-		componentSet.TryGetComponent(out string optionalString);
+		world.TryGetComponent(entity, out string optionalString);
 		optionalString.Should().Be("Test"); // Other components are untouched
-	}
-
-
-	[Fact]
-	public void DestroyKey_ShouldRemoveEntityAndAllComponents()
-	{
-		// Arrange
-		var componentEventInvoker = Substitute.For<IComponentEventHub>();
-		var world = new World(componentEventInvoker);
-
-		var entity = new Entity();
-		var components = new Dictionary<Type, object>
-		{
-			{ typeof(int), 42 },
-			{ typeof(string), "Test" }
-		};
-		world.AddNewEntity(entity, components);
-
-		// Act
-		world.DestroyKey(entity);
-
-		// Assert
-		componentEventInvoker.Received(1).InvokeRemoving(entity, typeof(int), 42);
-		componentEventInvoker.Received(1).InvokeRemoving(entity, typeof(string), "Test");
-
-		var componentSet = world.GetComponents(entity);
-		componentSet.Should().Be(null);
 	}
 
 
@@ -165,8 +146,7 @@ public class WorldTests
 	public void GetFittingChunkLists_ShouldReturnMatchingChunkLists()
 	{
 		// Arrange
-		var componentEventInvoker = Substitute.For<IComponentEventHub>();
-		var world = new World(componentEventInvoker);
+		var world = CreateWorld();
 
 		var entity1 = new Entity();
 		world.AddNewEntity(
@@ -189,7 +169,8 @@ public class WorldTests
 
 
 		// Act
-		var fittingChunkLists = world.GetFittingChunkLists([typeof(int)]);
+		var fittingChunkLists = new List<ChunkList>();
+		world.AddFittingChunkLists([typeof(int)], fittingChunkLists);
 
 
 		// Assert

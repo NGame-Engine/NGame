@@ -15,14 +15,14 @@ internal class EntityBuilder(
 	public IEntityBuilder WithComponent<TComponent>(TComponent component)
 		where TComponent : notnull
 	{
-		changeSet.ComponentsToAdd.AddComponents([component]);
+		changeSet.AddComponents([component]);
 		return this;
 	}
 
 
 	public IEntityBuilder WithComponents(IEnumerable<object> components)
 	{
-		changeSet.ComponentsToAdd.AddComponents(components);
+		changeSet.AddComponents(components);
 		return this;
 	}
 }

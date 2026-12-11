@@ -4,7 +4,7 @@ namespace NGame.Prefabs.Serializers;
 
 
 
-internal interface IPrefabCache
+public interface IPrefabCache
 {
 	bool HasPrefab(Guid id);
 	JsonNode GetPrefab(Guid id);

@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using NGame.Ecs.ChangeBuffers;
 using NGame.Engine;
 
 namespace NGame.Ecs.Worlds;
@@ -12,8 +11,9 @@ internal class Chunk(
 	IReadOnlyDictionary<Type, int> typeIndices
 )
 {
+	private readonly Array[] _componentArrays = componentArrays;
+	private readonly IReadOnlyDictionary<Type, int> _typeIndices = typeIndices;
 	private readonly Entity[] _keys = new Entity[maxSize];
-	private readonly Dictionary<Entity, int> _keyIndices = [];
 
 
 	public int MaxSize { get; } = maxSize;
@@ -26,104 +26,144 @@ internal class Chunk(
 	public Span<Entity> GetKeySpan() => _keys.AsSpan(0, KeyCount);
 
 
-	public Span<T> GetSpan<T>()
+	public Span<T> GetSpan<T>(int typeIndex)
 	{
-		var typeIndex = typeIndices[typeof(T)];
-		var array = componentArrays[typeIndex];
-		var componentArray = (T[])array;
+		var componentArray = (T[])_componentArrays[typeIndex];
 		return componentArray.AsSpan(0, KeyCount);
 	}
 
 
-	public ComponentSet GetComponentSet(Entity key)
+	public bool TryGet<TComponent>(int rowIndex, out TComponent component)
 	{
-		var keyIndex = _keyIndices[key];
+		if (_typeIndices.TryGetValue(typeof(TComponent), out var typeIndex))
+		{
+			component = ((TComponent[])_componentArrays[typeIndex])[rowIndex];
+			return true;
+		}
 
-		var components = typeIndices.ToDictionary(
+		component = default!;
+		return false;
+	}
+
+
+	public Dictionary<Type, object> GetComponents(int rowIndex) =>
+		_typeIndices.ToDictionary(
 			kvp => kvp.Key,
 			kvp =>
 			{
-				var array = componentArrays[kvp.Value];
-				return array.GetValue(keyIndex) ?? throw new InvalidOperationException();
+				var array = _componentArrays[kvp.Value];
+				return array.GetValue(rowIndex) ?? throw new InvalidOperationException();
 			}
 		);
 
-		return new ComponentSet(components);
-	}
 
-
-	public void AddKey(Entity key, IReadOnlyDictionary<Type, object> componentValues)
+	public int AddKey(Entity entity, IReadOnlyDictionary<Type, object> components)
 	{
 		Debug.Assert(KeyCount < MaxSize);
 
-		_keys[KeyCount] = key;
-		_keyIndices[key] = KeyCount;
+		var rowIndex = KeyCount;
+		_keys[rowIndex] = entity;
 
-		foreach (var component in componentValues)
+		foreach (var component in components)
 		{
-			var typeIndex = typeIndices[component.Key];
-			var array = componentArrays[typeIndex];
-			array.SetValue(component.Value, KeyCount);
+			var typeIndex = _typeIndices[component.Key];
+			var array = _componentArrays[typeIndex];
+			array.SetValue(component.Value, rowIndex);
 		}
 
 		KeyCount++;
+		return rowIndex;
 	}
 
 
-	public void UpdateComponent<TComponent>(Entity key, TComponent component)
+	public object GetValue(Type type, int keyIndex)
+	{
+		var typeIndex = _typeIndices[type];
+		return _componentArrays[typeIndex].GetValue(keyIndex) ??
+		       throw new InvalidOperationException();
+	}
+
+
+	public int TransferKeyIn(
+		Entity entity,
+		Chunk source,
+		int sourceIndex,
+		IReadOnlyDictionary<Type, object>? addedComponents
+	)
+	{
+		Debug.Assert(KeyCount < MaxSize);
+
+		var targetIndex = KeyCount;
+		_keys[targetIndex] = entity;
+
+		foreach (var (type, sourceTypeIndex) in source._typeIndices)
+		{
+			if (_typeIndices.TryGetValue(type, out var targetTypeIndex))
+			{
+				Array.Copy(
+					source._componentArrays[sourceTypeIndex], sourceIndex,
+					_componentArrays[targetTypeIndex], targetIndex,
+					1);
+			}
+		}
+
+		if (addedComponents != null)
+		{
+			foreach (var (type, value) in addedComponents)
+			{
+				var addedTypeIndex = _typeIndices[type];
+				_componentArrays[addedTypeIndex].SetValue(value, targetIndex);
+			}
+		}
+
+		KeyCount++;
+		return targetIndex;
+	}
+
+
+	public void UpdateComponent<TComponent>(int rowIndex, TComponent component)
 		where TComponent : notnull
 	{
-		UpdateComponent(key, typeof(TComponent), component);
+		var typeIndex = _typeIndices[typeof(TComponent)];
+		((TComponent[])_componentArrays[typeIndex])[rowIndex] = component;
 	}
 
 
-	public void UpdateComponent(Entity key, Type type, object component)
+	public void UpdateComponent(int rowIndex, Type type, object component)
 	{
-		var keyIndex = _keyIndices[key];
-		var typeIndex = typeIndices[type];
-		var componentArray = componentArrays[typeIndex];
-		componentArray.SetValue(component, keyIndex);
+		var typeIndex = _typeIndices[type];
+		var componentArray = _componentArrays[typeIndex];
+		componentArray.SetValue(component, rowIndex);
 	}
 
 
-	public void RemoveKey(Entity key)
+	public Entity? RemoveKey(int rowIndex)
 	{
-		var index = _keyIndices[key];
 		var newKeyCount = KeyCount - 1;
 
-		if (index != newKeyCount)
+		Entity? swappedEntity = null;
+
+		if (rowIndex != newKeyCount)
 		{
-			MoveKey(newKeyCount, index);
+			var lastKey = _keys[newKeyCount];
+			_keys[rowIndex] = lastKey;
+			swappedEntity = lastKey;
+
+			foreach (var componentType in _componentArrays)
+			{
+				Array.Copy(componentType, newKeyCount, componentType, rowIndex, 1);
+			}
 		}
 
 		KeyCount = newKeyCount;
 
-		foreach (var componentType in componentArrays)
+		foreach (var componentType in _componentArrays)
 		{
 			Array.Clear(componentType, KeyCount, 1);
 		}
 
 		_keys[KeyCount] = default!;
-		_keyIndices.Remove(key);
-	}
 
-
-	private void MoveKey(int fromIndex, int toIndex)
-	{
-		Debug.Assert(fromIndex >= 0);
-		Debug.Assert(fromIndex < KeyCount);
-		Debug.Assert(toIndex >= 0);
-		Debug.Assert(toIndex < KeyCount);
-		Debug.Assert(fromIndex != toIndex);
-
-		var lastKey = _keys[fromIndex];
-		_keys[toIndex] = lastKey;
-
-		foreach (var componentType in componentArrays)
-		{
-			Array.Copy(componentType, fromIndex, componentType, toIndex, 1);
-		}
-
-		_keyIndices[lastKey] = toIndex;
+		return swappedEntity;
 	}
 }

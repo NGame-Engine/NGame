@@ -4,55 +4,73 @@ namespace NGame.Ecs.Components;
 
 
 
-public interface IComponentEventSet<out T>
-{
-	event ReactToComponent<T>? Added;
-	event ReactToComponent<T>? Removing;
-}
-
-
-
-public delegate void ReactToComponent<in T>(Entity entity, T component);
-
-
-
-internal interface IComponentEventHub
+public interface IComponentEventHub
 {
 	IComponentEventSet<T> For<T>();
-	void InvokeAdded(Entity entity, Type type, object component);
-	void InvokeRemoving(Entity entity, Type type, object component);
+	void NotifyAdded(Entity entity, Type type, object component);
+	void NotifyRemoving(Entity entity, Type type, object component);
+	void FlushEvents();
 }
 
 
 
 internal class ComponentEventHub : IComponentEventHub
 {
-	private readonly Dictionary<Type, ComponentEventSet> _componentEventSets = [];
+	private readonly Dictionary<Type, ComponentEventSet> _eventSets = [];
+	private readonly List<ComponentEvent> _addEvents = [];
+	private readonly List<ComponentEvent> _removeEvents = [];
 
 
 	public IComponentEventSet<T> For<T>()
 	{
-		if (_componentEventSets.TryGetValue(typeof(T), out var eventSet))
+		if (_eventSets.TryGetValue(typeof(T), out var eventSet))
 		{
 			return (ComponentEventSet<T>)eventSet;
 		}
 
 		eventSet = new ComponentEventSet<T>();
-		_componentEventSets.Add(typeof(T), eventSet);
+		_eventSets.Add(typeof(T), eventSet);
 		return (ComponentEventSet<T>)eventSet;
 	}
 
 
-	public void InvokeAdded(Entity entity, Type type, object component)
+	public void NotifyAdded(Entity entity, Type type, object component)
 	{
-		if (!_componentEventSets.TryGetValue(type, out var value)) return;
-		value.InvokeAdded(entity, component);
+		_addEvents.Add(new ComponentEvent(entity, type, component));
 	}
 
 
-	public void InvokeRemoving(Entity entity, Type type, object component)
+	public void NotifyRemoving(Entity entity, Type type, object component)
 	{
-		if (!_componentEventSets.TryGetValue(type, out var value)) return;
-		value.InvokeRemoving(entity, component);
+		_removeEvents.Add(new ComponentEvent(entity, type, component));
+	}
+
+
+	public void FlushEvents()
+	{
+		var addEvents = _addEvents.ToList();
+		_addEvents.Clear();
+		foreach (var componentEvent in addEvents)
+		{
+			if (!_eventSets.TryGetValue(componentEvent.Type, out var eventSet)) continue;
+			eventSet.InvokeAdded(componentEvent.Entity, componentEvent.Component);
+		}
+
+		var removeEvents = _removeEvents.ToList();
+		_removeEvents.Clear();
+		foreach (var componentEvent in removeEvents)
+		{
+			if (!_eventSets.TryGetValue(componentEvent.Type, out var eventSet)) continue;
+			eventSet.InvokeRemoving(componentEvent.Entity, componentEvent.Component);
+		}
+	}
+
+
+
+	private readonly struct ComponentEvent(Entity entity, Type type, object component)
+	{
+		public readonly Entity Entity = entity;
+		public readonly Type Type = type;
+		public readonly object Component = component;
 	}
 }

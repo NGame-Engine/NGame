@@ -7,7 +7,7 @@ namespace NGame.Prefabs.Serializers;
 
 
 
-internal interface IPrefabJsonProvider
+public interface IPrefabJsonProvider
 {
 	JsonNode GetMergedNode(Guid id);
 }

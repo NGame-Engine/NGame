@@ -1,4 +1,3 @@
-using NGame.Ecs.ChangeBuffers;
 using NGame.Ecs.Components;
 using NGame.Engine;
 
@@ -6,124 +5,211 @@ namespace NGame.Ecs.Worlds;
 
 
 
-internal class World(IComponentEventHub componentEventHub)
+internal class World(
+	IComponentEventHub componentEventHub,
+	ITypeSetComparer typeSetComparer,
+	ITypeFullNameComparer typeFullNameComparer
+)
 {
 	private readonly Dictionary<Archetype, ChunkList> _chunkLists = [];
 	private readonly Dictionary<Entity, KeyLocation> _keyLocations = [];
+	private readonly Dictionary<Type[], Archetype> _archetypes = new(typeSetComparer);
 
-	private readonly Dictionary<HashSet<Type>, List<ChunkList>> _cachedQueries = [];
+
+	public int ArchetypeVersion { get; private set; }
 
 
-	public List<ChunkList> GetFittingChunkLists(Type[] componentTypes)
+	/// <remarks>Adds to <c><see cref="chunkLists"/></c> in-place!</remarks>
+	public void AddFittingChunkLists(Type[] componentTypes, List<ChunkList> chunkLists)
 	{
-		var existingQueryKey = _cachedQueries.Keys
-			.FirstOrDefault(x => x.SetEquals(componentTypes));
-
-		if (existingQueryKey != null) return _cachedQueries[existingQueryKey];
-
-		var newList =
-			_chunkLists
-				.Where(x => x.Key.HasComponents(componentTypes))
-				.Select(x => x.Value)
-				.ToList();
-
-		_cachedQueries.Add([.. componentTypes], newList);
-		return newList;
-	}
-
-
-	public ComponentSet? GetComponents(Entity entity) =>
-		_keyLocations.TryGetValue(entity, out var keyLocation)
-			? keyLocation.Chunk.GetComponentSet(entity)
-			: null;
-
-
-	public void AddNewEntity(Entity key, Dictionary<Type, object> components)
-	{
-		var keyLocation = AddEntity(key, components);
-		_keyLocations.Add(key, keyLocation);
-		foreach (var component in components)
+		foreach (var (archetype, chunkList) in _chunkLists)
 		{
-			componentEventHub.InvokeAdded(key, component.Key, component.Value);
+			if (archetype.HasComponents(componentTypes)) chunkLists.Add(chunkList);
 		}
 	}
 
 
-	public void AddNewComponent(Entity key, Type type, object component)
-	{
-		var keyLocation = _keyLocations[key];
-		var oldChunk = keyLocation.Chunk;
-		var componentSet = oldChunk.GetComponentSet(key);
-		var components = componentSet.Components;
-		RemoveEntity(key, keyLocation);
+	public bool HasEntity(Entity entity) => _keyLocations.ContainsKey(entity);
 
-		components.Add(type, component);
-		_keyLocations[key] = AddEntity(key, components);
-		componentEventHub.InvokeAdded(key, type, component);
+
+	public bool TryGetComponent<TComponent>(Entity entity, out TComponent component)
+	{
+		if (_keyLocations.TryGetValue(entity, out var keyLocation))
+		{
+			return keyLocation.Chunk.TryGet(keyLocation.RowIndex, out component);
+		}
+
+		component = default!;
+		return false;
+	}
+
+
+	public void AddNewEntity(Entity entity, Dictionary<Type, object> components)
+	{
+		var keyLocation = AddEntity(entity, components);
+		_keyLocations.Add(entity, keyLocation);
+		foreach (var component in components)
+		{
+			componentEventHub.NotifyAdded(entity, component.Key, component.Value);
+		}
+	}
+
+
+	public void AddNewComponents(
+		Entity entity,
+		IReadOnlyDictionary<Type, object> components
+	)
+	{
+		if (components.Count == 0) return;
+
+		var keyLocation = GetKeyLocation(entity);
+		foreach (var type in components.Keys)
+		{
+			EnsureDoesNotHaveComponent(entity, type, keyLocation);
+		}
+
+		var oldArchetype = keyLocation.Archetype;
+
+		var newTypes = new HashSet<Type>(oldArchetype.ComponentTypes);
+		newTypes.UnionWith(components.Keys);
+
+		_keyLocations[entity] = MoveEntity(entity, keyLocation, newTypes, components);
+
+		foreach (var component in components)
+		{
+			componentEventHub.NotifyAdded(entity, component.Key, component.Value);
+		}
 	}
 
 
 	public void UpdateComponent<TComponent>(Entity entity, TComponent component)
 		where TComponent : notnull
 	{
-		var keyLocation = _keyLocations[entity];
-		keyLocation.Chunk.UpdateComponent(entity, component);
+		var keyLocation = GetKeyLocation(entity);
+		EnsureHasComponent(entity, typeof(TComponent), keyLocation);
+		keyLocation.Chunk.UpdateComponent(keyLocation.RowIndex, component);
 	}
 
 
 	public void UpdateComponent(Entity entity, Type type, object component)
 	{
-		var keyLocation = _keyLocations[entity];
-		keyLocation.Chunk.UpdateComponent(entity, type, component);
+		var keyLocation = GetKeyLocation(entity);
+		EnsureHasComponent(entity, type, keyLocation);
+		keyLocation.Chunk.UpdateComponent(keyLocation.RowIndex, type, component);
 	}
 
 
-	public void DestroyComponent(Entity key, Type type)
+	public void DestroyComponent(Entity entity, Type type)
 	{
-		var keyLocation = _keyLocations[key];
+		var keyLocation = GetKeyLocation(entity);
+		EnsureHasComponent(entity, type, keyLocation);
 		var oldChunk = keyLocation.Chunk;
-		var componentSet = oldChunk.GetComponentSet(key);
-		var components = componentSet.Components;
-		componentEventHub.InvokeRemoving(key, type, components[type]);
 
-		RemoveEntity(key, keyLocation);
+		var sourceIndex = keyLocation.RowIndex;
+		var component = oldChunk.GetValue(type, sourceIndex);
+		componentEventHub.NotifyRemoving(entity, type, component);
 
-		components.Remove(type);
-		_keyLocations[key] = AddEntity(key, components);
+		var newTypes = new HashSet<Type>(keyLocation.Archetype.ComponentTypes);
+		newTypes.Remove(type);
+
+		_keyLocations[entity] = MoveEntity(entity, keyLocation, newTypes, null);
 	}
 
 
-	public void DestroyKey(Entity key)
+	public void DestroyEntity(Entity entity)
 	{
-		var keyLocation = _keyLocations[key];
+		var keyLocation = GetKeyLocation(entity);
 		var chunk = keyLocation.Chunk;
-		var componentSet = chunk.GetComponentSet(key);
-		var components = componentSet.Components;
+		var components = chunk.GetComponents(keyLocation.RowIndex);
 
 		foreach (var type in components.Keys)
 		{
-			componentEventHub.InvokeRemoving(key, type, components[type]);
+			componentEventHub.NotifyRemoving(entity, type, components[type]);
 		}
 
-		_keyLocations.Remove(key);
-		RemoveEntity(key, keyLocation);
+		_keyLocations.Remove(entity);
+		RemoveEntity(keyLocation);
 	}
 
 
-	private KeyLocation AddEntity(Entity key, Dictionary<Type, object> components)
+	private KeyLocation GetKeyLocation(Entity entity)
+	{
+		if (_keyLocations.TryGetValue(entity, out var keyLocation)) return keyLocation;
+
+		throw new InvalidOperationException(
+			$"Entity {entity} is not alive. The entity may have been destroyed or never added.");
+	}
+
+
+	private static void EnsureHasComponent(
+		Entity entity,
+		Type type,
+		KeyLocation keyLocation
+	)
+	{
+		if (!keyLocation.Archetype.ComponentTypes.Contains(type))
+		{
+			throw new InvalidOperationException(
+				$"Entity {entity} does not have a component of type {type}.");
+		}
+	}
+
+
+	private static void EnsureDoesNotHaveComponent(
+		Entity entity,
+		Type type,
+		KeyLocation keyLocation
+	)
+	{
+		if (keyLocation.Archetype.ComponentTypes.Contains(type))
+		{
+			throw new InvalidOperationException(
+				$"Entity {entity} already has a component of type {type}.");
+		}
+	}
+
+
+	private KeyLocation MoveEntity(
+		Entity entity,
+		KeyLocation keyLocation,
+		ICollection<Type> newTypes,
+		IReadOnlyDictionary<Type, object>? addedComponents
+	)
+	{
+		var oldChunk = keyLocation.Chunk;
+
+		var newArchetype = GetArchetype(newTypes);
+		var newChunk = _chunkLists[newArchetype].GetChunkWithSpace();
+
+		var sourceIndex = keyLocation.RowIndex;
+		var newRowIndex =
+			newChunk.TransferKeyIn(entity, oldChunk, sourceIndex, addedComponents);
+
+		RemoveEntity(keyLocation);
+
+		return new KeyLocation(newArchetype, newChunk, newRowIndex);
+	}
+
+
+	private KeyLocation AddEntity(Entity entity, Dictionary<Type, object> components)
 	{
 		var archetype = GetArchetype(components.Keys);
 		var chunkList = _chunkLists[archetype];
 		var chunk = chunkList.GetChunkWithSpace();
-		chunk.AddKey(key, components);
-		return new KeyLocation(archetype, chunk);
+		var rowIndex = chunk.AddKey(entity, components);
+		return new KeyLocation(archetype, chunk, rowIndex);
 	}
 
 
-	private void RemoveEntity(Entity key, KeyLocation keyLocation)
+	private void RemoveEntity(KeyLocation keyLocation)
 	{
 		var chunk = keyLocation.Chunk;
-		chunk.RemoveKey(key);
+		var swappedEntity = chunk.RemoveKey(keyLocation.RowIndex);
+		if (swappedEntity != null)
+		{
+			_keyLocations[swappedEntity] = keyLocation with { Chunk = chunk };
+		}
+
 		if (chunk.HasKeys) return;
 
 		var archetype = keyLocation.Archetype;
@@ -132,38 +218,41 @@ internal class World(IComponentEventHub componentEventHub)
 		if (chunkList.HasChunks) return;
 
 		_chunkLists.Remove(archetype);
-		InvalidateCachedQueries(archetype.ComponentTypes);
+		ArchetypeVersion++;
 	}
 
 
 	private Archetype GetArchetype(ICollection<Type> componentTypes)
 	{
-		var existingArchetype =
-			_chunkLists.Keys.FirstOrDefault(x => x.HasOnlyComponents(componentTypes));
-		if (existingArchetype != null) return existingArchetype;
+		var typeSet = GetCanonicalTypeSet(componentTypes);
+
+		if (_archetypes.TryGetValue(typeSet, out var archetype)) return archetype;
 
 		var newArchetype = new Archetype([.. componentTypes]);
 		var chunkList = new ChunkList(newArchetype);
 		_chunkLists.Add(newArchetype, chunkList);
-		InvalidateCachedQueries(componentTypes);
+		_archetypes[typeSet] = newArchetype;
+		ArchetypeVersion++;
 
 		return newArchetype;
 	}
 
 
-	private void InvalidateCachedQueries(ICollection<Type> componentTypes)
+	private Type[] GetCanonicalTypeSet(ICollection<Type> componentTypes)
 	{
-		var nowInvalidQueriesKeys =
-			_cachedQueries
-				.Keys
-				.Where(x => x.Any(componentTypes.Contains));
+		if (componentTypes.Count == 0) return [];
 
-		foreach (var invalidQueriesKey in nowInvalidQueriesKeys)
-		{
-			_cachedQueries.Remove(invalidQueriesKey);
-		}
+		var typeSet = new Type[componentTypes.Count];
+		componentTypes.CopyTo(typeSet, 0);
+		Array.Sort(typeSet, typeFullNameComparer);
+		return typeSet;
 	}
 
 
-	private readonly record struct KeyLocation(Archetype Archetype, Chunk Chunk);
+
+	private readonly record struct KeyLocation(
+		Archetype Archetype,
+		Chunk Chunk,
+		int RowIndex
+	);
 }

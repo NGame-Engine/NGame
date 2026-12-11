@@ -50,14 +50,13 @@ public class ChunkTests
 		};
 
 		// Act
-		chunk.AddKey(entity, componentValues);
+		var rowIndex = chunk.AddKey(entity, componentValues);
 
 		// Assert
 		chunk.HasKeys.Should().BeTrue();
 		chunk.HasSpace.Should().BeTrue();
 
-		var componentSet = chunk.GetComponentSet(entity);
-		var components = componentSet.Components;
+		var components = chunk.GetComponents(rowIndex);
 
 		components.Should()
 			.ContainKey(typeof(int))
@@ -89,7 +88,7 @@ public class ChunkTests
 		});
 
 		// Act
-		var span = chunk.GetSpan<int>();
+		var span = chunk.GetSpan<int>(typeIndices[typeof(int)]);
 
 		// Assert
 		span.Length.Should().Be(1);
@@ -111,19 +110,74 @@ public class ChunkTests
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
 		var entity = new Entity();
-		chunk.AddKey(entity, new Dictionary<Type, object>
+		var rowIndex = chunk.AddKey(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
 			{ typeof(string), "OldValue" }
 		});
 
 		// Act
-		chunk.UpdateComponent(entity, "NewValue");
+		chunk.UpdateComponent(rowIndex, "NewValue");
 
 		// Assert
-		var componentSet = chunk.GetComponentSet(entity);
-		var components = componentSet.Components;
+		var components = chunk.GetComponents(rowIndex);
 		components[typeof(string)].Should().Be("NewValue");
+	}
+
+
+	[Fact]
+	public void TryGet_ComponentPresent_ReturnsTrueAndValue()
+	{
+		// Arrange
+		int maxSize = 10;
+		var componentArrays = new Array[] { new int[10], new string[10] };
+		var typeIndices = new Dictionary<Type, int>
+		{
+			{ typeof(int), 0 },
+			{ typeof(string), 1 }
+		};
+		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
+
+		var entity = new Entity();
+		var rowIndex = chunk.AddKey(entity, new Dictionary<Type, object>
+		{
+			{ typeof(int), 42 },
+			{ typeof(string), "Hello" }
+		});
+
+		// Act
+		var foundInt = chunk.TryGet<int>(rowIndex, out var intValue);
+		var foundString = chunk.TryGet<string>(rowIndex, out var stringValue);
+
+		// Assert
+		foundInt.Should().BeTrue();
+		intValue.Should().Be(42);
+		foundString.Should().BeTrue();
+		stringValue.Should().Be("Hello");
+	}
+
+
+	[Fact]
+	public void TryGet_ComponentTypeAbsent_ReturnsFalse()
+	{
+		// Arrange
+		int maxSize = 10;
+		var componentArrays = new Array[] { new int[10] };
+		var typeIndices = new Dictionary<Type, int>
+		{
+			{ typeof(int), 0 }
+		};
+		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
+
+		var entity = new Entity();
+		var rowIndex = chunk.AddKey(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
+
+		// Act
+		var found = chunk.TryGet<string>(rowIndex, out var value);
+
+		// Assert
+		found.Should().BeFalse();
+		value.Should().BeNull();
 	}
 
 
@@ -141,19 +195,19 @@ public class ChunkTests
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
 		var entity = new Entity();
-		chunk.AddKey(entity, new Dictionary<Type, object>
+		var rowIndex = chunk.AddKey(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 1 },
 			{ typeof(string), "Value" }
 		});
 
 		// Act
-		chunk.RemoveKey(entity);
+		chunk.RemoveKey(rowIndex);
 
 		// Assert
 		chunk.HasKeys.Should().BeFalse();
-		Action act = () => chunk.GetComponentSet(entity);
-		act.Should().Throw<KeyNotFoundException>();
+		chunk.GetKeySpan().Length.Should().Be(0);
+		chunk.GetSpan<int>(typeIndices[typeof(int)]).Length.Should().Be(0);
 	}
 
 
@@ -184,11 +238,12 @@ public class ChunkTests
 		});
 
 		// Act
-		chunk.RemoveKey(entity1);
+		var swappedEntity = chunk.RemoveKey(0);
 
 		// Assert
+		swappedEntity.Should().Be(entity2);
 		chunk.HasKeys.Should().BeTrue();
-		var span = chunk.GetSpan<int>();
+		var span = chunk.GetSpan<int>(typeIndices[typeof(int)]);
 		span.Length.Should().Be(1);
 		span[0].Should().Be(2);
 	}

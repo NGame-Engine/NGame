@@ -19,7 +19,11 @@ public static class EcsInstaller
 		public IHostApplicationBuilder AddEcs()
 		{
 			builder.Services.AddSingleton<IEcs, EcsImplementation>();
+			
 			builder.Services.AddSingleton<World>();
+			builder.Services.AddSingleton<ITypeSetComparer, TypeSetComparer>();
+			builder.Services.AddSingleton<ITypeFullNameComparer, TypeFullNameComparer>();
+				
 			builder.Services.AddSingleton<ChangeBuffer>();
 			builder.Services.AddSingleton<QueryExecutor>();
 			builder.Services.AddSingleton<IComponentEventHub, ComponentEventHub>();

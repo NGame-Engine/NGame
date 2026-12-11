@@ -53,10 +53,10 @@ public static class NGameInstaller
 		public IHost UseNGame() =>
 			app
 				.UseAssets()
-				.UseEcs()
 				.UseDefaultComponents()
 				.UseParallelism()
-				.UsePrefabs();
+				.UsePrefabs()
+				.UseEcs();
 	}
 }
 
