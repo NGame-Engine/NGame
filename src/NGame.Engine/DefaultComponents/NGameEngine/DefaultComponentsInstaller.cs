@@ -17,7 +17,7 @@ public static class DefaultComponentsInstaller
 	{
 		public IHostApplicationBuilder AddDefaultComponents()
 		{
-			builder.Services.AddSingleton<TransformChildSystem>();
+			builder.Services.AddSingleton<TransformSystem>();
 
 			return builder;
 		}
@@ -30,7 +30,6 @@ public static class DefaultComponentsInstaller
 		public IHost UseDefaultComponents()
 		{
 			app.UseComponentSerializer(DefaultComponentContext.Default.Transform);
-			app.UseComponentSerializer(DefaultComponentContext.Default.TransformChild);
 			app.UseComponentSerializer(DefaultComponentContext.Default.Camera);
 			app.UseComponentSerializer(DefaultComponentContext.Default.SpriteRenderer);
 			app.UseComponentSerializer(DefaultComponentContext.Default.TileMapRenderer);
@@ -39,7 +38,7 @@ public static class DefaultComponentsInstaller
 				.UseAssetType<AudioClip>(DefaultAssetContext.Default.AudioClip)
 				.UseAssetType<Texture>(DefaultAssetContext.Default.Texture);
 
-			app.UseSystem<TransformChildSystem, TransformChild>();
+			app.UseSystem<TransformSystem, Transform>();
 
 			return app;
 		}

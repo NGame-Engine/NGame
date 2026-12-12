@@ -62,10 +62,6 @@ internal class EcsImplementation(
 		changeBuffer.DestroyEntity(entity);
 
 
-	void IEcs.ApplyChanges() =>
-		changeBuffer.ApplyChanges();
-
-
 	void IEcs.Execute<TQuery, TComponent>(ref TQuery query) =>
 		queryExecutor.Execute<TQuery, TComponent>(ref query);
 

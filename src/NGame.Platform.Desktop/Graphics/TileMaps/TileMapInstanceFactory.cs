@@ -61,7 +61,7 @@ internal class TileMapInstanceFactory(
 
 		var gpuTileMap = new GpuTileMap
 		{
-			Transform = transform.Matrix,
+			Transform = transform.WorldMatrix,
 			UvSize = rectangleSize / textureSize,
 			HalfTexel = new Vector2(0.5f) / textureSize
 		};

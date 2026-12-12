@@ -18,7 +18,7 @@ public class TileMapInstance(
 	{
 		lowLevelCalls.BindVertexArray(vertexArray);
 		lowLevelCalls.BindTexture(textureKey.Handle);
-		tileMapBuffer.UpdateData([transform]);
+		tileMapBuffer.UpdateData([transform.WorldMatrix]);
 		tileMapBuffer.BindBufferBase(1u);
 		tileBuffer.BindVertexBuffer();
 		lowLevelCalls.DrawTrianglesInstanced(0, 4u, (uint)tileBuffer.Count);

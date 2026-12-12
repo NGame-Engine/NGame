@@ -53,10 +53,13 @@ public static class NGameInstaller
 		public IHost UseNGame() =>
 			app
 				.UseAssets()
+				.UseEcs()
+				// UseDefaultComponents after UseEcs, so that TransformSystem runs after
+				// FrameChangeApplier. Otherwise, WorldMatrices are Matrix4x4.Identity
+				// for one frame after being spawned.
 				.UseDefaultComponents()
 				.UseParallelism()
-				.UsePrefabs()
-				.UseEcs();
+				.UsePrefabs();
 	}
 }
 

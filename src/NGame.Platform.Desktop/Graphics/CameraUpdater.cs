@@ -89,7 +89,7 @@ internal class CameraUpdater(
 		}
 
 		var transform = ecs.GetComponent<Transform>(CameraEntity);
-		var cameraWorld = transform.Matrix;
+		var cameraWorld = transform.WorldMatrix;
 		Matrix4x4.Invert(cameraWorld, out var viewMatrix);
 
 		var viewProjection = viewMatrix * Projection;

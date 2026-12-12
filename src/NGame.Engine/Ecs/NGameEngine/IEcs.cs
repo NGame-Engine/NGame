@@ -27,9 +27,6 @@ public interface IEcs
 
 	void DestroyEntity(Entity entity);
 
-	void ApplyChanges();
-
-
 	void Execute<TQuery, TComponent>(ref TQuery query)
 		where TQuery : IQuery<TComponent>;
 

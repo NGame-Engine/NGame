@@ -26,7 +26,6 @@ namespace NGame.DefaultComponents;
 	)
 ]
 [JsonSerializable(typeof(Transform))]
-[JsonSerializable(typeof(TransformChild))]
 [JsonSerializable(typeof(Camera))]
 [JsonSerializable(typeof(SpriteRenderer))]
 [JsonSerializable(typeof(TileMapRenderer))]

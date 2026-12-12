@@ -1,5 +1,4 @@
 using NGame.Ecs.Components;
-using NGame.Engine;
 using NGame.UpdateLoop;
 
 namespace NGame.Ecs.ChangeBuffers;
@@ -7,13 +6,13 @@ namespace NGame.Ecs.ChangeBuffers;
 
 
 internal class FrameChangeApplier(
-	IEcs ecs,
+	ChangeBuffer changeBuffer,
 	IComponentEventHub componentEventHub
 ) : IUpdateable
 {
 	public void Update()
 	{
-		ecs.ApplyChanges();
+		changeBuffer.ApplyChanges();
 
 		// Events are called in a second step, after components have been
 		// added and removed, so that event listeners can not change the

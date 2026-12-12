@@ -38,11 +38,27 @@ public static class TransformWrapperExtensions
 			set => wrapper.Edit((ref x) => x.Scale = value);
 		}
 
-
-		public Matrix4x4 Matrix
+		/// <summary>
+		/// The parent entity. Null means this transform is a root.
+		/// </summary>
+		public Entity? Parent
 		{
-			get => wrapper.Get().Matrix;
-			set => wrapper.Edit((ref x) => x.Matrix = value);
+			get => wrapper.Get().Parent;
+			set => wrapper.Edit((ref x) => x.Parent = value);
+		}
+
+		/// <summary>
+		/// The local transformation matrix, relative to the parent.
+		/// </summary>
+		public Matrix4x4 LocalMatrix => wrapper.Get().LocalMatrix;
+
+		/// <summary>
+		/// The world transformation matrix, computed by the transform hierarchy system.
+		/// </summary>
+		public Matrix4x4 WorldMatrix
+		{
+			get => wrapper.Get().WorldMatrix;
+			set => wrapper.Edit((ref x) => x.WorldMatrix = value);
 		}
 	}
 }

@@ -156,7 +156,7 @@ internal class SpriteSystem(
 					system._materials[entities[i]] = material;
 				}
 
-				var matrix = transforms[i].Matrix;
+				var matrix = transforms[i].WorldMatrix;
 
 				var worldBounds = GetWorldBounds(matrix, material.Offset);
 				if (!_cameraAabb.Overlaps(worldBounds)) continue;

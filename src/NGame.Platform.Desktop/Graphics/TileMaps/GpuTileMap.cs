@@ -6,7 +6,7 @@ namespace NGame.Platform.Desktop.Graphics.TileMaps;
 
 
 [StructLayout(LayoutKind.Sequential)]
-internal struct GpuTileMap
+public struct GpuTileMap
 {
 	public Matrix4x4 Transform;
 	public Vector2 UvSize;

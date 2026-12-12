@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using System.Text.Json.Serialization;
 
 #pragma warning disable IDE0130
 // ReSharper disable once CheckNamespace
@@ -14,7 +15,10 @@ public struct Transform()
 	private Vector3 _position;
 	private Vector3 _eulerAngles;
 	private Vector3 _scale = Vector3.One;
-	private bool _hasChanged = true;
+	private bool _localMatrixIsDirty = true;
+	internal bool ParentChanged;
+
+	internal bool TransformChanged => _localMatrixIsDirty || ParentChanged;
 
 
 	/// <summary>
@@ -23,7 +27,7 @@ public struct Transform()
 	public Vector3 Position
 	{
 		readonly get => _position;
-		set => SetLocalTransformValue(out _position, value);
+		set => SetLocalTransformValue(ref _position, value);
 	}
 
 	/// <summary>
@@ -32,7 +36,7 @@ public struct Transform()
 	public Vector3 EulerAngles
 	{
 		readonly get => _eulerAngles;
-		set => SetLocalTransformValue(out _eulerAngles, value);
+		set => SetLocalTransformValue(ref _eulerAngles, value);
 	}
 
 	/// <summary>
@@ -41,25 +45,48 @@ public struct Transform()
 	public Vector3 Scale
 	{
 		readonly get => _scale;
-		set => SetLocalTransformValue(out _scale, value);
+		set => SetLocalTransformValue(ref _scale, value);
 	}
 
+	/// <summary>
+	/// The parent entity. Null means this transform is a root.
+	/// </summary>
+	public Entity? Parent
+	{
+		get;
+		set
+		{
+			if (EqualityComparer<Entity?>.Default.Equals(field, value)) return;
 
-	public Matrix4x4 Matrix
+			field = value;
+			ParentChanged = true;
+		}
+	}
+
+	/// <summary>
+	/// The local transformation matrix, relative to the parent.
+	/// </summary>
+	[JsonIgnore]
+	public Matrix4x4 LocalMatrix
 	{
 		get
 		{
-			if (!_hasChanged) return field;
+			if (!_localMatrixIsDirty) return field;
 
-			_hasChanged = false;
-			return field = TransformHelper.GenerateMatrix(Position, EulerAngles, Scale);
+			_localMatrixIsDirty = false;
+			return field = TransformHelper.GenerateMatrix(
+				_position,
+				_eulerAngles,
+				_scale
+			);
 		}
-		set
-		{
-			field = value;
-			_hasChanged = false;
-		}
-	} = Matrix4x4.Identity;
+	}
+
+	/// <summary>
+	/// The world transformation matrix, computed by the transform hierarchy system.
+	/// </summary>
+	[JsonIgnore]
+	public Matrix4x4 WorldMatrix { get; set; } = Matrix4x4.Identity;
 
 
 	public override readonly string ToString() =>
@@ -72,10 +99,12 @@ public struct Transform()
 		);
 
 
-	private void SetLocalTransformValue<TValue>(out TValue field, TValue value)
+	private void SetLocalTransformValue<TValue>(ref TValue field, TValue value)
 	{
+		if (EqualityComparer<TValue>.Default.Equals(field, value)) return;
+
 		field = value;
-		_hasChanged = true;
+		_localMatrixIsDirty = true;
 	}
 }
 

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using NGame.Ecs.ChangeBuffers;
 using NGame.Engine;
 using NGame.Prefabs.Serializers;
 
@@ -8,7 +9,7 @@ namespace NGame.Prefabs.StartupScenes;
 
 internal class PrefabLoader(
 	IOptions<SceneAssetsConfiguration> sceneAssetOptions,
-	IEcs ecs,
+	ChangeBuffer changeBuffer,
 	IPrefabInstantiator prefabInstantiator
 ) : IPrefabLoader
 {
@@ -22,7 +23,7 @@ internal class PrefabLoader(
 
 		var startSceneId = sceneAssetsConfiguration.StartScene;
 		prefabInstantiator.Instantiate(startSceneId);
-		ecs.ApplyChanges();
+		changeBuffer.ApplyChanges();
 	}
 
 
