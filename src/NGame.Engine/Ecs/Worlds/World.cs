@@ -12,7 +12,7 @@ internal class World(
 )
 {
 	private readonly Dictionary<Archetype, ChunkList> _chunkLists = [];
-	private readonly Dictionary<Entity, KeyLocation> _keyLocations = [];
+	private readonly Dictionary<Guid, KeyLocation> _keyLocations = [];
 	private readonly Dictionary<Type[], Archetype> _archetypes = new(typeSetComparer);
 
 
@@ -29,12 +29,12 @@ internal class World(
 	}
 
 
-	public bool HasEntity(Entity entity) => _keyLocations.ContainsKey(entity);
+	public bool HasEntity(Entity entity) => _keyLocations.ContainsKey(entity.Id);
 
 
 	public bool TryGetComponent<TComponent>(Entity entity, out TComponent component)
 	{
-		if (_keyLocations.TryGetValue(entity, out var keyLocation))
+		if (_keyLocations.TryGetValue(entity.Id, out var keyLocation))
 		{
 			return keyLocation.Chunk.TryGet(keyLocation.RowIndex, out component);
 		}
@@ -47,7 +47,7 @@ internal class World(
 	public void AddNewEntity(Entity entity, Dictionary<Type, object> components)
 	{
 		var keyLocation = AddEntity(entity, components);
-		_keyLocations.Add(entity, keyLocation);
+		_keyLocations.Add(entity.Id, keyLocation);
 		foreach (var component in components)
 		{
 			componentEventHub.NotifyAdded(entity, component.Key, component.Value);
@@ -73,7 +73,7 @@ internal class World(
 		var newTypes = new HashSet<Type>(oldArchetype.ComponentTypes);
 		newTypes.UnionWith(components.Keys);
 
-		_keyLocations[entity] = MoveEntity(entity, keyLocation, newTypes, components);
+		_keyLocations[entity.Id] = MoveEntity(entity, keyLocation, newTypes, components);
 
 		foreach (var component in components)
 		{
@@ -112,7 +112,7 @@ internal class World(
 		var newTypes = new HashSet<Type>(keyLocation.Archetype.ComponentTypes);
 		newTypes.Remove(type);
 
-		_keyLocations[entity] = MoveEntity(entity, keyLocation, newTypes, null);
+		_keyLocations[entity.Id] = MoveEntity(entity, keyLocation, newTypes, null);
 	}
 
 
@@ -127,14 +127,14 @@ internal class World(
 			componentEventHub.NotifyRemoving(entity, type, components[type]);
 		}
 
-		_keyLocations.Remove(entity);
+		_keyLocations.Remove(entity.Id);
 		RemoveEntity(keyLocation);
 	}
 
 
 	private KeyLocation GetKeyLocation(Entity entity)
 	{
-		if (_keyLocations.TryGetValue(entity, out var keyLocation)) return keyLocation;
+		if (_keyLocations.TryGetValue(entity.Id, out var keyLocation)) return keyLocation;
 
 		throw new InvalidOperationException(
 			$"Entity {entity} is not alive. The entity may have been destroyed or never added.");
@@ -207,7 +207,7 @@ internal class World(
 		var swappedEntity = chunk.RemoveKey(keyLocation.RowIndex);
 		if (swappedEntity != null)
 		{
-			_keyLocations[swappedEntity] = keyLocation with { Chunk = chunk };
+			_keyLocations[swappedEntity.Id] = keyLocation with { Chunk = chunk };
 		}
 
 		if (chunk.HasKeys) return;

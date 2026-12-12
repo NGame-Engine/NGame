@@ -18,15 +18,15 @@ internal class SpriteSystem(
 	uint program
 ) : IComponentChangeListener<SpriteRenderer>
 {
-	private readonly Dictionary<Entity, SpriteMaterial> _materials = [];
+	private readonly Dictionary<Guid, SpriteMaterial> _materials = [];
 
 
 	public void Add(Entity entity, SpriteRenderer component) =>
-		_materials[entity] = ResolveMaterial(entity, component);
+		_materials[entity.Id] = ResolveMaterial(entity, component);
 
 
 	public void Remove(Entity entity, SpriteRenderer component) =>
-		_materials.Remove(entity);
+		_materials.Remove(entity.Id);
 
 
 	public void Draw()
@@ -150,10 +150,10 @@ internal class SpriteSystem(
 			{
 				ref readonly var renderer = ref renderers[i];
 
-				if (!system._materials.TryGetValue(entities[i], out var material))
+				if (!system._materials.TryGetValue(entities[i].Id, out var material))
 				{
 					material = system.ResolveMaterial(entities[i], renderer);
-					system._materials[entities[i]] = material;
+					system._materials[entities[i].Id] = material;
 				}
 
 				var matrix = transforms[i].WorldMatrix;

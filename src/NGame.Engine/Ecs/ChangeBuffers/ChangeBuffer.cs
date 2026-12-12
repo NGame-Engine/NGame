@@ -8,16 +8,16 @@ namespace NGame.Ecs.ChangeBuffers;
 internal class ChangeBuffer(World world)
 {
 	private readonly Queue<ChangeSet> _changeSets = [];
-	private readonly Dictionary<Entity, ChangeSet> _changeSetsByEntity = [];
+	private readonly Dictionary<Guid, ChangeSet> _changeSetsByEntity = [];
 
 
 	public ChangeSet? GetOptionalChangeSet(Entity entity) =>
-		_changeSetsByEntity.GetValueOrDefault(entity);
+		_changeSetsByEntity.GetValueOrDefault(entity.Id);
 
 
 	public bool TryGetComponent<TComponent>(Entity entity, out TComponent? component)
 	{
-		if (_changeSetsByEntity.TryGetValue(entity, out var changeSet) &&
+		if (_changeSetsByEntity.TryGetValue(entity.Id, out var changeSet) &&
 		    changeSet.TryGetComponent(out component))
 		{
 			return true;
@@ -77,7 +77,7 @@ internal class ChangeBuffer(World world)
 		while (_changeSets.TryDequeue(out var changeSet))
 		{
 			var entity = changeSet.Entity;
-			_changeSetsByEntity.Remove(entity);
+			_changeSetsByEntity.Remove(entity.Id);
 
 			if (changeSet.IsNew)
 			{
@@ -105,7 +105,7 @@ internal class ChangeBuffer(World world)
 
 	private ChangeSet GetChangeSet(Entity entity)
 	{
-		if (_changeSetsByEntity.TryGetValue(entity, out var changeSet)) return changeSet;
+		if (_changeSetsByEntity.TryGetValue(entity.Id, out var changeSet)) return changeSet;
 
 		changeSet = ChangeSet.ForExistingEntity(entity);
 		Enqueue(changeSet);
@@ -116,6 +116,6 @@ internal class ChangeBuffer(World world)
 	private void Enqueue(ChangeSet changeSet)
 	{
 		_changeSets.Enqueue(changeSet);
-		_changeSetsByEntity[changeSet.Entity] = changeSet;
+		_changeSetsByEntity[changeSet.Entity.Id] = changeSet;
 	}
 }

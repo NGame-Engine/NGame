@@ -7,20 +7,20 @@ namespace NGame.Platform.Desktop.Graphics.TileMaps;
 
 internal sealed class DrawTileMapsQuery : IQuery<Transform, TileMapRenderer>
 {
-	private readonly Dictionary<Entity, TileMapInstance> _tileMapInstances = [];
+	private readonly Dictionary<Guid, TileMapInstance> _tileMapInstances = [];
 
 
 	public void Add(Entity entity, TileMapInstance tileMapInstance)
 	{
-		_tileMapInstances.Add(entity, tileMapInstance);
+		_tileMapInstances.Add(entity.Id, tileMapInstance);
 	}
 
 
 	public void Remove(Entity entity)
 	{
-		var tileMapInstance = _tileMapInstances[entity];
+		var tileMapInstance = _tileMapInstances[entity.Id];
 		tileMapInstance.Destroy();
-		_tileMapInstances.Remove(entity);
+		_tileMapInstances.Remove(entity.Id);
 	}
 
 
@@ -32,7 +32,7 @@ internal sealed class DrawTileMapsQuery : IQuery<Transform, TileMapRenderer>
 	{
 		for (var i = 0; i < entities.Length; i++)
 		{
-			var tileMapInstance = _tileMapInstances[entities[i]];
+			var tileMapInstance = _tileMapInstances[entities[i].Id];
 			tileMapInstance.Draw(transforms[i]);
 		}
 	}

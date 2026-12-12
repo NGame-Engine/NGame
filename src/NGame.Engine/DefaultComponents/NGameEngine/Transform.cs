@@ -18,7 +18,7 @@ public struct Transform()
 	private bool _localMatrixIsDirty = true;
 	internal bool ParentChanged;
 
-	internal bool TransformChanged => _localMatrixIsDirty || ParentChanged;
+	internal readonly bool TransformChanged => _localMatrixIsDirty || ParentChanged;
 
 
 	/// <summary>

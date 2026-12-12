@@ -9,13 +9,13 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 public class TextApi(IFontRenderer fontStashRenderer)
 {
-	private readonly Dictionary<Entity, FontEntry> _fontEntries = [];
+	private readonly Dictionary<Guid, FontEntry> _fontEntries = [];
 
 
 	public void Add(Entity entity, byte[]? fontBytes, int size)
 	{
 		var fontEntry = GetFontEntry(fontBytes, size);
-		_fontEntries.Add(entity, fontEntry);
+		_fontEntries.Add(entity.Id, fontEntry);
 	}
 
 
@@ -32,9 +32,9 @@ public class TextApi(IFontRenderer fontStashRenderer)
 
 	public void Remove(Entity entity)
 	{
-		var fontEntry = _fontEntries[entity];
+		var fontEntry = _fontEntries[entity.Id];
 		fontEntry.FontSystem.Dispose();
-		_fontEntries.Remove(entity);
+		_fontEntries.Remove(entity.Id);
 	}
 
 
