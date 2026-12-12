@@ -29,7 +29,7 @@ internal class SpriteSystem(
 		_materials.Remove(entity);
 
 
-	public void Update()
+	public void Draw()
 	{
 		spriteSorter.PrepareFrame();
 

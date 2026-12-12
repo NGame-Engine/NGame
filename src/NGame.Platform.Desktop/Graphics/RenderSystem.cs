@@ -3,7 +3,6 @@ using NGame.Platform.Desktop.Graphics.Gui;
 using NGame.Platform.Desktop.Graphics.Sprites;
 using NGame.Platform.Desktop.Graphics.Texts;
 using NGame.Platform.Desktop.Graphics.TileMaps;
-using NGame.UpdateLoop;
 
 namespace NGame.Platform.Desktop.Graphics;
 
@@ -16,16 +15,16 @@ internal class RenderSystem(
 	SpriteSystem spriteSystem,
 	GuiRendererSystem guiRendererSystem,
 	TextSystem textSystem
-) : IUpdateable
+)
 {
-	public void Update()
+	public void Draw()
 	{
 		lowLevelCalls.ClearScreen();
 		cameraUpdater.Update();
-		tileMapSystem.Update();
-		spriteSystem.Update();
-		guiRendererSystem.Update();
-		textSystem.Update();
+		tileMapSystem.Draw();
+		spriteSystem.Draw();
+		guiRendererSystem.Draw();
+		textSystem.Draw();
 	}
 
 

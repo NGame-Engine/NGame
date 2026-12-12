@@ -12,7 +12,7 @@ internal class StaticInputListenerFactory(
 {
 	public StaticInputListener Create()
 	{
-		var staticInputListener = new StaticInputListener(view);
+		var staticInputListener = new StaticInputListener();
 
 		foreach (var keyboard in inputContextWrapper.InputContext.Keyboards)
 		{

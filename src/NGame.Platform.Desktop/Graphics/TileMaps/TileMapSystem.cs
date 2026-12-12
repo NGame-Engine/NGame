@@ -30,7 +30,7 @@ internal class TileMapSystem(
 	}
 
 
-	public void Update()
+	public void Draw()
 	{
 		lowLevelCalls.UseProgram(program);
 		var query = drawTileMapsQuery;

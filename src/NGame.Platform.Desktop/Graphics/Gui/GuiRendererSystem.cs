@@ -1,6 +1,7 @@
 using System.Text;
 using Myra.Graphics2D.UI;
 using NGame.Assets;
+using NGame.Ecs;
 using NGame.Engine;
 
 namespace NGame.Platform.Desktop.Graphics.Gui;
@@ -9,7 +10,7 @@ namespace NGame.Platform.Desktop.Graphics.Gui;
 
 public sealed class GuiRendererSystem(
 	IAssetProvider assetProvider
-) : ISystem<GuiRenderer>
+) : IComponentChangeListener<GuiRenderer>
 {
 	private readonly Dictionary<GuiRenderer, Myra.Graphics2D.UI.Desktop> _desktops = [];
 
@@ -47,7 +48,7 @@ public sealed class GuiRendererSystem(
 	}
 
 
-	public void Update()
+	public void Draw()
 	{
 		foreach (var desktop in _desktops.Values)
 		{

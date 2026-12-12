@@ -7,6 +7,7 @@ namespace NGame.Engine;
 
 public class UpdateLoopOptions
 {
-	public TimeSpan? FixedTimeStep { get; set; }
-	public bool ForceOneUpdatePerDraw { get; set; }
+	public TimeSpan? FixedTimeStep { get; init; }
+	public bool ForceOneUpdatePerDraw { get; init; }
+	public int MaxUpdatesPerCall { get; init; } = 5;
 }

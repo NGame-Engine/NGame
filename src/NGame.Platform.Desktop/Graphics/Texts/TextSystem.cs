@@ -1,4 +1,5 @@
 using NGame.Assets;
+using NGame.Ecs;
 using NGame.Engine;
 using NGame.Platform.Desktop.Graphics.Apis;
 
@@ -10,7 +11,7 @@ public class TextSystem(
 	IAssetProvider assetProvider,
 	TextApi textApi
 )
-	: ISystem<FontRenderer>
+	: IComponentChangeListener<FontRenderer>
 {
 	public void Add(Entity entity, FontRenderer component)
 	{
@@ -27,5 +28,5 @@ public class TextSystem(
 		textApi.Remove(entity);
 
 
-	public void Update() => textApi.DrawTexts();
+	public void Draw() => textApi.DrawTexts();
 }

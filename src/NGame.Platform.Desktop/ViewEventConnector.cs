@@ -14,7 +14,8 @@ internal class ViewEventConnector(
 	IView view,
 	LowLevelCalls lowLevelCalls,
 	DefaultInGameLifeCycle defaultInGameLifeCycle,
-	CameraUpdater cameraUpdater
+	CameraUpdater cameraUpdater,
+	RenderSystem renderSystem
 )
 {
 	public void ConnectViewEvents()
@@ -25,6 +26,7 @@ internal class ViewEventConnector(
 
 		view.Resize += cameraUpdater.SetScreenSize;
 		view.Update += _ => updateTimer.RunUpdates();
+		view.Render += _ => renderSystem.Draw();
 
 		view.FocusChanged += isFocusedNow =>
 		{

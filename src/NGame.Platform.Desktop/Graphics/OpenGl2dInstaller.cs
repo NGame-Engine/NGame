@@ -119,7 +119,6 @@ public static class OpenGl2DInstaller
 			MyraEnvironment.Platform = myraPlatform;
 
 			return app
-				.UseUpdateable<RenderSystem>()
 				.UseComponentListener<CameraUpdater, Camera>()
 				.UseComponentListener<TileMapSystem, TileMapRenderer>()
 				.UseComponentListener<SpriteSystem, SpriteRenderer>()

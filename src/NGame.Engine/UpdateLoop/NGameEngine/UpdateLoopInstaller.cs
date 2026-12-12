@@ -23,6 +23,8 @@ public static class UpdateLoopInstaller
 
 			builder.Services.AddSingleton<IUpdateTimer, UpdateTimer>();
 			builder.Services.AddSingleton<UpdateableLogger>();
+			builder.Services.AddFactory<TickTimeCalculator, TickTimeCalculatorFactory>();
+			builder.Services.AddSingleton(TimeProvider.System);
 
 			return builder;
 		}

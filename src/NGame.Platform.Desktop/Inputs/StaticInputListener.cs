@@ -1,13 +1,12 @@
 using NGame.Engine;
 using NGame.UpdateLoop;
 using Silk.NET.Input;
-using Silk.NET.Windowing;
 
 namespace NGame.Platform.Desktop.Inputs;
 
 
 
-public class StaticInputListener(IView view) : IStaticInputListener, IUpdateable
+public class StaticInputListener : IStaticInputListener, IUpdateable
 {
 	private readonly HashSet<KeyCode> _pressedKeys = [];
 	private readonly HashSet<KeyCode> _pressedThisFrameKeys = [];
@@ -16,7 +15,6 @@ public class StaticInputListener(IView view) : IStaticInputListener, IUpdateable
 
 	public void Update()
 	{
-		view.DoEvents();
 		_pressedThisFrameKeys.Clear();
 		_releasedThisFrameKeys.Clear();
 	}
