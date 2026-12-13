@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NGame.Parallelism;
+using NGame.UpdateLoop;
 
 #pragma warning disable IDE0130
 // ReSharper disable once CheckNamespace
@@ -16,6 +17,7 @@ public static class ParallelismInstaller
 	{
 		public IHostApplicationBuilder AddParallelism()
 		{
+			builder.Services.AddSingleton<UpdateLoopSynchronizationContext>();
 			builder.Services.AddSingleton<AsyncScheduler>();
 			return builder;
 		}
@@ -25,7 +27,15 @@ public static class ParallelismInstaller
 
 	extension(IHost app)
 	{
-		public IHost UseParallelism() => app.UseUpdateable<AsyncScheduler>();
+		public IHost UseParallelism()
+		{
+			var context = app.Services.GetRequiredService<UpdateLoopSynchronizationContext>();
+			SynchronizationContext.SetSynchronizationContext(context);
+
+			app.UseUpdateable<AsyncScheduler>();
+
+			return app;
+		}
 	}
 
 

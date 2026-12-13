@@ -5,7 +5,7 @@ using NGame.UpdateLoop;
 namespace NGame.Parallelism;
 
 
-	public class AsyncScheduler(Time time) : IUpdateable
+	public class AsyncScheduler(Time time, UpdateLoopSynchronizationContext synchronizationContext) : IUpdateable
 	{
 		private readonly ConcurrentQueue<Action> _updateLoopActions = new();
 		private readonly List<TimeAwaiter> _simulatedTimeAwaiters = [];
@@ -49,6 +49,8 @@ namespace NGame.Parallelism;
 
 		public void Update()
 		{
+			synchronizationContext.Update();
+
 			ProcessAwaiters(_simulatedTimeAwaiters, t => time.TotalTime >= t);
 			ProcessAwaiters(_realtimeAwaiters, t => time.TotalTimeUnscaled >= t);
 

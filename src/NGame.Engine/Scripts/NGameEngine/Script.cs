@@ -106,6 +106,12 @@ public abstract class Script
 	public void StartAsync(Func<Task> operation) =>
 		_ = Plugin.Logger.RunAsyncWithErrorLogging(operation);
 
+	public void StartAsync<TProgress>(Func<IProgress<TProgress>, Task> operation, IProgress<TProgress> progress) =>
+		StartAsync(() => operation(progress));
+
+	public void StartAsync<TProgress>(Func<IProgress<TProgress>, Task> operation, Action<TProgress> onProgress) =>
+		StartAsync(operation, new Progress<TProgress>(onProgress));
+
 
 	public FrameAwaitable WaitNextFrame() =>
 		Plugin.AsyncScheduler.WaitNextFrame();
