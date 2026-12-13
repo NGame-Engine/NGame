@@ -71,8 +71,6 @@ internal class TableOfContentsReader(
 		try
 		{
 			using var zippedFileStream = zipArchiveEntry.Open();
-			using var reader = new StreamReader(zippedFileStream);
-
 			var jsonNode = JsonNode.Parse(zippedFileStream)!;
 			var idNode = jsonNode["Id"]!;
 			var guidString = idNode.GetValue<string>();

@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NGame.Parallelism;
-using NGame.UpdateLoop;
 
 #pragma warning disable IDE0130
 // ReSharper disable once CheckNamespace

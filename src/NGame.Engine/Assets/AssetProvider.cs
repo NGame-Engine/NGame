@@ -8,9 +8,18 @@ namespace NGame.Assets;
 public interface IAssetProvider
 {
 	Asset? GetAsset(string discriminator, Guid id);
-	TAsset? GetAsset<TAsset>(Guid id) where TAsset : Asset;
-	string GetAssetJson(Guid assetId);
 	byte[] GetData(Guid assetId);
+
+
+	Task<Asset?> GetAssetAsync(
+		string discriminator,
+		Guid id,
+		CancellationToken ct = default
+	);
+
+
+	Task<string> GetAssetJsonAsync(Guid assetId, CancellationToken ct = default);
+	Task<byte[]> GetDataAsync(Guid assetId, CancellationToken ct = default);
 }
 
 
@@ -20,29 +29,71 @@ internal sealed class AssetProvider(
 	IAssetSerializerRegistry assetSerializerRegistry
 ) : IAssetProvider
 {
+	private readonly Dictionary<Guid, Asset> _cache = [];
+	private readonly Lock _cacheLock = new();
+
+
 	public Asset? GetAsset(string discriminator, Guid id)
 	{
+		lock (_cacheLock)
+		{
+			if (_cache.TryGetValue(id, out var cachedAsset))
+			{
+				return cachedAsset;
+			}
+
+			var assetStorage = assetStorageRegistry.GetAssetStorage(id);
+			var json = assetStorage.GetAssetJson(id);
+
+			var serializer = assetSerializerRegistry.GetByDiscriminator(discriminator);
+			var asset = serializer.Deserialize(json);
+
+			if (asset is null) return null;
+
+			_cache[id] = asset;
+
+			return asset;
+		}
+	}
+
+
+	public async Task<Asset?> GetAssetAsync(
+		string discriminator,
+		Guid id,
+		CancellationToken ct = default
+	)
+	{
+		lock (_cacheLock)
+		{
+			if (_cache.TryGetValue(id, out var cachedAsset))
+			{
+				return cachedAsset;
+			}
+		}
+
 		var assetStorage = assetStorageRegistry.GetAssetStorage(id);
-		var json = assetStorage.GetAssetJson(id);
+		var json = await assetStorage.GetAssetJsonAsync(id, ct);
 
 		var serializer = assetSerializerRegistry.GetByDiscriminator(discriminator);
-		return serializer.Deserialize(json);
+		var asset = serializer.Deserialize(json);
+		if (asset is null) return null;
+
+		lock (_cacheLock)
+		{
+			_cache[id] = asset;
+		}
+
+		return asset;
 	}
 
 
-	public TAsset? GetAsset<TAsset>(Guid id) where TAsset : Asset
-	{
-		var discriminator =
-			AssetAttribute.GetDiscriminator(typeof(TAsset));
-
-		return (TAsset?)GetAsset(discriminator, id);
-	}
-
-
-	public string GetAssetJson(Guid assetId)
+	public async Task<string> GetAssetJsonAsync(
+		Guid assetId,
+		CancellationToken ct = default
+	)
 	{
 		var assetStorage = assetStorageRegistry.GetAssetStorage(assetId);
-		return assetStorage.GetAssetJson(assetId);
+		return await assetStorage.GetAssetJsonAsync(assetId, ct);
 	}
 
 
@@ -50,5 +101,12 @@ internal sealed class AssetProvider(
 	{
 		var assetStorage = assetStorageRegistry.GetAssetStorage(assetId);
 		return assetStorage.GetData(assetId);
+	}
+
+
+	public async Task<byte[]> GetDataAsync(Guid assetId, CancellationToken ct = default)
+	{
+		var assetStorage = assetStorageRegistry.GetAssetStorage(assetId);
+		return await assetStorage.GetDataAsync(assetId, ct);
 	}
 }

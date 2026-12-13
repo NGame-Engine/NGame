@@ -11,7 +11,7 @@ namespace NGame.Engine.Tests.Prefabs.Serializers;
 public class PrefabInstantiatorTests
 {
 	[Fact]
-	public void Instantiate_PrefabInCache_UsesCachedNode()
+	public async Task Instantiate_PrefabInCache_UsesCachedNode()
 	{
 		// Arrange
 		var prefabCache = Substitute.For<IPrefabCache>();
@@ -46,12 +46,12 @@ public class PrefabInstantiatorTests
 		ecs.AddEntity(prefab.Name, prefab.Id).Returns(entityBuilder);
 
 		// Act
-		var result = prefabLoader.Instantiate(prefabId);
+		var result = await prefabLoader.Instantiate(prefabId);
 
 		// Assert
 		result.Should().Be(expectedEntity);
 		prefabCache.Received(1).GetPrefab(prefabId);
-		prefabJsonProvider.DidNotReceiveWithAnyArgs().GetMergedNode(default);
+		_ = prefabJsonProvider.DidNotReceiveWithAnyArgs().GetMergedNode(default);
 		prefabCache.DidNotReceiveWithAnyArgs().AddPrefab(default, null!);
 		prefabSerializer.Received(1).Deserialize(cachedJsonNode);
 		ecs.Received(1).AddEntity(prefab.Name, prefab.Id);
@@ -60,7 +60,7 @@ public class PrefabInstantiatorTests
 
 
 	[Fact]
-	public void Instantiate_PrefabNotInCache_LoadsMergedNodeAndAddsToCache()
+	public async Task Instantiate_PrefabNotInCache_LoadsMergedNodeAndAddsToCache()
 	{
 		// Arrange
 		var prefabCache = Substitute.For<IPrefabCache>();
@@ -95,11 +95,11 @@ public class PrefabInstantiatorTests
 		ecs.AddEntity(prefab.Name, prefab.Id).Returns(entityBuilder);
 
 		// Act
-		var result = prefabLoader.Instantiate(prefabId);
+		var result = await prefabLoader.Instantiate(prefabId);
 
 		// Assert
 		result.Should().Be(expectedEntity);
-		prefabJsonProvider.Received(1).GetMergedNode(prefabId);
+		_ = prefabJsonProvider.Received(1).GetMergedNode(prefabId);
 		prefabCache.Received(1).AddPrefab(prefabId, mergedJsonNode);
 		prefabCache.DidNotReceive().GetPrefab(prefabId);
 		prefabSerializer.Received(1).Deserialize(mergedJsonNode);
@@ -109,7 +109,7 @@ public class PrefabInstantiatorTests
 
 
 	[Fact]
-	public void Instantiate_PrefabWithNestedChildren_InstantiatesAllRecursivelyAndReturnsRootEntity()
+	public async Task Instantiate_PrefabWithNestedChildren_InstantiatesAllRecursivelyAndReturnsRootEntity()
 	{
 		// Arrange
 		var prefabCache = Substitute.For<IPrefabCache>();
@@ -187,7 +187,7 @@ public class PrefabInstantiatorTests
 		ecs.AddEntity(grandChild.Name, grandChild.Id).Returns(grandChildBuilder);
 
 		// Act
-		var result = prefabLoader.Instantiate(rootId);
+		var result = await prefabLoader.Instantiate(rootId);
 
 		// Assert
 		result.Should().Be(rootEntity);

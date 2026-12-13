@@ -35,8 +35,8 @@ public static class DefaultComponentsInstaller
 			app.UseComponentSerializer(DefaultComponentContext.Default.TileMapRenderer);
 
 			app
-				.UseAssetType<AudioClip>(DefaultAssetContext.Default.AudioClip)
-				.UseAssetType<Texture>(DefaultAssetContext.Default.Texture);
+				.UseAssetType(DefaultAssetContext.Default.AudioClip)
+				.UseAssetType(DefaultAssetContext.Default.Texture);
 
 			app.UseSystem<TransformSystem, Transform>();
 

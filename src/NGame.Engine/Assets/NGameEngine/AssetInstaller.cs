@@ -1,5 +1,5 @@
-using System.Text.Json;
-using System.Text.Json.Nodes;
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -51,25 +51,65 @@ public static class AssetInstaller
 		}
 
 
-		public IHost UseAssetType<TAsset>(
-			Func<Asset, string> serialize,
-			Func<string, TAsset?> deserialize
-		) where TAsset : Asset
+		[RequiresUnreferencedCode(
+			"JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved.")]
+		[RequiresDynamicCode(
+			"JSON serialization and deserialization might require types that cannot be statically analyzed and might need runtime code generation. Use System.Text.Json source generation for native AOT applications.")]
+		public IHost UseAssetsInAssemblyWithType<T>()
 		{
-			var assetTypeRegistry =
-				app.Services.GetRequiredService<IAssetSerializerRegistry>();
+			return app.UseAssetsInAssembly(typeof(T).Assembly);
+		}
 
-			var serializer = new FunctionAssetSerializer<TAsset>(serialize, deserialize);
-			assetTypeRegistry.Add<TAsset>(serializer);
+
+		[RequiresUnreferencedCode(
+			"JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved.")]
+		[RequiresDynamicCode(
+			"JSON serialization and deserialization might require types that cannot be statically analyzed and might need runtime code generation. Use System.Text.Json source generation for native AOT applications.")]
+		public IHost UseAssetsInAssembly(Assembly assembly)
+		{
+			var assetTypes =
+				assembly
+					.GetTypes()
+					.Where(x => AssetAttribute.GetFrom(x) != null);
+
+			foreach (var assetType in assetTypes)
+			{
+				app.UseAssetType(assetType);
+			}
+
 			return app;
 		}
 
 
-		public IHost UseAssetType<T>(JsonTypeInfo<T> jsonTypeInfo)
-			where T : Asset =>
-			app.UseAssetType<T>(
-				asset => JsonSerializer.Serialize(asset, jsonTypeInfo),
-				json => JsonNode.Parse(json).Deserialize(jsonTypeInfo)
-			);
+		[RequiresUnreferencedCode(
+			"JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved.")]
+		[RequiresDynamicCode(
+			"JSON serialization and deserialization might require types that cannot be statically analyzed and might need runtime code generation. Use System.Text.Json source generation for native AOT applications.")]
+		public IHost UseAssetType<TAsset>() where TAsset : Asset =>
+			app.UseAssetType(typeof(TAsset));
+
+
+		[RequiresUnreferencedCode(
+			"JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved.")]
+		[RequiresDynamicCode(
+			"JSON serialization and deserialization might require types that cannot be statically analyzed and might need runtime code generation. Use System.Text.Json source generation for native AOT applications.")]
+		public IHost UseAssetType(Type assetType) =>
+			app.UseAssetSerializer(
+				AssetSerializer.FromType(assetType), assetType);
+
+
+		public IHost UseAssetType<TAsset>(JsonTypeInfo<TAsset> jsonTypeInfo)
+			where TAsset : Asset =>
+			app.UseAssetSerializer(
+				AssetSerializer.FromJsonTypeInfo(jsonTypeInfo), typeof(TAsset));
+
+
+		private IHost UseAssetSerializer(IAssetSerializer assetSerializer, Type assetType)
+		{
+			var assetTypeRegistry =
+				app.Services.GetRequiredService<IAssetSerializerRegistry>();
+			assetTypeRegistry.Add(assetSerializer, assetType);
+			return app;
+		}
 	}
 }

@@ -11,7 +11,7 @@ public static class ZipStorageInstaller
 	{
 		public IHostApplicationBuilder AddZipStorage()
 		{
-			builder.Services.AddTransient<IAssetStorage, ZipStorage>();
+			builder.Services.AddSingleton<IAssetStorage, ZipStorage>();
 			builder.Services.AddTransient<TableOfContentsReader>();
 			return builder;
 		}

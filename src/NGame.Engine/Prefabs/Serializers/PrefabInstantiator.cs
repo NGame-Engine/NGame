@@ -7,7 +7,7 @@ namespace NGame.Prefabs.Serializers;
 
 internal interface IPrefabInstantiator
 {
-	Entity Instantiate(Guid id);
+	Task<Entity> Instantiate(Guid id, CancellationToken ct = default);
 }
 
 
@@ -19,21 +19,21 @@ internal class PrefabInstantiator(
 	IEcs ecs
 ) : IPrefabInstantiator
 {
-	public Entity Instantiate(Guid id)
+	public async Task<Entity> Instantiate(Guid id, CancellationToken ct = default)
 	{
 		var jsonNode =
 			prefabCache.HasPrefab(id)
 				? prefabCache.GetPrefab(id)
-				: LoadMergedJsonNode(id);
+				: await LoadMergedJsonNode(id, ct);
 
 		var deserializedPrefab = prefabSerializer.Deserialize(jsonNode);
 		return InstantiateRecursively(deserializedPrefab);
 	}
 
 
-	private JsonNode LoadMergedJsonNode(Guid id)
+	private async Task<JsonNode> LoadMergedJsonNode(Guid id, CancellationToken ct)
 	{
-		var prefab = prefabJsonProvider.GetMergedNode(id);
+		var prefab = await prefabJsonProvider.GetMergedNode(id, ct);
 		prefabCache.AddPrefab(id, prefab);
 		return prefab;
 	}

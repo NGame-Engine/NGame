@@ -9,7 +9,7 @@ namespace NGame.Prefabs.Serializers;
 
 public interface IPrefabJsonProvider
 {
-	JsonNode GetMergedNode(Guid id);
+	Task<JsonNode> GetMergedNode(Guid id, CancellationToken ct = default);
 }
 
 
@@ -19,20 +19,20 @@ internal class PrefabJsonProvider(
 	IJsonMerger jsonMerger
 ) : IPrefabJsonProvider
 {
-	public JsonNode GetMergedNode(Guid id)
+	public async Task<JsonNode> GetMergedNode(Guid id, CancellationToken ct = default)
 	{
-		var prefabJson = assetProvider.GetAssetJson(id);
+		var prefabJson = await assetProvider.GetAssetJsonAsync(id, ct);
 
 		var jsonNode =
 			JsonNode.Parse(prefabJson)
 			?? throw new InvalidOperationException($"Prefab {id} JsonNode is null");
 
-		MergePrefabsRecursively(id, jsonNode);
+		await MergePrefabsRecursively(id, jsonNode, ct);
 		return jsonNode;
 	}
 
 
-	private void MergePrefabsRecursively(Guid rootPrefabId, JsonNode jsonNode)
+	private async Task MergePrefabsRecursively(Guid rootPrefabId, JsonNode jsonNode, CancellationToken ct)
 	{
 		var jsonObject =
 			jsonNode.GetValueKind() == JsonValueKind.Object
@@ -52,7 +52,7 @@ internal class PrefabJsonProvider(
 			prefabIdNode != null)
 		{
 			var prefabId = prefabIdNode.GetValue<Guid>();
-			var prefabJson = assetProvider.GetAssetJson(prefabId);
+			var prefabJson = await assetProvider.GetAssetJsonAsync(prefabId, ct);
 
 			var prefabNode =
 				JsonNode.Parse(prefabJson)
@@ -78,7 +78,7 @@ internal class PrefabJsonProvider(
 				childNode ??
 				throw new InvalidOperationException($"Child of prefab {id} is null");
 
-			MergePrefabsRecursively(rootPrefabId, childPrefabNode);
+			await MergePrefabsRecursively(rootPrefabId, childPrefabNode, ct);
 		}
 	}
 }

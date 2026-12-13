@@ -12,6 +12,39 @@ namespace NGame.Engine.Tests.Assets.SerializerProxies;
 public class AssetJsonConverterImplementationTests
 {
 	[Fact]
+	public void Serialize_Value_WritesReferenceObject()
+	{
+		// Arrange
+		var id = Guid.Parse("ebef957a-4d70-49d2-b323-0b84a06b4d09");
+		var asset = new AssetSubType { Id = id, MyValue = 42 };
+
+		var assetProvider = Substitute.For<IAssetProvider>();
+		var adapterImplementation = new AssetJsonConverterImplementation(assetProvider);
+
+		using var memoryStream = new MemoryStream();
+		using var writer = new Utf8JsonWriter(memoryStream);
+
+
+		// Act
+		adapterImplementation.Write(writer, asset);
+		writer.Flush();
+
+
+		// Assert
+		memoryStream.Position = 0;
+		using var reader = new StreamReader(memoryStream);
+		var json = reader.ReadToEnd();
+
+		json.Should().Be(
+			"{" +
+			"\"$asset\":\"NGame.Engine.AssetSubType\"," +
+			"\"Id\":\"ebef957a-4d70-49d2-b323-0b84a06b4d09\"" +
+			"}"
+		);
+	}
+
+
+	[Fact]
 	public void Deserialize_Value_FindsDiscriminator()
 	{
 		// Arrange
@@ -21,14 +54,13 @@ public class AssetJsonConverterImplementationTests
 
 		var json =
 			$$"""
-			{
-				"SubTypeObject":{
-			           "$asset": "{{discriminator}}",
-			           "Id": "{{id}}"
-			         }
-			}
-			""";
-
+			  {
+			  	"SubTypeObject":{
+			             "$asset": "{{discriminator}}",
+			             "Id": "{{id}}"
+			           }
+			  }
+			  """;
 
 
 		var assetProvider = Substitute.For<IAssetProvider>();

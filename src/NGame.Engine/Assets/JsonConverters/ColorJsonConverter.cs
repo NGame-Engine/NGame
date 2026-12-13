@@ -14,10 +14,18 @@ public class ColorJsonConverter : JsonConverter<Color>
 
 	public override Color Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
+		if (reader.TokenType == JsonTokenType.Null) return new Color();
+
 		var stringValue = reader.GetString();
 		if (stringValue == null) return new Color();
 
-		var parts = stringValue.Split(Separator, 4);
+		var parts = stringValue.Split(Separator);
+		if (parts.Length != 4)
+		{
+			throw new JsonException(
+				$"Expected 4 components for Color, got {parts.Length} in '{stringValue}'.");
+		}
+
 		var alpha = byte.Parse(parts[0], CultureInfo.InvariantCulture);
 		var red = byte.Parse(parts[1], CultureInfo.InvariantCulture);
 		var green = byte.Parse(parts[2], CultureInfo.InvariantCulture);

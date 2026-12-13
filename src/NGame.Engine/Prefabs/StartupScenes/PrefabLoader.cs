@@ -13,7 +13,8 @@ internal class PrefabLoader(
 	IPrefabInstantiator prefabInstantiator
 ) : IPrefabLoader
 {
-	public Entity Instantiate(Prefab prefab) => prefabInstantiator.Instantiate(prefab.Id);
+	public Entity Instantiate(Prefab prefab) =>
+		prefabInstantiator.Instantiate(prefab.Id).GetAwaiter().GetResult();
 
 
 	public void LoadStartSceneFromConfiguration()
@@ -22,7 +23,7 @@ internal class PrefabLoader(
 		Validate(sceneAssetsConfiguration);
 
 		var startSceneId = sceneAssetsConfiguration.StartScene;
-		prefabInstantiator.Instantiate(startSceneId);
+		prefabInstantiator.Instantiate(startSceneId).GetAwaiter().GetResult();
 		changeBuffer.ApplyChanges();
 	}
 

@@ -1,3 +1,5 @@
+using System.Reflection;
+
 #pragma warning disable IDE0130
 // ReSharper disable once CheckNamespace
 namespace NGame.Engine;
@@ -21,8 +23,5 @@ public sealed class ComponentAttribute : Attribute
 
 
 	private static ComponentAttribute? GetAttribute(Type type) =>
-		type
-			.GetCustomAttributes(false)
-			.OfType<ComponentAttribute>()
-			.FirstOrDefault();
+		type.GetCustomAttribute<ComponentAttribute>();
 }

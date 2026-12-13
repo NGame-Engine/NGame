@@ -1,3 +1,5 @@
+using System.Reflection;
+
 #pragma warning disable IDE0130
 // ReSharper disable once CheckNamespace
 namespace NGame.Engine;
@@ -22,16 +24,13 @@ public sealed class AssetAttribute : Attribute
 
 
 	public static string GetName(Type type) =>
-		GetAttribute(type)?.Name ?? type.Name;
+		GetFrom(type)?.Name ?? type.Name;
 
 
 	public static string GetDiscriminator(Type type) =>
-		GetAttribute(type)?.Discriminator ?? type.FullName!;
+		GetFrom(type)?.Discriminator ?? type.FullName!;
 
 
-	private static AssetAttribute? GetAttribute(Type type) =>
-		type
-			.GetCustomAttributes(false)
-			.OfType<AssetAttribute>()
-			.FirstOrDefault();
+	internal static AssetAttribute? GetFrom(Type type) =>
+		type.GetCustomAttribute<AssetAttribute>();
 }

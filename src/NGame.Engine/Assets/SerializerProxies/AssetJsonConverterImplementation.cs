@@ -65,8 +65,11 @@ internal sealed class AssetJsonConverterImplementation(
 
 	public void Write(Utf8JsonWriter writer, Asset value)
 	{
-		var json = JsonSerializer.Serialize(value, JsonContext.Default.Asset);
-		writer.WriteStringValue(json);
+		var discriminator = AssetAttribute.GetDiscriminator(value.GetType());
+		writer.WriteStartObject();
+		writer.WriteString(DiscriminatorKey, discriminator);
+		writer.WriteString(nameof(Asset.Id), value.Id);
+		writer.WriteEndObject();
 	}
 }
 
