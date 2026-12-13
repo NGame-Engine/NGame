@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using NGame.Ecs;
+using NGame.Parallelism;
 
 #pragma warning disable IDE0130
 // ReSharper disable once CheckNamespace
@@ -96,6 +97,36 @@ public abstract class Script
 
 	public ComponentWrapper<Transform> GetTransform() =>
 		Plugin.GetTransform();
+
+	#endregion
+
+
+	#region Async
+
+	public void StartAsync(Func<Task> operation) =>
+		_ = Plugin.Logger.RunAsyncWithErrorLogging(operation);
+
+
+	public FrameAwaitable WaitNextFrame() =>
+		Plugin.AsyncScheduler.WaitNextFrame();
+
+
+	public SimulatedTimeAwaitable WaitSimulated(TimeSpan duration) =>
+		Plugin.AsyncScheduler.WaitSimulated(duration);
+
+
+	public RealtimeAwaitable WaitRealtime(TimeSpan duration) =>
+		Plugin.AsyncScheduler.WaitRealtime(duration);
+
+
+	public ThreadAwaitable<T> RunOnThread<T>(Func<T> work) =>
+		Plugin.AsyncScheduler.RunOnThread(work);
+
+
+	public ThreadAwaitable<T> RunOnThread<T>(
+		Func<CancellationToken, T> work,
+		CancellationToken cancellationToken = default
+	) => Plugin.AsyncScheduler.RunOnThread(work, cancellationToken);
 
 	#endregion
 }

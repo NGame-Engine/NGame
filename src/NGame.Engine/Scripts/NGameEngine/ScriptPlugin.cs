@@ -16,7 +16,8 @@ public class ScriptPlugin(
 	Time time,
 	IEcs ecs,
 	IStaticInputListener input,
-	ILogger<Script> logger
+	ILogger<Script> logger,
+	AsyncScheduler asyncScheduler
 )
 {
 	public Entity Entity { get; } = entity;
@@ -25,6 +26,7 @@ public class ScriptPlugin(
 	public IEcs Ecs { get; } = ecs;
 	public IStaticInputListener Input { get; } = input;
 	public ILogger Logger { get; } = logger;
+	public AsyncScheduler AsyncScheduler { get; } = asyncScheduler;
 
 
 	public ComponentWrapper<TComponent> GetComponentWrapper<TComponent>()
@@ -44,10 +46,4 @@ public class ScriptPlugin(
 		Services
 			.GetRequiredService<IPrefabLoader>()
 			.Instantiate(prefab);
-
-
-	public void StartCoroutine(IEnumerator<Wait> coroutine) =>
-		Services
-			.GetRequiredService<CoroutineUpdater>()
-			.StartCoroutine(coroutine);
 }

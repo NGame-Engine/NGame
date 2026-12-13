@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using NGame.Parallelism;
 
 #pragma warning disable IDE0130
@@ -11,22 +12,36 @@ namespace NGame.Engine;
 
 public static class ParallelismInstaller
 {
-	// ReSharper disable once UnusedMethodReturnValue.Global
-	public static IHostApplicationBuilder AddParallelism(
-		this IHostApplicationBuilder builder
-	)
+	extension(IHostApplicationBuilder builder)
 	{
-		builder.Services
-			.AddSingleton<IOperationRequestScheduler, OperationRequestScheduler>();
-
-		builder.Services.AddSingleton<CoroutineUpdater>();
-
-		return builder;
+		public IHostApplicationBuilder AddParallelism()
+		{
+			builder.Services.AddSingleton<AsyncScheduler>();
+			return builder;
+		}
 	}
 
 
-	public static IHost UseParallelism(this IHost app) =>
-		app
-			.UseUpdateable<CoroutineUpdater>()
-			.UseUpdateable<IOperationRequestScheduler>();
+
+	extension(IHost app)
+	{
+		public IHost UseParallelism() => app.UseUpdateable<AsyncScheduler>();
+	}
+
+
+
+	extension(ILogger logger)
+	{
+		public async Task RunAsyncWithErrorLogging(Func<Task> operation)
+		{
+			try
+			{
+				await operation();
+			}
+			catch (Exception exception)
+			{
+				logger.LogError(exception, "Async operation failed");
+			}
+		}
+	}
 }
