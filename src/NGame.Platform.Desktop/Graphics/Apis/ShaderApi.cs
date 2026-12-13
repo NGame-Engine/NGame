@@ -9,7 +9,7 @@ public class ShaderApi(LowLevelCalls lowLevelCalls)
 	public uint CompileShader(string vertexSource, string fragmentSource)
 	{
 		var vertexShaderId = CompileSource(ShaderType.VertexShader, vertexSource);
-		
+
 		uint fragmentShaderId;
 		try
 		{
@@ -20,7 +20,7 @@ public class ShaderApi(LowLevelCalls lowLevelCalls)
 			lowLevelCalls.DeleteShader(vertexShaderId);
 			throw;
 		}
-		
+
 		var programId = lowLevelCalls.CompileShader(vertexShaderId, fragmentShaderId);
 		var error = lowLevelCalls.GetProgramError(programId);
 		if (error == "") return programId;

@@ -44,7 +44,7 @@ public class QuaternionJsonConverterTests
 	{
 		// Arrange
 		var testObject = new TestObject
-			{ Position = new Quaternion(1.0f, 2.0f, 3.0f, 4.0f) };
+		{ Position = new Quaternion(1.0f, 2.0f, 3.0f, 4.0f) };
 		var jsonSerializerOptions = new JsonSerializerOptions
 		{
 			Converters = { new QuaternionJsonConverter() }

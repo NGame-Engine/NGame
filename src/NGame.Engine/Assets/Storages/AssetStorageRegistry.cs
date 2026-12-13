@@ -19,10 +19,10 @@ internal class AssetStorageRegistry(
 		{
 			throw new InvalidOperationException("No asset storages registered");
 		}
-		
+
 		var assetStorage = assetStorages.FirstOrDefault(x => x.HasAsset(id));
-		
+
 		return assetStorage ?? throw new InvalidOperationException(
-			       $"Unable to find asset reader for ID {id}");
+				   $"Unable to find asset reader for ID {id}");
 	}
 }

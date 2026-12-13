@@ -42,7 +42,7 @@ public class RectangleFJsonConverterTests
 	{
 		// Arrange
 		var testObject = new TestObject
-			{ Position = new RectangleF(1.0f, 2.0f, 3.0f, 4.0f) };
+		{ Position = new RectangleF(1.0f, 2.0f, 3.0f, 4.0f) };
 
 		var jsonSerializerOptions = new JsonSerializerOptions
 		{

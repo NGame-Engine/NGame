@@ -80,7 +80,7 @@ internal class Chunk(
 	{
 		var typeIndex = _typeIndices[type];
 		return _componentArrays[typeIndex].GetValue(keyIndex) ??
-		       throw new InvalidOperationException();
+			   throw new InvalidOperationException();
 	}
 
 

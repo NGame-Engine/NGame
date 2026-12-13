@@ -18,16 +18,13 @@ namespace NGame.Engine;
 
 public static class PrefabsInstaller
 {
-	// TODO Get rid of RequiresUnreferencedCode
-	[RequiresUnreferencedCode("RequiresUnreferencedCode")]
 	public static IHostApplicationBuilder AddPrefabs(
 		this IHostApplicationBuilder builder
 	)
 	{
 		builder.Services.AddOptions();
 
-		builder.Services.Configure<SceneAssetsConfiguration>(
-			builder.Configuration.GetSection(SceneAssetsConfiguration.JsonElementName));
+		builder.Services.Configure<SceneAssetsConfiguration>(_ => { });
 
 		builder.Services.AddSingleton<IPrefabCache, PrefabCache>();
 		builder.Services.AddTransient<IPrefabJsonProvider, PrefabJsonProvider>();

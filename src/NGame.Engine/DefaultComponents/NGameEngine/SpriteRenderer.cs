@@ -12,7 +12,7 @@ namespace NGame.Engine;
 public struct SpriteRenderer()
 {
 	public TextureAtlas? TextureAtlas { get; set; }
-	
+
 	public string SpriteName { get; set; } = "";
 
 	public Color Color { get; set; } = Color.White;

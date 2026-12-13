@@ -32,7 +32,7 @@ internal class SpriteSystemFactory(
 			new GpuSprite[spriteSorter.Capacity],
 			bindingIndex
 		);
-		
+
 		SetupInstanceAttribute(
 			0u,
 			(uint)Marshal.OffsetOf<GpuSprite>(nameof(GpuSprite.Color))

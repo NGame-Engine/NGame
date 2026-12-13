@@ -41,7 +41,7 @@ public class ColorJsonConverterTests
 	public void Serialize_Deserialize_ReturnsCorrectValues()
 	{
 		// Arrange
-		var testObject = new TestObject { Position = Color.FromArgb(20,30,40,50) };
+		var testObject = new TestObject { Position = Color.FromArgb(20, 30, 40, 50) };
 		var jsonSerializerOptions = new JsonSerializerOptions
 		{
 			Converters = { new ColorJsonConverter() }

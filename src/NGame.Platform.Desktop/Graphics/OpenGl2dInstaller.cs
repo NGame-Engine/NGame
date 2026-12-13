@@ -25,9 +25,7 @@ public static class OpenGl2DInstaller
 		this IHostApplicationBuilder builder
 	)
 	{
-		builder.Services.Configure<WindowSettings>(
-			builder.Configuration.GetSection(WindowSettings.JsonKey)
-		);
+		builder.Services.Configure<WindowSettings>(_ => { });
 
 		builder.Services.AddFactory<IView, ViewFactory>();
 

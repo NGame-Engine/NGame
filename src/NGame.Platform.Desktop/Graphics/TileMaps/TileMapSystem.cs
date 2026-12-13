@@ -14,7 +14,7 @@ internal class TileMapSystem(
 	DrawTileMapsQuery drawTileMapsQuery
 ) : IComponentChangeListener<TileMapRenderer>
 {
-	
+
 
 	public void Add(Entity entity, TileMapRenderer component)
 	{

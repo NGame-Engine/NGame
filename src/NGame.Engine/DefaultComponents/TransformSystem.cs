@@ -85,7 +85,7 @@ public class TransformSystem(IEcs ecs) : ISystem<Transform>
 		{
 			var parent = node.Transform.Parent;
 			if (parent is not null &&
-			    _nodesById.TryGetValue(parent.Id, out var parentNode))
+				_nodesById.TryGetValue(parent.Id, out var parentNode))
 			{
 				node.Parent = parentNode;
 				parentNode.Children.Add(node);

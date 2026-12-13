@@ -18,7 +18,7 @@ internal class ChangeBuffer(World world)
 	public bool TryGetComponent<TComponent>(Entity entity, out TComponent? component)
 	{
 		if (_changeSetsByEntity.TryGetValue(entity.Id, out var changeSet) &&
-		    changeSet.TryGetComponent(out component))
+			changeSet.TryGetComponent(out component))
 		{
 			return true;
 		}

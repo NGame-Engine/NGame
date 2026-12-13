@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -13,10 +12,10 @@ public static class NGameEditorInstaller
 		this IHostApplicationBuilder builder
 	)
 	{
-		var editorPluginConfig = builder.Configuration.Get<EditorPluginConfig>();
-		if (editorPluginConfig?.RunEditorBackend != true) return builder;
+		//var editorPluginConfig = builder.Configuration.Get<EditorPluginConfig>();
+		//if (editorPluginConfig?.RunEditorBackend != true) return builder;
 
-		builder.Services.Configure<EditorPluginConfig>(builder.Configuration);
+		//builder.Services.Configure<EditorPluginConfig>(builder.Configuration);
 
 		builder.Services.AddHostedService<BackendService>();
 		builder.Services.AddSingleton<IBackendIpcApi, BackendIpcApi>();

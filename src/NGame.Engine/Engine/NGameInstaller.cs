@@ -11,8 +11,6 @@ public static class NGameInstaller
 {
 	extension(IHostApplicationBuilder builder)
 	{
-		// TODO Get rid of [RequiresUnreferencedCode]
-		[RequiresUnreferencedCode("RequiresUnreferencedCode")]
 		public IHostApplicationBuilder AddNGame() =>
 			builder
 				.AddApplicationLifecycle()
@@ -34,7 +32,7 @@ public static class NGameInstaller
 			TService,
 			[DynamicallyAccessedMembers(
 				DynamicallyAccessedMemberTypes.PublicConstructors)]
-			TFactory>()
+		TFactory>()
 			where TService : class
 			where TFactory : class, IFactory<TService>
 		{

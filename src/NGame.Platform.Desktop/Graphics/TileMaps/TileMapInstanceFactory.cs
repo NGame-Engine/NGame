@@ -65,7 +65,7 @@ internal class TileMapInstanceFactory(
 			UvSize = rectangleSize / textureSize,
 			HalfTexel = new Vector2(0.5f) / textureSize
 		};
-		
+
 		var tileMapBuffer = GlBuffer.Create(
 			lowLevelCalls,
 			BufferTargetARB.UniformBuffer,

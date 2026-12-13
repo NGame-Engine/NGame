@@ -36,7 +36,7 @@ public class Texture2DManager(
 
 		lowLevelCalls.UpdateTextureData(
 			textureKey.Handle,
-			bounds.X, 
+			bounds.X,
 			bounds.Y,
 			(uint)bounds.Width,
 			(uint)bounds.Height,

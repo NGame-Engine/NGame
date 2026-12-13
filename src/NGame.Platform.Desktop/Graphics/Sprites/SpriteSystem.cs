@@ -48,7 +48,7 @@ internal class SpriteSystem(
 		var sortResult = spriteSorter.Sort();
 
 		atlasBuffer.BindBufferBase();
-		
+
 		vertexBuffer.UpdateData(sortResult.Sprites);
 
 		lowLevelCalls.EnableDefaultBlending();

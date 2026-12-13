@@ -14,7 +14,6 @@ public static class UpdateLoopInstaller
 {
 	extension(IHostApplicationBuilder builder)
 	{
-		// ReSharper disable once UnusedMethodReturnValue.Global
 		public IHostApplicationBuilder AddUpdateLoop()
 		{
 			builder.Services.Configure<UpdateLoopOptions>(_ => { });

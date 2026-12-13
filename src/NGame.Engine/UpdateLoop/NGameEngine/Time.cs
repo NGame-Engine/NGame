@@ -24,7 +24,7 @@ public sealed class Time
 	/// The amount of times Update() has been called.
 	/// </summary>
 	public int UpdateCount { get; private set; }
-	
+
 	/// <summary>
 	/// The game time since the last update.
 	/// </summary>
