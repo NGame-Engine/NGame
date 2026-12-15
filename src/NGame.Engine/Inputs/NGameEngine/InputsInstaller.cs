@@ -18,6 +18,8 @@ public static class InputsInstaller
 		{
 			builder.Services.AddSingleton<DesktopRawInputListener>();
 			builder.Services.AddSingleton<MobileInputListener>();
+			builder.Services
+				.AddSingleton<IStaticInputListener, NotSupportedInputListener>();
 			return builder;
 		}
 	}

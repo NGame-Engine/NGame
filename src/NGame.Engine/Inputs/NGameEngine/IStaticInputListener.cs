@@ -11,3 +11,19 @@ public interface IStaticInputListener
 	bool GetKeyDown(KeyCode keyCode);
 	bool GetKeyReleased(KeyCode keyCode);
 }
+
+
+
+internal class NotSupportedInputListener : IStaticInputListener
+{
+	public bool GetKeyPressed(KeyCode keyCode) =>
+		throw new NotSupportedException();
+
+
+	public bool GetKeyDown(KeyCode keyCode) =>
+		throw new NotSupportedException();
+
+
+	public bool GetKeyReleased(KeyCode keyCode) =>
+		throw new NotSupportedException();
+}
