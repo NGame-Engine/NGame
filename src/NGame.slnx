@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="NGame.Templates/NGame.Templates.csproj" />
   <Project Path="NGame.Tooling.Cli/NGame.Tooling.Cli.csproj" />
   <Project Path="NGame.Engine.Tests/NGame.Engine.Tests.csproj" />
   <Project Path="NGame.Engine/NGame.Engine.csproj" />
