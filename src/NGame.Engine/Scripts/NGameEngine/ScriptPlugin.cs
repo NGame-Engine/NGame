@@ -1,7 +1,7 @@
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NGame.Parallelism;
-using NGame.Prefabs;
+using NGame.Scripts;
+using NGame.Scripts.NGameEngine;
 
 #pragma warning disable IDE0130
 // ReSharper disable once CheckNamespace
@@ -10,40 +10,40 @@ namespace NGame.Engine;
 
 
 
-public class ScriptPlugin(
-	Entity entity,
+public interface IScriptPlugin
+{
+	Entity Entity { get; }
+	IServiceProvider Services { get; }
+	Time Time { get; }
+	IEcs Ecs { get; }
+	IStaticInputListener Input { get; }
+	ILogger Logger { get; }
+	IAsyncScheduler AsyncScheduler { get; }
+	IEntityAccess EntityAccess { get; }
+	IComponentAccess ComponentAccess { get; }
+}
+
+
+
+internal class ScriptPlugin(
+	EntityAccessor entityAccessor,
 	IServiceProvider serviceProvider,
 	Time time,
 	IEcs ecs,
 	IStaticInputListener input,
 	ILogger<Script> logger,
-	AsyncScheduler asyncScheduler
-)
+	IAsyncScheduler asyncScheduler,
+	IEntityAccess entityAccess,
+	IComponentAccess componentAccess
+) : IScriptPlugin
 {
-	public Entity Entity { get; } = entity;
+	public Entity Entity { get; } = entityAccessor.GetRequiredEntity();
 	public IServiceProvider Services { get; } = serviceProvider;
 	public Time Time { get; } = time;
 	public IEcs Ecs { get; } = ecs;
 	public IStaticInputListener Input { get; } = input;
 	public ILogger Logger { get; } = logger;
-	public AsyncScheduler AsyncScheduler { get; } = asyncScheduler;
-
-
-	public ComponentWrapper<TComponent> GetComponentWrapper<TComponent>()
-		where TComponent : struct =>
-		Ecs.GetComponentWrapper<TComponent>(Entity);
-
-
-	public IPrefabLoader GetSceneLoader() =>
-		Services.GetRequiredService<IPrefabLoader>();
-
-
-	public ComponentWrapper<Transform> GetTransform() =>
-		GetComponentWrapper<Transform>();
-
-
-	public Entity Instantiate(Prefab prefab) =>
-		Services
-			.GetRequiredService<IPrefabLoader>()
-			.Instantiate(prefab);
+	public IAsyncScheduler AsyncScheduler { get; } = asyncScheduler;
+	public IEntityAccess EntityAccess { get; } = entityAccess;
+	public IComponentAccess ComponentAccess { get; } = componentAccess;
 }

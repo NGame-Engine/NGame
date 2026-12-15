@@ -32,8 +32,8 @@ public static class EcsExtensions
 		}
 
 
-		public ComponentWrapper<TComponent> GetComponentWrapper<TComponent>(Entity entity)
+		public IComponentWrapper<TComponent> GetComponentWrapper<TComponent>(Entity entity)
 			where TComponent : struct =>
-			new(ecs, entity);
+			new ComponentWrapper<TComponent>(ecs, entity);
 	}
 }

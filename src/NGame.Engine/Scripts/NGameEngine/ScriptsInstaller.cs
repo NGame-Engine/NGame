@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Scripts;
+using NGame.Scripts.NGameEngine;
 
 #pragma warning disable IDE0130
 // ReSharper disable once CheckNamespace
@@ -16,6 +17,11 @@ public static class ScriptsInstaller
 	)
 	{
 		builder.Services.AddSingleton(typeof(IScriptSystem<>), typeof(ScriptSystem<>));
+		builder.Services.AddSingleton<EntityAccessor>();
+		builder.Services.AddTransient<ScriptPlugin>();
+		builder.Services.AddTransient<IEntityAccess, EntityAccess>();
+		builder.Services.AddTransient<IComponentAccess, ComponentAccess>();
+
 
 		return builder;
 	}

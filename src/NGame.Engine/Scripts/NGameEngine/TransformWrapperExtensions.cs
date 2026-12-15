@@ -9,7 +9,7 @@ namespace NGame.Engine;
 
 public static class TransformWrapperExtensions
 {
-	extension(ComponentWrapper<Transform> wrapper)
+	extension(IComponentWrapper<Transform> wrapper)
 	{
 		/// <summary>
 		/// The translation relative to the parent transformation.
