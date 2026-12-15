@@ -17,10 +17,16 @@ public static class ScriptsInstaller
 	)
 	{
 		builder.Services.AddSingleton(typeof(IScriptSystem<>), typeof(ScriptSystem<>));
-		builder.Services.AddSingleton<EntityAccessor>();
-		builder.Services.AddTransient<ScriptPlugin>();
-		builder.Services.AddTransient<IEntityAccess, EntityAccess>();
-		builder.Services.AddTransient<IComponentAccess, ComponentAccess>();
+		builder.Services.AddSingleton<ScriptPluginFactory>();
+
+		builder.Services.AddScoped<EntityAccessor>();
+
+		builder.Services.AddScoped(sp =>
+			sp.GetRequiredService<EntityAccessor>().GetRequiredEntity());
+
+		builder.Services.AddScoped<ScriptPlugin>();
+		builder.Services.AddScoped<IEntityAccess, EntityAccess>();
+		builder.Services.AddScoped<IComponentAccess, ComponentAccess>();
 
 
 		return builder;

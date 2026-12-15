@@ -68,7 +68,7 @@ internal class AssetRegistry(Dictionary<Guid, IAssetStorage> storages) : IAssetR
 
 
 	public bool TryRemovePending(Guid id) => _inFlight.TryRemove(id, out _);
-	
+
 	public List<PendingAsset> ReserveLoads(IReadOnlyList<AssetReference> references)
 	{
 		var pending = new List<PendingAsset>(references.Count);

@@ -26,7 +26,7 @@ public interface IScriptPlugin
 
 
 internal class ScriptPlugin(
-	EntityAccessor entityAccessor,
+	Entity entity,
 	IServiceProvider serviceProvider,
 	Time time,
 	IEcs ecs,
@@ -37,7 +37,7 @@ internal class ScriptPlugin(
 	IComponentAccess componentAccess
 ) : IScriptPlugin
 {
-	public Entity Entity { get; } = entityAccessor.GetRequiredEntity();
+	public Entity Entity { get; } = entity;
 	public IServiceProvider Services { get; } = serviceProvider;
 	public Time Time { get; } = time;
 	public IEcs Ecs { get; } = ecs;

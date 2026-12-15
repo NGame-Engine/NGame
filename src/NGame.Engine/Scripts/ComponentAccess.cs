@@ -6,14 +6,11 @@ namespace NGame.Scripts;
 
 
 
-internal class ComponentAccess(EntityAccessor entityAccessor, IEcs ecs) : IComponentAccess
+internal class ComponentAccess(Entity internalEntity, IEcs ecs) : IComponentAccess
 {
-	private readonly Entity _internalEntity = entityAccessor.GetRequiredEntity();
-
-
 	public void Add<TComponent>(TComponent component)
 		where TComponent : notnull =>
-		ecs.AddNewComponent(_internalEntity, component);
+		ecs.AddNewComponent(internalEntity, component);
 
 
 	public void Add<TComponent>(TComponent component, Entity entity)
@@ -23,7 +20,7 @@ internal class ComponentAccess(EntityAccessor entityAccessor, IEcs ecs) : ICompo
 
 	public void Edit<TComponent>(ActionRef<TComponent> update)
 		where TComponent : struct =>
-		ecs.EditComponent(_internalEntity, update);
+		ecs.EditComponent(internalEntity, update);
 
 
 	public T Get<T>(Entity entity) where T : notnull =>
@@ -32,7 +29,7 @@ internal class ComponentAccess(EntityAccessor entityAccessor, IEcs ecs) : ICompo
 
 
 	public T Get<T>() where T : notnull =>
-		Get<T>(_internalEntity);
+		Get<T>(internalEntity);
 
 
 	public T? GetOptional<T>(Entity entity) where T : notnull =>
@@ -40,7 +37,7 @@ internal class ComponentAccess(EntityAccessor entityAccessor, IEcs ecs) : ICompo
 
 
 	public T? GetOptional<T>() where T : notnull =>
-		GetOptional<T>(_internalEntity);
+		GetOptional<T>(internalEntity);
 
 
 	public void UpdateExisting<TComponent>(TComponent component, Entity entity)
@@ -50,10 +47,10 @@ internal class ComponentAccess(EntityAccessor entityAccessor, IEcs ecs) : ICompo
 
 	public void UpdateExisting<TComponent>(TComponent component)
 		where TComponent : notnull =>
-		ecs.UpdateExistingComponent(_internalEntity, component);
+		ecs.UpdateExistingComponent(internalEntity, component);
 
 
 	public IComponentWrapper<TComponent> GetWrapped<TComponent>()
 		where TComponent : struct =>
-		ecs.GetComponentWrapper<TComponent>(_internalEntity);
+		ecs.GetComponentWrapper<TComponent>(internalEntity);
 }

@@ -1,12 +1,10 @@
 using NGame.Engine;
-using Silk.NET.Windowing;
 
 namespace NGame.Platform.Desktop.Inputs;
 
 
 
 internal class StaticInputListenerFactory(
-	IView view,
 	InputContextWrapper inputContextWrapper
 ) : IFactory<StaticInputListener>
 {

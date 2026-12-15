@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using NGame.Ecs;
 using NGame.Engine;
 
@@ -7,8 +6,7 @@ namespace NGame.Scripts;
 
 
 internal class ScriptSystem<TScript>(
-	EntityAccessor entityAccessor,
-	IServiceProvider serviceProvider,
+	ScriptPluginFactory scriptPluginFactory,
 	IEcs ecs
 ) : IScriptSystem<TScript>
 	where TScript : Script
@@ -18,9 +16,7 @@ internal class ScriptSystem<TScript>(
 
 	public void Add(Entity entity, TScript component)
 	{
-		entityAccessor.Entity = entity;
-		component.Plugin = serviceProvider.GetRequiredService<ScriptPlugin>();
-		entityAccessor.Entity = null;
+		component.Plugin = scriptPluginFactory.Create(entity);
 
 		component.OnEnable();
 	}

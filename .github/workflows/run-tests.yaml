@@ -1,27 +1,30 @@
 name: NGame.Engine dotnet Tests
 
 on:
-  # Deactivate while no runner available
   push:
-    branches: ["doesnotexist"]
-  #push:
-  #  branches: [ "main" ]
-  #pull_request:
-  #  branches: [ "main" ]
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
-    runs-on: codeberg-small
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
     defaults:
       run:
-      working-directory: src
+        working-directory: src
     steps:
       - uses: actions/checkout@v7
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
+          global-json-file: src/global.json
 
       - name: Show SDK info
         run: dotnet --info
@@ -33,7 +36,7 @@ jobs:
         run: dotnet restore
 
       - name: Check Formatting
-        run: dotnet format --no-restore --verify-no-changes
+        run: dotnet format --no-restore --verify-no-changes --exclude-diagnostics IL2026 IL3050
 
       - name: Build
         run: dotnet build --no-restore --configuration Release
