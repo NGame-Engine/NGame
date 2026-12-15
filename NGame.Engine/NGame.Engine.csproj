@@ -34,6 +34,10 @@
         <PackageReference Include="Microsoft.SourceLink.Gitea" PrivateAssets="All" />
     </ItemGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\NGame.Standards\NGame.Standards.csproj" />
+    </ItemGroup>
+
     <Target Name="NgAddCliToolToPackage" BeforeTargets="_GetPackageFiles">
         <MSBuild Projects="..\NGame.Tooling.Cli\NGame.Tooling.Cli.csproj"
                  Targets="Build"
