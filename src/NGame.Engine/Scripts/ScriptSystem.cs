@@ -6,7 +6,8 @@ namespace NGame.Scripts;
 
 
 
-public class ScriptSystem<TScript>(
+internal class ScriptSystem<TScript>(
+	EntityAccessor entityAccessor,
 	IServiceProvider serviceProvider,
 	IEcs ecs
 ) : IScriptSystem<TScript>
@@ -17,8 +18,9 @@ public class ScriptSystem<TScript>(
 
 	public void Add(Entity entity, TScript component)
 	{
-		component.Plugin =
-			ActivatorUtilities.CreateInstance<ScriptPlugin>(serviceProvider, entity);
+		entityAccessor.Entity = entity;
+		component.Plugin = serviceProvider.GetRequiredService<ScriptPlugin>();
+		entityAccessor.Entity = null;
 
 		component.OnEnable();
 	}

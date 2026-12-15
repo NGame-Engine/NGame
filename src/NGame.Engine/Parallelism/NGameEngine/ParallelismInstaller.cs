@@ -18,6 +18,8 @@ public static class ParallelismInstaller
 		{
 			builder.Services.AddSingleton<UpdateLoopSynchronizationContext>();
 			builder.Services.AddSingleton<AsyncScheduler>();
+			builder.Services.AddSingleton<IAsyncScheduler>(services=>
+				services.GetRequiredService<AsyncScheduler>());
 			return builder;
 		}
 	}

@@ -8,12 +8,12 @@ namespace NGame.Platform.Desktop.Demo;
 [Component(Discriminator = "CameraMover")]
 public class CameraMover : Script
 {
-	private ComponentWrapper<Transform> _transform = null!;
+	private IComponentWrapper<Transform> _transform = null!;
 
 
 	public override void OnEnable()
 	{
-		_transform = GetTransform();
+		_transform = Components.GetWrapped<Transform>();
 	}
 
 
