@@ -1,4 +1,6 @@
-﻿# NGame
+﻿[![Tests](https://github.com/NGame-Engine/NGame/actions/workflows/run-tests.yaml/badge.svg)](https://github.com/NGame-Engine/NGame/actions/workflows/run-tests.yaml)
+
+# NGame
 NGame is a game engine framework that uses dotnet to let people contribute on their own terms.
 
 
