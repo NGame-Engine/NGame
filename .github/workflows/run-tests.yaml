@@ -15,16 +15,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    defaults:
-      run:
-        working-directory: src
     steps:
       - uses: actions/checkout@v7
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: src/global.json
 
       - name: Show SDK info
         run: dotnet --info

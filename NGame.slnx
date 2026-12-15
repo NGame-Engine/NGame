@@ -1,0 +1,19 @@
+<Solution>
+  <Project Path="NGame.Templates/NGame.Templates.csproj" />
+  <Folder Name="/Platform.Android/">
+    <Project Path="NGame.Platform.Android/NGame.Platform.Android.csproj" />
+  </Folder>
+  <Folder Name="/Platform.Desktop/">
+    <Project Path="NGame.Platform.Desktop.Demo/NGame.Platform.Desktop.Demo.csproj" />
+    <Project Path="NGame.Platform.Desktop.Tests/NGame.Platform.Desktop.Tests.csproj" />
+    <Project Path="NGame.Platform.Desktop/NGame.Platform.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/Tooling/">
+    <Project Path="NGame.Tooling.Cli/NGame.Tooling.Cli.csproj" />
+    <Project Path="NGame.Tooling.Tests/NGame.Tooling.Tests.csproj" />
+    <Project Path="NGame.Tooling/NGame.Tooling.csproj" />
+  </Folder>
+  <Project Path="NGame.Engine.Tests/NGame.Engine.Tests.csproj" />
+  <Project Path="NGame.Engine/NGame.Engine.csproj" />
+  <Project Path="NGame.Platform.Editor/NGame.Platform.Editor.csproj" />
+</Solution>
