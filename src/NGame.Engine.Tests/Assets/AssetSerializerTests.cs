@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json.Serialization;
 using AwesomeAssertions;
 using NGame.Assets;
@@ -23,7 +24,7 @@ public class AssetSerializerTests
 
 		// Act
 		var json = serializer.Serialize(asset);
-		var result = (TestAsset?)serializer.Deserialize(json);
+		var result = (TestAsset?)serializer.Deserialize(Encoding.UTF8.GetBytes(json));
 
 
 		// Assert
@@ -48,7 +49,7 @@ public class AssetSerializerTests
 
 		// Act
 		var json = serializer.Serialize(asset);
-		var result = (TestAsset?)serializer.Deserialize(json);
+		var result = (TestAsset?)serializer.Deserialize(Encoding.UTF8.GetBytes(json));
 
 
 		// Assert

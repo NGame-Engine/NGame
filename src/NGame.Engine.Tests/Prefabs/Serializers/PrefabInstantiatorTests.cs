@@ -46,7 +46,8 @@ public class PrefabInstantiatorTests
 		ecs.AddEntity(prefab.Name, prefab.Id).Returns(entityBuilder);
 
 		// Act
-		var result = await prefabLoader.Instantiate(prefabId);
+		var loadedPrefab = await prefabLoader.LoadAsync(prefabId);
+		var result = prefabLoader.Instantiate(loadedPrefab);
 
 		// Assert
 		result.Should().Be(expectedEntity);
@@ -95,7 +96,8 @@ public class PrefabInstantiatorTests
 		ecs.AddEntity(prefab.Name, prefab.Id).Returns(entityBuilder);
 
 		// Act
-		var result = await prefabLoader.Instantiate(prefabId);
+		var loadedPrefab = await prefabLoader.LoadAsync(prefabId);
+		var result = prefabLoader.Instantiate(loadedPrefab);
 
 		// Assert
 		result.Should().Be(expectedEntity);
@@ -187,7 +189,8 @@ public class PrefabInstantiatorTests
 		ecs.AddEntity(grandChild.Name, grandChild.Id).Returns(grandChildBuilder);
 
 		// Act
-		var result = await prefabLoader.Instantiate(rootId);
+		var loadedPrefab = await prefabLoader.LoadAsync(rootId);
+		var result = prefabLoader.Instantiate(loadedPrefab);
 
 		// Assert
 		result.Should().Be(rootEntity);

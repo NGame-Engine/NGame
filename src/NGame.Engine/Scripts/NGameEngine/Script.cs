@@ -134,5 +134,25 @@ public abstract class Script
 		CancellationToken cancellationToken = default
 	) => Plugin.AsyncScheduler.RunOnThread(work, cancellationToken);
 
+
+	public ThreadAwaitable<T> RunOnThread<T>(Func<Task<T>> work) =>
+		Plugin.AsyncScheduler.RunOnThread(work);
+
+
+	public ThreadAwaitable<T> RunOnThread<T>(
+		Func<CancellationToken, Task<T>> work,
+		CancellationToken cancellationToken = default
+	) => Plugin.AsyncScheduler.RunOnThread(work, cancellationToken);
+
+
+	public ThreadAwaitable RunOnThread(Func<Task> work) =>
+		Plugin.AsyncScheduler.RunOnThread(work);
+
+
+	public ThreadAwaitable RunOnThread(
+		Func<CancellationToken, Task> work,
+		CancellationToken cancellationToken = default
+	) => Plugin.AsyncScheduler.RunOnThread(work, cancellationToken);
+
 	#endregion
 }

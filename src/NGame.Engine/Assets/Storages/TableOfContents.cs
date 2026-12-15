@@ -1,4 +1,4 @@
-namespace NGame.Assets.ZipStorages;
+namespace NGame.Assets.Storages;
 
 
 

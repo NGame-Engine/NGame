@@ -22,6 +22,7 @@ internal class PrefabJsonProvider(
 	public async Task<JsonNode> GetMergedNode(Guid id, CancellationToken ct = default)
 	{
 		var prefabJson = await assetProvider.GetAssetJsonAsync(id, ct);
+		await assetProvider.PreloadReferencesAsync(prefabJson, ct);
 
 		var jsonNode =
 			JsonNode.Parse(prefabJson)
@@ -53,6 +54,7 @@ internal class PrefabJsonProvider(
 		{
 			var prefabId = prefabIdNode.GetValue<Guid>();
 			var prefabJson = await assetProvider.GetAssetJsonAsync(prefabId, ct);
+			await assetProvider.PreloadReferencesAsync(prefabJson, ct);
 
 			var prefabNode =
 				JsonNode.Parse(prefabJson)

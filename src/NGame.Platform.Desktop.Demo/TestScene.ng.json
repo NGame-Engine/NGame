@@ -1,0 +1,181 @@
+{
+  "$schema": "https://ngame-engine.net/schemas/asset/v1/schema.json",
+  "$asset": "NGame.Engine.Prefab",
+  "Id": "9887B030-0E28-48CD-B84C-D4887951D088",
+  "Name": "Test Scene",
+  "Children": [
+    {
+      "Id": "19EE72AC-68AD-491E-B40A-BDA3E2287168",
+      "Name": "Camera",
+      "Components": [
+        {
+          "$type": "NGame.Engine.Transform",
+          "Position": "0.0,0.0,-8.0"
+        },
+        {
+          "$type": "NGame.Engine.Camera",
+          "ViewType": 1,
+          "OrthographicSize": 20
+        },
+        {
+          "$type": "CameraMover"
+        }
+      ]
+    },
+    {
+      "Id": "BF30A630-F799-44CB-800D-D3623E1D691D",
+      "Name": "TileMap",
+      "Components": [
+        {
+          "$type": "NGame.Engine.Transform",
+          "Position": "-5,-5,4"
+        },
+        {
+          "$type": "NGame.Engine.TileMapRenderer",
+          "RectangleSize": "16;16",
+          "Tiles": [
+            {
+              "GridPosition": "0;0",
+              "Texture": {
+                "$asset": "NGame.Engine.Texture",
+                "Id": "88576e3d-82ee-4542-beb1-3b7cdf7ea931"
+              },
+              "UvPosition": "0;0"
+            },
+            {
+              "GridPosition": "1;0",
+              "Texture": {
+                "$asset": "NGame.Engine.Texture",
+                "Id": "88576e3d-82ee-4542-beb1-3b7cdf7ea931"
+              },
+              "UvPosition": "16;16"
+            },
+            {
+              "GridPosition": "2;0",
+              "Texture": {
+                "$asset": "NGame.Engine.Texture",
+                "Id": "88576e3d-82ee-4542-beb1-3b7cdf7ea931"
+              },
+              "UvPosition": "16;0"
+            },
+            {
+              "GridPosition": "3;0",
+              "Texture": {
+                "$asset": "NGame.Engine.Texture",
+                "Id": "88576e3d-82ee-4542-beb1-3b7cdf7ea931"
+              },
+              "UvPosition": "0;16"
+            },
+            {
+              "GridPosition": "0;1",
+              "Texture": {
+                "$asset": "NGame.Engine.Texture",
+                "Id": "88576e3d-82ee-4542-beb1-3b7cdf7ea931"
+              },
+              "UvPosition": "48;48"
+            },
+            {
+              "GridPosition": "1;1",
+              "Texture": {
+                "$asset": "NGame.Engine.Texture",
+                "Id": "88576e3d-82ee-4542-beb1-3b7cdf7ea931"
+              },
+              "UvPosition": "48;32"
+            },
+            {
+              "GridPosition": "2;1",
+              "Texture": {
+                "$asset": "NGame.Engine.Texture",
+                "Id": "88576e3d-82ee-4542-beb1-3b7cdf7ea931"
+              },
+              "UvPosition": "32;48"
+            },
+            {
+              "GridPosition": "3;1",
+              "Texture": {
+                "$asset": "NGame.Engine.Texture",
+                "Id": "88576e3d-82ee-4542-beb1-3b7cdf7ea931"
+              },
+              "UvPosition": "48;48"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "2B21BB47-C16A-4B4A-B125-C3DF7DC48CF0",
+      "Name": "Top",
+      "Components": [
+        {
+          "$type": "NGame.Engine.Transform",
+          "Position": "0,2,0"
+        },
+        {
+          "$type": "NGame.Engine.SpriteRenderer",
+          "TextureAtlas": {
+            "$asset": "NGame.Engine.TextureAtlas",
+            "Id": "E849B7AF-2124-4A5A-832F-5334FCB4D346"
+          },
+          "SpriteName": "all",
+          "Color": "255,255,255,255"
+        }
+      ]
+    },
+    {
+      "Id": "c3e59c89-e5b0-41b4-99a7-ef8544acbac1",
+      "Name": "colour sheet scaled",
+      "Components": [
+        {
+          "$type": "NGame.Engine.Transform",
+          "Position": "-3,1,0",
+          "Scale": "3,3,1"
+        },
+        {
+          "$type": "NGame.Engine.SpriteRenderer",
+          "TextureAtlas": {
+            "$asset": "NGame.Engine.TextureAtlas",
+            "Id": "E593F538-90A5-4D45-BD05-F5FF23C96B38"
+          },
+          "SpriteName": "all"
+        }
+      ]
+    },
+    {
+      "Id": "c3e59c89-e5b0-41b4-99a7-ef8544acbac1",
+      "Name": "colour sheet rotated",
+      "Components": [
+        {
+          "$type": "NGame.Engine.Transform",
+          "Position": "-2,1,0",
+          "EulerAngles": "0,0,45"
+        },
+        {
+          "$type": "NGame.Engine.SpriteRenderer",
+          "TextureAtlas": {
+            "$asset": "NGame.Engine.TextureAtlas",
+            "Id": "E593F538-90A5-4D45-BD05-F5FF23C96B38"
+          },
+          "SpriteName": "all"
+        }
+      ]
+    },
+    {
+      "Id": "c3e59c89-e5b0-41b4-99a7-ef8544acbac1",
+      "Name": "colour sheet partial texture",
+      "Components": [
+        {
+          "$type": "NGame.Engine.Transform",
+          "Position": "-2,4,0"
+        },
+        {
+          "$type": "NGame.Engine.SpriteRenderer",
+          "TextureAtlas": {
+            "$asset": "NGame.Engine.TextureAtlas",
+            "Id": "E593F538-90A5-4D45-BD05-F5FF23C96B38"
+          },
+          "SpriteName": "topleft"
+        }
+      ]
+    }
+  ]
+}

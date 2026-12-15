@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Myra;
 using Myra.Platform;
+using NGame.Assets;
 using NGame.Engine;
 using NGame.Platform.Desktop.Graphics.Apis;
 using NGame.Platform.Desktop.Graphics.Common;
@@ -25,7 +26,8 @@ public static class OpenGl2DInstaller
 		this IHostApplicationBuilder builder
 	)
 	{
-		builder.Services.Configure<WindowSettings>(_ => { });
+		builder.Services.Configure<WindowSettings>(
+			builder.Configuration.GetSection(WindowSettings.JsonKey));
 
 		builder.Services.AddFactory<IView, ViewFactory>();
 
@@ -76,6 +78,8 @@ public static class OpenGl2DInstaller
 
 		builder.Services.AddTransient<ViewEventConnector>();
 
+		builder.AddJsonContext(GraphicsComponentContext.Default);
+
 		return builder;
 	}
 
@@ -116,13 +120,16 @@ public static class OpenGl2DInstaller
 			var myraPlatform = app.Services.GetRequiredService<IMyraPlatform>();
 			MyraEnvironment.Platform = myraPlatform;
 
+			var jsonOptions =
+				app.Services.GetRequiredService<INGameJsonSerializerOptions>();
+
 			return app
 				.UseComponentListener<CameraUpdater, Camera>()
 				.UseComponentListener<TileMapSystem, TileMapRenderer>()
 				.UseComponentListener<SpriteSystem, SpriteRenderer>()
-				.UseComponentSerializer(GraphicsComponentContext.Default.GuiRenderer)
+				.UseComponentSerializer(jsonOptions.GetComponentTypeInfo<GuiRenderer>())
 				.UseComponentListener<GuiRendererSystem, GuiRenderer>()
-				.UseComponentSerializer(GraphicsComponentContext.Default.FontRenderer)
+				.UseComponentSerializer(jsonOptions.GetComponentTypeInfo<FontRenderer>())
 				.UseComponentListener<TextSystem, FontRenderer>()
 				.WhenResizingFramebuffer((INgMyraRenderer x) => x.Resize)
 				.BeforeViewDestroyed((QuadApi x) => x.Destroy())

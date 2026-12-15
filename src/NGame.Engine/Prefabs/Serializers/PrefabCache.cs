@@ -16,11 +16,23 @@ public interface IPrefabCache
 internal class PrefabCache : IPrefabCache
 {
 	private readonly Dictionary<Guid, JsonNode> _cachedPrefabs = [];
-
-	public bool HasPrefab(Guid id) => _cachedPrefabs.ContainsKey(id);
-	public JsonNode GetPrefab(Guid id) => _cachedPrefabs[id];
+	private readonly Lock _lock = new();
 
 
-	public void AddPrefab(Guid id, JsonNode jsonNode) =>
-		_cachedPrefabs.Add(id, jsonNode);
+	public bool HasPrefab(Guid id)
+	{
+		lock (_lock) return _cachedPrefabs.ContainsKey(id);
+	}
+
+
+	public JsonNode GetPrefab(Guid id)
+	{
+		lock (_lock) return _cachedPrefabs[id];
+	}
+
+
+	public void AddPrefab(Guid id, JsonNode jsonNode)
+	{
+		lock (_lock) _cachedPrefabs[id] = jsonNode;
+	}
 }

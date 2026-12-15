@@ -13,8 +13,12 @@ internal class PrefabLoader(
 	IPrefabInstantiator prefabInstantiator
 ) : IPrefabLoader
 {
+	public Task<Prefab> LoadAsync(Guid id, CancellationToken ct = default) =>
+		prefabInstantiator.LoadAsync(id, ct);
+
+
 	public Entity Instantiate(Prefab prefab) =>
-		prefabInstantiator.Instantiate(prefab.Id).GetAwaiter().GetResult();
+		prefabInstantiator.Instantiate(prefab);
 
 
 	public void LoadStartSceneFromConfiguration()
@@ -23,7 +27,16 @@ internal class PrefabLoader(
 		Validate(sceneAssetsConfiguration);
 
 		var startSceneId = sceneAssetsConfiguration.StartScene;
-		prefabInstantiator.Instantiate(startSceneId).GetAwaiter().GetResult();
+
+		// Runs before the update loop, so the update-loop SynchronizationContext
+		// has nothing that drains it yet. Task.Run gives the load a thread whose
+		// context is null, so its continuations never depend on AsyncScheduler.Update.
+		var prefab = Task
+			.Run(() => prefabInstantiator.LoadAsync(startSceneId))
+			.GetAwaiter()
+			.GetResult();
+
+		prefabInstantiator.Instantiate(prefab);
 		changeBuffer.ApplyChanges();
 	}
 

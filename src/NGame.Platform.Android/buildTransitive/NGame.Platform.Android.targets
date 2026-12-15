@@ -5,31 +5,40 @@
     <Target
         Name="NgAndroidBuild"
         BeforeTargets="BeforeBuild"
-        DependsOnTargets="NgAssetsPacking_Build">
+        DependsOnTargets="NgGetAssetPack;NgCreateAssetIndex"
+        Condition="'$(OutputType)' != 'Library' OR '$(AndroidApplication)' == 'true'">
 
         <ItemGroup>
-            <NgStoredAppSettings Remove="*"/>
+            <_NgAndroidAssetFile Remove="@(_NgAndroidAssetFile)"/>
+            <_NgAndroidAssetFile Include="$(NgAssetPackPathFull)/**/*"/>
         </ItemGroup>
-        <ReadLinesFromFile File="$(SolutionDir).ngame/appsettingspath.txt">
-            <Output TaskParameter="Lines" ItemName="NgStoredAppSettings"/>
-        </ReadLinesFromFile>
-        <Copy SourceFiles="@(NgStoredAppSettings)" DestinationFolder="$(OutputPath)$(NgAssetsPackOutputDirectory)"/>
 
         <ItemGroup>
-            <NgAssetPacks Include="$(OutputPath)$(NgAssetsPackOutputDirectory)**"/>
-            <AndroidAsset
-                Include="@(NgAssetPacks)"
-                Link="%(RecursiveDir)%(FileName)%(Extension)"/>
+            <_NgAndroidAssetFile>
+                <PackName>$(NgAssetPackName)</PackName>
+                <Link>_assetpacks/$(NgAssetPackName)/%(RecursiveDir)%(Filename)%(Extension)</Link>
+            </_NgAndroidAssetFile>
         </ItemGroup>
 
-        <Message Importance="high" Text="===== BeforeBuild NgAssetPacks: @(NgAssetPacks)"/>
-        <Message Importance="high" Text="===== BeforeBuild AndroidAsset: @(AndroidAsset)"/>
+        <MSBuild Projects="@(ProjectReference)"
+                 Targets="NgGetAssetPackFiles"
+                 SkipNonexistentTargets="true"
+                 Properties="Configuration=$(Configuration);Platform=$(Platform)"
+                 Condition=" '@(ProjectReference)' != '' ">
+            <Output TaskParameter="TargetOutputs" ItemName="_NgAndroidAssetFile"/>
+        </MSBuild>
 
+        <ItemGroup>
+            <AndroidAsset Include="@(_NgAndroidAssetFile)"
+                          Link="%(_NgAndroidAssetFile.Link)"/>
+        </ItemGroup>
+
+        <Message Importance="high" Text="Local asset packs added to the Android build."/>
     </Target>
 
 
     <Target Name="NgAndroidClean" BeforeTargets="Clean">
-        <RemoveDir Directories="$(OutputPath)$(NgAssetsPackOutputDirectory)"/>
+        <RemoveDir Directories="$(OutputPath)_assetpacks"/>
     </Target>
 
 

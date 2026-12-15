@@ -24,7 +24,8 @@ public static class PrefabsInstaller
 	{
 		builder.Services.AddOptions();
 
-		builder.Services.Configure<SceneAssetsConfiguration>(_ => { });
+		builder.Services.Configure<SceneAssetsConfiguration>(
+			builder.Configuration.GetSection(SceneAssetsConfiguration.JsonElementName));
 
 		builder.Services.AddSingleton<IPrefabCache, PrefabCache>();
 		builder.Services.AddTransient<IPrefabJsonProvider, PrefabJsonProvider>();

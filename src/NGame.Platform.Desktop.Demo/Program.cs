@@ -22,6 +22,7 @@ app
 	.UseDesktopInput()
 	.UseNGame()
 	.UseSystem<IScriptSystem<CameraMover>, CameraMover>()
+	.UseComponentSerializer<CameraMover>()
 	.UseOpenGl2D()
 	.UseTestEntities()
 	.RunDesktopPlatform();

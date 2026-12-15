@@ -10,7 +10,7 @@ namespace NGame.Assets;
 public class AssetSerializer(
 	Type type,
 	Func<Asset, string> serialize,
-	Func<string, Asset?> deserialize
+	Func<byte[], Asset?> deserialize
 ) : IAssetSerializer
 {
 	[RequiresUnreferencedCode(
@@ -45,5 +45,5 @@ public class AssetSerializer(
 	}
 
 
-	public Asset? Deserialize(string json) => deserialize(json);
+	public Asset? Deserialize(byte[] json) => deserialize(json);
 }

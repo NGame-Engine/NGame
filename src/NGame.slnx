@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="NGame.Engine.MsBuildTasks/NGame.Engine.MsBuildTasks.csproj" />
+  <Project Path="NGame.Tooling.Cli/NGame.Tooling.Cli.csproj" />
   <Project Path="NGame.Engine.Tests/NGame.Engine.Tests.csproj" />
   <Project Path="NGame.Engine/NGame.Engine.csproj" />
   <Project Path="NGame.Platform.Android/NGame.Platform.Android.csproj" />
@@ -7,4 +7,6 @@
   <Project Path="NGame.Platform.Desktop.Tests/NGame.Platform.Desktop.Tests.csproj" />
   <Project Path="NGame.Platform.Desktop/NGame.Platform.Desktop.csproj" />
   <Project Path="NGame.Platform.Editor/NGame.Platform.Editor.csproj" />
+  <Project Path="NGame.Tooling.Tests/NGame.Tooling.Tests.csproj" />
+  <Project Path="NGame.Tooling/NGame.Tooling.csproj" />
 </Solution>

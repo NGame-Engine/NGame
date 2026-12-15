@@ -1,5 +1,7 @@
 {
   "$schema": "https://ngame-engine.net/schemas/asset/v1/schema.json",
   "$asset": "NGame.Engine.Texture",
-  "Id": "88576e3d-82ee-4542-beb1-3b7cdf7ea931"
+  "Id": "88576e3d-82ee-4542-beb1-3b7cdf7ea931",
+  "MinFilter": 0,
+  "MagFilter": 0
 }

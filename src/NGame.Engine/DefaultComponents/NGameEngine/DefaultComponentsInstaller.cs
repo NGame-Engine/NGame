@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NGame.Assets;
 using NGame.DefaultComponents;
 using DefaultAssetContext = NGame.DefaultComponents.DefaultAssetContext;
 using DefaultComponentContext = NGame.DefaultComponents.DefaultComponentContext;
@@ -19,6 +20,10 @@ public static class DefaultComponentsInstaller
 		{
 			builder.Services.AddSingleton<TransformSystem>();
 
+			builder
+				.AddJsonContext(DefaultAssetContext.Default)
+				.AddJsonContext(DefaultComponentContext.Default);
+
 			return builder;
 		}
 	}
@@ -29,14 +34,18 @@ public static class DefaultComponentsInstaller
 	{
 		public IHost UseDefaultComponents()
 		{
-			app.UseComponentSerializer(DefaultComponentContext.Default.Transform);
-			app.UseComponentSerializer(DefaultComponentContext.Default.Camera);
-			app.UseComponentSerializer(DefaultComponentContext.Default.SpriteRenderer);
-			app.UseComponentSerializer(DefaultComponentContext.Default.TileMapRenderer);
+			var jsonOptions =
+				app.Services.GetRequiredService<INGameJsonSerializerOptions>();
+
+			app.UseComponentSerializer(jsonOptions.GetComponentTypeInfo<Transform>());
+			app.UseComponentSerializer(jsonOptions.GetComponentTypeInfo<Camera>());
+			app.UseComponentSerializer(jsonOptions.GetComponentTypeInfo<SpriteRenderer>());
+			app.UseComponentSerializer(jsonOptions.GetComponentTypeInfo<TileMapRenderer>());
 
 			app
-				.UseAssetType(DefaultAssetContext.Default.AudioClip)
-				.UseAssetType(DefaultAssetContext.Default.Texture);
+				.UseAssetType(jsonOptions.GetAssetTypeInfo<AudioClip>())
+				.UseAssetType(jsonOptions.GetAssetTypeInfo<Texture>())
+				.UseAssetType(jsonOptions.GetAssetTypeInfo<TextureAtlas>());
 
 			app.UseSystem<TransformSystem, Transform>();
 

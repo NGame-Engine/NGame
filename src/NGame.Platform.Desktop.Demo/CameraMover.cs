@@ -5,6 +5,7 @@ namespace NGame.Platform.Desktop.Demo;
 
 
 
+[Component(Discriminator = "CameraMover")]
 public class CameraMover : Script
 {
 	private ComponentWrapper<Transform> _transform = null!;

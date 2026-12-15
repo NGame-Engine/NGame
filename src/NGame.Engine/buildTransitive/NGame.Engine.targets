@@ -23,97 +23,168 @@
 
     <Target
         Name="NgGenerateAssetFiles"
-        DependsOnTargets="NgFindMissingAssetFiles"
-        Condition="@(_MissingNgAsset) != ''"
-        Outputs="%(_MissingNgAsset.Identity)">
-        <ItemGroup>
-            <_FileLines Remove="@(_FileLines)"/>
-            <_FileLines Include='{'/>
-            <_FileLines Include='··"$schema": "https://ngame-engine.net/schemas/asset/v1/schema.json",'/>
-            <_FileLines Include='··"$asset": "%(_MissingNgAsset.Discriminator)",'/>
-            <_FileLines Include='··"Id": "$([System.Guid]::NewGuid())"'/>
-            <_FileLines Include='}'/>
-        </ItemGroup>
-        <WriteLinesToFile File="%(_MissingNgAsset.Identity)" Lines="@(_FileLines->Replace('·', ' '))"/>
-        <Message Importance="high" Text="Created asset file %(_MissingNgAsset.Identity)"/>
-    </Target>
-
-
-    <!-- Removing an asset would not be noticed by msbuild without keeping track of them in assets.txt -->
-    <Target Name="NgWriteAssetList" DependsOnTargets="NgFindMissingAssetFiles;NgGenerateAssetFiles">
+        DependsOnTargets="NgFindMissingAssetFiles;NgBuildPackTool"
+        Condition="@(_MissingNgAsset) != ''">
         <WriteLinesToFile
-            File="$(IntermediateOutputPath)_assetpacks/assets.txt"
-            Lines="@(NgAssetData);@(NgAsset)"
+            File="$(IntermediateOutputPath)ng-sidecars.txt"
+            Lines="@(_MissingNgAsset->'%(Identity)|%(Discriminator)')"
             Overwrite="true"
             WriteOnlyWhenDifferent="true"/>
+        <Exec Command="dotnet exec &quot;$(NgPackToolDll)&quot; generate-sidecars --assets &quot;$(IntermediateOutputPath)ng-sidecars.txt&quot; --pack &quot;$(NgAssetPackName)&quot; --root &quot;$(MSBuildProjectDirectory)&quot;"/>
     </Target>
 
 
-    <Target
-        Name="NgCreateAssetPack"
-        AfterTargets="BeforeBuild"
-        DependsOnTargets="NgGetAssetPack;NgWriteAssetList"
-        Inputs="$(IntermediateOutputPath)_assetpacks/assets.txt;@(NgAssetData);@(NgAsset)"
-        Outputs="$(NgAssetPackPathFull)"
-    >
-        <Message Text="Creating asset pack '$(MSBuildProjectName).ngpack'..."/>
+    <Target Name="NgCollectAssets" DependsOnTargets="NgFindMissingAssetFiles;NgGenerateAssetFiles">
+        <Error
+            Condition="'$(NgAssetPackIndexTarget)' != '' and '$(NgAssetPackIndexCommand)' != ''"
+            Text="NGame: set either NgAssetPackIndexTarget or NgAssetPackIndexCommand, not both."/>
 
         <ItemGroup>
             <_NgAssetsWithoutData Include="@(NgAsset)" Exclude="@(NgAssetData->'%(Identity).ng.json')"/>
             <_NgAssetsWithData Include="@(NgAssetData->'%(Identity).ng.json')">
                 <Data>%(NgAssetData.Identity)</Data>
                 <Compiled>%(NgAssetData.Compiled)</Compiled>
+                <DataLink>%(_NgAssetsWithData.Link)</DataLink>
             </_NgAssetsWithData>
-            <_NgAssetsToPack Include="@(_NgAssetsWithoutData);@(_NgAssetsWithData)"/>
+
+            <_NgCompiledAsset
+                Include="@(NgAssetData->'%(Compiled)')"
+                Condition="'%(NgAssetData.Compiled)' != ''"/>
+
+            <NgPackInput Include="@(_NgAssetsWithoutData)">
+                <Json>%(Identity)</Json>
+                <Data/>
+                <Compiled/>
+                <JsonLink>%(_NgAssetsWithoutData.Link)</JsonLink>
+                <DataLink/>
+            </NgPackInput>
+
+            <NgPackInput Include="@(_NgAssetsWithData)">
+                <Json>%(Identity)</Json>
+                <Data>%(Data)</Data>
+                <Compiled>%(Compiled)</Compiled>
+                <JsonLink/>
+                <DataLink>%(DataLink)</DataLink>
+            </NgPackInput>
         </ItemGroup>
 
-        <NgAssets_CreatePack_Task
-            Assets="@(_NgAssetsToPack)"
-            FileName="$(NgAssetPackPathFull)"/>
+        <!-- Removing an asset would not be noticed by msbuild without keeping track of them in assets.txt -->
+        <WriteLinesToFile
+            File="$(IntermediateOutputPath)_assetpacks/assets.txt"
+            Lines="@(NgAssetData);@(NgAsset)"
+            Overwrite="true"
+            WriteOnlyWhenDifferent="true"/>
 
-        <Message Text="  Added asset file %(_NgAssetsToPack.Identity)"/>
-        <Message Importance="high" Text="Created asset pack '$(MSBuildProjectName).ngpack'"/>
+        <WriteLinesToFile
+            File="$(IntermediateOutputPath)_assetpacks/ng-assets.txt"
+            Lines="@(NgPackInput->'%(Json)|%(Data)|%(Compiled)|%(JsonLink)|%(DataLink)')"
+            Overwrite="true"
+            WriteOnlyWhenDifferent="true"/>
+    </Target>
+
+
+    <Target
+        Name="NgCreateAssetIndexDefault"
+        Condition="'$(NgAssetPackIndexTarget)' == ''"
+        DependsOnTargets="NgGetAssetPack;NgCollectAssets;NgBuildPackTool"
+        Inputs="$(IntermediateOutputPath)_assetpacks/assets.txt;$(IntermediateOutputPath)_assetpacks/ng-assets.txt;@(NgAssetData);@(NgAsset);@(_NgCompiledAsset)"
+        Outputs="$(NgAssetPackPathFull)/$(NgAssetManifestFileName)">
+        <PropertyGroup>
+            <_NgIndexCommand Condition="'$(NgAssetPackIndexCommand)' != ''">$(NgAssetPackIndexCommand)</_NgIndexCommand>
+            <_NgIndexCommand Condition="'$(NgAssetPackIndexCommand)' == ''">dotnet exec &quot;$(NgPackToolDll)&quot; index --assets &quot;$(IntermediateOutputPath)_assetpacks/ng-assets.txt&quot; --output &quot;$(NgAssetPackPathFull)&quot; --root &quot;$(MSBuildProjectDirectory)&quot;</_NgIndexCommand>
+        </PropertyGroup>
+
+        <Message Text="Creating asset index '$(NgAssetPackPath)'..."/>
+        <Exec Command="$(_NgIndexCommand)"/>
+        <Message Importance="high" Text="Created asset index '$(NgAssetPackPath)'"/>
+    </Target>
+
+
+    <Target
+        Name="NgCreateAssetIndexCustom"
+        Condition="'$(NgAssetPackIndexTarget)' != ''"
+        DependsOnTargets="NgGetAssetPack;NgCollectAssets;$(NgAssetPackIndexTarget)"/>
+
+
+    <Target
+        Name="NgCreateAssetIndex"
+        DependsOnTargets="NgCreateAssetIndexDefault;NgCreateAssetIndexCustom"/>
+
+
+    <Target Name="NgGetAssetPackFiles"
+            Returns="@(NgAssetPackFile)"
+            DependsOnTargets="NgGetAssetPack;NgCreateAssetIndex">
+        <ItemGroup>
+            <NgAssetPackFile Remove="@(NgAssetPackFile)"/>
+            <NgAssetPackFile Include="$(NgAssetPackPathFull)/**/*"/>
+        </ItemGroup>
+
+        <ItemGroup>
+            <NgAssetPackFile>
+                <PackName>$(NgAssetPackName)</PackName>
+                <Link>_assetpacks/$(NgAssetPackName)/%(RecursiveDir)%(Filename)%(Extension)</Link>
+            </NgAssetPackFile>
+        </ItemGroup>
     </Target>
 
 
     <Target Name="NgAddAssetPackToPackage"
-            DependsOnTargets="NgGetAssetPack;NgCreateAssetPack"
+            DependsOnTargets="NgGetAssetPack;NgCreateAssetIndex"
             BeforeTargets="_GetPackageFiles"
-            Condition="Exists('$(NgAssetPackPathFull)') AND '$(IsPackable)' != 'false'">
+            Condition="Exists('$(NgAssetPackPathFull)/$(NgAssetManifestFileName)') AND '$(IsPackable)' != 'false'">
         <ItemGroup>
-            <None Include="$(NgAssetPackPathFull)"
-                  CopyToOutputDirectory="PreserveNewest"
-                  Pack="true"
-                  PackagePath="contentFiles/any/any/$(NgAssetPackPath)"
-                  PackageCopyToOutput="true"
-                  Visible="false"/>
+            <_NgPackageAsset Include="$(NgAssetPackPathFull)/**/*"
+                             Pack="true"
+                             PackageCopyToOutput="true"
+                             Visible="false"/>
         </ItemGroup>
-        <Message Importance="high" Text="Including '$(MSBuildProjectName).ngpack' in package"/>
+
+        <ItemGroup>
+            <_NgPackageAsset>
+                <PackagePath>contentFiles/any/any/_assetpacks/$(NgAssetPackName)/%(RecursiveDir)%(Filename)%(Extension)</PackagePath>
+            </_NgPackageAsset>
+            <None Include="@(_NgPackageAsset)"/>
+        </ItemGroup>
+        <Message Importance="high" Text="Including '$(NgAssetPackPath)' in package"/>
     </Target>
 
 
     <Target Name="NgIncludeLocalAssetPacks"
-            DependsOnTargets="NgGetAssetPack;NgCreateAssetPack"
+            DependsOnTargets="NgGetAssetPack;NgCreateAssetIndex"
             BeforeTargets="BeforeBuild"
             Condition=" '$(OutputType)' != 'Library' ">
         <Message Text="Adding local asset packs..."/>
+
+        <ItemGroup>
+            <_NgAssetPackFile Remove="@(_NgAssetPackFile)"/>
+            <_NgAssetPackFile Include="$(NgAssetPackPathFull)/**/*"/>
+            <_NgLegacyAssetPack Include="$(OutDir)_assetpacks/*.ngpack"/>
+        </ItemGroup>
+
+        <ItemGroup>
+            <_NgAssetPackFile>
+                <PackName>$(NgAssetPackName)</PackName>
+                <Link>_assetpacks/$(NgAssetPackName)/%(RecursiveDir)%(Filename)%(Extension)</Link>
+            </_NgAssetPackFile>
+        </ItemGroup>
+
         <MSBuild Projects="@(ProjectReference)"
-                 Targets="NgGetAssetPack"
+                 Targets="NgGetAssetPackFiles"
                  SkipNonexistentTargets="true"
                  Properties="Configuration=$(Configuration);Platform=$(Platform)"
                  Condition=" '@(ProjectReference)' != '' ">
-            <Output TaskParameter="TargetOutputs" ItemName="_NgAssetPack"/>
+            <Output TaskParameter="TargetOutputs" ItemName="_NgAssetPackFile"/>
         </MSBuild>
 
+        <Delete Files="@(_NgLegacyAssetPack)"/>
+
         <ItemGroup>
-            <_NgAssetPack Include="$(NgAssetPackPathFull)"
-                          Condition="Exists('$(NgAssetPackPathFull)')"/>
-            <None Include="@(_NgAssetPack)"
-                  Link="_assetpacks/%(FileName)%(Extension)"
+            <None Include="@(_NgAssetPackFile)"
+                  Link="%(_NgAssetPackFile.Link)"
                   CopyToOutputDirectory="PreserveNewest"/>
         </ItemGroup>
 
-        <Message Text="  Added asset pack '%(_NgAssetPack.Filename)%(_NgAssetPack.Extension)'"/>
+        <Message Text="  Added asset pack '%(_NgAssetPackFile.PackName)'" Importance="low"/>
         <Message Importance="high" Text="Local asset packs added."/>
     </Target>
 

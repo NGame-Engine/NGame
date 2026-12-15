@@ -34,6 +34,28 @@ public class AsyncScheduler(Time time, UpdateLoopSynchronizationContext synchron
 		new(this, work, cancellationToken);
 
 
+	public ThreadAwaitable<T> RunOnThread<T>(Func<Task<T>> work) =>
+		new(this, _ => work(), default);
+
+
+	public ThreadAwaitable<T> RunOnThread<T>(
+		Func<CancellationToken, Task<T>> work,
+		CancellationToken cancellationToken = default
+	) =>
+		new(this, work, cancellationToken);
+
+
+	public ThreadAwaitable RunOnThread(Func<Task> work) =>
+		new(this, _ => work(), default);
+
+
+	public ThreadAwaitable RunOnThread(
+		Func<CancellationToken, Task> work,
+		CancellationToken cancellationToken = default
+	) =>
+		new(this, work, cancellationToken);
+
+
 	internal void Enqueue(Action action) => _updateLoopActions.Enqueue(action);
 
 	internal bool IsSimulatedTimeReached(TimeSpan target) => time.TotalTime >= target;

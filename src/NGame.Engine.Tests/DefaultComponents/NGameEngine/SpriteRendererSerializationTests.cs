@@ -3,32 +3,42 @@ using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NGame.Assets;
 using NGame.DefaultComponents;
 
 namespace NGame.Engine.Tests.DefaultComponents.NGameEngine;
 
 
 
+[Collection("Setting IAssetJsonConverterImplementation")]
 public class SpriteRendererSerializationTests
 {
 	public SpriteRendererSerializationTests()
 	{
 		var builder = Host.CreateApplicationBuilder();
-		builder.AddAssets();
+		builder
+			.AddAssets()
+			.AddJsonContext(DefaultAssetContext.Default)
+			.AddJsonContext(DefaultComponentContext.Default);
 
 		_host = builder.Build();
 
-		// Building DefaultComponentContext's type info calls
-		// AssetJsonConverter.CanConvert for the Texture property, which dereferences
-		// the static AssetJsonConverter.Implementation. UseAssets() assigns it.
-		_host
-			.UseAssets()
-			.UseAssetType<Texture>(DefaultAssetContext.Default.Texture);
+		// Building the component type info calls AssetJsonConverter.CanConvert for
+		// the TextureAtlas property, which dereferences the static
+		// AssetJsonConverter.Implementation. UseAssets() assigns it.
+		_host.UseAssets();
+
+		_jsonOptions =
+			_host.Services.GetRequiredService<INGameJsonSerializerOptions>();
+
+		_host.UseAssetType(_jsonOptions.GetAssetTypeInfo<Texture>());
 	}
 
 
 	private readonly IHost _host;
+	private readonly INGameJsonSerializerOptions _jsonOptions;
 
 
 	[Fact]
@@ -44,7 +54,7 @@ public class SpriteRendererSerializationTests
 			SpriteName = "topleft"
 		};
 
-		var typeInfo = DefaultComponentContext.Default.SpriteRenderer;
+		var typeInfo = _jsonOptions.GetComponentTypeInfo<SpriteRenderer>();
 
 		var json = JsonSerializer.Serialize(spriteRenderer, typeInfo);
 		var result = JsonNode.Parse(json)!.Deserialize(typeInfo);
@@ -69,7 +79,7 @@ public class SpriteRendererSerializationTests
 			  """
 		)!;
 
-		var result = json.Deserialize(DefaultComponentContext.Default.SpriteRenderer);
+		var result = json.Deserialize(_jsonOptions.GetComponentTypeInfo<SpriteRenderer>());
 
 		result.Color.Should().Be(Color.White);
 		result.Offset.Should().Be(new Vector2(0.5f, 0.5f));

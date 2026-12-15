@@ -129,7 +129,7 @@ public class AsyncSchedulerTests
 		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext());
 
 		async Task RunAsync() =>
-			await scheduler.RunOnThread<int>(() => throw new InvalidOperationException("boom"));
+			await scheduler.RunOnThread<int>(new Func<int>(() => throw new InvalidOperationException("boom")));
 
 		var task = RunAsync();
 
