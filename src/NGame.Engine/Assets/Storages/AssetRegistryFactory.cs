@@ -4,13 +4,13 @@ namespace NGame.Assets.Storages;
 
 
 
-internal class AssetRegistryFactory (IEnumerable<IAssetStorage> assetStorages)
+internal class AssetRegistryFactory(IEnumerable<IAssetStorage> assetStorages)
 	: IFactory<IAssetRegistry>
 {
 	public IAssetRegistry Create()
 	{
 		var storages = new Dictionary<Guid, IAssetStorage>();
-		
+
 		foreach (var assetStorage in assetStorages)
 		{
 			foreach (var assetId in assetStorage.AssetIds)

@@ -66,7 +66,7 @@ public static class AssetInstaller
 				app.Services.GetRequiredService<IAssetJsonConverterImplementation>();
 			return app;
 		}
-		
+
 
 		public IHost UseAssetSerializers(params AssetTypeDescriptor[] descriptors)
 		{

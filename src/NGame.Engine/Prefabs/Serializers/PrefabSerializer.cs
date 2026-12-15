@@ -20,7 +20,7 @@ internal class PrefabSerializer(
 	public Prefab Deserialize(JsonNode jsonNode)
 	{
 		var idString = jsonNode[nameof(Prefab.Id)]?.GetValue<string>()
-		               ?? throw new JsonException();
+					   ?? throw new JsonException();
 		var id = Guid.Parse(idString);
 
 		var name = jsonNode[nameof(Prefab.Name)]?.GetValue<string>() ?? "";

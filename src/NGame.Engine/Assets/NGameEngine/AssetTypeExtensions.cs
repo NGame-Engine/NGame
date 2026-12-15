@@ -39,8 +39,8 @@ public static class AssetTypeExtensions
 		}
 
 
-// Ignoring warning with pragma because it's a currently unfixed compiler bug
-// See https://github.com/dotnet/roslyn/issues/80024
+		// Ignoring warning with pragma because it's a currently unfixed compiler bug
+		// See https://github.com/dotnet/roslyn/issues/80024
 #pragma warning disable CS8620
 
 

@@ -53,7 +53,7 @@ public class AssetTypeExtensionsTests
 		var assetSerializer = assetSerializerRegistry.GetForType(typeof(TestAsset));
 
 		var testAsset = new TestAsset
-			{ Id = Guid.Parse("EB7F3566-C475-41BF-82BD-985698BD506B") };
+		{ Id = Guid.Parse("EB7F3566-C475-41BF-82BD-985698BD506B") };
 
 		// Act
 		var json = assetSerializer.Serialize(testAsset);
