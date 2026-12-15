@@ -1,7 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Text.Json;
-using System.Text.Json.Nodes;
-using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Assets.SerializerProxies;
@@ -56,47 +52,24 @@ public static class PrefabsInstaller
 		}
 
 
-		public IHost UseComponentSerializer<TComponent>(
-			Func<object, string> serialize,
-			Func<JsonNode, object?> deserialize
-		)
+		public IHost LoadStartSceneFromConfiguration()
 		{
-			var componentSerializerCollection =
-				app.Services.GetRequiredService<IComponentSerializerCollection>();
-
-			var serializer = new FunctionComponentSerializer(
-				typeof(TComponent), serialize, deserialize);
-
-			componentSerializerCollection.UseSerializer(serializer);
+			var sceneLoader = app.Services.GetRequiredService<IPrefabLoader>();
+			sceneLoader.LoadStartSceneFromConfiguration();
 
 			return app;
 		}
 
 
-		public IHost UseComponentSerializer<TComponent>(
-			JsonTypeInfo<TComponent> typeInfo
-		) =>
-			app.UseComponentSerializer<TComponent>(
-				obj => JsonSerializer.Serialize(obj, typeInfo),
-				node => node.Deserialize(typeInfo)
-			);
-
-
-		[RequiresUnreferencedCode(
-			"Default JSON serializer is not supported in trimming mode.")]
-		[RequiresDynamicCode(
-			"Default JSON serializer is not supported in trimming mode.")]
-		public IHost UseComponentSerializer<TComponent>() =>
-			app.UseComponentSerializer<TComponent>(
-				obj => JsonSerializer.Serialize(obj),
-				node => node.Deserialize<TComponent>()
-			);
-
-
-		public IHost LoadStartSceneFromConfiguration()
+		public IHost UseComponentSerializers(params ComponentTypeDescriptor[] descriptors)
 		{
-			var sceneLoader = app.Services.GetRequiredService<IPrefabLoader>();
-			sceneLoader.LoadStartSceneFromConfiguration();
+			var componentSerializerCollection =
+				app.Services.GetRequiredService<IComponentSerializerCollection>();
+
+			foreach (var descriptor in descriptors)
+			{
+				componentSerializerCollection.Add(descriptor.Serializer, descriptor.Type);
+			}
 
 			return app;
 		}

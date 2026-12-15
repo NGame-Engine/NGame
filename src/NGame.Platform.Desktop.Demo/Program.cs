@@ -4,7 +4,6 @@ using NGame.Platform.Desktop;
 using NGame.Platform.Desktop.Demo;
 using NGame.Platform.Desktop.Graphics;
 using NGame.Platform.Desktop.Inputs;
-using NGame.Scripts;
 
 var builder = Host.CreateApplicationBuilder();
 
@@ -21,8 +20,7 @@ using var app = builder.Build();
 app
 	.UseDesktopInput()
 	.UseNGame()
-	.UseSystem<IScriptSystem<CameraMover>, CameraMover>()
-	.UseComponentSerializer<CameraMover>()
+	.UseScripts<CameraMover>()
 	.UseOpenGl2D()
 	.UseTestEntities()
 	.RunDesktopPlatform();

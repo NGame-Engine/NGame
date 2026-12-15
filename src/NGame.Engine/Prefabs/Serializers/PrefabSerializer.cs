@@ -20,7 +20,7 @@ internal class PrefabSerializer(
 	public Prefab Deserialize(JsonNode jsonNode)
 	{
 		var idString = jsonNode[nameof(Prefab.Id)]?.GetValue<string>()
-					   ?? throw new JsonException();
+		               ?? throw new JsonException();
 		var id = Guid.Parse(idString);
 
 		var name = jsonNode[nameof(Prefab.Name)]?.GetValue<string>() ?? "";
@@ -36,10 +36,14 @@ internal class PrefabSerializer(
 
 		foreach (var jsonComponent in components)
 		{
+			var discriminatorNode =
+				jsonComponent["$type"] ?? throw new InvalidOperationException(
+					$"Entity {id} has no '$type' on component: {jsonComponent}");
+
+			var discriminator = discriminatorNode.GetValue<string>();
+
 			var componentSerializer =
-				componentSerializerCollection.GetSerializer(jsonComponent)
-				?? throw new InvalidOperationException(
-					$"No serializer for entity {id} component: {jsonComponent}");
+				componentSerializerCollection.GetSerializer(discriminator);
 
 			var component =
 				componentSerializer.Deserialize(jsonComponent) ??

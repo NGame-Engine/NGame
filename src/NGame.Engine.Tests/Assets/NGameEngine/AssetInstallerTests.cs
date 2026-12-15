@@ -10,7 +10,7 @@ namespace NGame.Engine.Tests.Assets.NGameEngine;
 
 
 
-public class AssetInstallerTests
+public class AssetTypeExtensionsTests
 {
 	[Fact]
 	public void UseAssetType_TestAsset_NoException()
@@ -53,11 +53,12 @@ public class AssetInstallerTests
 		var assetSerializer = assetSerializerRegistry.GetForType(typeof(TestAsset));
 
 		var testAsset = new TestAsset
-		{ Id = Guid.Parse("EB7F3566-C475-41BF-82BD-985698BD506B") };
+			{ Id = Guid.Parse("EB7F3566-C475-41BF-82BD-985698BD506B") };
 
 		// Act
 		var json = assetSerializer.Serialize(testAsset);
-		var result = (TestAsset?)assetSerializer.Deserialize(Encoding.UTF8.GetBytes(json));
+		var result =
+			(TestAsset?)assetSerializer.Deserialize(Encoding.UTF8.GetBytes(json));
 
 
 		// Assert
@@ -71,5 +72,5 @@ public class AssetInstallerTests
 
 
 
-[JsonSerializable(typeof(AssetInstallerTests.TestAsset))]
+[JsonSerializable(typeof(AssetTypeExtensionsTests.TestAsset))]
 internal partial class DefaultAssetContext : JsonSerializerContext;

@@ -13,10 +13,8 @@ public class AssetSerializer(
 	Func<byte[], Asset?> deserialize
 ) : IAssetSerializer
 {
-	[RequiresUnreferencedCode(
-		"JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved.")]
-	[RequiresDynamicCode(
-		"JSON serialization and deserialization might require types that cannot be statically analyzed and might need runtime code generation. Use System.Text.Json source generation for native AOT applications.")]
+	[RequiresUnreferencedCode("Not trimming compatible.")]
+	[RequiresDynamicCode("Not trimming compatible.")]
 	public static AssetSerializer FromType(Type type) =>
 		new(
 			type,
