@@ -8,15 +8,12 @@ namespace NGame.Platform.Desktop.Inputs;
 
 
 
-/// <summary>
-/// Wires Silk.NET input events into the engine's <see cref="IInputRegistry"/>.
-/// </summary>
-internal sealed class DesktopInputSource
+internal sealed class DesktopInputSource(
+	IInputRegistry registry,
+	InputContextWrapper inputContextWrapper,
+	IView view
+)
 {
-	private readonly IInputRegistry _registry;
-	private readonly InputContextWrapper _inputContextWrapper;
-	private readonly IView _view;
-
 	private readonly Dictionary<int, JoystickHandle> _joysticks = [];
 
 	private Guid _keyboardId;
@@ -26,24 +23,12 @@ internal sealed class DesktopInputSource
 	private char? _pendingHighSurrogate;
 
 
-	public DesktopInputSource(
-		IInputRegistry registry,
-		InputContextWrapper inputContextWrapper,
-		IView view
-	)
-	{
-		_registry = registry;
-		_inputContextWrapper = inputContextWrapper;
-		_view = view;
-	}
-
-
 	public void Initialize()
 	{
-		var inputContext = _inputContextWrapper.InputContext;
+		var inputContext = inputContextWrapper.InputContext;
 
 		_keyboardId = Guid.NewGuid();
-		_registry.AddDevice(_keyboardId, new DeviceInfo("Keyboard", "Keyboard"));
+		registry.AddDevice(_keyboardId, new DeviceInfo("Keyboard", "Keyboard"));
 
 		foreach (var keyboard in inputContext.Keyboards)
 		{
@@ -54,7 +39,7 @@ internal sealed class DesktopInputSource
 
 		_mouseId = Guid.NewGuid();
 		_mousePointerId = Guid.NewGuid();
-		_registry.AddDevice(_mouseId, new DeviceInfo("Mouse", "Mouse"));
+		registry.AddDevice(_mouseId, new DeviceInfo("Mouse", "Mouse"));
 
 		foreach (var mouse in inputContext.Mice)
 		{
@@ -71,18 +56,17 @@ internal sealed class DesktopInputSource
 			RegisterJoystick(joystick);
 		}
 
-		_registry.SetSurfaceSize(ToVector(_view.FramebufferSize));
-		_view.FramebufferResize += size => _registry.SetSurfaceSize(ToVector(size));
+		registry.SetSurfaceSize(ToVector(view.FramebufferSize));
+		view.FramebufferResize += size => registry.SetSurfaceSize(ToVector(size));
 	}
 
 
-
 	private void OnKeyDown(IKeyboard keyboard, Key key, int _) =>
-		_registry.SetButton(_keyboardId, key.ToInputSlotId(), true);
+		registry.SetButton(_keyboardId, key.ToInputSlotId(), true);
 
 
 	private void OnKeyUp(IKeyboard keyboard, Key key, int _) =>
-		_registry.SetButton(_keyboardId, key.ToInputSlotId(), false);
+		registry.SetButton(_keyboardId, key.ToInputSlotId(), false);
 
 
 	private void OnKeyChar(IKeyboard keyboard, char c)
@@ -96,12 +80,12 @@ internal sealed class DesktopInputSource
 		if (char.IsLowSurrogate(c) && _pendingHighSurrogate is { } high)
 		{
 			_pendingHighSurrogate = null;
-			_registry.CommitText($"{high}{c}");
+			registry.CommitText($"{high}{c}");
 			return;
 		}
 
 		_pendingHighSurrogate = null;
-		_registry.CommitText(c.ToString());
+		registry.CommitText(c.ToString());
 	}
 
 
@@ -116,22 +100,22 @@ internal sealed class DesktopInputSource
 	private void OnMouseButton(IMouse mouse, MouseButton button, bool pressed)
 	{
 		var mapped = button.ToInputSlotId();
-		_registry.SetButton(_mouseId, mapped, pressed);
+		registry.SetButton(_mouseId, mapped, pressed);
 
 		if (mapped == InputId.MouseLeft)
 		{
 			_leftButtonDown = pressed;
-			_registry.SetPointer(_mouseId, _mousePointerId, mouse.Position, pressed);
+			registry.SetPointer(_mouseId, _mousePointerId, mouse.Position, pressed);
 		}
 	}
 
 
 	private void OnMouseMove(IMouse mouse, Vector2 position) =>
-		_registry.SetPointer(_mouseId, _mousePointerId, position, _leftButtonDown);
+		registry.SetPointer(_mouseId, _mousePointerId, position, _leftButtonDown);
 
 
 	private void OnMouseScroll(IMouse mouse, ScrollWheel scrollWheel) =>
-		_registry.SetAxis(_mouseId, InputId.MouseWheel, scrollWheel.Y);
+		registry.SetAxis(_mouseId, InputId.MouseWheel, scrollWheel.Y);
 
 
 	private void OnConnectionChanged(IInputDevice device, bool connected)
@@ -146,18 +130,18 @@ internal sealed class DesktopInputSource
 	private void RegisterJoystick(IJoystick joystick)
 	{
 		var id = Guid.NewGuid();
-		var token = _registry.AddDevice(
+		var token = registry.AddDevice(
 			id,
 			new DeviceInfo($"Joystick {joystick.Index}", "Joystick"));
 
 		void OnButtonDown(IJoystick _, Button button) =>
-			_registry.SetButton(id, InputId.JoystickButton(button.Index), true);
+			registry.SetButton(id, InputId.JoystickButton(button.Index), true);
 
 		void OnButtonUp(IJoystick _, Button button) =>
-			_registry.SetButton(id, InputId.JoystickButton(button.Index), false);
+			registry.SetButton(id, InputId.JoystickButton(button.Index), false);
 
 		void OnAxisMoved(IJoystick _, Axis axis) =>
-			_registry.SetAxis(id, InputId.JoystickAxis(axis.Index), axis.Position);
+			registry.SetAxis(id, InputId.JoystickAxis(axis.Index), axis.Position);
 
 		joystick.ButtonDown += OnButtonDown;
 		joystick.ButtonUp += OnButtonUp;
