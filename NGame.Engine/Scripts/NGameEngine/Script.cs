@@ -14,7 +14,7 @@ public abstract class Script
 {
 	[JsonIgnore] public IScriptPlugin Plugin { get; internal set; } = null!;
 	[JsonIgnore] public Entity Entity => Plugin.Entity;
-	[JsonIgnore] public IStaticInputListener Input => Plugin.Input;
+	[JsonIgnore] public IInput Input => Plugin.Input;
 
 	// TODO causes warnings "Evaluation of this argument may be expensive and unnecessary if logging is disabled"
 	[JsonIgnore] public ILogger Log => Plugin.Logger;

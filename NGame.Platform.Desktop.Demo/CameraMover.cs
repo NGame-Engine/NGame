@@ -19,32 +19,32 @@ public class CameraMover : Script
 
 	public override void OnUpdate()
 	{
-		if (Input.GetKeyDown(KeyCode.A))
+		if (Input.IsDown(InputId.KeyA))
 		{
 			_transform.Position -= Vector3.UnitX * 0.1f;
 		}
 
-		if (Input.GetKeyDown(KeyCode.D))
+		if (Input.IsDown(InputId.KeyD))
 		{
 			_transform.Position += Vector3.UnitX * 0.1f;
 		}
 
-		if (Input.GetKeyDown(KeyCode.W))
+		if (Input.IsDown(InputId.KeyW))
 		{
 			_transform.Position += Vector3.UnitY * 0.1f;
 		}
 
-		if (Input.GetKeyDown(KeyCode.S))
+		if (Input.IsDown(InputId.KeyS))
 		{
 			_transform.Position -= Vector3.UnitY * 0.1f;
 		}
 
-		if (Input.GetKeyDown(KeyCode.Q))
+		if (Input.IsDown(InputId.KeyQ))
 		{
 			_transform.EulerAngles -= Vector3.UnitY * 5f;
 		}
 
-		if (Input.GetKeyDown(KeyCode.E))
+		if (Input.IsDown(InputId.KeyE))
 		{
 			_transform.EulerAngles += Vector3.UnitY * 5f;
 		}
