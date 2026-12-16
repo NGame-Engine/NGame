@@ -30,8 +30,7 @@ public abstract class Script
 	public virtual void OnDisable() { }
 
 
-	public void StartAsync(Func<Task> operation) =>
-		_ = Plugin.Logger.RunAsyncWithErrorLogging(operation);
+	public void StartAsync(Func<Task> operation) => Plugin.StartAsync(operation);
 
 
 	public void StartAsync<TProgress>(

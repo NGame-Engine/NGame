@@ -1,26 +1,8 @@
 using Microsoft.Extensions.Logging;
-using NGame.Parallelism;
+using NGame.Engine;
 using NGame.Scripts.NGameEngine;
 
-#pragma warning disable IDE0130
-// ReSharper disable once CheckNamespace
-namespace NGame.Engine;
-#pragma warning restore IDE0130
-
-
-
-public interface IScriptPlugin
-{
-	Entity Entity { get; }
-	IServiceProvider Services { get; }
-	Time Time { get; }
-	IEcs Ecs { get; }
-	IInput Input { get; }
-	ILogger Logger { get; }
-	IAsyncScheduler AsyncScheduler { get; }
-	IEntityAccess EntityAccess { get; }
-	IComponentAccess ComponentAccess { get; }
-}
+namespace NGame.Scripts;
 
 
 
@@ -45,4 +27,8 @@ internal class ScriptPlugin(
 	public IAsyncScheduler AsyncScheduler { get; } = asyncScheduler;
 	public IEntityAccess EntityAccess { get; } = entityAccess;
 	public IComponentAccess ComponentAccess { get; } = componentAccess;
+
+
+	public void StartAsync(Func<Task> operation) =>
+		_ = Logger.RunAsyncWithErrorLogging(operation);
 }
