@@ -1,3 +1,4 @@
+using NGame.Ecs;
 using NGame.Engine;
 using NGame.Scripts.NGameEngine;
 

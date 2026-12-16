@@ -2,10 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Text.Json.Serialization;
 
-#pragma warning disable IDE0130
-// ReSharper disable once CheckNamespace
 namespace NGame.Engine;
-#pragma warning restore IDE0130
 
 
 

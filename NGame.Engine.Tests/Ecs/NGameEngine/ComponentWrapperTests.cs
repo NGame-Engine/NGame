@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using NGame.Ecs;
 using NSubstitute;
 
 namespace NGame.Engine.Tests.Ecs.NGameEngine;
