@@ -10,7 +10,7 @@ public class AsyncSchedulerTests
 	public async Task WaitNextFrame_ResumesOnNextUpdate()
 	{
 		var time = new Time();
-		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext());
+		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
 
 		bool continued = false;
 		var task = RunAsync();
@@ -34,7 +34,7 @@ public class AsyncSchedulerTests
 	public async Task WaitSimulated_WaitsForSimulatedTime()
 	{
 		var time = new Time();
-		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext());
+		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
 
 		var task = RunAsync();
 
@@ -57,7 +57,7 @@ public class AsyncSchedulerTests
 	public async Task WaitRealtime_WaitsForRealTime()
 	{
 		var time = new Time();
-		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext());
+		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
 
 		var task = RunAsync();
 
@@ -80,7 +80,7 @@ public class AsyncSchedulerTests
 	public async Task WaitSimulated_RespectsTimeFactor()
 	{
 		var time = new Time();
-		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext());
+		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
 
 		var task = RunAsync();
 
@@ -103,7 +103,7 @@ public class AsyncSchedulerTests
 	public async Task RunOnThread_RunsOnBackgroundThreadAndResumesOnUpdateLoop()
 	{
 		var time = new Time();
-		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext());
+		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
 
 		async Task<int> RunAsync() =>
 			await scheduler.RunOnThread(() => 42);
@@ -126,7 +126,7 @@ public class AsyncSchedulerTests
 	public async Task RunOnThread_PropagatesExceptions()
 	{
 		var time = new Time();
-		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext());
+		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
 
 		async Task RunAsync() =>
 			await scheduler.RunOnThread<int>(new Func<int>(() => throw new InvalidOperationException("boom")));
@@ -149,7 +149,7 @@ public class AsyncSchedulerTests
 	public async Task RunOnThread_CancellationTokenIsPassedToWork()
 	{
 		var time = new Time();
-		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext());
+		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
 		var cts = new CancellationTokenSource();
 
 		async Task<int> RunAsync() =>
