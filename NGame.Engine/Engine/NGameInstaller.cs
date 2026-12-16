@@ -7,6 +7,7 @@ using NGame.DefaultComponents;
 using NGame.Ecs;
 using NGame.Inputs;
 using NGame.Parallelism;
+using NGame.Prefabs;
 using NGame.Scripts;
 using NGame.UpdateLoop;
 

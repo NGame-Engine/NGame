@@ -1,16 +1,16 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization.Metadata;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NGame.Prefabs;
 using NGame.Prefabs.Serializers;
 
-#pragma warning disable IDE0130
-// ReSharper disable once CheckNamespace
+
 namespace NGame.Engine;
-#pragma warning restore IDE0130
 
 
 
-public static class ComponentTypeExtensions
+public static class PrefabInstallationExtensions
 {
 	extension(IHost app)
 	{
@@ -42,5 +42,19 @@ public static class ComponentTypeExtensions
 
 
 #pragma warning restore CS8620
+
+
+		public IHost UseComponentSerializers(params ComponentTypeDescriptor[] descriptors)
+		{
+			var componentSerializerCollection =
+				app.Services.GetRequiredService<IComponentSerializerCollection>();
+
+			foreach (var descriptor in descriptors)
+			{
+				componentSerializerCollection.Add(descriptor.Serializer, descriptor.Type);
+			}
+
+			return app;
+		}
 	}
 }
