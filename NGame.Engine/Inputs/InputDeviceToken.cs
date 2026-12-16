@@ -1,12 +1,8 @@
-#pragma warning disable IDE0130
-// ReSharper disable once CheckNamespace
-namespace NGame.Engine;
-#pragma warning restore IDE0130
+namespace NGame.Inputs;
 
 
 
-/// <summary>Unregisters the device when disposed.</summary>
-public sealed class InputDeviceToken : IDisposable
+internal sealed class InputDeviceToken : IInputDeviceToken
 {
 	private readonly InputRegistry _registry;
 	private readonly Guid _id;

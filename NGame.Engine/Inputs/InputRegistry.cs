@@ -1,19 +1,13 @@
 using System.Collections.Concurrent;
 using System.Numerics;
+using NGame.Engine;
 using NGame.UpdateLoop;
 
-#pragma warning disable IDE0130
-// ReSharper disable once CheckNamespace
-namespace NGame.Engine;
-#pragma warning restore IDE0130
+namespace NGame.Inputs;
 
 
 
-/// <summary>
-/// Collects the state reported through <see cref="IInputRegistry"/> and makes
-/// it available through <see cref="IInput"/>.
-/// </summary>
-public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
+internal sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 {
 	private static readonly IReadOnlySet<InputId> EmptySlots = new HashSet<InputId>();
 
@@ -40,7 +34,7 @@ public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 	public event Action<bool>? TextInputVisibilityRequested;
 
 
-	public InputDeviceToken AddDevice(Guid id, DeviceInfo info)
+	public IInputDeviceToken AddDevice(Guid id, DeviceInfo info)
 	{
 		_pending.Enqueue(new InputCommand(
 			InputCommandKind.AddDevice,
@@ -259,9 +253,9 @@ public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 		_deviceList.Remove(deviceState.Device);
 
 		foreach (var pointerId in _pointers
-			.Where(pair => pair.Value.DeviceId == id)
-			.Select(pair => pair.Key)
-			.ToList())
+			         .Where(pair => pair.Value.DeviceId == id)
+			         .Select(pair => pair.Key)
+			         .ToList())
 		{
 			_pointers.Remove(pointerId);
 		}

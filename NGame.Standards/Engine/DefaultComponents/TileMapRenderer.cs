@@ -1,5 +1,4 @@
 using System.Drawing;
-using System.Numerics;
 
 #pragma warning disable IDE0130
 // ReSharper disable once CheckNamespace
@@ -23,15 +22,3 @@ public struct Tile
 	public Texture? Texture { get; set; }
 	public IntVector2 UvPosition { get; set; }
 }
-
-
-
-public record struct IntVector2(int X, int Y)
-{
-	public static Vector2 operator *(IntVector2 vector2, Vector2 other) =>
-		new(vector2.X * other.X, vector2.Y * other.Y);
-
-
-	public static Vector2 operator /(IntVector2 vector2, Vector2 other) =>
-		new(vector2.X / other.X, vector2.Y / other.Y);
-};

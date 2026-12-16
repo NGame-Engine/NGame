@@ -1,5 +1,6 @@
 using System.Numerics;
 using NGame.Engine;
+using NGame.Inputs;
 using Silk.NET.Input;
 using Silk.NET.Maths;
 using Silk.NET.Windowing;
@@ -170,13 +171,13 @@ internal sealed class DesktopInputSource(
 
 
 	private sealed class JoystickHandle(
-		InputDeviceToken token,
+		IInputDeviceToken token,
 		Action<IJoystick, Button> buttonDown,
 		Action<IJoystick, Button> buttonUp,
 		Action<IJoystick, Axis> axisMoved
 	)
 	{
-		public InputDeviceToken Token { get; } = token;
+		public IInputDeviceToken Token { get; } = token;
 		public Action<IJoystick, Button> ButtonDown { get; } = buttonDown;
 		public Action<IJoystick, Button> ButtonUp { get; } = buttonUp;
 		public Action<IJoystick, Axis> AxisMoved { get; } = axisMoved;

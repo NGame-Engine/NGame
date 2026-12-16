@@ -30,5 +30,18 @@ internal class ScriptPlugin(
 
 
 	public void StartAsync(Func<Task> operation) =>
-		_ = Logger.RunAsyncWithErrorLogging(operation);
+		_ = RunAsyncWithErrorLogging(operation);
+
+
+	private async Task RunAsyncWithErrorLogging(Func<Task> operation)
+	{
+		try
+		{
+			await operation();
+		}
+		catch (Exception exception)
+		{
+			Logger.LogError(exception, "Async operation failed");
+		}
+	}
 }

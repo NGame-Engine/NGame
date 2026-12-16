@@ -2,6 +2,8 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.ApplicationLifecycle;
+using NGame.Inputs;
+using NGame.Parallelism;
 
 namespace NGame.Engine;
 
@@ -32,7 +34,7 @@ public static class NGameInstaller
 			TService,
 			[DynamicallyAccessedMembers(
 				DynamicallyAccessedMemberTypes.PublicConstructors)]
-		TFactory>()
+			TFactory>()
 			where TService : class
 			where TFactory : class, IFactory<TService>
 		{

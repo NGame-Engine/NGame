@@ -1,4 +1,5 @@
 using NGame.Engine;
+using NGame.Inputs;
 using Silk.NET.Windowing;
 
 namespace NGame.Platform.Desktop.Inputs;

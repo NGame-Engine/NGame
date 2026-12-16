@@ -1,6 +1,7 @@
 using System.Numerics;
 using AwesomeAssertions;
 using NGame.Engine;
+using NGame.Inputs;
 
 namespace NGame.Engine.Tests.Inputs;
 
