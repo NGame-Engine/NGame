@@ -1,7 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using NGame.Inputs.Desktop;
-using NGame.Inputs.Mobile;
 
 #pragma warning disable IDE0130
 // ReSharper disable once CheckNamespace
@@ -16,11 +14,23 @@ public static class InputsInstaller
 	{
 		public IHostApplicationBuilder AddInputs()
 		{
-			builder.Services.AddSingleton<DesktopRawInputListener>();
-			builder.Services.AddSingleton<MobileInputListener>();
-			builder.Services
-				.AddSingleton<IStaticInputListener, NotSupportedInputListener>();
+			builder.Services.AddSingleton<InputRegistry>();
+
+			builder.Services.AddSingleton<IInput>(services =>
+				services.GetRequiredService<InputRegistry>());
+
+			builder.Services.AddSingleton<IInputRegistry>(services =>
+				services.GetRequiredService<InputRegistry>());
+
 			return builder;
 		}
+	}
+
+
+
+	extension(IHost app)
+	{
+		public IHost UseInputs() =>
+			app.UseUpdateable<InputRegistry>();
 	}
 }
