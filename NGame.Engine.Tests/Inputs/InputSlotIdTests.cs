@@ -36,18 +36,18 @@ public class InputSlotIdTests
 
 
 
-public class InputSlotsTests
+public class InputSlotIdConstantsTests
 {
 	[Fact]
-	public void Key_BuildsSlotFromKeyCode()
+	public void KeyA_IsHardcodedString()
 	{
-		InputSlots.Key(KeyCode.A).ToString().Should().Be("key.A");
+		InputSlotId.KeyA.ToString().Should().Be("key.A");
 	}
 
 
 	[Fact]
 	public void JoystickButton_BuildsSlotFromIndex()
 	{
-		InputSlots.JoystickButton(3).ToString().Should().Be("joystick.button.3");
+		InputSlotId.JoystickButton(3).ToString().Should().Be("joystick.button.3");
 	}
 }

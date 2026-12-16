@@ -3,7 +3,6 @@ using NGame.Engine;
 using Silk.NET.Input;
 using Silk.NET.Maths;
 using Silk.NET.Windowing;
-using SilkMouseButton = Silk.NET.Input.MouseButton;
 
 namespace NGame.Platform.Desktop.Inputs;
 
@@ -79,11 +78,11 @@ internal sealed class DesktopInputSource
 
 
 	private void OnKeyDown(IKeyboard keyboard, Key key, int _) =>
-		_registry.SetButton(_keyboardId, InputSlots.Key(key.ToNGameKeyCode()), true);
+		_registry.SetButton(_keyboardId, key.ToInputSlotId(), true);
 
 
 	private void OnKeyUp(IKeyboard keyboard, Key key, int _) =>
-		_registry.SetButton(_keyboardId, InputSlots.Key(key.ToNGameKeyCode()), false);
+		_registry.SetButton(_keyboardId, key.ToInputSlotId(), false);
 
 
 	private void OnKeyChar(IKeyboard keyboard, char c)
@@ -106,20 +105,20 @@ internal sealed class DesktopInputSource
 	}
 
 
-	private void OnMouseDown(IMouse mouse, SilkMouseButton button) =>
+	private void OnMouseDown(IMouse mouse, MouseButton button) =>
 		OnMouseButton(mouse, button, true);
 
 
-	private void OnMouseUp(IMouse mouse, SilkMouseButton button) =>
+	private void OnMouseUp(IMouse mouse, MouseButton button) =>
 		OnMouseButton(mouse, button, false);
 
 
-	private void OnMouseButton(IMouse mouse, SilkMouseButton button, bool pressed)
+	private void OnMouseButton(IMouse mouse, MouseButton button, bool pressed)
 	{
-		var mapped = button.ToNGameMouseButton();
-		_registry.SetButton(_mouseId, InputSlots.Mouse(mapped), pressed);
+		var mapped = button.ToInputSlotId();
+		_registry.SetButton(_mouseId, mapped, pressed);
 
-		if (mapped == NGame.Engine.MouseButton.Left)
+		if (mapped == InputSlotId.MouseLeft)
 		{
 			_leftButtonDown = pressed;
 			_registry.SetPointer(_mouseId, _mousePointerId, mouse.Position, pressed);
@@ -132,7 +131,7 @@ internal sealed class DesktopInputSource
 
 
 	private void OnMouseScroll(IMouse mouse, ScrollWheel scrollWheel) =>
-		_registry.SetAxis(_mouseId, InputSlots.MouseWheel, scrollWheel.Y);
+		_registry.SetAxis(_mouseId, InputSlotId.MouseWheel, scrollWheel.Y);
 
 
 	private void OnConnectionChanged(IInputDevice device, bool connected)
@@ -152,13 +151,13 @@ internal sealed class DesktopInputSource
 			new DeviceInfo($"Joystick {joystick.Index}", "Joystick"));
 
 		void OnButtonDown(IJoystick _, Button button) =>
-			_registry.SetButton(id, InputSlots.JoystickButton(button.Index), true);
+			_registry.SetButton(id, InputSlotId.JoystickButton(button.Index), true);
 
 		void OnButtonUp(IJoystick _, Button button) =>
-			_registry.SetButton(id, InputSlots.JoystickButton(button.Index), false);
+			_registry.SetButton(id, InputSlotId.JoystickButton(button.Index), false);
 
 		void OnAxisMoved(IJoystick _, Axis axis) =>
-			_registry.SetAxis(id, InputSlots.JoystickAxis(axis.Index), axis.Position);
+			_registry.SetAxis(id, InputSlotId.JoystickAxis(axis.Index), axis.Position);
 
 		joystick.ButtonDown += OnButtonDown;
 		joystick.ButtonUp += OnButtonUp;
