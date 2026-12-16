@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <PackageId>NGame.Standards</PackageId>
+    <PackageId>NGame.Standard</PackageId>
     <VersionPrefix>0.0.1</VersionPrefix>
     <Description>A Game Engine Embracing the .NET Ecosystem</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>

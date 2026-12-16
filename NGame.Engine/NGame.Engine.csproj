@@ -35,7 +35,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\NGame.Standards\NGame.Standards.csproj" />
+      <ProjectReference Include="..\NGame.Standard\NGame.Standard.csproj" />
     </ItemGroup>
 
     <Target Name="NgAddCliToolToPackage" BeforeTargets="_GetPackageFiles">
