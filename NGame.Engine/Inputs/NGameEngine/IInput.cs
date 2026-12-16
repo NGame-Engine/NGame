@@ -26,28 +26,28 @@ public interface IInput
 	Vector2 SurfaceSize { get; }
 
 	/// <summary>True when any connected device is holding the slot down.</summary>
-	bool IsDown(InputSlotId slot);
+	bool IsDown(InputId slot);
 
 	/// <summary>True while the device holds the slot down.</summary>
-	bool IsDown(Guid deviceId, InputSlotId slot);
+	bool IsDown(Guid deviceId, InputId slot);
 
 	/// <summary>True on the update where the slot changed from up to down.</summary>
-	bool IsPressed(Guid deviceId, InputSlotId slot);
+	bool IsPressed(Guid deviceId, InputId slot);
 
 	/// <summary>True on the update where the slot changed from down to up.</summary>
-	bool IsReleased(Guid deviceId, InputSlotId slot);
+	bool IsReleased(Guid deviceId, InputId slot);
 
 	/// <summary>The current value of the device's axis, or 0 when it has none.</summary>
-	float GetAxis(Guid deviceId, InputSlotId slot);
+	float GetAxis(Guid deviceId, InputId slot);
 
 	/// <summary>The buttons the device is holding down right now.</summary>
-	IReadOnlySet<InputSlotId> GetHeld(Guid deviceId);
+	IReadOnlySet<InputId> GetHeld(Guid deviceId);
 
 	/// <summary>The buttons that changed from up to down this update.</summary>
-	IReadOnlySet<InputSlotId> GetPressed(Guid deviceId);
+	IReadOnlySet<InputId> GetPressed(Guid deviceId);
 
 	/// <summary>The buttons that changed from down to up this update.</summary>
-	IReadOnlySet<InputSlotId> GetReleased(Guid deviceId);
+	IReadOnlySet<InputId> GetReleased(Guid deviceId);
 
 	/// <summary>True while a text input, for example a virtual keyboard, is open.</summary>
 	bool IsTextInputVisible { get; }

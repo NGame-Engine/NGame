@@ -30,7 +30,7 @@ public class InputRegistryTests
 	public void SetButtonDown_SetsHeldAndPressedEdge()
 	{
 		var id = Guid.NewGuid();
-		var slot = InputSlotId.KeyA;
+		var slot = InputId.KeyA;
 		_registry.AddDevice(id, new DeviceInfo("Keyboard", "Keyboard"));
 
 		_registry.SetButton(id, slot, true);
@@ -46,7 +46,7 @@ public class InputRegistryTests
 	public void PressedEdge_IsClearedOnNextUpdate()
 	{
 		var id = Guid.NewGuid();
-		var slot = InputSlotId.KeyA;
+		var slot = InputId.KeyA;
 		_registry.AddDevice(id, new DeviceInfo("Keyboard", "Keyboard"));
 
 		_registry.SetButton(id, slot, true);
@@ -62,7 +62,7 @@ public class InputRegistryTests
 	public void SetButtonUp_AfterDown_SetsReleasedEdge()
 	{
 		var id = Guid.NewGuid();
-		var slot = InputSlotId.KeyA;
+		var slot = InputId.KeyA;
 		_registry.AddDevice(id, new DeviceInfo("Keyboard", "Keyboard"));
 
 		_registry.SetButton(id, slot, true);
@@ -82,7 +82,7 @@ public class InputRegistryTests
 	public void FastTap_PreservesBothEdges()
 	{
 		var id = Guid.NewGuid();
-		var slot = InputSlotId.KeyA;
+		var slot = InputId.KeyA;
 		_registry.AddDevice(id, new DeviceInfo("Keyboard", "Keyboard"));
 
 		_registry.SetButton(id, slot, true);
@@ -98,7 +98,7 @@ public class InputRegistryTests
 	[Fact]
 	public void IsDown_WithoutDevice_IsTrueWhenAnyDeviceHoldsSlot()
 	{
-		var slot = InputSlotId.KeyA;
+		var slot = InputId.KeyA;
 		var first = Guid.NewGuid();
 		var second = Guid.NewGuid();
 		_registry.AddDevice(first, new DeviceInfo("Keyboard", "Keyboard"));
@@ -115,7 +115,7 @@ public class InputRegistryTests
 	public void SetAxis_StoresAndGetAxis_ReadsValue()
 	{
 		var id = Guid.NewGuid();
-		var slot = InputSlotId.JoystickAxis(0);
+		var slot = InputId.JoystickAxis(0);
 		_registry.AddDevice(id, new DeviceInfo("Joystick 0", "Joystick"));
 
 		_registry.SetAxis(id, slot, 0.5f);
@@ -235,7 +235,7 @@ public class InputRegistryTests
 	[Fact]
 	public void WriteToUnknownDevice_IsIgnored()
 	{
-		_registry.SetButton(Guid.NewGuid(), InputSlotId.KeyA, true);
+		_registry.SetButton(Guid.NewGuid(), InputId.KeyA, true);
 		_registry.Update();
 
 		_registry.Devices.Should().BeEmpty();
@@ -246,7 +246,7 @@ public class InputRegistryTests
 	public void GetPressed_ReturnsSlotsPressedThisUpdate()
 	{
 		var id = Guid.NewGuid();
-		var slot = InputSlotId.KeyA;
+		var slot = InputId.KeyA;
 		_registry.AddDevice(id, new DeviceInfo("Keyboard", "Keyboard"));
 
 		_registry.SetButton(id, slot, true);
@@ -267,7 +267,7 @@ public class InputRegistryTests
 	public void GetReleased_ReturnsSlotsReleasedThisUpdate()
 	{
 		var id = Guid.NewGuid();
-		var slot = InputSlotId.KeyA;
+		var slot = InputId.KeyA;
 		_registry.AddDevice(id, new DeviceInfo("Keyboard", "Keyboard"));
 
 		_registry.SetButton(id, slot, true);
@@ -299,7 +299,7 @@ public class InputRegistryTests
 		_registry.AddDevice(keyboard, new DeviceInfo("Keyboard", "Keyboard"));
 		_registry.AddDevice(gamepad, new DeviceInfo("Pad", "Gamepad"));
 
-		_registry.SetButton(gamepad, InputSlotId.KeyA, true);
+		_registry.SetButton(gamepad, InputId.KeyA, true);
 		_registry.Update();
 
 		var keyPressedOnKeyboard = _registry.Devices
@@ -308,7 +308,7 @@ public class InputRegistryTests
 
 		keyPressedOnKeyboard.Should().BeFalse();
 
-		_registry.SetButton(keyboard, InputSlotId.KeySpace, true);
+		_registry.SetButton(keyboard, InputId.KeySpace, true);
 		_registry.Update();
 
 		keyPressedOnKeyboard = _registry.Devices

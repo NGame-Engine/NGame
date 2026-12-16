@@ -118,7 +118,7 @@ internal sealed class DesktopInputSource
 		var mapped = button.ToInputSlotId();
 		_registry.SetButton(_mouseId, mapped, pressed);
 
-		if (mapped == InputSlotId.MouseLeft)
+		if (mapped == InputId.MouseLeft)
 		{
 			_leftButtonDown = pressed;
 			_registry.SetPointer(_mouseId, _mousePointerId, mouse.Position, pressed);
@@ -131,7 +131,7 @@ internal sealed class DesktopInputSource
 
 
 	private void OnMouseScroll(IMouse mouse, ScrollWheel scrollWheel) =>
-		_registry.SetAxis(_mouseId, InputSlotId.MouseWheel, scrollWheel.Y);
+		_registry.SetAxis(_mouseId, InputId.MouseWheel, scrollWheel.Y);
 
 
 	private void OnConnectionChanged(IInputDevice device, bool connected)
@@ -151,13 +151,13 @@ internal sealed class DesktopInputSource
 			new DeviceInfo($"Joystick {joystick.Index}", "Joystick"));
 
 		void OnButtonDown(IJoystick _, Button button) =>
-			_registry.SetButton(id, InputSlotId.JoystickButton(button.Index), true);
+			_registry.SetButton(id, InputId.JoystickButton(button.Index), true);
 
 		void OnButtonUp(IJoystick _, Button button) =>
-			_registry.SetButton(id, InputSlotId.JoystickButton(button.Index), false);
+			_registry.SetButton(id, InputId.JoystickButton(button.Index), false);
 
 		void OnAxisMoved(IJoystick _, Axis axis) =>
-			_registry.SetAxis(id, InputSlotId.JoystickAxis(axis.Index), axis.Position);
+			_registry.SetAxis(id, InputId.JoystickAxis(axis.Index), axis.Position);
 
 		joystick.ButtonDown += OnButtonDown;
 		joystick.ButtonUp += OnButtonUp;

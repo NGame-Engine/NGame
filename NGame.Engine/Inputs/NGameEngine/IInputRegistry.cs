@@ -22,10 +22,10 @@ public interface IInputRegistry
 	/// <summary>
 	/// Reports that the device's button changed to the given down state.
 	/// </summary>
-	void SetButton(Guid deviceId, InputSlotId slot, bool pressed);
+	void SetButton(Guid deviceId, InputId slot, bool pressed);
 
 	/// <summary>Reports the current value of the device's axis.</summary>
-	void SetAxis(Guid deviceId, InputSlotId slot, float value);
+	void SetAxis(Guid deviceId, InputId slot, float value);
 
 	/// <summary>Reports the pointer's position and whether it is down.</summary>
 	void SetPointer(Guid deviceId, Guid pointerId, Vector2 position, bool down);

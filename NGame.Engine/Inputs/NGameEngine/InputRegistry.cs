@@ -15,7 +15,7 @@ namespace NGame.Engine;
 /// </summary>
 public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 {
-	private static readonly IReadOnlySet<InputSlotId> EmptySlots = new HashSet<InputSlotId>();
+	private static readonly IReadOnlySet<InputId> EmptySlots = new HashSet<InputId>();
 
 	private readonly ConcurrentQueue<InputCommand> _pending = new();
 
@@ -57,7 +57,7 @@ public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 			DeviceId: id));
 
 
-	public void SetButton(Guid deviceId, InputSlotId slot, bool pressed) =>
+	public void SetButton(Guid deviceId, InputId slot, bool pressed) =>
 		_pending.Enqueue(new InputCommand(
 			InputCommandKind.SetButton,
 			DeviceId: deviceId,
@@ -65,7 +65,7 @@ public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 			Pressed: pressed));
 
 
-	public void SetAxis(Guid deviceId, InputSlotId slot, float value) =>
+	public void SetAxis(Guid deviceId, InputId slot, float value) =>
 		_pending.Enqueue(new InputCommand(
 			InputCommandKind.SetAxis,
 			DeviceId: deviceId,
@@ -124,7 +124,7 @@ public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 	}
 
 
-	public bool IsDown(InputSlotId slot)
+	public bool IsDown(InputId slot)
 	{
 		foreach (var device in _devices.Values)
 		{
@@ -135,41 +135,41 @@ public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 	}
 
 
-	public bool IsDown(Guid deviceId, InputSlotId slot) =>
+	public bool IsDown(Guid deviceId, InputId slot) =>
 		_devices.TryGetValue(deviceId, out var device) &&
 		device.HeldButtons.Contains(slot);
 
 
-	public bool IsPressed(Guid deviceId, InputSlotId slot) =>
+	public bool IsPressed(Guid deviceId, InputId slot) =>
 		_devices.TryGetValue(deviceId, out var device) &&
 		device.PressedThisFrame.Contains(slot);
 
 
-	public bool IsReleased(Guid deviceId, InputSlotId slot) =>
+	public bool IsReleased(Guid deviceId, InputId slot) =>
 		_devices.TryGetValue(deviceId, out var device) &&
 		device.ReleasedThisFrame.Contains(slot);
 
 
-	public float GetAxis(Guid deviceId, InputSlotId slot) =>
+	public float GetAxis(Guid deviceId, InputId slot) =>
 		_devices.TryGetValue(deviceId, out var device) &&
 		device.Axes.TryGetValue(slot, out var value)
 			? value
 			: 0f;
 
 
-	public IReadOnlySet<InputSlotId> GetHeld(Guid deviceId) =>
+	public IReadOnlySet<InputId> GetHeld(Guid deviceId) =>
 		_devices.TryGetValue(deviceId, out var device)
 			? device.HeldButtons
 			: EmptySlots;
 
 
-	public IReadOnlySet<InputSlotId> GetPressed(Guid deviceId) =>
+	public IReadOnlySet<InputId> GetPressed(Guid deviceId) =>
 		_devices.TryGetValue(deviceId, out var device)
 			? device.PressedThisFrame
 			: EmptySlots;
 
 
-	public IReadOnlySet<InputSlotId> GetReleased(Guid deviceId) =>
+	public IReadOnlySet<InputId> GetReleased(Guid deviceId) =>
 		_devices.TryGetValue(deviceId, out var device)
 			? device.ReleasedThisFrame
 			: EmptySlots;
@@ -268,7 +268,7 @@ public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 	}
 
 
-	private void SetButtonCore(Guid deviceId, InputSlotId slot, bool pressed)
+	private void SetButtonCore(Guid deviceId, InputId slot, bool pressed)
 	{
 		if (!_devices.TryGetValue(deviceId, out var device)) return;
 
@@ -285,7 +285,7 @@ public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 	}
 
 
-	private void SetAxisCore(Guid deviceId, InputSlotId slot, float value)
+	private void SetAxisCore(Guid deviceId, InputId slot, float value)
 	{
 		if (!_devices.TryGetValue(deviceId, out var device)) return;
 		device.Axes[slot] = value;
@@ -353,7 +353,7 @@ public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 		InputCommandKind Kind,
 		Guid DeviceId = default,
 		Guid PointerId = default,
-		InputSlotId Slot = default,
+		InputId Slot = default,
 		bool Pressed = false,
 		float Value = 0f,
 		Vector2 Position = default,
@@ -368,10 +368,10 @@ public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 	private sealed class DeviceState(InputDevice device)
 	{
 		public InputDevice Device { get; } = device;
-		public HashSet<InputSlotId> HeldButtons { get; } = [];
-		public Dictionary<InputSlotId, float> Axes { get; } = [];
-		public HashSet<InputSlotId> PressedThisFrame { get; } = [];
-		public HashSet<InputSlotId> ReleasedThisFrame { get; } = [];
+		public HashSet<InputId> HeldButtons { get; } = [];
+		public Dictionary<InputId, float> Axes { get; } = [];
+		public HashSet<InputId> PressedThisFrame { get; } = [];
+		public HashSet<InputId> ReleasedThisFrame { get; } = [];
 	}
 
 

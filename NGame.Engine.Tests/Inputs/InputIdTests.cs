@@ -5,13 +5,13 @@ namespace NGame.Engine.Tests.Inputs;
 
 
 
-public class InputSlotIdTests
+public class InputIdTests
 {
 	[Fact]
 	public void SameValue_AreEqual()
 	{
-		var a = new InputSlotId("gamepad.south");
-		var b = new InputSlotId("gamepad.south");
+		var a = new InputId("gamepad.south");
+		var b = new InputId("gamepad.south");
 
 		a.Should().Be(b);
 		a.GetHashCode().Should().Be(b.GetHashCode());
@@ -21,16 +21,16 @@ public class InputSlotIdTests
 	[Fact]
 	public void DifferentValues_AreNotEqual()
 	{
-		new InputSlotId("gamepad.south")
+		new InputId("gamepad.south")
 			.Should()
-			.NotBe(new InputSlotId("gamepad.north"));
+			.NotBe(new InputId("gamepad.north"));
 	}
 
 
 	[Fact]
 	public void ToString_ReturnsValue()
 	{
-		new InputSlotId("vr.grip").ToString().Should().Be("vr.grip");
+		new InputId("vr.grip").ToString().Should().Be("vr.grip");
 	}
 }
 
@@ -41,13 +41,13 @@ public class InputSlotIdConstantsTests
 	[Fact]
 	public void KeyA_IsHardcodedString()
 	{
-		InputSlotId.KeyA.ToString().Should().Be("key.A");
+		InputId.KeyA.ToString().Should().Be("key.A");
 	}
 
 
 	[Fact]
 	public void JoystickButton_BuildsSlotFromIndex()
 	{
-		InputSlotId.JoystickButton(3).ToString().Should().Be("joystick.button.3");
+		InputId.JoystickButton(3).ToString().Should().Be("joystick.button.3");
 	}
 }
