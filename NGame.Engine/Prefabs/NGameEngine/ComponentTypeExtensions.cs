@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Hosting;
-using NGame.Prefabs;
 using NGame.Prefabs.Serializers;
 
 #pragma warning disable IDE0130

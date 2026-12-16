@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Logging;
 using NGame.Parallelism;
-using NGame.Scripts;
 using NGame.Scripts.NGameEngine;
 
 #pragma warning disable IDE0130

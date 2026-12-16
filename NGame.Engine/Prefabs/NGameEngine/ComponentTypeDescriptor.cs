@@ -1,4 +1,3 @@
-using NGame.Prefabs;
 using NGame.Prefabs.Serializers;
 
 #pragma warning disable IDE0130

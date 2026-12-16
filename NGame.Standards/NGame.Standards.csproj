@@ -15,6 +15,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="NGame.Engine" />
     <InternalsVisibleTo Include="NGame.Engine.Tests" />
   </ItemGroup>
 

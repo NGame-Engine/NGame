@@ -52,5 +52,5 @@ internal class ComponentAccess(Entity internalEntity, IEcs ecs) : IComponentAcce
 
 	public IComponentWrapper<TComponent> GetWrapped<TComponent>()
 		where TComponent : struct =>
-		ecs.GetComponentWrapper<TComponent>(internalEntity);
+		new ComponentWrapper<TComponent>(ecs, internalEntity);
 }

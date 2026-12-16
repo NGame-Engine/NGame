@@ -3,8 +3,6 @@
 namespace NGame.Engine;
 #pragma warning restore IDE0130
 
-
-
 public delegate void ActionRef<T>(ref T item);
 
 
@@ -30,10 +28,5 @@ public static class EcsExtensions
 			update(ref component);
 			ecs.UpdateExistingComponent(entity, component);
 		}
-
-
-		public IComponentWrapper<TComponent> GetComponentWrapper<TComponent>(Entity entity)
-			where TComponent : struct =>
-			new ComponentWrapper<TComponent>(ecs, entity);
 	}
 }

@@ -5,15 +5,6 @@ namespace NGame.Engine;
 
 
 
-public interface IComponentWrapper<TComponent> where TComponent : struct
-{
-	Entity Entity { get; }
-	TComponent Get();
-	void Edit(ActionRef<TComponent> update);
-}
-
-
-
 internal class ComponentWrapper<TComponent>(IEcs ecs, Entity entity)
 	: IComponentWrapper<TComponent> where TComponent : struct
 {
