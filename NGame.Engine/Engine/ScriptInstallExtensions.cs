@@ -3,14 +3,12 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Hosting;
 using NGame.Scripts;
 
-#pragma warning disable IDE0130
-// ReSharper disable once CheckNamespace
+
 namespace NGame.Engine;
-#pragma warning restore IDE0130
 
 
 
-public static class ScriptComponentTypeExtensions
+public static class ScriptInstallExtensions
 {
 	extension(IHost app)
 	{

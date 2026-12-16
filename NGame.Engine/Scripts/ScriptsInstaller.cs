@@ -1,12 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using NGame.Scripts;
+using NGame.Engine;
 using NGame.Scripts.NGameEngine;
 
-#pragma warning disable IDE0130
-// ReSharper disable once CheckNamespace
-namespace NGame.Engine;
-#pragma warning restore IDE0130
+namespace NGame.Scripts;
 
 
 
