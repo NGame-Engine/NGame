@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.ApplicationLifecycle;
+using NGame.DefaultComponents;
 using NGame.Ecs;
 using NGame.Inputs;
 using NGame.Parallelism;
@@ -63,11 +64,4 @@ public static class NGameInstaller
 				.UseParallelism()
 				.UsePrefabs();
 	}
-}
-
-
-
-public interface IFactory<out TService> where TService : class
-{
-	TService Create();
 }

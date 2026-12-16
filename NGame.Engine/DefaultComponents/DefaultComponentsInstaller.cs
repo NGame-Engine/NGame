@@ -1,14 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Assets;
-using NGame.DefaultComponents;
-using DefaultAssetContext = NGame.DefaultComponents.DefaultAssetContext;
-using DefaultComponentContext = NGame.DefaultComponents.DefaultComponentContext;
+using NGame.Engine;
 
-#pragma warning disable IDE0130
-// ReSharper disable once CheckNamespace
-namespace NGame.Engine;
-#pragma warning restore IDE0130
+
+namespace NGame.DefaultComponents;
 
 
 
@@ -39,8 +35,10 @@ public static class DefaultComponentsInstaller
 
 			app.UseComponentSerializer(jsonOptions.GetComponentTypeInfo<Transform>());
 			app.UseComponentSerializer(jsonOptions.GetComponentTypeInfo<Camera>());
-			app.UseComponentSerializer(jsonOptions.GetComponentTypeInfo<SpriteRenderer>());
-			app.UseComponentSerializer(jsonOptions.GetComponentTypeInfo<TileMapRenderer>());
+			app.UseComponentSerializer(jsonOptions
+				.GetComponentTypeInfo<SpriteRenderer>());
+			app.UseComponentSerializer(
+				jsonOptions.GetComponentTypeInfo<TileMapRenderer>());
 
 			app
 				.UseAssetType(jsonOptions.GetAssetTypeInfo<AudioClip>())
