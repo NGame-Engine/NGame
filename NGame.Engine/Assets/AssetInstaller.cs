@@ -2,16 +2,13 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using NGame.Assets;
 using NGame.Assets.FileStorages;
 using NGame.Assets.JsonConverters;
 using NGame.Assets.SerializerProxies;
 using NGame.Assets.Storages;
+using NGame.Engine;
 
-#pragma warning disable IDE0130
-// ReSharper disable once CheckNamespace
-namespace NGame.Engine;
-#pragma warning restore IDE0130
+namespace NGame.Assets;
 
 
 
@@ -64,20 +61,6 @@ public static class AssetInstaller
 		{
 			AssetJsonConverter.Implementation =
 				app.Services.GetRequiredService<IAssetJsonConverterImplementation>();
-			return app;
-		}
-
-
-		public IHost UseAssetSerializers(params AssetTypeDescriptor[] descriptors)
-		{
-			var assetTypeRegistry =
-				app.Services.GetRequiredService<IAssetSerializerRegistry>();
-
-			foreach (var descriptor in descriptors)
-			{
-				assetTypeRegistry.Add(descriptor.Serializer, descriptor.Type);
-			}
-
 			return app;
 		}
 	}

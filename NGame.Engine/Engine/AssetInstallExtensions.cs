@@ -1,17 +1,16 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Text.Json.Serialization.Metadata;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Assets;
+using NGame.Assets.Storages;
 
-#pragma warning disable IDE0130
-// ReSharper disable once CheckNamespace
 namespace NGame.Engine;
-#pragma warning restore IDE0130
 
 
 
-public static class AssetTypeExtensions
+public static class AssetInstallExtensions
 {
 	extension(IHost app)
 	{
@@ -71,5 +70,19 @@ public static class AssetTypeExtensions
 				)
 			);
 #pragma warning restore CS8620
+
+
+		public IHost UseAssetSerializers(params AssetTypeDescriptor[] descriptors)
+		{
+			var assetTypeRegistry =
+				app.Services.GetRequiredService<IAssetSerializerRegistry>();
+
+			foreach (var descriptor in descriptors)
+			{
+				assetTypeRegistry.Add(descriptor.Serializer, descriptor.Type);
+			}
+
+			return app;
+		}
 	}
 }

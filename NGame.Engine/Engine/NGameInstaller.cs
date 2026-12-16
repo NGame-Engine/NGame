@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.ApplicationLifecycle;
+using NGame.Assets;
 using NGame.DefaultComponents;
 using NGame.Ecs;
 using NGame.Inputs;
@@ -60,6 +61,7 @@ public static class NGameInstaller
 				// UseDefaultComponents after UseEcs, so that TransformSystem runs after
 				// FrameChangeApplier. Otherwise, WorldMatrices are Matrix4x4.Identity
 				// for one frame after being spawned.
+				// TODO Find a better way to express order requirement
 				.UseDefaultComponents()
 				.UseParallelism()
 				.UsePrefabs();
