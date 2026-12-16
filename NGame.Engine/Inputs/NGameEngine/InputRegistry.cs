@@ -10,10 +10,8 @@ namespace NGame.Engine;
 
 
 /// <summary>
-/// The layer-2 input snapshot. Sources push state through
-/// <see cref="IInputRegistry"/>; consumers poll it through <see cref="IInput"/>.
-/// Pending changes are drained once per update and pressed/released edges are
-/// computed on the way.
+/// Collects the state reported through <see cref="IInputRegistry"/> and makes
+/// it available through <see cref="IInput"/>.
 /// </summary>
 public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 {
