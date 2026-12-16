@@ -13,15 +13,7 @@ public static class DesktopInputInstaller
 	)
 	{
 		builder.Services.AddSingleton<InputContextWrapper>();
-
-		builder.Services
-			.AddFactory<DesktopRawInputRaiser, DesktopRawInputRaiserFactory>();
-
-		builder.Services.AddFactory<StaticInputListener, StaticInputListenerFactory>();
-
-		builder.Services.AddSingleton<IStaticInputListener>(services =>
-			services.GetRequiredService<StaticInputListener>()
-		);
+		builder.Services.AddFactory<DesktopInputSource, DesktopInputSourceFactory>();
 
 		return builder;
 	}
@@ -29,6 +21,8 @@ public static class DesktopInputInstaller
 
 	public static IHost UseDesktopInput(this IHost app)
 	{
-		return app.UseUpdateable<StaticInputListener>();
+		_ = app.Services.GetRequiredService<DesktopInputSource>();
+
+		return app;
 	}
 }

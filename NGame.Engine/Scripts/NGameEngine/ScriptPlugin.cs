@@ -16,7 +16,7 @@ public interface IScriptPlugin
 	IServiceProvider Services { get; }
 	Time Time { get; }
 	IEcs Ecs { get; }
-	IStaticInputListener Input { get; }
+	IInput Input { get; }
 	ILogger Logger { get; }
 	IAsyncScheduler AsyncScheduler { get; }
 	IEntityAccess EntityAccess { get; }
@@ -30,7 +30,7 @@ internal class ScriptPlugin(
 	IServiceProvider serviceProvider,
 	Time time,
 	IEcs ecs,
-	IStaticInputListener input,
+	IInput input,
 	ILogger<Script> logger,
 	IAsyncScheduler asyncScheduler,
 	IEntityAccess entityAccess,
@@ -41,7 +41,7 @@ internal class ScriptPlugin(
 	public IServiceProvider Services { get; } = serviceProvider;
 	public Time Time { get; } = time;
 	public IEcs Ecs { get; } = ecs;
-	public IStaticInputListener Input { get; } = input;
+	public IInput Input { get; } = input;
 	public ILogger Logger { get; } = logger;
 	public IAsyncScheduler AsyncScheduler { get; } = asyncScheduler;
 	public IEntityAccess EntityAccess { get; } = entityAccess;
