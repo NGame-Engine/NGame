@@ -1,0 +1,4 @@
+﻿
+# NGame Standards
+
+Description TBD
