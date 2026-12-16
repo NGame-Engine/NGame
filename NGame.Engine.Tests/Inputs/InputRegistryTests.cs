@@ -240,4 +240,81 @@ public class InputRegistryTests
 
 		_registry.Devices.Should().BeEmpty();
 	}
+
+
+	[Fact]
+	public void GetPressed_ReturnsSlotsPressedThisUpdate()
+	{
+		var id = Guid.NewGuid();
+		var slot = InputSlotId.KeyA;
+		_registry.AddDevice(id, new DeviceInfo("Keyboard", "Keyboard"));
+
+		_registry.SetButton(id, slot, true);
+		_registry.Update();
+
+		_registry.GetPressed(id).Should().ContainSingle().Which.Should().Be(slot);
+		_registry.GetHeld(id).Should().Contain(slot);
+		_registry.GetReleased(id).Should().BeEmpty();
+
+		_registry.Update();
+
+		_registry.GetPressed(id).Should().BeEmpty();
+		_registry.GetHeld(id).Should().Contain(slot);
+	}
+
+
+	[Fact]
+	public void GetReleased_ReturnsSlotsReleasedThisUpdate()
+	{
+		var id = Guid.NewGuid();
+		var slot = InputSlotId.KeyA;
+		_registry.AddDevice(id, new DeviceInfo("Keyboard", "Keyboard"));
+
+		_registry.SetButton(id, slot, true);
+		_registry.Update();
+		_registry.Update();
+
+		_registry.SetButton(id, slot, false);
+		_registry.Update();
+
+		_registry.GetReleased(id).Should().ContainSingle().Which.Should().Be(slot);
+		_registry.GetHeld(id).Should().BeEmpty();
+	}
+
+
+	[Fact]
+	public void SlotQueries_ForUnknownDevice_ReturnEmpty()
+	{
+		_registry.GetPressed(Guid.NewGuid()).Should().BeEmpty();
+		_registry.GetReleased(Guid.NewGuid()).Should().BeEmpty();
+		_registry.GetHeld(Guid.NewGuid()).Should().BeEmpty();
+	}
+
+
+	[Fact]
+	public void AnyKey_IsDetectedThroughDeviceKindFilter()
+	{
+		var keyboard = Guid.NewGuid();
+		var gamepad = Guid.NewGuid();
+		_registry.AddDevice(keyboard, new DeviceInfo("Keyboard", "Keyboard"));
+		_registry.AddDevice(gamepad, new DeviceInfo("Pad", "Gamepad"));
+
+		_registry.SetButton(gamepad, InputSlotId.KeyA, true);
+		_registry.Update();
+
+		var keyPressedOnKeyboard = _registry.Devices
+			.Where(d => d.Info.Kind == "Keyboard")
+			.Any(d => _registry.GetPressed(d.Id).Count > 0);
+
+		keyPressedOnKeyboard.Should().BeFalse();
+
+		_registry.SetButton(keyboard, InputSlotId.KeySpace, true);
+		_registry.Update();
+
+		keyPressedOnKeyboard = _registry.Devices
+			.Where(d => d.Info.Kind == "Keyboard")
+			.Any(d => _registry.GetPressed(d.Id).Count > 0);
+
+		keyPressedOnKeyboard.Should().BeTrue();
+	}
 }

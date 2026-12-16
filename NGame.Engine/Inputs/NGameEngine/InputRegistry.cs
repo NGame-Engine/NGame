@@ -17,6 +17,8 @@ namespace NGame.Engine;
 /// </summary>
 public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 {
+	private static readonly IReadOnlySet<InputSlotId> EmptySlots = new HashSet<InputSlotId>();
+
 	private readonly ConcurrentQueue<InputCommand> _pending = new();
 
 	private readonly Dictionary<Guid, DeviceState> _devices = [];
@@ -155,6 +157,24 @@ public sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 		device.Axes.TryGetValue(slot, out var value)
 			? value
 			: 0f;
+
+
+	public IReadOnlySet<InputSlotId> GetHeld(Guid deviceId) =>
+		_devices.TryGetValue(deviceId, out var device)
+			? device.HeldButtons
+			: EmptySlots;
+
+
+	public IReadOnlySet<InputSlotId> GetPressed(Guid deviceId) =>
+		_devices.TryGetValue(deviceId, out var device)
+			? device.PressedThisFrame
+			: EmptySlots;
+
+
+	public IReadOnlySet<InputSlotId> GetReleased(Guid deviceId) =>
+		_devices.TryGetValue(deviceId, out var device)
+			? device.ReleasedThisFrame
+			: EmptySlots;
 
 
 	private void ClearEdges()

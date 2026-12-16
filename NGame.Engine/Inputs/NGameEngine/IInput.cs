@@ -33,6 +33,15 @@ public interface IInput
 
 	float GetAxis(Guid deviceId, InputSlotId slot);
 
+	/// <summary>The buttons currently held down on the device.</summary>
+	IReadOnlySet<InputSlotId> GetHeld(Guid deviceId);
+
+	/// <summary>Buttons that transitioned to down this update.</summary>
+	IReadOnlySet<InputSlotId> GetPressed(Guid deviceId);
+
+	/// <summary>Buttons that transitioned to up this update.</summary>
+	IReadOnlySet<InputSlotId> GetReleased(Guid deviceId);
+
 	bool IsTextInputVisible { get; }
 
 	/// <summary>
