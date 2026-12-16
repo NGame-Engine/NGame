@@ -17,6 +17,7 @@ public static class ParallelismInstaller
 		public IHostApplicationBuilder AddParallelism()
 		{
 			builder.Services.AddSingleton<UpdateLoopSynchronizationContext>();
+			builder.Services.AddSingleton<IContinuationQueue, ContinuationQueue>();
 			builder.Services.AddSingleton<AsyncScheduler>();
 			builder.Services.AddSingleton<IAsyncScheduler>(services =>
 				services.GetRequiredService<AsyncScheduler>());
