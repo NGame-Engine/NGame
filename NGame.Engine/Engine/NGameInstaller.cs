@@ -40,7 +40,7 @@ public static class NGameInstaller
 			TService,
 			[DynamicallyAccessedMembers(
 				DynamicallyAccessedMemberTypes.PublicConstructors)]
-			TFactory>()
+		TFactory>()
 			where TService : class
 			where TFactory : class, IFactory<TService>
 		{
