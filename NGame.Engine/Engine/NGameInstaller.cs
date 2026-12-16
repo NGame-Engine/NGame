@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.ApplicationLifecycle;
+using NGame.Ecs;
 using NGame.Inputs;
 using NGame.Parallelism;
 
