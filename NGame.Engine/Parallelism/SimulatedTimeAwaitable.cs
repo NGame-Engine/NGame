@@ -1,17 +1,18 @@
 using System.Runtime.CompilerServices;
+using NGame.Engine;
 
 namespace NGame.Parallelism;
 
 
 public readonly struct SimulatedTimeAwaitable : INotifyCompletion
 {
-	private readonly AsyncScheduler _scheduler;
+	private readonly IContinuationQueue _queue;
 	private readonly TimeSpan _targetTime;
 
 
-	internal SimulatedTimeAwaitable(AsyncScheduler scheduler, TimeSpan targetTime)
+	internal SimulatedTimeAwaitable(IContinuationQueue queue, TimeSpan targetTime)
 	{
-		_scheduler = scheduler;
+		_queue = queue;
 		_targetTime = targetTime;
 	}
 
@@ -23,13 +24,13 @@ public readonly struct SimulatedTimeAwaitable : INotifyCompletion
 
 	public void OnCompleted(Action continuation)
 	{
-		if (_scheduler.IsSimulatedTimeReached(_targetTime))
+		if (_queue.IsSimulatedTimeReached(_targetTime))
 		{
-			_scheduler.Enqueue(continuation);
+			_queue.Enqueue(continuation);
 			return;
 		}
 
-		_scheduler.RegisterSimulatedTimeAwaiter(_targetTime, continuation);
+		_queue.RegisterSimulatedTimeAwaiter(_targetTime, continuation);
 	}
 
 

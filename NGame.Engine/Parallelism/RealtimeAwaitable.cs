@@ -1,17 +1,18 @@
 using System.Runtime.CompilerServices;
+using NGame.Engine;
 
 namespace NGame.Parallelism;
 
 
 public readonly struct RealtimeAwaitable : INotifyCompletion
 {
-	private readonly AsyncScheduler _scheduler;
+	private readonly IContinuationQueue _queue;
 	private readonly TimeSpan _targetTime;
 
 
-	internal RealtimeAwaitable(AsyncScheduler scheduler, TimeSpan targetTime)
+	internal RealtimeAwaitable(IContinuationQueue queue, TimeSpan targetTime)
 	{
-		_scheduler = scheduler;
+		_queue = queue;
 		_targetTime = targetTime;
 	}
 
@@ -23,13 +24,13 @@ public readonly struct RealtimeAwaitable : INotifyCompletion
 
 	public void OnCompleted(Action continuation)
 	{
-		if (_scheduler.IsRealtimeReached(_targetTime))
+		if (_queue.IsRealtimeReached(_targetTime))
 		{
-			_scheduler.Enqueue(continuation);
+			_queue.Enqueue(continuation);
 			return;
 		}
 
-		_scheduler.RegisterRealtimeAwaiter(_targetTime, continuation);
+		_queue.RegisterRealtimeAwaiter(_targetTime, continuation);
 	}
 
 

@@ -1,16 +1,17 @@
 using System.Runtime.CompilerServices;
+using NGame.Engine;
 
 namespace NGame.Parallelism;
 
 
 public readonly struct FrameAwaitable : INotifyCompletion
 {
-	private readonly AsyncScheduler _scheduler;
+	private readonly IContinuationQueue _queue;
 
 
-	internal FrameAwaitable(AsyncScheduler scheduler)
+	internal FrameAwaitable(IContinuationQueue queue)
 	{
-		_scheduler = scheduler;
+		_queue = queue;
 	}
 
 
@@ -20,7 +21,7 @@ public readonly struct FrameAwaitable : INotifyCompletion
 
 
 	public void OnCompleted(Action continuation) =>
-		_scheduler.Enqueue(continuation);
+		_queue.Enqueue(continuation);
 
 	public void GetResult() { }
 }

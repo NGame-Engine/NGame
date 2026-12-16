@@ -1,24 +1,25 @@
 using System.Runtime.CompilerServices;
+using NGame.Engine;
 
 namespace NGame.Parallelism;
 
 
 public readonly struct ThreadAwaitable<T> : INotifyCompletion
 {
-	private readonly AsyncScheduler _scheduler;
+	private readonly IContinuationQueue _queue;
 	private readonly Task<T> _task;
 
 
-	internal ThreadAwaitable(AsyncScheduler scheduler, Func<CancellationToken, T> work, CancellationToken cancellationToken)
+	internal ThreadAwaitable(IContinuationQueue queue, Func<CancellationToken, T> work, CancellationToken cancellationToken)
 	{
-		_scheduler = scheduler;
+		_queue = queue;
 		_task = Start(work, cancellationToken);
 	}
 
 
-	internal ThreadAwaitable(AsyncScheduler scheduler, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken)
+	internal ThreadAwaitable(IContinuationQueue queue, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken)
 	{
-		_scheduler = scheduler;
+		_queue = queue;
 		_task = Start(work, cancellationToken);
 	}
 
@@ -38,10 +39,10 @@ public readonly struct ThreadAwaitable<T> : INotifyCompletion
 
 	public void OnCompleted(Action continuation)
 	{
-		var scheduler = _scheduler;
+		var queue = _queue;
 
 		_task.ContinueWith(
-			_ => scheduler.Enqueue(continuation),
+			_ => queue.Enqueue(continuation),
 			CancellationToken.None,
 			TaskContinuationOptions.ExecuteSynchronously,
 			TaskScheduler.Default
@@ -57,13 +58,13 @@ public readonly struct ThreadAwaitable<T> : INotifyCompletion
 
 public readonly struct ThreadAwaitable : INotifyCompletion
 {
-	private readonly AsyncScheduler _scheduler;
+	private readonly IContinuationQueue _queue;
 	private readonly Task _task;
 
 
-	internal ThreadAwaitable(AsyncScheduler scheduler, Func<CancellationToken, Task> work, CancellationToken cancellationToken)
+	internal ThreadAwaitable(IContinuationQueue queue, Func<CancellationToken, Task> work, CancellationToken cancellationToken)
 	{
-		_scheduler = scheduler;
+		_queue = queue;
 		_task = Task.Run(() => work(cancellationToken), cancellationToken);
 	}
 
@@ -75,10 +76,10 @@ public readonly struct ThreadAwaitable : INotifyCompletion
 
 	public void OnCompleted(Action continuation)
 	{
-		var scheduler = _scheduler;
+		var queue = _queue;
 
 		_task.ContinueWith(
-			_ => scheduler.Enqueue(continuation),
+			_ => queue.Enqueue(continuation),
 			CancellationToken.None,
 			TaskContinuationOptions.ExecuteSynchronously,
 			TaskScheduler.Default
