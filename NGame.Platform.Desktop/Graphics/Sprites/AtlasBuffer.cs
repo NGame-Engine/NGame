@@ -92,13 +92,7 @@ internal class AtlasBuffer(
 
 	private ushort GetSpriteRectangleIndex(IntVector4 bounds, IntVector2 size)
 	{
-		var uv =
-			new Vector4(
-				(float)bounds.X / size.X,
-				(float)bounds.Y / size.Y,
-				(float)bounds.Z / size.X,
-				(float)bounds.W / size.Y
-			);
+		var uv = bounds / new IntVector4(size, size);
 		if (_spriteRectangleIndices.TryGetValue(uv, out var index)) return index;
 
 		index = (ushort)_spriteRectangles.Count;
