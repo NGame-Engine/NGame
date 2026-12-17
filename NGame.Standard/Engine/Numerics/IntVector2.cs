@@ -52,10 +52,7 @@ public readonly struct IntVector2 : IEquatable<IntVector2>
 	/// The squared length of the vector.
 	/// Compare squared distances to avoid a square root.
 	/// </summary>
-	public int LengthSquared()
-	{
-		return (X * X) + (Y * Y);
-	}
+	public int LengthSquared() => (X * X) + (Y * Y);
 
 
 	/// <summary>
@@ -68,91 +65,63 @@ public readonly struct IntVector2 : IEquatable<IntVector2>
 	}
 
 
-	public static IntVector2 operator +(IntVector2 left, IntVector2 right)
-	{
-		return new IntVector2(left.X + right.X, left.Y + right.Y);
-	}
+	public static IntVector2 operator +(IntVector2 left, IntVector2 right) =>
+		new(left.X + right.X, left.Y + right.Y);
 
-	public static IntVector2 operator -(IntVector2 left, IntVector2 right)
-	{
-		return new IntVector2(left.X - right.X, left.Y - right.Y);
-	}
+	public static IntVector2 operator -(IntVector2 left, IntVector2 right) =>
+		new(left.X - right.X, left.Y - right.Y);
 
-	public static IntVector2 operator -(IntVector2 value)
-	{
-		return new IntVector2(-value.X, -value.Y);
-	}
+	public static IntVector2 operator -(IntVector2 value) => new(-value.X, -value.Y);
 
-	public static IntVector2 operator *(IntVector2 left, IntVector2 right)
-	{
-		return new IntVector2(left.X * right.X, left.Y * right.Y);
-	}
+	public static IntVector2 operator *(IntVector2 left, IntVector2 right) =>
+		new(left.X * right.X, left.Y * right.Y);
 
-	public static IntVector2 operator *(IntVector2 value, int scalar)
-	{
-		return new IntVector2(value.X * scalar, value.Y * scalar);
-	}
+	public static IntVector2 operator *(IntVector2 value, int scalar) =>
+		new(value.X * scalar, value.Y * scalar);
 
-	public static IntVector2 operator *(int scalar, IntVector2 value)
-	{
-		return value * scalar;
-	}
+	public static IntVector2 operator *(int scalar, IntVector2 value) => value * scalar;
 
-	public static IntVector2 operator /(IntVector2 left, IntVector2 right)
-	{
-		return new IntVector2(left.X / right.X, left.Y / right.Y);
-	}
+	public static IntVector2 operator /(IntVector2 left, IntVector2 right) =>
+		new(left.X / right.X, left.Y / right.Y);
 
-	public static IntVector2 operator /(IntVector2 value, int scalar)
-	{
-		return new IntVector2(value.X / scalar, value.Y / scalar);
-	}
+	public static IntVector2 operator /(IntVector2 value, int scalar) =>
+		new(value.X / scalar, value.Y / scalar);
 
-	public static bool operator ==(IntVector2 left, IntVector2 right)
-	{
-		return left.Equals(right);
-	}
+	public static bool operator ==(IntVector2 left, IntVector2 right) =>
+		left.Equals(right);
 
-	public static bool operator !=(IntVector2 left, IntVector2 right)
-	{
-		return !left.Equals(right);
-	}
+	public static bool operator !=(IntVector2 left, IntVector2 right) =>
+		!left.Equals(right);
 
 
 	/// <summary>
 	/// Converts to a floating-point vector.
 	/// </summary>
-	public static implicit operator Vector2(IntVector2 value)
-	{
-		return new Vector2(value.X, value.Y);
-	}
+	public static implicit operator Vector2(IntVector2 value) => new(value.X, value.Y);
 
 	/// <summary>
 	/// Converts from a floating-point vector by truncating each component.
 	/// </summary>
-	public static explicit operator IntVector2(Vector2 value)
-	{
-		return new IntVector2((int)value.X, (int)value.Y);
-	}
+	public static explicit operator IntVector2(Vector2 value) =>
+		new((int)value.X, (int)value.Y);
+
+	/// <summary>
+	/// Widens to a 3-dimensional vector by setting the Z component to zero.
+	/// </summary>
+	public static implicit operator IntVector3(IntVector2 value) => new(value, 0);
+
+	/// <summary>
+	/// Widens to a 4-dimensional vector by setting the Z and W components to zero.
+	/// </summary>
+	public static implicit operator IntVector4(IntVector2 value) => new(value, 0, 0);
 
 
-	public bool Equals(IntVector2 other)
-	{
-		return (X == other.X) && (Y == other.Y);
-	}
+	public bool Equals(IntVector2 other) => (X == other.X) && (Y == other.Y);
 
-	public override bool Equals(object? obj)
-	{
-		return obj is IntVector2 other && Equals(other);
-	}
+	public override bool Equals(object? obj) => obj is IntVector2 other && Equals(other);
 
-	public override int GetHashCode()
-	{
-		return HashCode.Combine(X, Y);
-	}
+	public override int GetHashCode() => HashCode.Combine(X, Y);
 
-	public override string ToString()
-	{
-		return string.Format(CultureInfo.InvariantCulture, "{{X:{0} Y:{1}}}", X, Y);
-	}
+	public override string ToString() =>
+		string.Format(CultureInfo.InvariantCulture, "{{X:{0} Y:{1}}}", X, Y);
 }

@@ -55,15 +55,22 @@ public readonly struct IntVector3 : IEquatable<IntVector3>
 		Z = z;
 	}
 
+	/// <summary>
+	/// Creates a vector from a 2-dimensional vector and a Z component.
+	/// </summary>
+	public IntVector3(IntVector2 value, int z)
+	{
+		X = value.X;
+		Y = value.Y;
+		Z = z;
+	}
+
 
 	/// <summary>
 	/// The squared length of the vector.
 	/// Compare squared distances to avoid a square root.
 	/// </summary>
-	public int LengthSquared()
-	{
-		return (X * X) + (Y * Y) + (Z * Z);
-	}
+	public int LengthSquared() => (X * X) + (Y * Y) + (Z * Z);
 
 
 	/// <summary>
@@ -77,97 +84,61 @@ public readonly struct IntVector3 : IEquatable<IntVector3>
 	}
 
 
-	public static IntVector3 operator +(IntVector3 left, IntVector3 right)
-	{
-		return new IntVector3(left.X + right.X, left.Y + right.Y, left.Z + right.Z);
-	}
+	public static IntVector3 operator +(IntVector3 left, IntVector3 right) =>
+		new(left.X + right.X, left.Y + right.Y, left.Z + right.Z);
 
-	public static IntVector3 operator -(IntVector3 left, IntVector3 right)
-	{
-		return new IntVector3(left.X - right.X, left.Y - right.Y, left.Z - right.Z);
-	}
+	public static IntVector3 operator -(IntVector3 left, IntVector3 right) =>
+		new(left.X - right.X, left.Y - right.Y, left.Z - right.Z);
 
-	public static IntVector3 operator -(IntVector3 value)
-	{
-		return new IntVector3(-value.X, -value.Y, -value.Z);
-	}
+	public static IntVector3 operator -(IntVector3 value) =>
+		new(-value.X, -value.Y, -value.Z);
 
-	public static IntVector3 operator *(IntVector3 left, IntVector3 right)
-	{
-		return new IntVector3(left.X * right.X, left.Y * right.Y, left.Z * right.Z);
-	}
+	public static IntVector3 operator *(IntVector3 left, IntVector3 right) =>
+		new(left.X * right.X, left.Y * right.Y, left.Z * right.Z);
 
-	public static IntVector3 operator *(IntVector3 value, int scalar)
-	{
-		return new IntVector3(value.X * scalar, value.Y * scalar, value.Z * scalar);
-	}
+	public static IntVector3 operator *(IntVector3 value, int scalar) =>
+		new(value.X * scalar, value.Y * scalar, value.Z * scalar);
 
-	public static IntVector3 operator *(int scalar, IntVector3 value)
-	{
-		return value * scalar;
-	}
+	public static IntVector3 operator *(int scalar, IntVector3 value) => value * scalar;
 
-	public static IntVector3 operator /(IntVector3 left, IntVector3 right)
-	{
-		return new IntVector3(left.X / right.X, left.Y / right.Y, left.Z / right.Z);
-	}
+	public static IntVector3 operator /(IntVector3 left, IntVector3 right) =>
+		new(left.X / right.X, left.Y / right.Y, left.Z / right.Z);
 
-	public static IntVector3 operator /(IntVector3 value, int scalar)
-	{
-		return new IntVector3(value.X / scalar, value.Y / scalar, value.Z / scalar);
-	}
+	public static IntVector3 operator /(IntVector3 value, int scalar) =>
+		new(value.X / scalar, value.Y / scalar, value.Z / scalar);
 
-	public static bool operator ==(IntVector3 left, IntVector3 right)
-	{
-		return left.Equals(right);
-	}
+	public static bool operator ==(IntVector3 left, IntVector3 right) =>
+		left.Equals(right);
 
-	public static bool operator !=(IntVector3 left, IntVector3 right)
-	{
-		return !left.Equals(right);
-	}
+	public static bool operator !=(IntVector3 left, IntVector3 right) =>
+		!left.Equals(right);
 
 
 	/// <summary>
 	/// Converts to a floating-point vector.
 	/// </summary>
-	public static implicit operator Vector3(IntVector3 value)
-	{
-		return new Vector3(value.X, value.Y, value.Z);
-	}
+	public static implicit operator Vector3(IntVector3 value) =>
+		new(value.X, value.Y, value.Z);
 
 	/// <summary>
 	/// Converts from a floating-point vector by truncating each component.
 	/// </summary>
-	public static explicit operator IntVector3(Vector3 value)
-	{
-		return new IntVector3((int)value.X, (int)value.Y, (int)value.Z);
-	}
+	public static explicit operator IntVector3(Vector3 value) =>
+		new((int)value.X, (int)value.Y, (int)value.Z);
+
+	/// <summary>
+	/// Widens to a 4-dimensional vector by setting the W component to zero.
+	/// </summary>
+	public static implicit operator IntVector4(IntVector3 value) => new(value, 0);
 
 
-	public bool Equals(IntVector3 other)
-	{
-		return (X == other.X) && (Y == other.Y) && (Z == other.Z);
-	}
+	public bool Equals(IntVector3 other) =>
+		(X == other.X) && (Y == other.Y) && (Z == other.Z);
 
-	public override bool Equals(object? obj)
-	{
-		return obj is IntVector3 other && Equals(other);
-	}
+	public override bool Equals(object? obj) => obj is IntVector3 other && Equals(other);
 
-	public override int GetHashCode()
-	{
-		return HashCode.Combine(X, Y, Z);
-	}
+	public override int GetHashCode() => HashCode.Combine(X, Y, Z);
 
-	public override string ToString()
-	{
-		return string.Format(
-			CultureInfo.InvariantCulture,
-			"{{X:{0} Y:{1} Z:{2}}}",
-			X,
-			Y,
-			Z
-		);
-	}
+	public override string ToString() =>
+		string.Format(CultureInfo.InvariantCulture, "{{X:{0} Y:{1} Z:{2}}}", X, Y, Z);
 }
