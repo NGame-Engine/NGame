@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Text.Json;
 using AwesomeAssertions;
 using NGame.Assets.JsonConverters;
@@ -7,11 +6,11 @@ namespace NGame.Engine.Tests.Assets.JsonConverters;
 
 
 
-public class ColorJsonConverterTests
+public class IntVector4JsonConverterTests
 {
 	private class TestObject
 	{
-		public Color Position { get; init; }
+		public IntVector4 Position { get; init; }
 	}
 
 
@@ -22,11 +21,11 @@ public class ColorJsonConverterTests
 		// Arrange
 		var jsonSerializerOptions = new JsonSerializerOptions
 		{
-			Converters = { new ColorJsonConverter() }
+			Converters = { new IntVector4JsonConverter() }
 		};
 
 		var json = """{"Position":null}""";
-		Color expectedResult = default;
+		IntVector4 expectedResult = default;
 
 		// Act
 		var result = JsonSerializer.Deserialize<TestObject>(json, jsonSerializerOptions);
@@ -41,10 +40,10 @@ public class ColorJsonConverterTests
 	public void Serialize_Deserialize_ReturnsCorrectValues()
 	{
 		// Arrange
-		var testObject = new TestObject { Position = Color.FromArgb(20, 30, 40, 50) };
+		var testObject = new TestObject { Position = new IntVector4(1, -2, 3, 4) };
 		var jsonSerializerOptions = new JsonSerializerOptions
 		{
-			Converters = { new ColorJsonConverter() }
+			Converters = { new IntVector4JsonConverter() }
 		};
 
 
@@ -54,9 +53,9 @@ public class ColorJsonConverterTests
 
 
 		// Assert
-		result!.Position.A.Should().Be(20);
-		result.Position.R.Should().Be(30);
-		result!.Position.G.Should().Be(40);
-		result.Position.B.Should().Be(50);
+		result!.Position.X.Should().Be(1);
+		result.Position.Y.Should().Be(-2);
+		result.Position.Z.Should().Be(3);
+		result.Position.W.Should().Be(4);
 	}
 }

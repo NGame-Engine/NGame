@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Numerics;
 using NGame.Engine;
 
@@ -34,9 +33,9 @@ public class EntitySetup(IEcs ecs)
                     Texture = new Texture
                     {
                         Id = Guid.Parse("39f75f38-e536-47f6-9606-73091ff0a592"),
-                        Size = new Size(128, 128)
+                        Size = new IntVector2(128, 128)
                     },
-                    SpriteRectangle = new Rectangle(0, 0, 128, 128)
+                    SpriteRectangle = new IntVector4(0, 0, 128, 128)
                 }
             ]);
     }

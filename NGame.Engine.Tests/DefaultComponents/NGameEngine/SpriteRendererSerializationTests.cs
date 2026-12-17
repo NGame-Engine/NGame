@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -49,7 +48,7 @@ public class SpriteRendererSerializationTests
 		// storage. That plumbing is unrelated to SpriteRenderer's layout.
 		var spriteRenderer = new SpriteRenderer
 		{
-			Color = Color.Crimson,
+			Color = new IntVector4(220, 20, 60, 255),
 			Offset = new Vector2(0.25f, 0.75f),
 			SpriteName = "topleft"
 		};
@@ -59,9 +58,7 @@ public class SpriteRendererSerializationTests
 		var json = JsonSerializer.Serialize(spriteRenderer, typeInfo);
 		var result = JsonNode.Parse(json)!.Deserialize(typeInfo);
 
-		// Color.Equals also compares the known-colour index, so a reconstructed
-		// ARGB colour never equals a named one. ARGB is what ToVector4 reads.
-		result.Color.ToArgb().Should().Be(spriteRenderer.Color.ToArgb());
+		result.Color.Should().Be(spriteRenderer.Color);
 		result.Offset.Should().Be(spriteRenderer.Offset);
 		result.SpriteName.Should().Be(spriteRenderer.SpriteName);
 		result.TextureAtlas.Should().BeNull();
@@ -81,7 +78,7 @@ public class SpriteRendererSerializationTests
 
 		var result = json.Deserialize(_jsonOptions.GetComponentTypeInfo<SpriteRenderer>());
 
-		result.Color.Should().Be(Color.White);
+		result.Color.Should().Be(new IntVector4(255));
 		result.Offset.Should().Be(new Vector2(0.5f, 0.5f));
 		result.SpriteName.Should().Be("");
 		result.TextureAtlas.Should().BeNull();
@@ -97,11 +94,11 @@ public class SpriteRendererSerializationTests
 		var defaulted = default(SpriteRenderer);
 		var initialized = new SpriteRenderer();
 
-		defaulted.Color.Should().NotBe(Color.White);
+		defaulted.Color.Should().NotBe(new IntVector4(255));
 		defaulted.Offset.Should().Be(Vector2.Zero);
 		defaulted.SpriteName.Should().BeNull();
 
-		initialized.Color.Should().Be(Color.White);
+		initialized.Color.Should().Be(new IntVector4(255));
 		initialized.Offset.Should().Be(new Vector2(0.5f, 0.5f));
 		initialized.SpriteName.Should().Be("");
 	}

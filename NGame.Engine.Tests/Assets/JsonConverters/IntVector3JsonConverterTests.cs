@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Text.Json;
 using AwesomeAssertions;
 using NGame.Assets.JsonConverters;
@@ -7,11 +6,11 @@ namespace NGame.Engine.Tests.Assets.JsonConverters;
 
 
 
-public class SizeJsonConverterTests
+public class IntVector3JsonConverterTests
 {
 	private class TestObject
 	{
-		public Size Size { get; init; }
+		public IntVector3 Position { get; init; }
 	}
 
 
@@ -22,18 +21,18 @@ public class SizeJsonConverterTests
 		// Arrange
 		var jsonSerializerOptions = new JsonSerializerOptions
 		{
-			Converters = { new SizeJsonConverter() }
+			Converters = { new IntVector3JsonConverter() }
 		};
 
-		var json = """{"Size":null}""";
-		Size expectedResult = default;
+		var json = """{"Position":null}""";
+		IntVector3 expectedResult = default;
 
 		// Act
 		var result = JsonSerializer.Deserialize<TestObject>(json, jsonSerializerOptions);
 
 
 		// Assert
-		result!.Size.Should().Be(expectedResult);
+		result!.Position.Should().Be(expectedResult);
 	}
 
 
@@ -41,10 +40,10 @@ public class SizeJsonConverterTests
 	public void Serialize_Deserialize_ReturnsCorrectValues()
 	{
 		// Arrange
-		var testObject = new TestObject { Size = new Size(1, 2) };
+		var testObject = new TestObject { Position = new IntVector3(1, -2, 3) };
 		var jsonSerializerOptions = new JsonSerializerOptions
 		{
-			Converters = { new SizeJsonConverter() }
+			Converters = { new IntVector3JsonConverter() }
 		};
 
 
@@ -54,7 +53,8 @@ public class SizeJsonConverterTests
 
 
 		// Assert
-		result!.Size.Width.Should().Be(1);
-		result.Size.Height.Should().Be(2);
+		result!.Position.X.Should().Be(1);
+		result.Position.Y.Should().Be(-2);
+		result.Position.Z.Should().Be(3);
 	}
 }
