@@ -20,14 +20,12 @@ public class IntVector4ExtensionsTests
 
 
 	[Fact]
-	public void RectangleAliases_MapToComponents()
+	public void Pairs_MapToComponents()
 	{
 		var vector = new IntVector4(1, 2, 30, 40);
 
-		vector.Width.Should().Be(30);
-		vector.Height.Should().Be(40);
-		vector.Position.Should().Be(new IntVector2(1, 2));
-		vector.Size.Should().Be(new IntVector2(30, 40));
+		vector.XY.Should().Be(new IntVector2(1, 2));
+		vector.ZW.Should().Be(new IntVector2(30, 40));
 	}
 
 
@@ -35,23 +33,24 @@ public class IntVector4ExtensionsTests
 	public void Aliases_AreReadableFromTemporaryValues()
 	{
 		new IntVector4(1, 2, 3, 4).R.Should().Be(1);
+		new IntVector4(1, 2, 3, 4).XY.Should().Be(new IntVector2(1, 2));
 	}
 
 
 	[Fact]
-	public void WithPosition_ReplacesXAndY()
+	public void WithXY_ReplacesXAndY()
 	{
 		var original = new IntVector4(1, 2, 3, 4);
 
-		original.WithPosition(new IntVector2(9, 8)).Should().Be(new IntVector4(9, 8, 3, 4));
+		original.WithXY(new IntVector2(9, 8)).Should().Be(new IntVector4(9, 8, 3, 4));
 	}
 
 
 	[Fact]
-	public void WithSize_ReplacesZAndW()
+	public void WithZW_ReplacesZAndW()
 	{
 		var original = new IntVector4(1, 2, 3, 4);
 
-		original.WithSize(new IntVector2(9, 8)).Should().Be(new IntVector4(1, 2, 9, 8));
+		original.WithZW(new IntVector2(9, 8)).Should().Be(new IntVector4(1, 2, 9, 8));
 	}
 }

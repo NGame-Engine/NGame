@@ -96,8 +96,8 @@ internal class AtlasBuffer(
 			new Vector4(
 				(float)bounds.X / size.X,
 				(float)bounds.Y / size.Y,
-				(float)bounds.Width / size.X,
-				(float)bounds.Height / size.Y
+				(float)bounds.Z / size.X,
+				(float)bounds.W / size.Y
 			);
 		if (_spriteRectangleIndices.TryGetValue(uv, out var index)) return index;
 
