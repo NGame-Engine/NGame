@@ -16,14 +16,6 @@ public static class NGameJsonConverterInstaller
 		builder.Services.AddTransient<JsonConverter, Vector3JsonConverter>();
 		builder.Services.AddTransient<JsonConverter, QuaternionJsonConverter>();
 
-		builder.Services.AddTransient<JsonConverter, ColorJsonConverter>();
-		builder.Services.AddTransient<JsonConverter, PointFJsonConverter>();
-		builder.Services.AddTransient<JsonConverter, PointJsonConverter>();
-		builder.Services.AddTransient<JsonConverter, RectangleFJsonConverter>();
-		builder.Services.AddTransient<JsonConverter, RectangleJsonConverter>();
-		builder.Services.AddTransient<JsonConverter, SizeFJsonConverter>();
-		builder.Services.AddTransient<JsonConverter, SizeJsonConverter>();
-
 		builder.Services.AddTransient<JsonConverter, IntVector2JsonConverter>();
 		builder.Services.AddTransient<JsonConverter, IntVector3JsonConverter>();
 		builder.Services.AddTransient<JsonConverter, IntVector4JsonConverter>();

@@ -56,8 +56,8 @@ internal class TileMapInstanceFactory(
 		}
 
 
-		var textureSize = textureKey.Size.ToVector2();
-		var rectangleSize = tileMapRenderer.RectangleSize.ToVector2();
+		var textureSize = (Vector2)textureKey.Size;
+		var rectangleSize = (Vector2)tileMapRenderer.RectangleSize;
 
 		var gpuTileMap = new GpuTileMap
 		{

@@ -1,5 +1,3 @@
-using System.Drawing;
-
 namespace NGame.Engine;
 
 
@@ -13,4 +11,4 @@ public class TextureAtlas : Asset
 
 
 
-public readonly record struct Sprite(string Name, Rectangle Bounds);
+public readonly record struct Sprite(string Name, IntVector4 Bounds);

@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Numerics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -43,22 +42,22 @@ public class TestEntityAdder(IPrefabLoader prefabLoader, IEcs ecs)
 			"Right",
 			new Vector3(2, 0, 0),
 			Guid.Parse("d3ac74d1-ceaf-4347-bf5b-72a6699eb244"),
-			new Size(128, 128),
-			Color.Crimson
+			new IntVector2(128, 128),
+			new IntVector4(220, 20, 60, 255)
 		);
 
 		AddSprite(
 			"Bottom",
 			new Vector3(0, -2, 0),
 			Guid.Parse("b911d958-5d44-42ad-89aa-b5383c4458e2"),
-			new Size(128, 128)
+			new IntVector2(128, 128)
 		);
 
 		AddSprite(
 			"Left",
 			new Vector3(-2, 0, 0),
 			Guid.Parse("25e14d34-f26c-496f-b234-7d8e17a01a19"),
-			new Size(128, 128)
+			new IntVector2(128, 128)
 		);
 
 		ecs
@@ -92,8 +91,8 @@ public class TestEntityAdder(IPrefabLoader prefabLoader, IEcs ecs)
 		string name,
 		Vector3 position,
 		Guid textureId,
-		Size textureSize,
-		Color? color = null
+		IntVector2 textureSize,
+		IntVector4? color = null
 	)
 	{
 		ecs
@@ -113,10 +112,10 @@ public class TestEntityAdder(IPrefabLoader prefabLoader, IEcs ecs)
 							Id = textureId
 						},
 						Sprites =
-							[new Sprite("all", new Rectangle(Point.Empty, textureSize))]
+							[new Sprite("all", new IntVector4(IntVector2.Zero, textureSize))]
 					},
 					SpriteName = "all",
-					Color = color ?? Color.White
+					Color = color ?? new IntVector4(255)
 				}
 			]);
 	}

@@ -1,4 +1,3 @@
-using System.Drawing;
 using NGame.ApplicationLifecycle;
 using NGame.Platform.Desktop.Graphics;
 using NGame.Platform.Desktop.Graphics.Apis;
@@ -20,9 +19,7 @@ internal class ViewEventConnector(
 {
 	public void ConnectViewEvents()
 	{
-		view.Resize += vector2D => lowLevelCalls.SetViewPort(
-			new Rectangle(Point.Empty, vector2D.ToSize())
-		);
+		view.Resize += vector2D => lowLevelCalls.SetViewPort(vector2D.ToIntVector2());
 
 		view.Resize += cameraUpdater.SetScreenSize;
 		view.Update += _ => updateTimer.RunUpdates();

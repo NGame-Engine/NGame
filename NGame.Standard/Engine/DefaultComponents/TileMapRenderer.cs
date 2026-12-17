@@ -1,5 +1,3 @@
-using System.Drawing;
-
 namespace NGame.Engine;
 
 
@@ -7,7 +5,7 @@ namespace NGame.Engine;
 [Component(Discriminator = "NGame.Engine.TileMapRenderer")]
 public class TileMapRenderer
 {
-	public Size RectangleSize { get; set; }
+	public IntVector2 RectangleSize { get; set; }
 	public List<Tile> Tiles { get; set; } = [];
 }
 

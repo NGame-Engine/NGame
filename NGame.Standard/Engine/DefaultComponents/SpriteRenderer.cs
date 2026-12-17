@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Numerics;
 
 namespace NGame.Engine;
@@ -12,7 +11,7 @@ public struct SpriteRenderer()
 
 	public string SpriteName { get; set; } = "";
 
-	public Color Color { get; set; } = Color.White;
+	public IntVector4 Color { get; set; } = new(255);
 
 	public Vector2 Offset { get; set; } = new(0.5f, 0.5f);
 }

@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using NGame.Engine;
@@ -91,9 +90,15 @@ internal class AtlasBuffer(
 	}
 
 
-	private ushort GetSpriteRectangleIndex(Rectangle bounds, Size size)
+	private ushort GetSpriteRectangleIndex(IntVector4 bounds, IntVector2 size)
 	{
-		var uv = bounds.Normalize(size).ToVector4();
+		var uv =
+			new Vector4(
+				(float)bounds.X / size.X,
+				(float)bounds.Y / size.Y,
+				(float)bounds.Width / size.X,
+				(float)bounds.Height / size.Y
+			);
 		if (_spriteRectangleIndices.TryGetValue(uv, out var index)) return index;
 
 		index = (ushort)_spriteRectangles.Count;

@@ -1,6 +1,6 @@
-using System.Drawing;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using NGame.Engine;
 using Silk.NET.OpenGL;
 
 namespace NGame.Platform.Desktop.Graphics.Apis;
@@ -9,7 +9,7 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 public class LowLevelCalls(GL gl)
 {
-	public void SetViewPort(Rectangle rectangle) => gl.Viewport(rectangle);
+	public void SetViewPort(IntVector2 size) => gl.Viewport(0, 0, (uint)size.X, (uint)size.Y);
 
 	public void ClearScreen() => gl.Clear(ClearBufferMask.ColorBufferBit);
 

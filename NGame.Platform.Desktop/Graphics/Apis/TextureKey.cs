@@ -1,4 +1,4 @@
-using System.Drawing;
+using NGame.Engine;
 
 namespace NGame.Platform.Desktop.Graphics.Apis;
 
@@ -6,5 +6,5 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 public record TextureKey(uint Handle, uint Width, uint Height)
 {
-	public Size Size => new((int)Width, (int)Height);
+	public IntVector2 Size => new((int)Width, (int)Height);
 }
