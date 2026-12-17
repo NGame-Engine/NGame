@@ -51,5 +51,16 @@ public class ComponentSerializer(
 	}
 
 
-	public object? Deserialize(JsonNode jsonNode) => deserialize(jsonNode);
+	public object? Deserialize(JsonNode jsonNode)
+	{
+		try
+		{
+			return deserialize(jsonNode);
+		}
+		catch (Exception e)
+		{
+			var message = $"Exception while trying to parse JSON {jsonNode}";
+			throw new InvalidOperationException(message, e);
+		}
+	}
 }

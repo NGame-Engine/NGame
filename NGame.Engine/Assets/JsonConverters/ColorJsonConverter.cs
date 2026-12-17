@@ -9,17 +9,18 @@ namespace NGame.Assets.JsonConverters;
 
 public class ColorJsonConverter : JsonConverter<Color>
 {
-	private static readonly char Separator = ',';
-
-
-	public override Color Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+	public override Color Read(
+		ref Utf8JsonReader reader,
+		Type typeToConvert,
+		JsonSerializerOptions options
+	)
 	{
 		if (reader.TokenType == JsonTokenType.Null) return new Color();
 
 		var stringValue = reader.GetString();
 		if (stringValue == null) return new Color();
 
-		var parts = stringValue.Split(Separator);
+		var parts = stringValue.Split(';');
 		if (parts.Length != 4)
 		{
 			throw new JsonException(
@@ -34,6 +35,11 @@ public class ColorJsonConverter : JsonConverter<Color>
 	}
 
 
-	public override void Write(Utf8JsonWriter writer, Color value, JsonSerializerOptions options) =>
-		writer.WriteStringValue(FormattableString.Invariant($"{value.A}{Separator}{value.R}{Separator}{value.G}{Separator}{value.B}"));
+	public override void Write(
+		Utf8JsonWriter writer,
+		Color value,
+		JsonSerializerOptions options
+	) =>
+		writer.WriteStringValue(
+			FormattableString.Invariant($"{value.A};{value.R};{value.G};{value.B}"));
 }

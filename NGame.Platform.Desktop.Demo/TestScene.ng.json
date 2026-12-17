@@ -10,7 +10,7 @@
       "Components": [
         {
           "$type": "NGame.Engine.Transform",
-          "Position": "0.0,0.0,-8.0"
+          "Position": "0.0;0.0;-8.0"
         },
         {
           "$type": "NGame.Engine.Camera",
@@ -28,7 +28,7 @@
       "Components": [
         {
           "$type": "NGame.Engine.Transform",
-          "Position": "-5,-5,4"
+          "Position": "-5;-5;4"
         },
         {
           "$type": "NGame.Engine.TileMapRenderer",
@@ -108,7 +108,7 @@
       "Components": [
         {
           "$type": "NGame.Engine.Transform",
-          "Position": "0,2,0"
+          "Position": "0;2;0"
         },
         {
           "$type": "NGame.Engine.SpriteRenderer",
@@ -117,7 +117,7 @@
             "Id": "E849B7AF-2124-4A5A-832F-5334FCB4D346"
           },
           "SpriteName": "all",
-          "Color": "255,255,255,255"
+          "Color": "255;255;255;255"
         }
       ]
     },
@@ -127,8 +127,8 @@
       "Components": [
         {
           "$type": "NGame.Engine.Transform",
-          "Position": "-3,1,0",
-          "Scale": "3,3,1"
+          "Position": "-3;1;0",
+          "Scale": "3;3;1"
         },
         {
           "$type": "NGame.Engine.SpriteRenderer",
@@ -146,8 +146,8 @@
       "Components": [
         {
           "$type": "NGame.Engine.Transform",
-          "Position": "-2,1,0",
-          "EulerAngles": "0,0,45"
+          "Position": "-2;1;0",
+          "EulerAngles": "0;0;45"
         },
         {
           "$type": "NGame.Engine.SpriteRenderer",
@@ -165,7 +165,7 @@
       "Components": [
         {
           "$type": "NGame.Engine.Transform",
-          "Position": "-2,4,0"
+          "Position": "-2;4;0"
         },
         {
           "$type": "NGame.Engine.SpriteRenderer",
