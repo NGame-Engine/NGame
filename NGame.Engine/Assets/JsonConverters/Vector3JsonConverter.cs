@@ -16,7 +16,7 @@ public class Vector3JsonConverter : JsonConverter<Vector3>
 		var stringValue = reader.GetString();
 		if (stringValue == null) return new Vector3();
 
-		var parts = stringValue.Split(',');
+		var parts = stringValue.Split(';');
 		if (parts.Length != 3)
 		{
 			throw new JsonException(
@@ -31,5 +31,5 @@ public class Vector3JsonConverter : JsonConverter<Vector3>
 
 
 	public override void Write(Utf8JsonWriter writer, Vector3 value, JsonSerializerOptions options) =>
-		writer.WriteStringValue(FormattableString.Invariant($"{value.X},{value.Y},{value.Z}"));
+		writer.WriteStringValue(FormattableString.Invariant($"{value.X};{value.Y};{value.Z}"));
 }

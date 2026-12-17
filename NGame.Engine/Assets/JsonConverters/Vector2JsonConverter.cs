@@ -16,7 +16,7 @@ public class Vector2JsonConverter : JsonConverter<Vector2>
 		var stringValue = reader.GetString();
 		if (stringValue == null) return new Vector2();
 
-		var parts = stringValue.Split(',');
+		var parts = stringValue.Split(';');
 		if (parts.Length != 2)
 		{
 			throw new JsonException(
@@ -30,5 +30,5 @@ public class Vector2JsonConverter : JsonConverter<Vector2>
 
 
 	public override void Write(Utf8JsonWriter writer, Vector2 value, JsonSerializerOptions options) =>
-		writer.WriteStringValue(FormattableString.Invariant($"{value.X},{value.Y}"));
+		writer.WriteStringValue(FormattableString.Invariant($"{value.X};{value.Y}"));
 }
