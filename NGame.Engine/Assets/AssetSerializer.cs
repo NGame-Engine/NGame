@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using NGame.Engine;
@@ -13,16 +12,6 @@ public class AssetSerializer(
 	Func<byte[], Asset?> deserialize
 ) : IAssetSerializer
 {
-	[RequiresUnreferencedCode("Not trimming compatible.")]
-	[RequiresDynamicCode("Not trimming compatible.")]
-	public static AssetSerializer FromType(Type type) =>
-		new(
-			type,
-			asset => JsonSerializer.Serialize(asset, type),
-			json => (Asset?)JsonSerializer.Deserialize(json, type)
-		);
-
-
 	public static AssetSerializer FromJsonTypeInfo<TAsset>(
 		JsonTypeInfo<TAsset> jsonTypeInfo
 	) where TAsset : Asset =>

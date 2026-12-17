@@ -32,7 +32,19 @@ public class SpriteRendererSerializationTests
 		_jsonOptions =
 			_host.Services.GetRequiredService<INGameJsonSerializerOptions>();
 
-		_host.UseAssetType(_jsonOptions.GetAssetTypeInfo<Texture>());
+		_host.UseAssetSerializers(
+			new AssetTypeDescriptor[]
+			{
+				new(
+					AssetSerializer.FromJsonTypeInfo(
+						_jsonOptions.GetAssetTypeInfo<Texture>()
+					),
+					typeof(Texture),
+					AssetAttribute.GetDiscriminator(typeof(Texture)),
+					AssetAttribute.GetName(typeof(Texture))
+				)
+			}
+		);
 	}
 
 

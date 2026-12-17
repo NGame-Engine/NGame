@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using NGame.Assets.Storages;
 using NGame.Engine;
 
 namespace NGame.Assets.SerializerProxies;
@@ -17,7 +18,8 @@ public interface IAssetJsonConverterImplementation
 
 
 internal sealed class AssetJsonConverterImplementation(
-	IAssetProvider assetProvider
+	IAssetProvider assetProvider,
+	IAssetSerializerRegistry assetSerializerRegistry
 ) : IAssetJsonConverterImplementation
 {
 	private const string DiscriminatorKey = "$asset";
@@ -65,7 +67,8 @@ internal sealed class AssetJsonConverterImplementation(
 
 	public void Write(Utf8JsonWriter writer, Asset value)
 	{
-		var discriminator = AssetAttribute.GetDiscriminator(value.GetType());
+		var discriminator =
+			assetSerializerRegistry.GetDiscriminator(value.GetType());
 		writer.WriteStartObject();
 		writer.WriteString(DiscriminatorKey, discriminator);
 		writer.WriteString(nameof(Asset.Id), value.Id);

@@ -56,8 +56,14 @@ public class AssetDeserializerTests
 		// Arrange
 		var componentSerializerCollection = new ComponentSerializerCollection();
 		componentSerializerCollection.Add(
-			ComponentSerializer.FromType(typeof(AudioSource)),
-			typeof(AudioSource)
+			new ComponentTypeDescriptor(
+				ComponentSerializer.FromJsonTypeInfo(
+					AssetDeserializerTestsContext.Default.AudioSource
+				),
+				typeof(AudioSource),
+				ComponentAttribute.GetDiscriminator(typeof(AudioSource)),
+				ComponentAttribute.GetName(typeof(AudioSource))
+			)
 		);
 
 		var prefabSerializer = new PrefabSerializer(componentSerializerCollection);
@@ -97,4 +103,5 @@ public class AssetDeserializerTests
 
 
 [JsonSerializable(typeof(AudioClip))]
+[JsonSerializable(typeof(AudioSource))]
 internal partial class AssetDeserializerTestsContext : JsonSerializerContext;

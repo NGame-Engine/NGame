@@ -19,7 +19,24 @@ public interface INGameJsonSerializerOptions
 	JsonSerializerOptions ComponentOptions { get; }
 
 
+	/// <summary>
+	/// The metadata used to serialize or deserialize an asset as a whole.
+	/// </summary>
+	/// <typeparam name="T">
+	/// An asset type that is declared in a <see cref="JsonSerializerContext"/>
+	/// registered through <c>AddJsonContext</c>.
+	/// </typeparam>
 	JsonTypeInfo<T> GetAssetTypeInfo<T>();
+
+
+	/// <summary>
+	/// The metadata used to serialize or deserialize a component, with asset
+	/// members written as <c>$asset</c> references.
+	/// </summary>
+	/// <typeparam name="T">
+	/// A component type that is declared in a <see cref="JsonSerializerContext"/>
+	/// registered through <c>AddJsonContext</c>.
+	/// </typeparam>
 	JsonTypeInfo<T> GetComponentTypeInfo<T>();
 }
 

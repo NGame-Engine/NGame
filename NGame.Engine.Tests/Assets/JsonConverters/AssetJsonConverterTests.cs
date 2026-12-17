@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using NGame.Assets;
 using NGame.Assets.JsonConverters;
 using NGame.Assets.SerializerProxies;
+using NGame.Assets.Storages;
 using NSubstitute;
 
 namespace NGame.Engine.Tests.Assets.JsonConverters;
@@ -47,7 +48,11 @@ public class AssetJsonConverterTests
 			.GetAsset("TestAsset", Guid.Parse("bbe022fb-3090-4153-9981-d166a5c4b0e8"))
 			.Returns(testAsset);
 
-		var converterImplementation = new AssetJsonConverterImplementation(assetProvider);
+		var converterImplementation =
+			new AssetJsonConverterImplementation(
+				assetProvider,
+				Substitute.For<IAssetSerializerRegistry>()
+			);
 		SetImplementation(converterImplementation);
 
 

@@ -13,7 +13,7 @@ namespace NGame.Engine.Tests.Assets.NGameEngine;
 public class AssetTypeExtensionsTests
 {
 	[Fact]
-	public void UseAssetType_TestAsset_NoException()
+	public void UseAssetSerializers_TestAsset_NoException()
 	{
 		// Arrange
 		var builder = Host.CreateApplicationBuilder();
@@ -26,14 +26,14 @@ public class AssetTypeExtensionsTests
 			app.Services.GetRequiredService<INGameJsonSerializerOptions>();
 
 		// Act
-		app.UseAssetType(jsonOptions.GetAssetTypeInfo<TestAsset>());
+		app.UseAssetSerializers(CreateTestAssetDescriptors(jsonOptions));
 
 		// Assert
 	}
 
 
 	[Fact]
-	public void UseAssetType_TestAsset_GetsWorkingSerializer()
+	public void UseAssetSerializers_TestAsset_GetsWorkingSerializer()
 	{
 		// Arrange
 		var builder = Host.CreateApplicationBuilder();
@@ -45,7 +45,7 @@ public class AssetTypeExtensionsTests
 		var jsonOptions =
 			app.Services.GetRequiredService<INGameJsonSerializerOptions>();
 
-		app.UseAssetType(jsonOptions.GetAssetTypeInfo<TestAsset>());
+		app.UseAssetSerializers(CreateTestAssetDescriptors(jsonOptions));
 
 		var assetSerializerRegistry =
 			app.Services.GetRequiredService<IAssetSerializerRegistry>();
@@ -68,6 +68,19 @@ public class AssetTypeExtensionsTests
 
 
 	public class TestAsset : Asset;
+
+
+	private static AssetTypeDescriptor[] CreateTestAssetDescriptors(
+		INGameJsonSerializerOptions jsonOptions
+	) =>
+	[
+		new(
+			AssetSerializer.FromJsonTypeInfo(jsonOptions.GetAssetTypeInfo<TestAsset>()),
+			typeof(TestAsset),
+			"TestAsset",
+			"Test Asset"
+		)
+	];
 }
 
 

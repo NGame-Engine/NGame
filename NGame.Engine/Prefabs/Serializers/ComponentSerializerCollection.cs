@@ -1,12 +1,10 @@
-using NGame.Engine;
-
 namespace NGame.Prefabs.Serializers;
 
 
 
 internal interface IComponentSerializerCollection
 {
-	void Add(IComponentSerializer serializer, Type descriptorType);
+	void Add(ComponentTypeDescriptor componentType);
 	IComponentSerializer GetSerializer(string discriminator);
 }
 
@@ -14,21 +12,29 @@ internal interface IComponentSerializerCollection
 
 internal class ComponentSerializerCollection : IComponentSerializerCollection
 {
-	private readonly Dictionary<string, IComponentSerializer> _serializers = [];
+	private readonly Dictionary<string, ComponentTypeDescriptor> _serializers = [];
 
 
-	public void Add(IComponentSerializer serializer, Type type)
+	public void Add(ComponentTypeDescriptor componentType)
 	{
-		var discriminator = ComponentAttribute.GetDiscriminator(type);
-		_serializers.Add(discriminator, serializer);
+		if (_serializers.TryGetValue(componentType.Discriminator, out var existing))
+		{
+			throw new InvalidOperationException(
+				$"Discriminator '{componentType.Discriminator}' is already registered for type " +
+				$"'{existing.Type.FullName}'. Cannot register type " +
+				$"'{componentType.Type.FullName}'."
+			);
+		}
+
+		_serializers.Add(componentType.Discriminator, componentType);
 	}
 
 
 	public IComponentSerializer GetSerializer(string discriminator)
 	{
-		if (_serializers.TryGetValue(discriminator, out var serializer))
+		if (_serializers.TryGetValue(discriminator, out var componentType))
 		{
-			return serializer;
+			return componentType.Serializer;
 		}
 
 		var registered = string.Join(", ", _serializers.Keys.OrderBy(x => x));
