@@ -169,7 +169,7 @@ public readonly struct IntVector4 : IEquatable<IntVector4>
 	/// <summary>
 	/// Converts to a floating-point vector.
 	/// </summary>
-	public static explicit operator Vector4(IntVector4 value)
+	public static implicit operator Vector4(IntVector4 value)
 	{
 		return new Vector4(value.X, value.Y, value.Z, value.W);
 	}

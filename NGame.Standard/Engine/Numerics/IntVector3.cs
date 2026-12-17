@@ -131,7 +131,7 @@ public readonly struct IntVector3 : IEquatable<IntVector3>
 	/// <summary>
 	/// Converts to a floating-point vector.
 	/// </summary>
-	public static explicit operator Vector3(IntVector3 value)
+	public static implicit operator Vector3(IntVector3 value)
 	{
 		return new Vector3(value.X, value.Y, value.Z);
 	}
