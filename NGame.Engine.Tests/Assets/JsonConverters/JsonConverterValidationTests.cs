@@ -22,7 +22,10 @@ public class JsonConverterValidationTests
 			new SizeJsonConverter(),
 			new SizeFJsonConverter(),
 			new RectangleJsonConverter(),
-			new RectangleFJsonConverter()
+			new RectangleFJsonConverter(),
+			new IntVector2JsonConverter(),
+			new IntVector3JsonConverter(),
+			new IntVector4JsonConverter()
 		}
 	};
 
@@ -48,6 +51,12 @@ public class JsonConverterValidationTests
 	[InlineData(typeof(RectangleTestObject), "{\"Value\":\"1;2;3;4;5\"}", "Rectangle")]
 	[InlineData(typeof(RectangleFTestObject), "{\"Value\":\"1;2;3\"}", "RectangleF")]
 	[InlineData(typeof(RectangleFTestObject), "{\"Value\":\"1;2;3;4;5\"}", "RectangleF")]
+	[InlineData(typeof(IntVector2TestObject), "{\"Value\":\"1\"}", "IntVector2")]
+	[InlineData(typeof(IntVector2TestObject), "{\"Value\":\"1;2;3\"}", "IntVector2")]
+	[InlineData(typeof(IntVector3TestObject), "{\"Value\":\"1;2\"}", "IntVector3")]
+	[InlineData(typeof(IntVector3TestObject), "{\"Value\":\"1;2;3;4\"}", "IntVector3")]
+	[InlineData(typeof(IntVector4TestObject), "{\"Value\":\"1;2;3\"}", "IntVector4")]
+	[InlineData(typeof(IntVector4TestObject), "{\"Value\":\"1;2;3;4;5\"}", "IntVector4")]
 	public void Read_InvalidPartCount_ThrowsJsonException(Type objectType, string json, string expectedTypeName)
 	{
 		// Act
@@ -119,5 +128,23 @@ public class JsonConverterValidationTests
 	private class RectangleFTestObject
 	{
 		public RectangleF Value { get; init; }
+	}
+
+
+	private class IntVector2TestObject
+	{
+		public IntVector2 Value { get; init; }
+	}
+
+
+	private class IntVector3TestObject
+	{
+		public IntVector3 Value { get; init; }
+	}
+
+
+	private class IntVector4TestObject
+	{
+		public IntVector4 Value { get; init; }
 	}
 }

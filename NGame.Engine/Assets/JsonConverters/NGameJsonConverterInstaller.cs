@@ -25,6 +25,8 @@ public static class NGameJsonConverterInstaller
 		builder.Services.AddTransient<JsonConverter, SizeJsonConverter>();
 
 		builder.Services.AddTransient<JsonConverter, IntVector2JsonConverter>();
+		builder.Services.AddTransient<JsonConverter, IntVector3JsonConverter>();
+		builder.Services.AddTransient<JsonConverter, IntVector4JsonConverter>();
 
 		return builder;
 	}

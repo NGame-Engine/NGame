@@ -55,6 +55,19 @@ public class JsonConverterCultureTests
 			Color.FromArgb(255, 220, 20, 60),
 			""" "255;220;20;60" """
 		);
+
+		AssertInvariant(new IntVector2JsonConverter(), new IntVector2(-25, 100),
+			""" "-25;100" """);
+		AssertInvariant(
+			new IntVector3JsonConverter(),
+			new IntVector3(-25, 100, 0),
+			""" "-25;100;0" """
+		);
+		AssertInvariant(
+			new IntVector4JsonConverter(),
+			new IntVector4(-25, 100, 0, 7),
+			""" "-25;100;0;7" """
+		);
 	}
 
 
