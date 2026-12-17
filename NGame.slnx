@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="NGame.Standard/NGame.Standard.csproj" />
+  <Project Path="NGame.Standard.Tests/NGame.Standard.Tests.csproj" />
   <Project Path="NGame.Templates/NGame.Templates.csproj" />
   <Folder Name="/Platform.Android/">
     <Project Path="NGame.Platform.Android/NGame.Platform.Android.csproj" />

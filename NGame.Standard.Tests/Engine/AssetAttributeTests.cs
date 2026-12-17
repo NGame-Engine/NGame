@@ -1,6 +1,7 @@
 using AwesomeAssertions;
+using NGame.Engine;
 
-namespace NGame.Engine.Tests.Assets.NGameEngine;
+namespace NGame.Standard.Tests.Engine;
 
 
 
@@ -32,12 +33,12 @@ public class AssetAttributeTests
 	public void GetDiscriminator_ImplicitAsset_ReturnsFullType()
 	{
 		// Act
-		var name = AssetAttribute.GetDiscriminator(typeof(ImplicitAsset));
+		var discriminator = AssetAttribute.GetDiscriminator(typeof(ImplicitAsset));
 
 		// Assert
-		name.Should().Be(
-			"NGame.Engine.Tests.Assets.NGameEngine.AssetAttributeTests+ImplicitAsset"
-		);
+		discriminator
+			.Should()
+			.Be("NGame.Standard.Tests.Engine.AssetAttributeTests+ImplicitAsset");
 	}
 
 
@@ -45,10 +46,10 @@ public class AssetAttributeTests
 	public void GetDiscriminator_ExplicitAsset_ReturnsExplicitValue()
 	{
 		// Act
-		var name = AssetAttribute.GetDiscriminator(typeof(ExplicitAsset));
+		var discriminator = AssetAttribute.GetDiscriminator(typeof(ExplicitAsset));
 
 		// Assert
-		name.Should().Be("Def");
+		discriminator.Should().Be("Def");
 	}
 
 
