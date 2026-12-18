@@ -15,10 +15,10 @@ a contracts version.
 
 | Project | Purpose |
 | --- | --- |
-| `NGameEditor.Core` | The project model: building and loading a project, type discovery, the asset file index, prefab documents, the inspector schema, and the scene preview. No UI. |
-| `NGameEditor.App` | The Avalonia front end: launcher, project window, file browser, hierarchy, inspector, asset picker, scene preview, logs and progress. |
-| `NGameEditor.Core.Tests` | Tests for the project model. |
-| `NGameEditor.App.Tests` | Tests for the view models. |
+| `NGame.Editor.Core` | The project model: building and loading a project, type discovery, the asset file index, prefab documents, the inspector schema, and the scene preview. No UI. |
+| `NGame.Editor.App` | The Avalonia front end: launcher, project window, file browser, hierarchy, inspector, asset picker, scene preview, logs and progress. |
+| `NGame.Editor.Core.Tests` | Tests for the project model. |
+| `NGame.Editor.App.Tests` | Tests for the view models. |
 
 ## How the editor reaches a game project
 

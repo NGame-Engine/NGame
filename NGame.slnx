@@ -3,10 +3,10 @@
   <Project Path="NGame.Contracts.Tests/NGame.Contracts.Tests.csproj" />
   <Project Path="NGame.Templates/NGame.Templates.csproj" />
   <Folder Name="/Editor/">
-    <Project Path="Editor/NGameEditor.App.Tests/NGameEditor.App.Tests.csproj" />
-    <Project Path="Editor/NGameEditor.App/NGameEditor.App.csproj" />
-    <Project Path="Editor/NGameEditor.Core.Tests/NGameEditor.Core.Tests.csproj" />
-    <Project Path="Editor/NGameEditor.Core/NGameEditor.Core.csproj" />
+    <Project Path="Editor/NGame.Editor.App.Tests/NGame.Editor.App.Tests.csproj" />
+    <Project Path="Editor/NGame.Editor.App/NGame.Editor.App.csproj" />
+    <Project Path="Editor/NGame.Editor.Core.Tests/NGame.Editor.Core.Tests.csproj" />
+    <Project Path="Editor/NGame.Editor.Core/NGame.Editor.Core.csproj" />
   </Folder>
   <Folder Name="/Platform.Android/">
     <Project Path="NGame.Platform.Android/NGame.Platform.Android.csproj" />

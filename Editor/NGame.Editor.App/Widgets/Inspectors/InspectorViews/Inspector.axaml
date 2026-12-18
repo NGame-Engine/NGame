@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:inspectorViews="clr-namespace:NGame.Editor.App.Widgets.Inspectors.InspectorViews"
+             x:Class="NGame.Editor.App.Widgets.Inspectors.InspectorViews.InspectorView"
+             x:DataType="inspectorViews:InspectorViewModel"
+             d:DataContext="{x:Static inspectorViews:InspectorDesignData.Example}"
+             mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="450">
+
+	<StackPanel>
+		<Label>INSPECTOR</Label>
+		<DockPanel>
+			<Label DockPanel.Dock="Left" Content="{Binding Icon}" />
+			<TextBox DockPanel.Dock="Top" Text="{Binding Title}" IsEnabled="{Binding CanEditTitle}" />
+		</DockPanel>
+		<ListBox ItemsSource="{Binding CustomEditors}" />
+	</StackPanel>
+
+</UserControl>

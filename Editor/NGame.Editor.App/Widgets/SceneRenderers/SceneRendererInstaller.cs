@@ -1,0 +1,31 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using NGame.Editor.App.NGameAvalonia;
+using NGame.Editor.App.Widgets.SceneRenderers.Views;
+using NGame.Editor.App.Widgets.UserLayouts;
+
+namespace NGame.Editor.App.Widgets.SceneRenderers;
+
+
+
+public static class SceneRendererInstaller
+{
+	public static IHostApplicationBuilder AddSceneRenderer(this IHostApplicationBuilder builder)
+	{
+		builder.Services.AddSingleton<SceneRenderViewModel>();
+		builder.AddView<SceneRenderView, SceneRenderViewModel>();
+
+		builder.Services.AddTransient<SceneRenderViewInitializer>();
+
+		return builder;
+	}
+
+
+	public static IAvaloniaApp UseSceneRenderer(this IAvaloniaApp app)
+	{
+		app.RegisterWidget<SceneRenderViewModel>();
+		app.Services.GetRequiredService<SceneRenderViewInitializer>().Initialize();
+
+		return app;
+	}
+}
