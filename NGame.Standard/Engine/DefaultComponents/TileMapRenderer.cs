@@ -2,7 +2,7 @@ namespace NGame.Engine;
 
 
 
-[Component(Discriminator = "NGame.Engine.TileMapRenderer")]
+[Component(Discriminator = BuiltInDiscriminators.TileMapRenderer)]
 public class TileMapRenderer
 {
 	public IntVector2 RectangleSize { get; set; }

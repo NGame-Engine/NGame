@@ -1,11 +1,12 @@
+using NGame.Assets;
+
 #pragma warning disable IDE0130
 // ReSharper disable once CheckNamespace
 namespace NGame.Engine;
 #pragma warning restore IDE0130
 
 
-
-[Asset(Discriminator = "NGame.Engine.Prefab", Name = "Prefab")]
+[Asset(Discriminator = PrefabConventions.Discriminator, Name = "Prefab")]
 public sealed class Prefab : Asset
 {
 	public string Name { get; set; } = "";

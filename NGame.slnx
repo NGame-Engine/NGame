@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="NGame.Contracts/NGame.Contracts.csproj" />
+  <Project Path="NGame.Contracts.Tests/NGame.Contracts.Tests.csproj" />
   <Project Path="NGame.Standard/NGame.Standard.csproj" />
   <Project Path="NGame.Standard.Tests/NGame.Standard.Tests.csproj" />
   <Project Path="NGame.Templates/NGame.Templates.csproj" />

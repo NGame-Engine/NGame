@@ -1,8 +1,7 @@
 using System.Reflection;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using NGame.Assets;
-using NGame.Engine;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+using NGame.Serialization;
 using NGameEditor.Core.Assets;
 using NGameEditor.Core.Results;
 
@@ -47,19 +46,6 @@ internal sealed class ProjectSessionFactory(IProjectBuilder projectBuilder)
 		try
 		{
 			var assemblies = LoadProjectAssemblies(context, assemblyPath);
-			var types = ProjectTypeScanner.Scan(assemblies);
-
-			var outputDirectory = Path.GetDirectoryName(assemblyPath)!;
-			var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
-			{
-				ContentRootPath = outputDirectory
-			});
-			builder.AddNGame();
-
-			var host = builder.Build();
-			var jsonOptions = host.Services
-				.GetRequiredService<INGameJsonSerializerOptions>()
-				.AssetOptions;
 
 			var assets = new AssetFileIndex(Path.GetDirectoryName(projectFilePath)!);
 			assets.Start();
@@ -67,11 +53,10 @@ internal sealed class ProjectSessionFactory(IProjectBuilder projectBuilder)
 			return new ProjectSession(
 				projectFilePath,
 				assemblyPath,
-				types,
+				ProjectTypeScanner.Scan(assemblies),
 				assets,
-				host,
 				context,
-				jsonOptions
+				CreateJsonOptions(assemblies)
 			);
 		}
 		catch
@@ -97,7 +82,7 @@ internal sealed class ProjectSessionFactory(IProjectBuilder projectBuilder)
 		var pending = new Queue<AssemblyName>();
 		pending.Enqueue(mainAssembly.GetName());
 
-		var assemblies = new List<Assembly> { typeof(Asset).Assembly };
+		var assemblies = new List<Assembly>();
 
 		while (pending.Count > 0)
 		{
@@ -121,7 +106,8 @@ internal sealed class ProjectSessionFactory(IProjectBuilder projectBuilder)
 				pending.Enqueue(reference);
 			}
 
-			if (references.Any(x => x.Name is "NGame.Standard" or "NGame.Engine"))
+			if (references.Any(x =>
+					x.Name is "NGame.Contracts" or "NGame.Standard" or "NGame.Engine"))
 			{
 				assemblies.Add(assembly);
 			}
@@ -129,4 +115,49 @@ internal sealed class ProjectSessionFactory(IProjectBuilder projectBuilder)
 
 		return assemblies;
 	}
+
+
+	/// <summary>
+	/// Builds the value formats from what the loaded assemblies contribute, so
+	/// the editor never has to know which converters an engine version ships.
+	/// </summary>
+	private static JsonSerializerOptions CreateJsonOptions(IEnumerable<Assembly> assemblies)
+	{
+		var options = new JsonSerializerOptions();
+
+		foreach (var contribution in FindContributions(assemblies))
+		{
+			foreach (var converter in contribution.Converters)
+			{
+				options.Converters.Add(converter);
+			}
+
+			foreach (var resolver in contribution.Resolvers)
+			{
+				options.TypeInfoResolverChain.Add(resolver);
+			}
+		}
+
+		// Last, so a contributed resolver always wins over reflection.
+		if (JsonSerializer.IsReflectionEnabledByDefault)
+		{
+			options.TypeInfoResolverChain.Add(new DefaultJsonTypeInfoResolver());
+		}
+
+		return options;
+	}
+
+
+	private static IEnumerable<INGameSerializationContribution> FindContributions(
+		IEnumerable<Assembly> assemblies
+	) =>
+		assemblies
+			.SelectMany(ProjectTypeScanner.GetLoadableTypes)
+			.Where(type =>
+				!type.IsAbstract &&
+				!type.IsInterface &&
+				typeof(INGameSerializationContribution).IsAssignableFrom(type)
+			)
+			.Select(type => Activator.CreateInstance(type, nonPublic: true))
+			.OfType<INGameSerializationContribution>();
 }

@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using NGame.Assets;
 
 namespace NGameEditor.Core.Prefabs;
 
@@ -33,10 +34,10 @@ public sealed class PrefabEntity
 
 	public string Name
 	{
-		get => _node["Name"]?.GetValue<string>() ?? "";
+		get => _node[PrefabConventions.Name]?.GetValue<string>() ?? "";
 		set
 		{
-			_node["Name"] = value;
+			_node[PrefabConventions.Name] = value;
 			_document.MarkChanged();
 		}
 	}
@@ -52,7 +53,7 @@ public sealed class PrefabEntity
 
 	public PrefabEntity AddChild(string name)
 	{
-		var children = PrefabDocument.GetOrAddArray(_node, "Children");
+		var children = PrefabDocument.GetOrAddArray(_node, PrefabConventions.Children);
 		var child = _document.CreateEntityNode(name);
 		children.Add(child);
 		_document.MarkStructureChanged();
@@ -71,7 +72,7 @@ public sealed class PrefabEntity
 	public PrefabComponent AddComponent(string discriminator)
 	{
 		var component = _document.CreateComponentNode(discriminator);
-		PrefabDocument.GetOrAddArray(_node, "Components").Add(component);
+		PrefabDocument.GetOrAddArray(_node, PrefabConventions.Components).Add(component);
 		_document.MarkStructureChanged();
 
 		return new PrefabComponent(
@@ -84,10 +85,10 @@ public sealed class PrefabEntity
 
 	public void RemoveComponent(PrefabComponent component)
 	{
-		(_node["Components"] as JsonArray)?.Remove(component.Node);
+		(_node[PrefabConventions.Components] as JsonArray)?.Remove(component.Node);
 		_document.MarkStructureChanged();
 	}
 
 
-	private JsonArray ChildrenArray => _node["Children"] as JsonArray ?? [];
+	private JsonArray ChildrenArray => _node[PrefabConventions.Children] as JsonArray ?? [];
 }

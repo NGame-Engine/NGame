@@ -1,16 +1,15 @@
+using System.Reflection;
 using System.Text.Json;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using NGame.Assets;
-using NGame.Engine;
+using System.Text.Json.Serialization.Metadata;
+using NGame.Serialization;
 
 namespace NGameEditor.Core.Tests;
 
 
 
 /// <summary>
-/// The serialization settings the engine itself uses, so tests exercise the
-/// same value formats a game reads.
+/// The value formats the engine contributes, composed the way the editor
+/// composes them, so tests exercise the production path.
 /// </summary>
 internal static class TestEngine
 {
@@ -19,13 +18,35 @@ internal static class TestEngine
 
 	private static JsonSerializerOptions Create()
 	{
-		var builder = Host.CreateApplicationBuilder();
-		builder.AddNGame();
+		var options = new JsonSerializerOptions();
 
-		using var host = builder.Build();
+		foreach (var contribution in FindContributions())
+		{
+			foreach (var converter in contribution.Converters)
+			{
+				options.Converters.Add(converter);
+			}
 
-		return host.Services
-			.GetRequiredService<INGameJsonSerializerOptions>()
-			.AssetOptions;
+			foreach (var resolver in contribution.Resolvers)
+			{
+				options.TypeInfoResolverChain.Add(resolver);
+			}
+		}
+
+		options.TypeInfoResolverChain.Add(new DefaultJsonTypeInfoResolver());
+
+		return options;
 	}
+
+
+	private static IEnumerable<INGameSerializationContribution> FindContributions() =>
+		typeof(NGame.Engine.NGameInstaller).Assembly
+			.GetTypes()
+			.Where(type =>
+				!type.IsAbstract &&
+				!type.IsInterface &&
+				typeof(INGameSerializationContribution).IsAssignableFrom(type)
+			)
+			.Select(type => Activator.CreateInstance(type, nonPublic: true))
+			.OfType<INGameSerializationContribution>();
 }

@@ -4,7 +4,7 @@ namespace NGame.Engine;
 
 
 
-[Component(Discriminator = "NGame.Engine.SpriteRenderer")]
+[Component(Discriminator = BuiltInDiscriminators.SpriteRenderer)]
 public struct SpriteRenderer()
 {
 	public TextureAtlas? TextureAtlas { get; set; }

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using AwesomeAssertions;
 using NGame.Engine;
 using NGameEditor.App.Widgets.SceneHierarchies.State;
@@ -122,13 +123,13 @@ internal sealed class TempProject : IDisposable
 			[
 				new ComponentTypeInfo(
 					"Transform",
-					ComponentAttribute.GetDiscriminator(typeof(Transform)),
-					typeof(Transform)
+					TransformConventions.Discriminator,
+					typeof(TestTransform)
 				)
 			]
 		);
 
-		return new PrefabDocument(document, types, TestEngine.JsonOptions);
+		return new PrefabDocument(document, types, new JsonSerializerOptions());
 	}
 
 
@@ -137,3 +138,11 @@ internal sealed class TempProject : IDisposable
 		if (Directory.Exists(_root)) Directory.Delete(_root, true);
 	}
 }
+
+
+
+/// <summary>
+/// Stands in for the engine's transform, so these tests need no engine reference.
+/// </summary>
+[Component(Discriminator = TransformConventions.Discriminator)]
+internal sealed class TestTransform;

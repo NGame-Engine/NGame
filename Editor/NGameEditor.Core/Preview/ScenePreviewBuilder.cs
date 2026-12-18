@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using NGame.Engine;
 using NGameEditor.Core.Assets;
 using NGameEditor.Core.Prefabs;
+using NGameEditor.Core.Projects;
 
 namespace NGameEditor.Core.Preview;
 
@@ -15,20 +16,11 @@ namespace NGameEditor.Core.Preview;
 /// </summary>
 public sealed class ScenePreviewBuilder(
 	IAssetFileIndex assets,
+	ProjectTypes types,
 	JsonSerializerOptions jsonOptions
 )
 {
-	private static readonly string TransformDiscriminator =
-		ComponentAttribute.GetDiscriminator(typeof(Transform));
-
-	private static readonly string SpriteDiscriminator =
-		ComponentAttribute.GetDiscriminator(typeof(SpriteRenderer));
-
-	private static readonly string TileMapDiscriminator =
-		ComponentAttribute.GetDiscriminator(typeof(TileMapRenderer));
-
-	private static readonly string CameraDiscriminator =
-		ComponentAttribute.GetDiscriminator(typeof(Camera));
+	private static readonly string[] VectorComponentNames = ["X", "Y", "Z", "W"];
 
 
 	public ScenePreview Build(PrefabDocument document)
@@ -56,15 +48,15 @@ public sealed class ScenePreviewBuilder(
 
 		foreach (var component in entity.Components)
 		{
-			if (component.Discriminator == SpriteDiscriminator)
+			if (component.Discriminator == BuiltInDiscriminators.SpriteRenderer)
 			{
 				AddSprite(component.Node, world, sprites);
 			}
-			else if (component.Discriminator == TileMapDiscriminator)
+			else if (component.Discriminator == BuiltInDiscriminators.TileMapRenderer)
 			{
 				AddTiles(component.Node, world, sprites);
 			}
-			else if (component.Discriminator == CameraDiscriminator)
+			else if (component.Discriminator == BuiltInDiscriminators.Camera)
 			{
 				camera = ReadCamera(component.Node, world);
 			}
@@ -80,16 +72,16 @@ public sealed class ScenePreviewBuilder(
 	private Matrix4x4 ReadLocalMatrix(PrefabEntity entity)
 	{
 		var transform = entity.Components
-			.FirstOrDefault(x => x.Discriminator == TransformDiscriminator);
+			.FirstOrDefault(x => x.Discriminator == TransformConventions.Discriminator);
 
 		if (transform == null) return Matrix4x4.Identity;
 
 		var node = transform.Node;
 
 		return TransformHelper.GenerateMatrix(
-			Read(node["Position"], Vector3.Zero),
-			Read(node["EulerAngles"], Vector3.Zero),
-			Read(node["Scale"], Vector3.One)
+			Read(node[TransformConventions.Position], Vector3.Zero),
+			Read(node[TransformConventions.EulerAngles], Vector3.Zero),
+			Read(node[TransformConventions.Scale], Vector3.One)
 		);
 	}
 
@@ -101,13 +93,12 @@ public sealed class ScenePreviewBuilder(
 
 		var spriteName = component["SpriteName"]?.GetValue<string>() ?? "";
 
-		// A zero size tells the viewer to use the whole texture.
 		var bounds = atlas.Sprites.TryGetValue(spriteName, out var sprite)
 			? sprite
-			: IntVector4.Zero;
+			: IntBox.Empty;
 
 		var offset = Read(component["Offset"], new Vector2(0.5f, 0.5f));
-		var color = Read(component["Color"], new IntVector4(255));
+		var color = ReadColor(component["Color"]);
 
 		var (left, bottom, right, top) = GetWorldBounds(world, offset);
 
@@ -119,8 +110,8 @@ public sealed class ScenePreviewBuilder(
 			top,
 			bounds.X,
 			bounds.Y,
-			bounds.Z,
-			bounds.W,
+			bounds.Width,
+			bounds.Height,
 			color
 		));
 	}
@@ -128,8 +119,14 @@ public sealed class ScenePreviewBuilder(
 
 	private void AddTiles(JsonObject component, Matrix4x4 world, List<PreviewSprite> sprites)
 	{
-		var rectangleSize = Read(component["RectangleSize"], IntVector2.One);
-		if (rectangleSize.X <= 0 || rectangleSize.Y <= 0) return;
+		var rectangleSizeType =
+			ComponentPropertyType(BuiltInDiscriminators.TileMapRenderer, "RectangleSize");
+		var tileType = ElementType(
+			ComponentPropertyType(BuiltInDiscriminators.TileMapRenderer, "Tiles")
+		);
+
+		var rectangleSize = ReadIntVector(component["RectangleSize"], rectangleSizeType, 2);
+		if (rectangleSize[0] <= 0 || rectangleSize[1] <= 0) return;
 
 		foreach (var tile in component["Tiles"] as JsonArray ?? [])
 		{
@@ -138,14 +135,22 @@ public sealed class ScenePreviewBuilder(
 			var textureFilePath = ResolveTexture(tileNode["Texture"]);
 			if (textureFilePath == null) continue;
 
-			var gridPosition = Read(tileNode["GridPosition"], IntVector2.Zero);
-			var uvPosition = Read(tileNode["UvPosition"], IntVector2.Zero);
+			var gridPosition = ReadIntVector(
+				tileNode["GridPosition"],
+				tileType?.GetProperty("GridPosition")?.PropertyType,
+				2
+			);
+			var uvPosition = ReadIntVector(
+				tileNode["UvPosition"],
+				tileType?.GetProperty("UvPosition")?.PropertyType,
+				2
+			);
 
 			var tileWorld =
-				Matrix4x4.CreateScale(rectangleSize.X, rectangleSize.Y, 1) *
+				Matrix4x4.CreateScale(rectangleSize[0], rectangleSize[1], 1) *
 				Matrix4x4.CreateTranslation(
-					gridPosition.X * rectangleSize.X,
-					gridPosition.Y * rectangleSize.Y,
+					gridPosition[0] * rectangleSize[0],
+					gridPosition[1] * rectangleSize[1],
 					0
 				) *
 				world;
@@ -159,11 +164,11 @@ public sealed class ScenePreviewBuilder(
 				bottom,
 				right,
 				top,
-				uvPosition.X,
-				uvPosition.Y,
-				rectangleSize.X,
-				rectangleSize.Y,
-				new IntVector4(255)
+				uvPosition[0],
+				uvPosition[1],
+				rectangleSize[0],
+				rectangleSize[1],
+				PreviewColor.Opaque
 			));
 		}
 	}
@@ -187,7 +192,12 @@ public sealed class ScenePreviewBuilder(
 		var textureFilePath = ResolveTexture(root["Texture"]);
 		if (textureFilePath == null) return null;
 
-		var sprites = new Dictionary<string, IntVector4>();
+		var spriteType = ElementType(
+			AssetPropertyType(BuiltInDiscriminators.TextureAtlas, "Sprites")
+		);
+		var boundsType = spriteType?.GetProperty("Bounds")?.PropertyType;
+
+		var sprites = new Dictionary<string, IntBox>();
 		foreach (var sprite in root["Sprites"] as JsonArray ?? [])
 		{
 			if (sprite is not JsonObject spriteNode) continue;
@@ -195,7 +205,7 @@ public sealed class ScenePreviewBuilder(
 			var name = spriteNode["Name"]?.GetValue<string>();
 			if (name == null) continue;
 
-			sprites[name] = Read(spriteNode["Bounds"], IntVector4.Zero);
+			sprites[name] = ReadBox(spriteNode["Bounds"], boundsType);
 		}
 
 		return new AtlasInfo(textureFilePath, sprites);
@@ -209,6 +219,80 @@ public sealed class ScenePreviewBuilder(
 
 		return assets.TryGetById(id.Value)?.DataFilePath;
 	}
+
+
+	private PreviewColor ReadColor(JsonNode? node)
+	{
+		if (node == null) return PreviewColor.Opaque;
+
+		var color = ReadIntVector(
+			node,
+			ComponentPropertyType(BuiltInDiscriminators.SpriteRenderer, "Color"),
+			4
+		);
+
+		return color[3] == 0 && color[0] == 0 && color[1] == 0 && color[2] == 0
+			? PreviewColor.Opaque
+			: new PreviewColor(
+				(byte)color[0],
+				(byte)color[1],
+				(byte)color[2],
+				(byte)color[3]
+			);
+	}
+
+
+	private IntBox ReadBox(JsonNode? node, Type? type)
+	{
+		var box = ReadIntVector(node, type, 4);
+		return new IntBox(box[0], box[1], box[2], box[3]);
+	}
+
+
+	/// <summary>
+	/// Reads an integer vector through the formats the project contributes, so
+	/// the editor does not have to know how the engine writes one.
+	/// </summary>
+	private int[] ReadIntVector(JsonNode? node, Type? type, int count)
+	{
+		var components = new int[count];
+		if (node == null || type == null) return components;
+
+		try
+		{
+			var value = node.Deserialize(type, jsonOptions);
+			if (value == null) return components;
+
+			for (var i = 0; i < count && i < VectorComponentNames.Length; i++)
+			{
+				var name = VectorComponentNames[i];
+
+				var component =
+					type.GetProperty(name)?.GetValue(value) ??
+					type.GetField(name)?.GetValue(value);
+
+				if (component is int value32) components[i] = value32;
+			}
+		}
+		catch (Exception e) when (e is JsonException or NotSupportedException)
+		{
+			// An unreadable value leaves the default, which shows as "no sprite".
+		}
+
+		return components;
+	}
+
+
+	private Type? ComponentPropertyType(string discriminator, string propertyName) =>
+		types.FindComponentType(discriminator)?.Type.GetProperty(propertyName)?.PropertyType;
+
+
+	private Type? AssetPropertyType(string discriminator, string propertyName) =>
+		types.FindAssetType(discriminator)?.Type.GetProperty(propertyName)?.PropertyType;
+
+
+	private static Type? ElementType(Type? type) =>
+		type is { IsGenericType: true } ? type.GetGenericArguments()[0] : null;
 
 
 	private static Guid? ReadReferenceId(JsonNode? reference) =>
@@ -245,8 +329,14 @@ public sealed class ScenePreviewBuilder(
 	private sealed record CameraInfo(float X, float Y, float ViewWidth);
 
 
+	private sealed record IntBox(int X, int Y, int Width, int Height)
+	{
+		public static IntBox Empty { get; } = new(0, 0, 0, 0);
+	}
+
+
 	private sealed record AtlasInfo(
 		string TextureFilePath,
-		Dictionary<string, IntVector4> Sprites
+		Dictionary<string, IntBox> Sprites
 	);
 }

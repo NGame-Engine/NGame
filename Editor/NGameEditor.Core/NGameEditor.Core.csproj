@@ -9,7 +9,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../NGame.Engine/NGame.Engine.csproj" />
+    <ProjectReference Include="../../NGame.Contracts/NGame.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

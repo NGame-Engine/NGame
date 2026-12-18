@@ -3,8 +3,13 @@
 A desktop editor for NGame projects. It opens a game project's `.csproj`, builds
 it, and loads the resulting assembly in-process. From then on the editor knows
 the same asset and component types the game knows, because it discovers them
-through the engine's own `[Asset]` and `[Component]` attributes and serializes
-values with the engine's own JSON settings.
+through the `[Asset]` and `[Component]` attributes of `NGame.Contracts` and
+serializes values with the formats the loaded assemblies contribute.
+
+The editor depends on `NGame.Contracts` and on nothing else from NGame. That is
+the assembly a project's own engine version also depends on, so one editor build
+can open projects built against different NGame versions, as long as they share
+a contracts version.
 
 ## Projects
 
@@ -26,6 +31,13 @@ with it, so an asset of the project is an `Asset` on both sides.
 The reference graph of the project is walked, and every assembly that uses NGame
 contributes its types. A plugin assembly therefore adds its own assets and
 components to the editor without any extra setup.
+
+Each of those assemblies is also asked for its `INGameSerializationContribution`:
+the value converters and the source generated metadata it needs. The editor
+composes them into one `JsonSerializerOptions`, with the reflection resolver
+last, so a value is written in the format that project reads. An assembly that
+declares a `JsonSerializerContext` gets exact fidelity; one that does not is
+served by the reflection fallback.
 
 ## Editing model
 
@@ -50,7 +62,9 @@ browser and the asset index on their own.
 
 ## Scene preview
 
-The preview draws the prefab with the same transform and sprite rectangle math
-the engine renders with. It is a software 2D preview, not the game's renderer:
-it shows sprites and tile maps, applies the camera of the scene, and supports
-panning with W, A, S and D.
+The preview draws the prefab with the transform composition from
+`NGame.Contracts`, the same one the engine renders with. It is a software 2D
+preview, not the game's renderer: it shows sprites and tile maps, applies the
+camera of the scene, and supports panning with W, A, S and D. It reads the
+built-in renderers by their discriminator and their property names, so a
+renderer from a plugin is not previewed yet.

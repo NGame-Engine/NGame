@@ -1,7 +1,7 @@
 using AwesomeAssertions;
 using NGame.Engine;
 
-namespace NGame.Standard.Tests.Engine;
+namespace NGame.Contracts.Tests.Engine;
 
 
 
@@ -38,7 +38,7 @@ public class AssetAttributeTests
 		// Assert
 		discriminator
 			.Should()
-			.Be("NGame.Standard.Tests.Engine.AssetAttributeTests+ImplicitAsset");
+			.Be("NGame.Contracts.Tests.Engine.AssetAttributeTests+ImplicitAsset");
 	}
 
 

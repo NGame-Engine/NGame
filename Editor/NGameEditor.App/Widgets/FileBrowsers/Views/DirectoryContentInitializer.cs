@@ -3,7 +3,7 @@ using System.Linq;
 using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
-using NGame.Engine;
+using NGame.Assets;
 using NGameEditor.App.Widgets.FileBrowsers.Services;
 using ReactiveUI;
 
@@ -17,8 +17,7 @@ public class DirectoryContentInitializer(
 	IFileBrowserService fileBrowserService
 )
 {
-	private static readonly string PrefabDiscriminator =
-		AssetAttribute.GetDiscriminator(typeof(Prefab));
+	private static readonly string PrefabDiscriminator = PrefabConventions.Discriminator;
 
 
 	public void Create()

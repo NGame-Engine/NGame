@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using NGame.Engine;
 using NGameEditor.App.NGameAvalonia;
 using NGameEditor.App.Widgets.FileBrowsers.Services;
 using NGameEditor.App.Widgets.FileBrowsers.Views;
@@ -34,12 +33,13 @@ public static class FileBrowserSetup
 	}
 
 
-	public static IAvaloniaApp UseAssetFileOpener<TAsset, TOpener>(this IAvaloniaApp app)
-		where TAsset : Asset
+	public static IAvaloniaApp UseAssetFileOpener<TOpener>(
+		this IAvaloniaApp app,
+		string discriminator
+	)
 		where TOpener : IAssetFileOpener
 	{
 		var fileBrowserService = app.Services.GetRequiredService<IFileBrowserService>();
-		var discriminator = AssetAttribute.GetDiscriminator(typeof(TAsset));
 		var assetFileOpener = app.Services.GetRequiredService<TOpener>();
 		fileBrowserService.AddAssetFileOpener(discriminator, assetFileOpener);
 		return app;

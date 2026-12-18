@@ -14,6 +14,10 @@ public class ScenePreviewBuilderTests
 	private static readonly Guid TextureId = Guid.Parse("7eff9524-d478-407a-bff7-7c87551963f1");
 	private static readonly Guid AtlasId = Guid.Parse("e593f538-90a5-4d45-bd05-f5ff23c96b38");
 
+	private static readonly ProjectTypes Types = ProjectTypeScanner.Scan(
+		[typeof(SampleComponent).Assembly, typeof(NGame.Engine.Transform).Assembly]
+	);
+
 
 	[Fact]
 	public void PlacesASpriteAtItsTransform()
@@ -106,7 +110,7 @@ public class ScenePreviewBuilderTests
 		var index = new AssetFileIndex(project.Root);
 		index.Refresh();
 
-		return new ScenePreviewBuilder(index, TestEngine.JsonOptions);
+		return new ScenePreviewBuilder(index, Types, TestEngine.JsonOptions);
 	}
 
 
@@ -145,9 +149,7 @@ public class ScenePreviewBuilderTests
 			"""
 		);
 
-		var types = ProjectTypeScanner.Scan(
-			[typeof(SampleComponent).Assembly, typeof(NGame.Engine.Transform).Assembly]
-		);
+		var types = Types;
 
 		var file = new AssetFile(path, Guid.NewGuid(), "NGame.Engine.Prefab", null);
 		var document = AssetDocument.Open(file).SuccessValue!;

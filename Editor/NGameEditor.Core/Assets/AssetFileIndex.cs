@@ -1,4 +1,5 @@
 using System.Text.Json;
+using NGame.Assets;
 
 namespace NGameEditor.Core.Assets;
 
@@ -132,8 +133,10 @@ internal sealed class AssetFileIndex : IAssetFileIndex, IDisposable
 			using var document = JsonDocument.Parse(File.ReadAllText(filePath));
 			var root = document.RootElement;
 
-			if (!root.TryGetProperty("$asset", out var discriminatorElement)) return null;
-			if (!root.TryGetProperty("Id", out var idElement)) return null;
+			if (!root.TryGetProperty(
+					AssetConventions.DiscriminatorPropertyName,
+					out var discriminatorElement)) return null;
+			if (!root.TryGetProperty(AssetConventions.IdPropertyName, out var idElement)) return null;
 
 			var discriminator = discriminatorElement.GetString();
 			if (discriminator == null || !idElement.TryGetGuid(out var id)) return null;

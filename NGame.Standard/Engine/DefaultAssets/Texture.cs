@@ -2,7 +2,7 @@ namespace NGame.Engine;
 
 
 
-[Asset(Discriminator = "NGame.Engine.Texture")]
+[Asset(Discriminator = BuiltInDiscriminators.Texture)]
 public class Texture : Asset
 {
 	public WrapMode WrapModeU { get; set; } = WrapMode.Repeat;

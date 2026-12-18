@@ -2,7 +2,7 @@ namespace NGame.Engine;
 
 
 
-[Component(Discriminator = "NGame.Engine.Camera")]
+[Component(Discriminator = BuiltInDiscriminators.Camera)]
 public class Camera
 {
 	public float OrthographicSize { get; set; } = 10;

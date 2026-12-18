@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using NGame.Engine;
+using NGame.Assets;
 using NGameEditor.App.NGameAvalonia;
 using NGameEditor.App.Projects;
 using NGameEditor.App.Widgets.FileBrowsers;
@@ -27,7 +27,7 @@ public static class PrefabSetup
 
 	public static IAvaloniaApp UseSceneHierarchy(this IAvaloniaApp app)
 	{
-		app.UseAssetFileOpener<Prefab, PrefabFileOpener>();
+		app.UseAssetFileOpener<PrefabFileOpener>(PrefabConventions.Discriminator);
 
 		var sessionProvider = app.Services.GetRequiredService<IProjectSessionProvider>();
 		var sceneState = app.Services.GetRequiredService<SceneState>();

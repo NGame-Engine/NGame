@@ -1,7 +1,7 @@
 using AwesomeAssertions;
 using NGame.Engine;
 
-namespace NGame.Standard.Tests.Engine.Ecs;
+namespace NGame.Contracts.Tests.Engine.Ecs;
 
 
 
@@ -38,7 +38,7 @@ public class ComponentAttributeTests
 		// Assert
 		discriminator
 			.Should()
-			.Be("NGame.Standard.Tests.Engine.Ecs.ComponentAttributeTests+ImplicitComponent");
+			.Be("NGame.Contracts.Tests.Engine.Ecs.ComponentAttributeTests+ImplicitComponent");
 	}
 
 

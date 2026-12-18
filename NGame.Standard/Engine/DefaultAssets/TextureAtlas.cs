@@ -2,7 +2,7 @@ namespace NGame.Engine;
 
 
 
-[Asset(Discriminator = "NGame.Engine.TextureAtlas")]
+[Asset(Discriminator = BuiltInDiscriminators.TextureAtlas)]
 public class TextureAtlas : Asset
 {
 	public Texture? Texture { get; set; }

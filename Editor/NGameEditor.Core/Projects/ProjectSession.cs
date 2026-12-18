@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Microsoft.Extensions.Hosting;
 using NGameEditor.Core.Assets;
 using NGameEditor.Core.Inspection;
 
@@ -21,8 +20,8 @@ public interface IProjectSession : IDisposable
 	IAssetFileIndex Assets { get; }
 
 	/// <summary>
-	/// The engine's asset serialization settings, so values the editor writes
-	/// use the same format the game reads.
+	/// Serialization settings composed from what the project and its plugins
+	/// contribute, so a value the editor writes has the format the game reads.
 	/// </summary>
 	JsonSerializerOptions JsonOptions { get; }
 
@@ -36,7 +35,6 @@ internal sealed class ProjectSession(
 	string assemblyPath,
 	ProjectTypes types,
 	AssetFileIndex assets,
-	IHost host,
 	ProjectAssemblyContext context,
 	JsonSerializerOptions jsonOptions
 ) : IProjectSession
@@ -56,7 +54,6 @@ internal sealed class ProjectSession(
 	public void Dispose()
 	{
 		assets.Dispose();
-		host.Dispose();
 		context.Unload();
 	}
 }

@@ -44,7 +44,11 @@ public class SceneRenderViewInitializer(
 			return;
 		}
 
-		var builder = new ScenePreviewBuilder(session.Assets, session.JsonOptions);
+		var builder = new ScenePreviewBuilder(
+			session.Assets,
+			session.Types,
+			session.JsonOptions
+		);
 		sceneRenderViewModel.Preview = builder.Build(document);
 	}
 }

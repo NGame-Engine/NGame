@@ -1,4 +1,3 @@
-using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -59,8 +58,8 @@ internal sealed class InspectorSchemaBuilder(
 		// The prefab tree is the parent relationship; the ParentId a file carries
 		// is overwritten from that tree when the prefab is instantiated.
 		var skipPropertyName =
-			component.Discriminator == PrefabDocument.TransformDiscriminator
-				? nameof(Transform.ParentId)
+			component.Discriminator == TransformConventions.Discriminator
+				? TransformConventions.ParentId
 				: null;
 
 		return BuildObject(
@@ -132,7 +131,7 @@ internal sealed class InspectorSchemaBuilder(
 			return BuildBool(node, property, current, onChanged);
 		}
 
-		if (IsSimple(propertyType))
+		if (IsScalar(propertyType))
 		{
 			return BuildText(node, property, current, onChanged);
 		}
@@ -384,24 +383,34 @@ internal sealed class InspectorSchemaBuilder(
 			);
 
 
-	private static bool IsSimple(Type type)
+	/// <summary>
+	/// A value is edited as text when the project's own formats turn it into a
+	/// single JSON value. Anything else is offered as raw JSON, so a type this
+	/// editor has never seen stays editable.
+	/// </summary>
+	private bool IsScalar(Type type)
 	{
 		var underlyingType = Nullable.GetUnderlyingType(type) ?? type;
 
-		return underlyingType.IsPrimitive ||
-			underlyingType.IsEnum ||
-			underlyingType == typeof(string) ||
-			underlyingType == typeof(decimal) ||
-			underlyingType == typeof(Guid) ||
-			underlyingType == typeof(TimeSpan) ||
-			underlyingType == typeof(DateTime) ||
-			underlyingType == typeof(Vector2) ||
-			underlyingType == typeof(Vector3) ||
-			underlyingType == typeof(Vector4) ||
-			underlyingType == typeof(Quaternion) ||
-			underlyingType == typeof(IntVector2) ||
-			underlyingType == typeof(IntVector3) ||
-			underlyingType == typeof(IntVector4);
+		if (underlyingType == typeof(string) ||
+			underlyingType.IsPrimitive ||
+			underlyingType.IsEnum)
+		{
+			return true;
+		}
+
+		try
+		{
+			return JsonSerializer.SerializeToNode(
+				CreateDefault(underlyingType),
+				underlyingType,
+				jsonOptions
+			) is JsonValue;
+		}
+		catch (Exception e) when (e is JsonException or NotSupportedException or MissingMethodException)
+		{
+			return false;
+		}
 	}
 
 

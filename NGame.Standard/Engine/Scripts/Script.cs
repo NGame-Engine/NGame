@@ -7,7 +7,7 @@ namespace NGame.Engine;
 
 
 
-public abstract class Script
+public abstract class Script : INGameScript
 {
 	[JsonIgnore] public IScriptPlugin Plugin { get; internal set; } = null!;
 	[JsonIgnore] public Entity Entity => Plugin.Entity;

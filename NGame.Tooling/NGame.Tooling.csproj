@@ -6,7 +6,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\NGame.Standard\NGame.Standard.csproj" />
+        <ProjectReference Include="..\NGame.Contracts\NGame.Contracts.csproj" />
     </ItemGroup>
 
 </Project>

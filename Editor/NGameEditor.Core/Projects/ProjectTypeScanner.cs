@@ -42,18 +42,7 @@ internal static class ProjectTypeScanner
 	}
 
 
-	private static bool IsAssetType(Type type) =>
-		!type.IsAbstract &&
-		typeof(Asset).IsAssignableFrom(type);
-
-
-	private static bool IsComponentType(Type type) =>
-		!type.IsAbstract &&
-		(typeof(Script).IsAssignableFrom(type) ||
-			type.GetCustomAttribute<ComponentAttribute>() != null);
-
-
-	private static IEnumerable<Type> GetLoadableTypes(Assembly assembly)
+	internal static IEnumerable<Type> GetLoadableTypes(Assembly assembly)
 	{
 		try
 		{
@@ -64,4 +53,15 @@ internal static class ProjectTypeScanner
 			return e.Types.Where(x => x != null)!;
 		}
 	}
+
+
+	private static bool IsAssetType(Type type) =>
+		!type.IsAbstract &&
+		typeof(Asset).IsAssignableFrom(type);
+
+
+	private static bool IsComponentType(Type type) =>
+		!type.IsAbstract &&
+		(typeof(INGameScript).IsAssignableFrom(type) ||
+			type.GetCustomAttribute<ComponentAttribute>() != null);
 }

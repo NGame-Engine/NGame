@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using NGame.Assets;
 using NGame.Engine;
 using NGameEditor.Core.Assets;
 using NGameEditor.Core.Projects;
@@ -15,10 +16,6 @@ namespace NGameEditor.Core.Prefabs;
 /// </summary>
 public sealed class PrefabDocument
 {
-	internal static readonly string TransformDiscriminator =
-		ComponentAttribute.GetDiscriminator(typeof(Transform));
-
-
 	public AssetDocument Document { get; }
 	public ProjectTypes Types { get; }
 	public JsonSerializerOptions JsonOptions { get; }
@@ -42,10 +39,10 @@ public sealed class PrefabDocument
 
 	public string Name
 	{
-		get => Document.Root["Name"]?.GetValue<string>() ?? "";
+		get => Document.Root[PrefabConventions.Name]?.GetValue<string>() ?? "";
 		set
 		{
-			Document.Root["Name"] = value;
+			Document.Root[PrefabConventions.Name] = value;
 			MarkChanged();
 		}
 	}
@@ -59,7 +56,7 @@ public sealed class PrefabDocument
 	{
 		var children = parent == null
 			? RootChildren
-			: GetOrAddArray(parent.Node, "Children");
+			: GetOrAddArray(parent.Node, PrefabConventions.Children);
 
 		var node = CreateEntityNode(name);
 		children.Add(node);
@@ -81,7 +78,7 @@ public sealed class PrefabDocument
 
 	internal JsonObject CreateComponentNode(string discriminator)
 	{
-		var node = new JsonObject { ["$type"] = discriminator };
+		var node = new JsonObject { [AssetConventions.ComponentTypePropertyName] = discriminator };
 
 		var type = Types.FindComponentType(discriminator)?.Type;
 		if (type == null) return node;
@@ -99,28 +96,29 @@ public sealed class PrefabDocument
 
 
 	/// <summary>
-	/// A new entity always gets a <see cref="Transform"/>: instantiating a prefab
-	/// only links a child to its parent when the child has one, so an entity
-	/// without it would silently become a root.
+	/// A new entity always gets a transform: instantiating a prefab only links a
+	/// child to its parent when the child has one, so an entity without it would
+	/// silently become a root.
 	/// </summary>
 	internal JsonObject CreateEntityNode(string name)
 	{
 		var node = new JsonObject
 		{
-			["Id"] = Guid.NewGuid().ToString(),
-			["Name"] = name,
-			["Components"] = new JsonArray(),
-			["Children"] = new JsonArray()
+			[AssetConventions.IdPropertyName] = Guid.NewGuid().ToString(),
+			[PrefabConventions.Name] = name,
+			[PrefabConventions.Components] = new JsonArray(),
+			[PrefabConventions.Children] = new JsonArray()
 		};
 
-		node["Components"]!.AsArray().Add(CreateComponentNode(TransformDiscriminator));
+		node[PrefabConventions.Components]!.AsArray()
+			.Add(CreateComponentNode(TransformConventions.Discriminator));
 
 		return node;
 	}
 
 
 	internal static Guid ReadId(JsonObject node) =>
-		node["Id"] is JsonValue value &&
+		node[AssetConventions.IdPropertyName] is JsonValue value &&
 		value.TryGetValue<string>(out var idString) &&
 		Guid.TryParse(idString, out var id)
 			? id
@@ -151,11 +149,12 @@ public sealed class PrefabDocument
 		JsonObject entityNode,
 		PrefabDocument document
 	) =>
-		(entityNode["Components"] as JsonArray ?? [])
+		(entityNode[PrefabConventions.Components] as JsonArray ?? [])
 		.OfType<JsonObject>()
 		.Select(node =>
 		{
-			var discriminator = node["$type"]?.GetValue<string>() ?? "";
+			var discriminator =
+				node[AssetConventions.ComponentTypePropertyName]?.GetValue<string>() ?? "";
 			var isRecognized = document.Types.FindComponentType(discriminator) != null;
 
 			return new PrefabComponent(node, discriminator, isRecognized);
@@ -163,7 +162,7 @@ public sealed class PrefabDocument
 		.ToList();
 
 
-	private JsonArray RootChildren => GetOrAddArray(Document.Root, "Children");
+	private JsonArray RootChildren => GetOrAddArray(Document.Root, PrefabConventions.Children);
 
 
 	private JsonObject? SerializeDefault(Type type)
