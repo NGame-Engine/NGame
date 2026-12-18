@@ -30,7 +30,7 @@ public static class DefaultComponentsInstaller
 	{
 		public IHost UseDefaultComponents() =>
 			app
-				.UseNGameTypesInThisAssembly()
+				.UseAOTNGameTypesInThisAssembly()
 				.UseSystem<TransformSystem, Transform>();
 	}
 }

@@ -23,7 +23,7 @@ app
 	.UseDesktopInput()
 	.UseNGame()
 	.UseOpenGl2D()
-	.UseNGameTypesInThisAssembly()
+	.UseAOTNGameTypesInThisAssembly()
 	.UseTestEntities();
 
 app.RunDesktopPlatform();

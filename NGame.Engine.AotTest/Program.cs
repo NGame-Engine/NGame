@@ -15,7 +15,7 @@ using var app = builder.Build();
 
 app
 	.UseNGame()
-	.UseNGameTypesInThisAssembly();
+	.UseAOTNGameTypesInThisAssembly();
 
 var assetSerializerRegistry =
 	app.Services.GetRequiredService<IAssetSerializerRegistry>();

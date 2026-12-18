@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -67,6 +68,18 @@ internal sealed class NGameJsonSerializerOptions(
 		(JsonTypeInfo<T>)ComponentOptions.GetTypeInfo(typeof(T));
 
 
+	[UnconditionalSuppressMessage(
+		"Trimming",
+		"IL2026",
+		Justification =
+		"Reflection metadata is added only when the runtime reports that reflection is enabled, which is false under native AOT."
+	)]
+	[UnconditionalSuppressMessage(
+		"AOT",
+		"IL3050",
+		Justification =
+		"Reflection metadata is added only when the runtime reports that reflection is enabled, which is false under native AOT."
+	)]
 	private JsonSerializerOptions Create(bool includeAssetReferences)
 	{
 		var options = new JsonSerializerOptions();
@@ -84,6 +97,13 @@ internal sealed class NGameJsonSerializerOptions(
 		foreach (var resolver in resolvers)
 		{
 			options.TypeInfoResolverChain.Add(resolver);
+		}
+
+		// Last, so that a registered context always wins over reflection.
+		// Absent under native AOT, where reflection-based metadata is unavailable.
+		if (JsonSerializer.IsReflectionEnabledByDefault)
+		{
+			options.TypeInfoResolverChain.Add(new DefaultJsonTypeInfoResolver());
 		}
 
 		return options;

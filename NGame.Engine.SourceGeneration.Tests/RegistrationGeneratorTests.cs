@@ -320,7 +320,7 @@ public class RegistrationGeneratorTests
 			{
 				public static void Register(global::Microsoft.Extensions.Hosting.IHost app)
 				{
-					app.UseNGameTypesInThisAssembly();
+					app.UseAOTNGameTypesInThisAssembly();
 				}
 			}
 			"""
