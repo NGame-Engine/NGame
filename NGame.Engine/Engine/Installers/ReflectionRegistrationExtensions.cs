@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Microsoft.Extensions.Hosting;
-using NGame.Aot;
 using NGame.Assets;
 using NGame.Prefabs;
 using NGame.Prefabs.Serializers;

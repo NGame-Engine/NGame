@@ -107,7 +107,7 @@ internal sealed class ProjectSessionFactory(IProjectBuilder projectBuilder)
 			}
 
 			if (references.Any(x =>
-					x.Name is "NGame.Contracts" or "NGame.Standard" or "NGame.Engine"))
+					x.Name is "NGame.Contracts" or "NGame.Engine"))
 			{
 				assemblies.Add(assembly);
 			}

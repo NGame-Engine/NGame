@@ -2,7 +2,7 @@ using System.Numerics;
 using AwesomeAssertions;
 using NGame.Engine;
 
-namespace NGame.Standard.Tests.Engine.DefaultComponents;
+namespace NGame.Engine.Tests.Engine.DefaultComponents;
 
 
 

@@ -1,7 +1,7 @@
 using AwesomeAssertions;
 using NGame.Engine;
 
-namespace NGame.Standard.Tests.Engine.UpdateLoop;
+namespace NGame.Engine.Tests.Engine.UpdateLoop;
 
 
 

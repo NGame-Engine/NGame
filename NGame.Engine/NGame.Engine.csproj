@@ -35,7 +35,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\NGame.Standard\NGame.Standard.csproj" />
+      <ProjectReference Include="..\NGame.Contracts\NGame.Contracts.csproj" />
       <ProjectReference Include="..\NGame.Engine.SourceGeneration\NGame.Engine.SourceGeneration.csproj"
                         OutputItemType="Analyzer"
                         ReferenceOutputAssembly="false" />

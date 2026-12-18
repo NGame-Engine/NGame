@@ -1,7 +1,7 @@
 using AwesomeAssertions;
 using NGame.Engine;
 
-namespace NGame.Standard.Tests.Engine.Numerics;
+namespace NGame.Engine.Tests.Engine.Numerics;
 
 
 
