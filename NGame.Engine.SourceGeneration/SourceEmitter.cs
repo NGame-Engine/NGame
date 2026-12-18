@@ -45,8 +45,7 @@ internal static class SourceEmitter
 					GeneratorDiagnostics.RegistrationNotUsed,
 					registrations[0].GetLocation(),
 					assemblyName ?? "",
-					GeneratedNames.GetNamespace(assemblyName),
-					GeneratedNames.TypeName
+					GeneratedNames.MethodName
 				)
 			);
 		}
@@ -125,7 +124,7 @@ internal static class SourceEmitter
 			.Append(GeneratedNames.MethodName)
 			.AppendLine("(");
 
-		builder.AppendLine("\t\tglobal::Microsoft.Extensions.Hosting.IHost app");
+		builder.AppendLine("\t\tthis global::Microsoft.Extensions.Hosting.IHost app");
 		builder.AppendLine("\t)");
 		builder.AppendLine("\t{");
 

@@ -28,13 +28,15 @@ builder.AddNGame().AddJsonContext(GameJsonContext.Default);
 
 using var app = builder.Build();
 
-app.UseNGame();
-
-MyGame.GeneratedTypes.Use(app);
+app
+    .UseNGame()
+    .UseNGameTypesInThisAssembly();
 ```
 
-The generator emits `GeneratedTypes` into every assembly that declares
-registrable types. It is internal, named after the assembly, and contains the
-explicit registration the engine needs for trimming and native AOT. A plugin
-calls its own generated entry point from its `Use...` method, so a game only
-ever calls its own.
+The generator emits an internal `NGameRegistration` class into every assembly
+that declares registrable types. It contains the explicit registration the
+engine needs for trimming and native AOT: one entry per asset, component and
+script type, with the discriminator taken from the attribute. Because the class
+is internal, a game, the engine and every plugin each have their own; a plugin
+calls `UseNGameTypesInThisAssembly()` from its own `Use...` method, so a game
+only ever calls its own.

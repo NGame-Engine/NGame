@@ -21,9 +21,8 @@ using var app = builder.Build();
 
 app
     .UseNGame()
-    .UseNGameDesktopPlatform();
-
-MyGameDesktop.GeneratedTypes.Use(app);
+    .UseNGameDesktopPlatform()
+    .UseNGameTypesInThisAssembly();
 
 var testEntityAdder = app.Services.GetRequiredService<EntitySetup>();
 testEntityAdder.AddEntities();

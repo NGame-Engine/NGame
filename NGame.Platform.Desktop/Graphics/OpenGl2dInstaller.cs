@@ -120,8 +120,8 @@ public static class OpenGl2DInstaller
 			var myraPlatform = app.Services.GetRequiredService<IMyraPlatform>();
 			MyraEnvironment.Platform = myraPlatform;
 
-			return NGame.Platform.Desktop.GeneratedTypes
-				.Use(app)
+			return app
+				.UseNGameTypesInThisAssembly()
 				.UseComponentListener<CameraUpdater, Camera>()
 				.UseComponentListener<TileMapSystem, TileMapRenderer>()
 				.UseComponentListener<SpriteSystem, SpriteRenderer>()

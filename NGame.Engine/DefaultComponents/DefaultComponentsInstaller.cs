@@ -29,8 +29,8 @@ public static class DefaultComponentsInstaller
 	extension(IHost app)
 	{
 		public IHost UseDefaultComponents() =>
-			NGame.Engine.GeneratedTypes
-				.Use(app)
+			app
+				.UseNGameTypesInThisAssembly()
 				.UseSystem<TransformSystem, Transform>();
 	}
 }

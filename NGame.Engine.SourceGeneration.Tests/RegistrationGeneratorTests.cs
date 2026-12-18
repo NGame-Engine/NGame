@@ -318,9 +318,9 @@ public class RegistrationGeneratorTests
 
 			public static class Game
 			{
-				public static void Register()
+				public static void Register(global::Microsoft.Extensions.Hosting.IHost app)
 				{
-					TestGame.GeneratedTypes.Use(null!);
+					app.UseNGameTypesInThisAssembly();
 				}
 			}
 			"""
@@ -343,7 +343,10 @@ public class RegistrationGeneratorTests
 
 		// Assert
 		run.CompilationErrors.Should().BeEmpty();
-		run.GeneratedSource.Should().Contain("internal static class GeneratedTypes");
+		run.GeneratedSource.Should().Contain("internal static class NGameRegistration");
+		run.GeneratedSource.Should().Contain(
+			"this global::Microsoft.Extensions.Hosting.IHost app"
+		);
 		run.GeneratedSource.Should().Contain("return app;");
 		run.GeneratedSource.Should().NotContain("var json =");
 	}

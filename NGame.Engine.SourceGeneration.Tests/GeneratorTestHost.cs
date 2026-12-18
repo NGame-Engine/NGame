@@ -88,7 +88,7 @@ internal static class GeneratorTestHost
 			.Results
 			.SelectMany(x => x.GeneratedSources)
 			.FirstOrDefault(x =>
-				x.HintName.EndsWith("GeneratedTypes.g.cs", StringComparison.Ordinal)
+				x.HintName.EndsWith("NGameRegistration.g.cs", StringComparison.Ordinal)
 			)
 			.SourceText
 			?.ToString() ?? "";

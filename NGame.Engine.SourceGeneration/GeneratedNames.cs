@@ -7,8 +7,8 @@ namespace NGame.Engine.SourceGeneration;
 
 internal static class GeneratedNames
 {
-	public const string TypeName = "GeneratedTypes";
-	public const string MethodName = "Use";
+	public const string TypeName = "NGameRegistration";
+	public const string MethodName = "UseNGameTypesInThisAssembly";
 
 
 	public static string GetNamespace(string? assemblyName)

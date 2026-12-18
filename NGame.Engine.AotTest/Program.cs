@@ -13,9 +13,9 @@ builder
 
 using var app = builder.Build();
 
-app.UseNGame();
-
-NGame.Engine.AotTest.GeneratedTypes.Use(app);
+app
+	.UseNGame()
+	.UseNGameTypesInThisAssembly();
 
 var assetSerializerRegistry =
 	app.Services.GetRequiredService<IAssetSerializerRegistry>();

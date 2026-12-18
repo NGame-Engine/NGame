@@ -45,7 +45,7 @@ internal static class GeneratorDiagnostics
 		id: "NG0005",
 		title: "Generated registration is never called",
 		messageFormat:
-		"'{0}' declares registrable types, but nothing references '{1}.{2}'. Call it after building the host.",
+		"'{0}' declares registrable types, but nothing calls '{1}'. Call it after building the host.",
 		category: Category,
 		defaultSeverity: DiagnosticSeverity.Warning,
 		isEnabledByDefault: true

@@ -25,7 +25,7 @@ public sealed class RegistrationGenerator : IIncrementalGenerator
 		var callSite = context
 			.SyntaxProvider
 			.CreateSyntaxProvider(
-				static (node, _) => IsGeneratedTypesCall(node),
+				static (node, _) => IsRegistrationCall(node),
 				static (_, _) => true
 			)
 			.Collect()
@@ -51,26 +51,10 @@ public sealed class RegistrationGenerator : IIncrementalGenerator
 	}
 
 
-	private static bool IsGeneratedTypesCall(SyntaxNode node)
-	{
-		if (node is not InvocationExpressionSyntax invocation) return false;
-
-		if (invocation.Expression is not MemberAccessExpressionSyntax memberAccess) return false;
-
-		if (memberAccess.Name.Identifier.Text != GeneratedNames.MethodName) return false;
-
-		return GetRightmostIdentifier(memberAccess.Expression) == GeneratedNames.TypeName;
-	}
-
-
-	private static string GetRightmostIdentifier(SyntaxNode node) =>
-		node switch
-		{
-			IdentifierNameSyntax identifier => identifier.Identifier.Text,
-			MemberAccessExpressionSyntax memberAccess => memberAccess.Name.Identifier.Text,
-			AliasQualifiedNameSyntax aliasQualified => aliasQualified.Name.Identifier.Text,
-			_ => ""
-		};
+	private static bool IsRegistrationCall(SyntaxNode node) =>
+		node is InvocationExpressionSyntax invocation &&
+		invocation.Expression is MemberAccessExpressionSyntax memberAccess &&
+		memberAccess.Name.Identifier.Text == GeneratedNames.MethodName;
 
 
 	private static ContextModel? Analyze(
