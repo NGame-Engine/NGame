@@ -10,6 +10,7 @@ namespace NGame.Engine.Tests.Engine;
 
 
 
+[Collection("Setting IAssetJsonConverterImplementation")]
 public class ReflectionRegistrationExtensionsTests
 {
 	[Fact]
