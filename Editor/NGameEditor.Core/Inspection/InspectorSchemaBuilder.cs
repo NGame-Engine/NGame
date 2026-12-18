@@ -37,6 +37,16 @@ internal sealed class InspectorSchemaBuilder(
 	JsonSerializerOptions jsonOptions
 ) : IInspectorSchemaBuilder
 {
+	/// <summary>
+	/// The inspector hands values over as text, so numbers have to be readable
+	/// from a JSON string as well.
+	/// </summary>
+	private JsonSerializerOptions ReadOptions { get; } = new(jsonOptions)
+	{
+		NumberHandling = JsonNumberHandling.AllowReadingFromString
+	};
+
+
 	public EditorElement BuildComponent(PrefabComponent component, Action onChanged)
 	{
 		var type = types.FindComponentType(component.Discriminator)?.Type;
@@ -317,7 +327,7 @@ internal sealed class InspectorSchemaBuilder(
 
 		try
 		{
-			var value = JsonSerializer.Deserialize(JsonValue.Create(text), propertyType, jsonOptions);
+			var value = JsonSerializer.Deserialize(JsonValue.Create(text), propertyType, ReadOptions);
 			node[propertyName] = JsonSerializer.SerializeToNode(value, propertyType, jsonOptions);
 			return Result.Success();
 		}
