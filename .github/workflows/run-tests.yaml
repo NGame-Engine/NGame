@@ -43,3 +43,29 @@ jobs:
           --configuration Release
           --logger "trx;LogFileName=test-results.trx"
           --results-directory ./TestResults
+
+  aot-publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+
+      - name: Install NativeAOT prerequisites
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+
+      - name: Restore NuGet packages
+        run: dotnet restore NGame.Engine.AotTest/NGame.Engine.AotTest.csproj -r linux-x64
+
+      - name: Publish NativeAOT
+        run: >
+          dotnet publish NGame.Engine.AotTest/NGame.Engine.AotTest.csproj
+          --no-restore
+          --configuration Release
+          --runtime linux-x64
+
+      - name: Run published binary
+        run: ./NGame.Engine.AotTest/bin/Release/net10.0/linux-x64/publish/NGame.Engine.AotTest

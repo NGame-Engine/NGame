@@ -17,5 +17,8 @@
   </Folder>
   <Project Path="NGame.Engine.Tests/NGame.Engine.Tests.csproj" />
   <Project Path="NGame.Engine/NGame.Engine.csproj" />
+  <Project Path="NGame.Engine.SourceGeneration/NGame.Engine.SourceGeneration.csproj" />
+  <Project Path="NGame.Engine.SourceGeneration.Tests/NGame.Engine.SourceGeneration.Tests.csproj" />
+  <Project Path="NGame.Engine.AotTest/NGame.Engine.AotTest.csproj" />
   <Project Path="NGame.Platform.Editor/NGame.Platform.Editor.csproj" />
 </Solution>

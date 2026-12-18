@@ -27,6 +27,20 @@ public class NGameJsonSerializerOptionsTests
 		var jsonOptions =
 			app.Services.GetRequiredService<INGameJsonSerializerOptions>();
 
+		app.UseAssetSerializers(
+			new AssetTypeDescriptor[]
+			{
+				new(
+					AssetSerializer.FromJsonTypeInfo(
+						jsonOptions.GetAssetTypeInfo<ProfileAsset>()
+					),
+					typeof(ProfileAsset),
+					AssetAttribute.GetDiscriminator(typeof(ProfileAsset)),
+					AssetAttribute.GetName(typeof(ProfileAsset))
+				)
+			}
+		);
+
 		var id = Guid.NewGuid();
 		var holder = new Holder { Asset = new ProfileAsset { Id = id } };
 

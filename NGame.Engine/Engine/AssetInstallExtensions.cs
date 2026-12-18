@@ -1,8 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NGame.Aot;
 using NGame.Assets;
 using NGame.Assets.Storages;
 
@@ -14,64 +14,47 @@ public static class AssetInstallExtensions
 {
 	extension(IHost app)
 	{
-		[RequiresUnreferencedCode("Not trimming compatible.")]
-		[RequiresDynamicCode("Not trimming compatible.")]
-		public IHost UseAssetsInAssemblyWithType<T>()
-		{
-			return app.UseAssetsInAssembly(typeof(T).Assembly);
-		}
-
-
-		[RequiresUnreferencedCode("Not trimming compatible.")]
-		[RequiresDynamicCode("Not trimming compatible.")]
-		public IHost UseAssetsInAssembly(Assembly assembly)
-		{
-			var assetTypes =
-				assembly
-					.GetTypes()
-					.Where(x => AssetAttribute.GetFrom(x) != null)
-					.ToArray();
-
-			app.UseAssetTypes(assetTypes);
-
-			return app;
-		}
-
-
-		// Ignoring warning with pragma because it's a currently unfixed compiler bug
-		// See https://github.com/dotnet/roslyn/issues/80024
-#pragma warning disable CS8620
-
-
-		[RequiresUnreferencedCode("Not trimming compatible.")]
-		[RequiresDynamicCode("Not trimming compatible.")]
-		public IHost UseAssetTypes(params Type[] assetType) =>
-			app.UseAssetSerializers(
-				assetType
-					.Select(x =>
-						new AssetTypeDescriptor(AssetSerializer.FromType(x), x)
-					)
-					.ToArray()
-			);
-
-
-		[RequiresUnreferencedCode("Not trimming compatible.")]
-		[RequiresDynamicCode("Not trimming compatible.")]
-		public IHost UseAssetType<TAsset>() where TAsset : Asset =>
-			app.UseAssetTypes(typeof(TAsset));
-
-
-		public IHost UseAssetType<TAsset>(JsonTypeInfo<TAsset> jsonTypeInfo)
-			where TAsset : Asset =>
-			app.UseAssetSerializers(
-				new AssetTypeDescriptor(
-					AssetSerializer.FromJsonTypeInfo(jsonTypeInfo),
-					typeof(TAsset)
+		/// <summary>
+		/// Registers every asset, component and script type of the entry assembly.
+		/// </summary>
+		[RequiresUnreferencedCode(Messages.Trimming)]
+		[RequiresDynamicCode(Messages.Trimming)]
+		public IHost UseNGameTypesInThisAssembly() =>
+			app.UseNGameTypesInThisAssembly(
+				Assembly.GetEntryAssembly()
+				?? throw new InvalidOperationException(
+					"There is no entry assembly. Pass the assembly explicitly."
 				)
 			);
-#pragma warning restore CS8620
 
 
+		/// <summary>
+		/// Registers a single asset type by resolving its serializer at runtime.
+		/// </summary>
+		[RequiresUnreferencedCode(Messages.Trimming)]
+		[RequiresDynamicCode(Messages.Trimming)]
+		public IHost UseAsset<TAsset>() where TAsset : Asset =>
+			app.UseAssetSerializers(
+				[
+					new(
+						AssetSerializer.FromType(typeof(TAsset)),
+						typeof(TAsset),
+						AssetAttribute.GetDiscriminator(typeof(TAsset)),
+						AssetAttribute.GetName(typeof(TAsset))
+					)
+				]
+			);
+
+
+		/// <summary>
+		/// Registers asset types, so that their discriminator can be resolved to a
+		/// serializer and their CLR type can be resolved to a discriminator.
+		/// <para>
+		/// The generated registration of an assembly calls this with the descriptors
+		/// of the assets that assembly declares. Call it directly only for an asset
+		/// type that must be registered outside of that.
+		/// </para>
+		/// </summary>
 		public IHost UseAssetSerializers(params AssetTypeDescriptor[] descriptors)
 		{
 			var assetTypeRegistry =
@@ -79,7 +62,7 @@ public static class AssetInstallExtensions
 
 			foreach (var descriptor in descriptors)
 			{
-				assetTypeRegistry.Add(descriptor.Serializer, descriptor.Type);
+				assetTypeRegistry.Add(descriptor);
 			}
 
 			return app;

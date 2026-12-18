@@ -13,6 +13,10 @@ public class AssetSerializer(
 	Func<byte[], Asset?> deserialize
 ) : IAssetSerializer
 {
+	/// <summary>
+	/// Creates a serializer that resolves the JSON metadata of <paramref name="type"/>
+	/// at runtime. Not compatible with trimming or native AOT.
+	/// </summary>
 	[RequiresUnreferencedCode("Not trimming compatible.")]
 	[RequiresDynamicCode("Not trimming compatible.")]
 	public static AssetSerializer FromType(Type type) =>

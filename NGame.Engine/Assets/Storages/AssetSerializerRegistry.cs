@@ -1,38 +1,55 @@
-using NGame.Engine;
-
 namespace NGame.Assets.Storages;
 
 
 
 public interface IAssetSerializerRegistry
 {
-	void Add(IAssetSerializer assetSerializer, Type type);
+	void Add(AssetTypeDescriptor assetType);
 	IAssetSerializer GetByDiscriminator(string discriminator);
 	IAssetSerializer GetForType(Type assetType);
+	string GetDiscriminator(Type assetType);
 }
 
 
 
 internal class AssetSerializerRegistry : IAssetSerializerRegistry
 {
-	private readonly Dictionary<string, IAssetSerializer> _serializers = [];
+	private readonly Dictionary<string, AssetTypeDescriptor> _byDiscriminator = [];
+	private readonly Dictionary<Type, AssetTypeDescriptor> _byType = [];
 
 
-	public void Add(IAssetSerializer assetSerializer, Type type)
+	public void Add(AssetTypeDescriptor assetType)
 	{
-		var discriminator = AssetAttribute.GetDiscriminator(type);
-		_serializers.Add(discriminator, assetSerializer);
+		if (_byDiscriminator.TryGetValue(assetType.Discriminator, out var existing))
+		{
+			throw new InvalidOperationException(
+				$"Discriminator '{assetType.Discriminator}' is already registered for type " +
+				$"'{existing.Type.FullName}'. Cannot register type '{assetType.Type.FullName}'."
+			);
+		}
+
+		if (_byType.TryGetValue(assetType.Type, out var existingType))
+		{
+			throw new InvalidOperationException(
+				$"Type '{assetType.Type.FullName}' is already registered with discriminator " +
+				$"'{existingType.Discriminator}'. Cannot register discriminator " +
+				$"'{assetType.Discriminator}'."
+			);
+		}
+
+		_byDiscriminator.Add(assetType.Discriminator, assetType);
+		_byType.Add(assetType.Type, assetType);
 	}
 
 
 	public IAssetSerializer GetByDiscriminator(string discriminator)
 	{
-		if (_serializers.TryGetValue(discriminator, out var serializer))
+		if (_byDiscriminator.TryGetValue(discriminator, out var assetType))
 		{
-			return serializer;
+			return assetType.Serializer;
 		}
 
-		var registered = string.Join(", ", _serializers.Keys.OrderBy(x => x));
+		var registered = string.Join(", ", _byDiscriminator.Keys.OrderBy(x => x));
 
 		throw new InvalidOperationException(
 			$"No asset serializer is registered for discriminator '{discriminator}'. " +
@@ -41,20 +58,23 @@ internal class AssetSerializerRegistry : IAssetSerializerRegistry
 	}
 
 
-	public IAssetSerializer GetForType(Type assetType)
-	{
-		var discriminator = AssetAttribute.GetDiscriminator(assetType);
+	public IAssetSerializer GetForType(Type assetType) =>
+		GetDescriptor(assetType).Serializer;
 
-		try
+
+	public string GetDiscriminator(Type assetType) =>
+		GetDescriptor(assetType).Discriminator;
+
+
+	private AssetTypeDescriptor GetDescriptor(Type assetType)
+	{
+		if (_byType.TryGetValue(assetType, out var descriptor))
 		{
-			return GetByDiscriminator(discriminator);
+			return descriptor;
 		}
-		catch (InvalidOperationException)
-		{
-			throw new InvalidOperationException(
-				$"No asset serializer is registered for type '{assetType.FullName}' " +
-				$"(discriminator '{discriminator}')."
-			);
-		}
+
+		throw new InvalidOperationException(
+			$"No asset serializer is registered for type '{assetType.FullName}'."
+		);
 	}
 }

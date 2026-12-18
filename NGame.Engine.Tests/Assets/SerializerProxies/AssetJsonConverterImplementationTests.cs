@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using AwesomeAssertions;
 using NGame.Assets;
 using NGame.Assets.SerializerProxies;
+using NGame.Assets.Storages;
 using NSubstitute;
 
 namespace NGame.Engine.Tests.Assets.SerializerProxies;
@@ -19,7 +20,12 @@ public class AssetJsonConverterImplementationTests
 		var asset = new AssetSubType { Id = id, MyValue = 42 };
 
 		var assetProvider = Substitute.For<IAssetProvider>();
-		var adapterImplementation = new AssetJsonConverterImplementation(assetProvider);
+		var assetSerializerRegistry = Substitute.For<IAssetSerializerRegistry>();
+		assetSerializerRegistry
+			.GetDiscriminator(typeof(AssetSubType))
+			.Returns("NGame.Engine.AssetSubType");
+		var adapterImplementation =
+			new AssetJsonConverterImplementation(assetProvider, assetSerializerRegistry);
 
 		using var memoryStream = new MemoryStream();
 		using var writer = new Utf8JsonWriter(memoryStream);
@@ -69,7 +75,10 @@ public class AssetJsonConverterImplementationTests
 			.Returns(assetSubTypeInstance);
 
 		var adapterImplementation =
-			new AssetJsonConverterImplementation(assetProvider);
+			new AssetJsonConverterImplementation(
+				assetProvider,
+				Substitute.For<IAssetSerializerRegistry>()
+			);
 
 		var options = new JsonSerializerOptions
 		{

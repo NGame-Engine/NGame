@@ -19,8 +19,10 @@ using var app = builder.Build();
 
 app
     .UseNGame()
-    .UseScripts<CameraMover>()
-    .UseNGameDesktopPlatform();
+    .UseNGameDesktopPlatform()
+    // Easy layer: finds the asset, component and script types of this assembly
+    // at runtime. Not compatible with native AOT; see the README for that.
+    .UseNGameTypesInThisAssembly();
 
 var testEntityAdder = app.Services.GetRequiredService<EntitySetup>();
 testEntityAdder.AddEntities();

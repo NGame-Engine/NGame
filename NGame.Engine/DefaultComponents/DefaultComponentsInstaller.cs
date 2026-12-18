@@ -28,26 +28,9 @@ public static class DefaultComponentsInstaller
 
 	extension(IHost app)
 	{
-		public IHost UseDefaultComponents()
-		{
-			var jsonOptions =
-				app.Services.GetRequiredService<INGameJsonSerializerOptions>();
-
-			app.UseComponentSerializer(jsonOptions.GetComponentTypeInfo<Transform>());
-			app.UseComponentSerializer(jsonOptions.GetComponentTypeInfo<Camera>());
-			app.UseComponentSerializer(jsonOptions
-				.GetComponentTypeInfo<SpriteRenderer>());
-			app.UseComponentSerializer(
-				jsonOptions.GetComponentTypeInfo<TileMapRenderer>());
-
+		public IHost UseDefaultComponents() =>
 			app
-				.UseAssetType(jsonOptions.GetAssetTypeInfo<AudioClip>())
-				.UseAssetType(jsonOptions.GetAssetTypeInfo<Texture>())
-				.UseAssetType(jsonOptions.GetAssetTypeInfo<TextureAtlas>());
-
-			app.UseSystem<TransformSystem, Transform>();
-
-			return app;
-		}
+				.UseAOTNGameTypesInThisAssembly()
+				.UseSystem<TransformSystem, Transform>();
 	}
 }

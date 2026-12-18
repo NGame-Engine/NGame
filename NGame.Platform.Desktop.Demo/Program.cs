@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Hosting;
+using NGame.Assets;
 using NGame.Engine;
 using NGame.Platform.Desktop;
 using NGame.Platform.Desktop.Demo;
@@ -11,6 +12,7 @@ var builder = Host.CreateApplicationBuilder();
 builder
 	.AddNGame()
 	.AddNGameDesktopPlatform()
+	.AddJsonContext(GameJsonContext.Default)
 	.AddTestEntities();
 
 
@@ -20,7 +22,8 @@ using var app = builder.Build();
 app
 	.UseDesktopInput()
 	.UseNGame()
-	.UseScripts<CameraMover>()
 	.UseOpenGl2D()
-	.UseTestEntities()
-	.RunDesktopPlatform();
+	.UseAOTNGameTypesInThisAssembly()
+	.UseTestEntities();
+
+app.RunDesktopPlatform();

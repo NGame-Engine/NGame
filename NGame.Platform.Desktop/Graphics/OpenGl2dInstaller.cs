@@ -120,16 +120,12 @@ public static class OpenGl2DInstaller
 			var myraPlatform = app.Services.GetRequiredService<IMyraPlatform>();
 			MyraEnvironment.Platform = myraPlatform;
 
-			var jsonOptions =
-				app.Services.GetRequiredService<INGameJsonSerializerOptions>();
-
 			return app
+				.UseAOTNGameTypesInThisAssembly()
 				.UseComponentListener<CameraUpdater, Camera>()
 				.UseComponentListener<TileMapSystem, TileMapRenderer>()
 				.UseComponentListener<SpriteSystem, SpriteRenderer>()
-				.UseComponentSerializer(jsonOptions.GetComponentTypeInfo<GuiRenderer>())
 				.UseComponentListener<GuiRendererSystem, GuiRenderer>()
-				.UseComponentSerializer(jsonOptions.GetComponentTypeInfo<FontRenderer>())
 				.UseComponentListener<TextSystem, FontRenderer>()
 				.WhenResizingFramebuffer((INgMyraRenderer x) => x.Resize)
 				.BeforeViewDestroyed((QuadApi x) => x.Destroy())

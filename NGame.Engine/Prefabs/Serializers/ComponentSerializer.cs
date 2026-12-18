@@ -21,12 +21,16 @@ public class ComponentSerializer(
 	Func<JsonNode, object?> deserialize
 ) : IComponentSerializer
 {
+	/// <summary>
+	/// Creates a serializer that resolves the JSON metadata of <paramref name="type"/>
+	/// at runtime. Not compatible with trimming or native AOT.
+	/// </summary>
 	[RequiresUnreferencedCode("Not trimming compatible.")]
 	[RequiresDynamicCode("Not trimming compatible.")]
 	public static ComponentSerializer FromType(Type type) =>
 		new(
 			type,
-			asset => JsonSerializer.Serialize(asset, type),
+			obj => JsonSerializer.Serialize(obj, type),
 			node => node.Deserialize(type)
 		);
 

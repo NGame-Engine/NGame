@@ -1,10 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NGame.Aot;
 using NGame.Prefabs;
 using NGame.Prefabs.Serializers;
-
 
 namespace NGame.Engine;
 
@@ -14,44 +13,40 @@ public static class PrefabInstallationExtensions
 {
 	extension(IHost app)
 	{
-		// Ignoring warning with pragma because it's a currently unfixed compiler bug
-		// See https://github.com/dotnet/roslyn/issues/80024
-#pragma warning disable CS8620
-
-
-		[RequiresUnreferencedCode("Not trimming compatible.")]
-		[RequiresDynamicCode("Not trimming compatible.")]
-		public IHost UseComponentSerializer<TComponent>() =>
+		/// <summary>
+		/// Registers a single component type by resolving its serializer at runtime.
+		/// </summary>
+		[RequiresUnreferencedCode(Messages.Trimming)]
+		[RequiresDynamicCode(Messages.Trimming)]
+		public IHost UseComponent<TComponent>() =>
 			app.UseComponentSerializers(
 				new ComponentTypeDescriptor(
 					ComponentSerializer.FromType(typeof(TComponent)),
-					typeof(TComponent)
+					typeof(TComponent),
+					ComponentAttribute.GetDiscriminator(typeof(TComponent)),
+					ComponentAttribute.GetName(typeof(TComponent))
 				)
 			);
 
 
-		public IHost UseComponentSerializer<TComponent>(
-			JsonTypeInfo<TComponent> typeInfo
-		) =>
-			app.UseComponentSerializers(
-				new ComponentTypeDescriptor(
-					ComponentSerializer.FromJsonTypeInfo(typeInfo),
-					typeof(TComponent)
-				)
-			);
-
-
-#pragma warning restore CS8620
-
-
-		public IHost UseComponentSerializers(params ComponentTypeDescriptor[] descriptors)
+		/// <summary>
+		/// Registers component types, so that a prefab's <c>$type</c> discriminator
+		/// can be resolved to a serializer.
+		/// <para>
+		/// The generated registration of an assembly calls this with the descriptors
+		/// of the components that assembly declares. Call it directly only for a
+		/// component type that must be registered outside of that.
+		/// </para>
+		/// </summary>
+		public IHost UseComponentSerializers(
+			params IEnumerable<ComponentTypeDescriptor> descriptors)
 		{
 			var componentSerializerCollection =
 				app.Services.GetRequiredService<IComponentSerializerCollection>();
 
 			foreach (var descriptor in descriptors)
 			{
-				componentSerializerCollection.Add(descriptor.Serializer, descriptor.Type);
+				componentSerializerCollection.Add(descriptor);
 			}
 
 			return app;
