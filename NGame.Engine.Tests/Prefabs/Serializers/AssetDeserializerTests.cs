@@ -62,7 +62,8 @@ public class AssetDeserializerTests
 				),
 				typeof(AudioSource),
 				ComponentAttribute.GetDiscriminator(typeof(AudioSource)),
-				ComponentAttribute.GetName(typeof(AudioSource))
+				ComponentAttribute.GetName(typeof(AudioSource)),
+				size => new AudioSource[size]
 			)
 		);
 

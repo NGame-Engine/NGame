@@ -136,6 +136,7 @@ public class ChangeBufferTests
 		new(
 			new ComponentEventHub(),
 			new TypeSetComparer(),
-			new TypeFullNameComparer()
+			new TypeFullNameComparer(),
+			new ComponentTypeRegistry()
 		);
 }

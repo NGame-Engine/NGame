@@ -12,7 +12,8 @@ public class WorldComponentAccessTests
 		new(
 			new ComponentEventHub(),
 			new TypeSetComparer(),
-			new TypeFullNameComparer()
+			new TypeFullNameComparer(),
+			new ComponentTypeRegistry()
 		);
 
 
@@ -45,7 +46,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 
@@ -63,7 +64,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 
 		// Act
 		var found = world.TryGetComponent<int>(new Entity(), out var value);
@@ -79,7 +80,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 1 } });
 
@@ -94,7 +95,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object>
 		{
@@ -118,7 +119,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object>
 		{
@@ -139,7 +140,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object>
 		{
@@ -168,7 +169,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object>
 		{
@@ -191,7 +192,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 
@@ -209,7 +210,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 
@@ -235,7 +236,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 
@@ -254,7 +255,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 		world.DestroyEntity(entity);
@@ -272,7 +273,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 		world.DestroyEntity(entity);
@@ -293,7 +294,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 		world.DestroyEntity(entity);
@@ -311,7 +312,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 		world.DestroyEntity(entity);
@@ -329,7 +330,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 
@@ -346,7 +347,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 
@@ -363,7 +364,7 @@ public class WorldComponentAccessTests
 	{
 		// Arrange
 		var world = new World(new ComponentEventHub(), new TypeSetComparer(),
-			new TypeFullNameComparer());
+			new TypeFullNameComparer(), new ComponentTypeRegistry());
 		var entity = new Entity();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 

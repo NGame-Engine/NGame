@@ -224,7 +224,11 @@ internal static class SourceEmitter
 			builder.Append(component.TypeName).AppendLine(">()),");
 			builder.Append("\t\t\t\t\ttypeof(").Append(component.TypeName).AppendLine("),");
 			builder.Append("\t\t\t\t\t").Append(Quote(component.Discriminator)).AppendLine(",");
-			builder.Append("\t\t\t\t\t").Append(Quote(component.Name)).AppendLine();
+			builder.Append("\t\t\t\t\t").Append(Quote(component.Name)).AppendLine(",");
+			builder
+				.Append("\t\t\t\t\tstatic size => new ")
+				.Append(component.TypeName)
+				.AppendLine("[size]");
 			builder.AppendLine("\t\t\t\t),");
 		}
 
@@ -255,7 +259,11 @@ internal static class SourceEmitter
 			builder.Append(script.TypeName).AppendLine(">()),");
 			builder.Append("\t\t\t\ttypeof(").Append(script.TypeName).AppendLine("),");
 			builder.Append("\t\t\t\t").Append(Quote(script.Discriminator)).AppendLine(",");
-			builder.Append("\t\t\t\t").Append(Quote(script.Name)).AppendLine();
+			builder.Append("\t\t\t\t").Append(Quote(script.Name)).AppendLine(",");
+			builder
+				.Append("\t\t\t\tstatic size => new ")
+				.Append(script.TypeName)
+				.AppendLine("[size]");
 			builder.AppendLine("\t\t\t)");
 			builder.AppendLine("\t\t);");
 			builder.AppendLine();

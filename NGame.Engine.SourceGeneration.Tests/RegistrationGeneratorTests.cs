@@ -64,6 +64,7 @@ public class RegistrationGeneratorTests
 		run.GeneratedSource.Should().Contain("UseComponentSerializers");
 		run.GeneratedSource.Should().Contain("GetComponentTypeInfo<global::TestGame.Health>");
 		run.GeneratedSource.Should().Contain("\"TestGame.Health\"");
+		run.GeneratedSource.Should().Contain("static size => new global::TestGame.Health[size]");
 		run.GeneratedSource.Should().NotContain("UseAssetSerializers");
 		run.GeneratedSource.Should().NotContain("UseScripts");
 	}
@@ -92,6 +93,7 @@ public class RegistrationGeneratorTests
 		run.GeneratedSource.Should().Contain("UseScripts<global::TestGame.Mover>");
 		run.GeneratedSource.Should().Contain("\"TestGame.Mover\"");
 		run.GeneratedSource.Should().Contain("\"Mover\"");
+		run.GeneratedSource.Should().Contain("static size => new global::TestGame.Mover[size]");
 		run.GeneratedSource.Should().NotContain("UseComponentSerializers");
 	}
 

@@ -146,6 +146,7 @@ public class EcsImplementationTests
 		new(
 			new ComponentEventHub(),
 			new TypeSetComparer(),
-			new TypeFullNameComparer()
+			new TypeFullNameComparer(),
+			new ComponentTypeRegistry()
 		);
 }
