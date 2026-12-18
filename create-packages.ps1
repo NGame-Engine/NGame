@@ -8,5 +8,3 @@ echo ""
 dotnet pack ./NGame.Engine/ -o $OutputPath --version $version /p:ContinuousIntegrationBuild=true
 echo ""
 dotnet pack ./NGame.Platform.Desktop/ -o $OutputPath --version $version /p:ContinuousIntegrationBuild=true
-echo ""
-dotnet pack ./NGame.Platform.Editor/ -o $OutputPath --version $version /p:ContinuousIntegrationBuild=true
