@@ -3,11 +3,11 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using NGame.Engine;
 using NGame.Editor.Core.Assets;
 using NGame.Editor.Core.Prefabs;
 using NGame.Editor.Core.Projects;
 using NGame.Editor.Core.Results;
+using NGame.Engine;
 
 namespace NGame.Editor.Core.Inspection;
 

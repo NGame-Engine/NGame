@@ -1,6 +1,6 @@
 using AwesomeAssertions;
-using NGame.Engine;
 using NGame.Editor.Core.Projects;
+using NGame.Engine;
 
 namespace NGame.Editor.Core.Tests.Projects;
 

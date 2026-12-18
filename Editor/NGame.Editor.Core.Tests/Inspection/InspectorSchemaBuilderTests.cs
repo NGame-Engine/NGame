@@ -1,10 +1,10 @@
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
-using NGame.Engine;
 using NGame.Editor.Core.Assets;
 using NGame.Editor.Core.Inspection;
 using NGame.Editor.Core.Prefabs;
 using NGame.Editor.Core.Projects;
+using NGame.Engine;
 
 namespace NGame.Editor.Core.Tests.Inspection;
 
