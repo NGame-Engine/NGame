@@ -16,7 +16,8 @@ public class WorldTests
 		return new World(
 			componentEventHub,
 			new TypeSetComparer(),
-			new TypeFullNameComparer()
+			new TypeFullNameComparer(),
+			new ComponentTypeRegistry()
 		);
 	}
 

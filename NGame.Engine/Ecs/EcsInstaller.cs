@@ -18,6 +18,7 @@ public static class EcsInstaller
 			builder.Services.AddSingleton<IEcs, EcsImplementation>();
 
 			builder.Services.AddSingleton<World>();
+			builder.Services.AddSingleton<ComponentTypeRegistry>();
 			builder.Services.AddSingleton<ITypeSetComparer, TypeSetComparer>();
 			builder.Services.AddSingleton<ITypeFullNameComparer, TypeFullNameComparer>();
 

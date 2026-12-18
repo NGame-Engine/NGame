@@ -25,7 +25,8 @@ public static class ScriptInstallExtensions
 					ComponentSerializer.FromType(typeof(TScript)),
 					typeof(TScript),
 					ComponentAttribute.GetDiscriminator(typeof(TScript)),
-					ComponentAttribute.GetName(typeof(TScript))
+					ComponentAttribute.GetName(typeof(TScript)),
+					ComponentArrayFactory.For<TScript>()
 				)
 			);
 

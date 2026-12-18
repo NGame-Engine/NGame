@@ -8,7 +8,8 @@ namespace NGame.Ecs.Worlds;
 internal class World(
 	IComponentEventHub componentEventHub,
 	ITypeSetComparer typeSetComparer,
-	ITypeFullNameComparer typeFullNameComparer
+	ITypeFullNameComparer typeFullNameComparer,
+	ComponentTypeRegistry componentTypeRegistry
 )
 {
 	private readonly Dictionary<Archetype, ChunkList> _chunkLists = [];
@@ -229,7 +230,7 @@ internal class World(
 		if (_archetypes.TryGetValue(typeSet, out var archetype)) return archetype;
 
 		var newArchetype = new Archetype([.. componentTypes]);
-		var chunkList = new ChunkList(newArchetype);
+		var chunkList = new ChunkList(newArchetype, componentTypeRegistry);
 		_chunkLists.Add(newArchetype, chunkList);
 		_archetypes[typeSet] = newArchetype;
 		ArchetypeVersion++;

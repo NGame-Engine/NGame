@@ -78,7 +78,8 @@ public static class ReflectionRegistrationExtensions
 			ComponentSerializer.FromType(type),
 			type,
 			ComponentAttribute.GetDiscriminator(type),
-			ComponentAttribute.GetName(type)
+			ComponentAttribute.GetName(type),
+			ComponentArrayFactory.For(type)
 		);
 
 	private static bool IsAssetType(Type type) =>

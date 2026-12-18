@@ -14,7 +14,7 @@ public class ChunkListTests
 		var archetype = new Archetype([typeof(int), typeof(string)]);
 
 		// Act
-		var chunkList = new ChunkList(archetype);
+		var chunkList = new ChunkList(archetype, new ComponentTypeRegistry());
 
 		// Assert
 		chunkList.HasChunks.Should().BeFalse();
@@ -27,7 +27,7 @@ public class ChunkListTests
 	{
 		// Arrange
 		var archetype = new Archetype([typeof(int), typeof(string)]);
-		var chunkList = new ChunkList(archetype);
+		var chunkList = new ChunkList(archetype, new ComponentTypeRegistry());
 
 		// Act
 		var chunk = chunkList.GetChunkWithSpace();
@@ -45,7 +45,7 @@ public class ChunkListTests
 	{
 		// Arrange
 		var archetype = new Archetype([typeof(int), typeof(string)]);
-		var chunkList = new ChunkList(archetype);
+		var chunkList = new ChunkList(archetype, new ComponentTypeRegistry());
 
 		var chunk1 = chunkList.GetChunkWithSpace();
 		chunkList.GetChunkWithSpace();
@@ -64,7 +64,7 @@ public class ChunkListTests
 	{
 		// Arrange
 		var archetype = new Archetype([typeof(int), typeof(string)]);
-		var chunkList = new ChunkList(archetype);
+		var chunkList = new ChunkList(archetype, new ComponentTypeRegistry());
 
 		var chunk = chunkList.GetChunkWithSpace();
 
@@ -94,7 +94,7 @@ public class ChunkListTests
 	{
 		// Arrange
 		var archetype = new Archetype([typeof(int), typeof(string)]);
-		var chunkList = new ChunkList(archetype);
+		var chunkList = new ChunkList(archetype, new ComponentTypeRegistry());
 
 		var chunk = chunkList.GetChunkWithSpace();
 
@@ -117,7 +117,7 @@ public class ChunkListTests
 			{ typeof(string), "Hello" }
 		};
 		var archetype = new Archetype([.. componentValues.Keys]);
-		var chunkList = new ChunkList(archetype);
+		var chunkList = new ChunkList(archetype, new ComponentTypeRegistry());
 		var entity = new Entity();
 		var rowIndex = chunkList.GetChunkWithSpace().AddKey(entity, componentValues);
 
