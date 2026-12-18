@@ -56,12 +56,16 @@
             Include="$(NgPackToolSourceProject);
                      $(MSBuildThisFileDirectory)../../NGame.Tooling/NGame.Tooling.csproj;
                      $(MSBuildThisFileDirectory)../../NGame.Tooling/**/*.cs;
+                     $(MSBuildThisFileDirectory)../../NGame.Standard/NGame.Standard.csproj;
+                     $(MSBuildThisFileDirectory)../../NGame.Standard/**/*.cs;
                      $(MSBuildThisFileDirectory)../../NGame.Tooling.Cli/**/*.cs;
                      $(MSBuildThisFileDirectory)../../Directory.Packages.props;
                      $(MSBuildThisFileDirectory)../../global.json;
                      $(MSBuildThisFileDirectory)../../NuGet.Config"
             Exclude="$(MSBuildThisFileDirectory)../../NGame.Tooling/obj/**;
                      $(MSBuildThisFileDirectory)../../NGame.Tooling/bin/**;
+                     $(MSBuildThisFileDirectory)../../NGame.Standard/obj/**;
+                     $(MSBuildThisFileDirectory)../../NGame.Standard/bin/**;
                      $(MSBuildThisFileDirectory)../../NGame.Tooling.Cli/obj/**;
                      $(MSBuildThisFileDirectory)../../NGame.Tooling.Cli/bin/**"/>
     </ItemGroup>

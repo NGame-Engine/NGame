@@ -1,4 +1,5 @@
 using System.Text.Json;
+using NGame.Assets;
 
 namespace NGame.Tooling;
 
@@ -12,7 +13,7 @@ namespace NGame.Tooling;
 /// </summary>
 public class AssetIndexer
 {
-	public const string ManifestFileName = "assetpack.manifest.json";
+	public static string ManifestFileName => AssetConventions.PackManifestFileName;
 
 
 	/// <summary>

@@ -5,4 +5,8 @@
         <Description>Reusable NGame tooling: asset indexing, sidecar generation, validation</Description>
     </PropertyGroup>
 
+    <ItemGroup>
+        <ProjectReference Include="..\NGame.Standard\NGame.Standard.csproj" />
+    </ItemGroup>
+
 </Project>
