@@ -17,7 +17,7 @@
 
 			<GridSplitter Grid.Column="1" Background="Gray" ResizeDirection="Columns" />
 
-			<ContentControl Grid.Column="2" Content="{Binding ProjectHistoryViewModel}" />
+			<ContentControl Grid.Column="2" Content="{Binding SolutionHistoryViewModel}" />
 
 		</Grid>
 	</Grid>

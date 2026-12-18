@@ -17,30 +17,35 @@ public class ProjectOperationsInitializer(
 	public void Initialize()
 	{
 		projectOperationsViewModel.CreateNewProject =
-			ReactiveCommand.CreateFromTask(ShowCreateNewProjectDialog);
+			ReactiveCommand.CreateFromTask(ShowCreateNewSolutionDialog);
 
 		projectOperationsViewModel.OpenExistingProject =
-			ReactiveCommand.CreateFromTask(ShowOpenProjectDialog);
+			ReactiveCommand.CreateFromTask(ShowOpenSolutionDialog);
 	}
 
 
-	private async Task ShowCreateNewProjectDialog()
+	private async Task ShowCreateNewSolutionDialog()
 	{
-		var projectId = await projectCreator.CreateProject();
-		appWindowSwitcher.OpenProject(projectId);
+		var solutionId = await projectCreator.CreateSolution();
+		appWindowSwitcher.OpenSolution(solutionId);
 	}
 
 
-	private async Task ShowOpenProjectDialog()
+	private async Task ShowOpenSolutionDialog()
 	{
 		var filePaths =
 			await launcherWindow.AskUserToPickFile(
 				new OpenFileOptions
 				{
-					Title = "Select project to open",
+					Title = "Select solution or project to open",
 					AllowMultiple = false,
 					FileTypeFilter =
 					[
+						new FileType
+						{
+							Name = "NGame Solution",
+							Patterns = ["*.slnx", "*.sln"]
+						},
 						new FileType
 						{
 							Name = "NGame Project",
@@ -53,6 +58,6 @@ public class ProjectOperationsInitializer(
 
 		if (filePaths.Count == 0) return;
 
-		appWindowSwitcher.OpenProject(new ProjectId(filePaths[0]));
+		appWindowSwitcher.OpenSolution(new SolutionId(filePaths[0]));
 	}
 }

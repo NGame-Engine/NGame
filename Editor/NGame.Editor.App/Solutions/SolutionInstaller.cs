@@ -1,0 +1,30 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using NGame.Editor.App.NGameAvalonia;
+using NGame.Editor.App.Windows.ProjectEditor;
+using NGame.Editor.Core;
+
+namespace NGame.Editor.App.Solutions;
+
+
+
+public static class SolutionInstaller
+{
+	public static IHostApplicationBuilder AddSolutionSessions(this IHostApplicationBuilder builder)
+	{
+		builder.AddEditorCore();
+		builder.Services.AddSingleton<ISolutionSessionProvider, SolutionSessionProvider>();
+
+		return builder;
+	}
+
+
+	public static IAvaloniaApp UseSolutionSessions(this IAvaloniaApp app)
+	{
+		app
+			.SetUpService<ISolutionSessionProvider>()
+			.WhenProjectOpened(x => solutionId => _ = x.Load(solutionId));
+
+		return app;
+	}
+}

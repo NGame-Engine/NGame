@@ -16,7 +16,7 @@ public interface IAppWindowSwitcher
 
 
 	void OpenLauncherWindow();
-	void OpenProject(ProjectId projectId);
+	void OpenSolution(SolutionId solutionId);
 }
 
 
@@ -49,7 +49,7 @@ public class AppWindowSwitcher : IAppWindowSwitcher
 	}
 
 
-	public void OpenProject(ProjectId projectId)
+	public void OpenSolution(SolutionId solutionId)
 	{
 		if (ProjectEditorWindow == null)
 		{
@@ -61,7 +61,7 @@ public class AppWindowSwitcher : IAppWindowSwitcher
 			throw new InvalidOperationException("No LauncherWindow");
 		}
 
-		ProjectEditorWindow.Open(projectId);
+		ProjectEditorWindow.Open(solutionId);
 		LauncherWindow.Close();
 	}
 }

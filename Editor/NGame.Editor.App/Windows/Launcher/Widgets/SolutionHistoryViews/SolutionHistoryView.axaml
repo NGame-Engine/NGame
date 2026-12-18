@@ -2,16 +2,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:projectHistoryViews="clr-namespace:NGame.Editor.App.Windows.Launcher.Widgets.ProjectHistoryViews"
-             x:Class="NGame.Editor.App.Windows.Launcher.Widgets.ProjectHistoryViews.ProjectHistoryView"
-             x:DataType="projectHistoryViews:ProjectHistoryViewModel"
-             d:DataContext="{x:Static projectHistoryViews:ProjectHistoryDesignData.ProjectHistoryExample}"
+             xmlns:projectHistoryViews="clr-namespace:NGame.Editor.App.Windows.Launcher.Widgets.SolutionHistoryViews"
+             x:Class="NGame.Editor.App.Windows.Launcher.Widgets.SolutionHistoryViews.SolutionHistoryView"
+             x:DataType="projectHistoryViews:SolutionHistoryViewModel"
+             d:DataContext="{x:Static projectHistoryViews:SolutionHistoryDesignData.SolutionHistoryExample}"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 
 	<StackPanel>
 		<Label>History</Label>
 		<ListBox
-			ItemsSource="{Binding ProjectUsages}"
+			ItemsSource="{Binding SolutionUsages}"
 			SelectedItem="{Binding SelectedEntry}" />
 	</StackPanel>
 

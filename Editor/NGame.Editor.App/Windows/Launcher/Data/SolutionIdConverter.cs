@@ -7,9 +7,9 @@ namespace NGame.Editor.App.Windows.Launcher.Data;
 
 
 
-public class ProjectIdConverter : JsonConverter<ProjectId>
+public class SolutionIdConverter : JsonConverter<SolutionId>
 {
-	public override ProjectId Read(
+	public override SolutionId Read(
 		ref Utf8JsonReader reader,
 		Type typeToConvert,
 		JsonSerializerOptions options
@@ -19,8 +19,8 @@ public class ProjectIdConverter : JsonConverter<ProjectId>
 
 	public override void Write(
 		Utf8JsonWriter writer,
-		ProjectId value,
+		SolutionId value,
 		JsonSerializerOptions options
 	) =>
-		writer.WriteStringValue(value.ProjectFilePath.PathExport);
+		writer.WriteStringValue(value.SolutionFilePath.PathExport);
 }

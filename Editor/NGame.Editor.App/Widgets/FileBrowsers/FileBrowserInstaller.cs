@@ -52,7 +52,7 @@ public static class FileBrowserSetup
 
 		app
 			.SetUpService<IFileBrowserService>()
-			.WhenProjectOpened(x => x.ShowProject);
+			.WhenProjectOpened(x => x.ShowSolution);
 
 		app.Services.GetRequiredService<DirectoryContentInitializer>().Create();
 		return app;

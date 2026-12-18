@@ -1,6 +1,6 @@
 using System;
 using System.Linq;
-using NGame.Editor.App.Projects;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Windows.ObjectSelector.State;
 using NGame.Editor.App.Windows.ObjectSelector.Widgets.ObjectSelectorWindows;
@@ -22,7 +22,7 @@ public interface IObjectSelectorOpener
 public class ObjectSelectorOpener(
 	IObjectSelectorWindow objectSelectorWindow,
 	ObjectSelectionState objectSelectionState,
-	IProjectSessionProvider sessionProvider,
+	ISolutionSessionProvider sessionProvider,
 	IEditorLogger editorLogger
 ) : IObjectSelectorOpener
 {

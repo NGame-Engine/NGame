@@ -3,13 +3,13 @@ using System.Collections.ObjectModel;
 using DynamicData;
 using ReactiveUI;
 
-namespace NGame.Editor.App.Windows.Launcher.Widgets.ProjectHistoryViews;
+namespace NGame.Editor.App.Windows.Launcher.Widgets.SolutionHistoryViews;
 
 
 
-public class ProjectHistoryViewModel : ReactiveObject
+public class SolutionHistoryViewModel : ReactiveObject
 {
-	public ObservableCollection<HistoryEntryViewModel> ProjectUsages { get; } = [];
+	public ObservableCollection<HistoryEntryViewModel> SolutionUsages { get; } = [];
 
 
 	private HistoryEntryViewModel? _selectedEntry;
@@ -23,7 +23,7 @@ public class ProjectHistoryViewModel : ReactiveObject
 
 	public void SetHistoryEntries(IEnumerable<HistoryEntryViewModel> historyEntryViewModels)
 	{
-		ProjectUsages.Clear();
-		ProjectUsages.AddRange(historyEntryViewModels);
+		SolutionUsages.Clear();
+		SolutionUsages.AddRange(historyEntryViewModels);
 	}
 }

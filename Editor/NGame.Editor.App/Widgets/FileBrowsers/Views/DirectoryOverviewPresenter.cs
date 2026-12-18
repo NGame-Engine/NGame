@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.Extensions.Logging;
-using NGame.Editor.App.Projects;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.ContextMenus.Views;
 using NGame.Editor.Core.Assets;
 using Singulink.IO;
@@ -26,7 +26,7 @@ public interface IDirectoryOverviewPresenter
 public class DirectoryOverviewPresenter(
 	ILogger<DirectoryOverviewPresenter> logger,
 	DirectoryOverviewViewModel directoryOverviewViewModel,
-	IProjectSessionProvider sessionProvider
+	ISolutionSessionProvider sessionProvider
 ) : IDirectoryOverviewPresenter
 {
 	public void ChangeRootDirectory(IAbsoluteDirectoryPath projectDirectory)

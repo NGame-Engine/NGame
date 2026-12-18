@@ -1,16 +1,16 @@
 using System;
 using ReactiveUI;
 
-namespace NGame.Editor.App.Windows.Launcher.Widgets.ProjectHistoryViews;
+namespace NGame.Editor.App.Windows.Launcher.Widgets.SolutionHistoryViews;
 
 
 
-public static class ProjectHistoryDesignData
+public static class SolutionHistoryDesignData
 {
-	public static ProjectHistoryViewModel ProjectHistoryExample { get; } =
+	public static SolutionHistoryViewModel SolutionHistoryExample { get; } =
 		new()
 		{
-			ProjectUsages =
+			SolutionUsages =
 			{
 				new HistoryEntryViewModel(
 					"FirstProject",

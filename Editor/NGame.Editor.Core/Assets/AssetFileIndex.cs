@@ -24,7 +24,7 @@ public interface IAssetFileIndex
 
 internal sealed class AssetFileIndex : IAssetFileIndex, IDisposable
 {
-	private readonly string _projectDirectory;
+	private readonly string _rootDirectory;
 	private readonly FileSystemWatcher _watcher;
 	private readonly Timer _debounce;
 
@@ -36,11 +36,11 @@ internal sealed class AssetFileIndex : IAssetFileIndex, IDisposable
 	public event Action? Changed;
 
 
-	public AssetFileIndex(string projectDirectory)
+	public AssetFileIndex(string rootDirectory)
 	{
-		_projectDirectory = projectDirectory;
+		_rootDirectory = rootDirectory;
 		_debounce = new Timer(_ => Refresh(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
-		_watcher = new FileSystemWatcher(projectDirectory)
+		_watcher = new FileSystemWatcher(rootDirectory)
 		{
 			IncludeSubdirectories = true,
 			Filter = $"*{AssetFileConventions.SidecarSuffix}",
@@ -76,7 +76,7 @@ internal sealed class AssetFileIndex : IAssetFileIndex, IDisposable
 	{
 		var files = new List<AssetFile>();
 
-		foreach (var filePath in EnumerateSidecars(_projectDirectory))
+		foreach (var filePath in EnumerateSidecars(_rootDirectory))
 		{
 			var file = Read(filePath);
 			if (file != null) files.Add(file);

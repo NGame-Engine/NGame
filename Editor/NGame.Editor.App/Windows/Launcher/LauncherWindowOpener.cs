@@ -2,12 +2,12 @@ using System;
 using System.Linq;
 using System.Reactive.Subjects;
 using System.Windows.Input;
-using NGame.Editor.App.Projects;
 using NGame.Editor.App.Shared;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.SceneHierarchies.Services;
 using NGame.Editor.App.Windows.Launcher.Data;
 using NGame.Editor.App.Windows.Launcher.Services;
-using NGame.Editor.App.Windows.Launcher.Widgets.ProjectHistoryViews;
+using NGame.Editor.App.Windows.Launcher.Widgets.SolutionHistoryViews;
 using NGame.Editor.Core.Projects;
 using ReactiveUI;
 
@@ -23,63 +23,63 @@ public interface ILauncherWindowOpener
 
 
 public class LauncherWindowOpener(
-	IProjectUsageRepository usageRepository,
-	ProjectHistoryViewModel projectHistoryViewModel,
+	ISolutionUsageRepository usageRepository,
+	SolutionHistoryViewModel solutionHistoryViewModel,
 	IAppWindowSwitcher appWindowSwitcher,
 	IUiThreadDispatcher dispatcher,
-	IProjectSessionProvider sessionProvider,
+	ISolutionSessionProvider sessionProvider,
 	PrefabFileOpener prefabFileOpener
 )
 	: ILauncherWindowOpener
 {
 	public void Open()
 	{
-		var projectHistoryEntries =
+		var historyEntries =
 			usageRepository
 				.GetAll()
 				.OrderByDescending(x => x.LastUsed)
 				.Select(CreateHistoryEntryViewModel);
 
-		projectHistoryViewModel.SetHistoryEntries(projectHistoryEntries);
+		solutionHistoryViewModel.SetHistoryEntries(historyEntries);
 
 		appWindowSwitcher.OpenLauncherWindow();
 	}
 
 
-	private HistoryEntryViewModel CreateHistoryEntryViewModel(ProjectUsage projectUsage) =>
+	private HistoryEntryViewModel CreateHistoryEntryViewModel(SolutionUsage solutionUsage) =>
 		new(
-			projectUsage.ProjectId.ProjectFilePath.Name,
-			projectUsage.ProjectId.ProjectFilePath.PathDisplay,
-			projectUsage.LastUsed,
-			CreateOpenProjectCommand(projectUsage)
+			solutionUsage.SolutionId.SolutionFilePath.Name,
+			solutionUsage.SolutionId.SolutionFilePath.PathDisplay,
+			solutionUsage.LastUsed,
+			CreateOpenSolutionCommand(solutionUsage)
 		);
 
 
-	private ICommand CreateOpenProjectCommand(ProjectUsage projectUsage)
+	private ICommand CreateOpenSolutionCommand(SolutionUsage solutionUsage)
 	{
-		var openProject =
-			ReactiveCommand.Create(() => OpenProject(projectUsage));
+		var openSolution =
+			ReactiveCommand.Create(() => OpenSolution(solutionUsage));
 
 		var exceptionSink = new Subject<Exception>();
 		exceptionSink.Subscribe(exception =>
 			dispatcher.DoOnUiThread(() => throw exception)
 		);
-		openProject.ThrownExceptions.Subscribe(exceptionSink);
+		openSolution.ThrownExceptions.Subscribe(exceptionSink);
 
-		return openProject;
+		return openSolution;
 	}
 
 
-	private void OpenProject(ProjectUsage projectUsage)
+	private void OpenSolution(SolutionUsage solutionUsage)
 	{
-		appWindowSwitcher.OpenProject(projectUsage.ProjectId);
-		OpenLastScene(projectUsage);
+		appWindowSwitcher.OpenSolution(solutionUsage.SolutionId);
+		OpenLastScene(solutionUsage);
 	}
 
 
-	private void OpenLastScene(ProjectUsage projectUsage)
+	private void OpenLastScene(SolutionUsage solutionUsage)
 	{
-		if (projectUsage.LastOpenedSceneId is not Guid sceneId) return;
+		if (solutionUsage.LastOpenedSceneId is not Guid sceneId) return;
 
 		if (sessionProvider.Current is { } session)
 		{
@@ -91,7 +91,7 @@ public class LauncherWindowOpener(
 		return;
 
 
-		void OnStarted(IProjectSession session)
+		void OnStarted(ISolutionSession session)
 		{
 			sessionProvider.Started -= OnStarted;
 			OpenScene(session, sceneId);
@@ -99,7 +99,7 @@ public class LauncherWindowOpener(
 	}
 
 
-	private void OpenScene(IProjectSession session, Guid sceneId)
+	private void OpenScene(ISolutionSession session, Guid sceneId)
 	{
 		var assetFile = session.Assets.TryGetById(sceneId);
 		if (assetFile == null) return;

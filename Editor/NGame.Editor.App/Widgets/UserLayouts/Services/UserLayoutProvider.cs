@@ -8,8 +8,8 @@ namespace NGame.Editor.App.Widgets.UserLayouts.Services;
 
 public interface IUserLayoutProvider
 {
-	UserLayoutViewModel GetUserLayout(ProjectId projectId);
-	void SaveUserLayout(UserLayoutViewModel viewModel, ProjectId projectId);
+	UserLayoutViewModel GetUserLayout(SolutionId solutionId);
+	void SaveUserLayout(UserLayoutViewModel viewModel, SolutionId solutionId);
 }
 
 
@@ -19,10 +19,10 @@ public class UserLayoutProvider(
 	IUserLayoutMapper userLayoutMapper
 ) : IUserLayoutProvider
 {
-	public UserLayoutViewModel GetUserLayout(ProjectId projectId)
+	public UserLayoutViewModel GetUserLayout(SolutionId solutionId)
 	{
 		var jsonModel =
-			userLayoutRepository.GetLayoutForProject(projectId)
+			userLayoutRepository.GetLayoutForSolution(solutionId)
 			?? UserLayoutDefault.JsonModel;
 
 
@@ -31,9 +31,9 @@ public class UserLayoutProvider(
 	}
 
 
-	public void SaveUserLayout(UserLayoutViewModel viewModel, ProjectId projectId)
+	public void SaveUserLayout(UserLayoutViewModel viewModel, SolutionId solutionId)
 	{
 		var jsonModel = userLayoutMapper.MapToJsonModel(viewModel);
-		userLayoutRepository.SaveLayoutForProject(projectId, jsonModel);
+		userLayoutRepository.SaveLayoutForSolution(solutionId, jsonModel);
 	}
 }

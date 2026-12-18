@@ -12,8 +12,9 @@ public static class EditorCoreInstaller
 	{
 		public IHostApplicationBuilder AddEditorCore()
 		{
-			builder.Services.AddSingleton<IProjectBuilder, ProjectBuilder>();
-			builder.Services.AddSingleton<IProjectSessionFactory, ProjectSessionFactory>();
+			builder.Services.AddSingleton<ISolutionLayoutReader, SolutionLayoutReader>();
+			builder.Services.AddSingleton<ISolutionBuilder, SolutionBuilder>();
+			builder.Services.AddSingleton<ISolutionSessionFactory, SolutionSessionFactory>();
 
 			return builder;
 		}

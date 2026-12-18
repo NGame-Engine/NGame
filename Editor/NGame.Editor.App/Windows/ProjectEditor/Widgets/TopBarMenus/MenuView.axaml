@@ -11,6 +11,7 @@
 	<Menu Name="Menu">
 		<MenuItem Header="Project">
 			<MenuItem Header="Reload" Command="{Binding ReloadProject}" />
+			<MenuItem Header="Settings" Command="{Binding OpenProjectSettings}" />
 		</MenuItem>
 		<MenuItem Header="Scenes">
 			<MenuItem Header="Save" Command="{Binding SaveScene}" />

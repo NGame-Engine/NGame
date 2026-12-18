@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.Extensions.Logging;
-using NGame.Editor.App.Projects;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.FileBrowsers.Views;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Windows.Launcher.Data;
@@ -18,7 +18,7 @@ namespace NGame.Editor.App.Widgets.FileBrowsers.Services;
 public interface IFileBrowserService
 {
 	void AddAssetFileOpener(string discriminator, IAssetFileOpener assetFileOpener);
-	void ShowProject(ProjectId projectId);
+	void ShowSolution(SolutionId solutionId);
 	void OpenFile(IAbsoluteFilePath filePath);
 }
 
@@ -34,14 +34,14 @@ public interface IAssetFileOpener
 public sealed class FileBrowserService(
 	ILogger<FileBrowserService> logger,
 	IDirectoryOverviewPresenter directoryOverviewPresenter,
-	IProjectSessionProvider sessionProvider,
+	ISolutionSessionProvider sessionProvider,
 	IEditorLogger editorLogger
 ) : IFileBrowserService, IDisposable
 {
 	private readonly Dictionary<string, IAssetFileOpener> _assetFileOpeners = [];
 
 	private FileSystemWatcher? FileSystemWatcher { get; set; }
-	private ProjectId? ProjectId { get; set; }
+	private SolutionId? SolutionId { get; set; }
 
 
 	public void AddAssetFileOpener(string discriminator, IAssetFileOpener assetFileOpener)
@@ -60,21 +60,21 @@ public sealed class FileBrowserService(
 	}
 
 
-	public void ShowProject(ProjectId projectId)
+	public void ShowSolution(SolutionId solutionId)
 	{
-		ProjectId = projectId;
-		ShowProjectTree(projectId);
+		SolutionId = solutionId;
+		ShowSolutionTree(solutionId);
 
-		// The asset types of a file are only known once the project is loaded.
+		// The asset types of a file are only known once the solution is loaded.
 		sessionProvider.Started -= OnSessionStarted;
 		sessionProvider.Started += OnSessionStarted;
 
 		FileSystemWatcher?.Dispose();
 
-		var projectDirectory = projectId.ProjectFilePath.ParentDirectory;
+		var solutionDirectory = solutionId.SolutionFilePath.ParentDirectory;
 
 		FileSystemWatcher =
-			new FileSystemWatcher(projectDirectory.PathExport)
+			new FileSystemWatcher(solutionDirectory.PathExport)
 			{
 				IncludeSubdirectories = true,
 				EnableRaisingEvents = true,
@@ -100,7 +100,7 @@ public sealed class FileBrowserService(
 		{
 			editorLogger.LogError(
 				"Unable to open file",
-				"The project is not loaded yet."
+				"The solution is not loaded yet."
 			);
 			return;
 		}
@@ -134,12 +134,12 @@ public sealed class FileBrowserService(
 	}
 
 
-	private void OnSessionStarted(IProjectSession session)
+	private void OnSessionStarted(ISolutionSession session)
 	{
-		if (ProjectId is { } projectId) ShowProjectTree(projectId);
+		if (SolutionId is { } solutionId) ShowSolutionTree(solutionId);
 	}
 
 
-	private void ShowProjectTree(ProjectId projectId) =>
-		directoryOverviewPresenter.ChangeRootDirectory(projectId.ProjectFilePath.ParentDirectory);
+	private void ShowSolutionTree(SolutionId solutionId) =>
+		directoryOverviewPresenter.ChangeRootDirectory(solutionId.SolutionFilePath.ParentDirectory);
 }

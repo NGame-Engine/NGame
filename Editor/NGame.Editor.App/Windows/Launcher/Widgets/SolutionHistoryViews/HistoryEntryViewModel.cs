@@ -2,7 +2,7 @@ using System;
 using System.Windows.Input;
 using ReactiveUI;
 
-namespace NGame.Editor.App.Windows.Launcher.Widgets.ProjectHistoryViews;
+namespace NGame.Editor.App.Windows.Launcher.Widgets.SolutionHistoryViews;
 
 
 
@@ -10,7 +10,7 @@ public class HistoryEntryViewModel(
 	string name,
 	string filePath,
 	DateTime lastUsed,
-	ICommand openProject
+	ICommand openSolution
 ) : ReactiveObject
 {
 	public string Name => name;
@@ -18,8 +18,8 @@ public class HistoryEntryViewModel(
 	public string LastUsed => lastUsed.ToString("u");
 
 
-	public void OpenProject()
+	public void OpenSolution()
 	{
-		openProject.Execute(null);
+		openSolution.Execute(null);
 	}
 }

@@ -10,7 +10,11 @@ namespace NGame.Editor.App.Windows.Launcher.Widgets.ProjectOperationsViews;
 
 public interface IProjectCreator
 {
-	Task<ProjectId> CreateProject();
+	/// <summary>
+	/// Creates a game from the template and returns the file to open. The
+	/// template produces a single project, which the editor opens directly.
+	/// </summary>
+	Task<SolutionId> CreateSolution();
 }
 
 
@@ -23,7 +27,7 @@ public class ProjectCreator(
 	private const string ProjectName = "UI-Created";
 
 
-	public async Task<ProjectId> CreateProject()
+	public async Task<SolutionId> CreateSolution()
 	{
 		var folders = await launcherWindow.AskUserToPickFolder(
 			new OpenFolderOptions
@@ -48,7 +52,7 @@ public class ProjectCreator(
 		var projectFile = projectFolder.CombineFile($"{ProjectName}.csproj");
 
 		return projectFile.Exists
-			? new ProjectId(projectFile)
+			? new SolutionId(projectFile)
 			: throw new InvalidOperationException($"Unable to create project: {output}");
 	}
 

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NGame.Editor.App.Projects;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.FileBrowsers.Views;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.Inspectors.Services;
@@ -21,7 +21,7 @@ public interface IAssetInspectorMapper
 
 
 public class AssetInspectorMapper(
-	IProjectSessionProvider sessionProvider,
+	ISolutionSessionProvider sessionProvider,
 	IEditorElementMapper editorElementMapper,
 	IEditorLogger editorLogger
 ) : IAssetInspectorMapper

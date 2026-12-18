@@ -1,6 +1,6 @@
 using System.Numerics;
-using NGame.Editor.App.Projects;
 using NGame.Editor.App.Shared;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
 using NGame.Editor.Core.Preview;
 using ReactiveUI;
@@ -12,7 +12,7 @@ namespace NGame.Editor.App.Widgets.SceneRenderers.Views;
 public class SceneRenderViewInitializer(
 	SceneRenderViewModel sceneRenderViewModel,
 	SceneState sceneState,
-	IProjectSessionProvider sessionProvider,
+	ISolutionSessionProvider sessionProvider,
 	IUiThreadDispatcher dispatcher
 )
 {

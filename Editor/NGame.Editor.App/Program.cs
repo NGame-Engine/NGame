@@ -1,8 +1,8 @@
 using System;
 using Avalonia;
 using NGame.Editor.App.NGameAvalonia;
-using NGame.Editor.App.Projects;
 using NGame.Editor.App.Shared;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.FileBrowsers;
 using NGame.Editor.App.Widgets.Inspectors;
 using NGame.Editor.App.Widgets.Logs;
@@ -31,7 +31,7 @@ static class Program
 			.AddViewModelDependencies()
 			.AddNGameEditorDomainShared()
 			.AddProjects()
-			.AddProjectSessions()
+			.AddSolutionSessions()
 			.AddFileBrowser()
 			.AddLauncherWindow()
 			.AddLogMessages()
@@ -52,7 +52,7 @@ static class Program
 		app
 			.UseNGameEditorDomainShared()
 			.UseProjects()
-			.UseProjectSessions()
+			.UseSolutionSessions()
 			.UseFileBrowser()
 			.UseLogMessages()
 			.UseEditorProcesses()

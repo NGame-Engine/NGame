@@ -9,6 +9,7 @@ using NGame.Editor.App.Windows.Launcher.Data;
 using NGame.Editor.App.Windows.Launcher.Services;
 using NGame.Editor.App.Windows.Launcher.Widgets.ProjectOperationsViews;
 using NGame.Editor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
+using NGame.Editor.App.Windows.ProjectSettings.ProjectSettingsWindows;
 
 namespace NGame.Editor.App.Windows.ProjectEditor;
 
@@ -31,8 +32,9 @@ public static class ProjectsInstaller
 		builder.Services.AddSingleton<Func<ProjectEditorViewModel>>(services =>
 			services.GetRequiredService<ProjectEditorViewModel>);
 		builder.Services.AddSingleton<IProjectEditorWindow, ProjectEditorWindowContainer>();
+		builder.Services.AddSingleton<IProjectSettingsWindow, ProjectSettingsWindowContainer>();
 
-		builder.Services.AddTransient<IProjectUsageRepository, ProjectUsageRepository>();
+		builder.Services.AddTransient<ISolutionUsageRepository, SolutionUsageRepository>();
 		builder.Services.AddTransient<IProjectCreator, ProjectCreator>();
 		builder.Services.AddTransient<ISceneSaver, SceneSaver>();
 
@@ -48,7 +50,7 @@ public static class ProjectsInstaller
 
 	public static ServiceSetup<TService> WhenProjectOpened<TService>(
 		this ServiceSetup<TService> serviceSetup,
-		Func<TService, Action<ProjectId>> func
+		Func<TService, Action<SolutionId>> func
 	)
 		where TService : notnull
 	{

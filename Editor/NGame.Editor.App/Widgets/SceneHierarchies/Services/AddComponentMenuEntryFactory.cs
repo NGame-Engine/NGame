@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using NGame.Editor.App.Projects;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.ContextMenus.Views;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
 using NGame.Editor.Core.Projects;
@@ -18,7 +18,7 @@ public interface IAddComponentMenuEntryFactory
 
 
 public class AddComponentMenuEntryFactory(
-	IProjectSessionProvider sessionProvider
+	ISolutionSessionProvider sessionProvider
 ) : IAddComponentMenuEntryFactory
 {
 	public IEnumerable<MenuEntryViewModel> Create(EntityState entityState) =>

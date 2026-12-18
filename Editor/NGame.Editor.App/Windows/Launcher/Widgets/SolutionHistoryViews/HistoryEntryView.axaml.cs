@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace NGame.Editor.App.Windows.Launcher.Widgets.ProjectHistoryViews;
+namespace NGame.Editor.App.Windows.Launcher.Widgets.SolutionHistoryViews;
 
 
 

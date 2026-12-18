@@ -37,7 +37,7 @@ public static class UserLayoutInstaller
 		var layoutProvider = app.Services.GetRequiredService<IUserLayoutProvider>();
 		window.Closing += () => layoutProvider.SaveUserLayout(
 			window.ViewModel!.UserLayout!,
-			window.ProjectId!
+			window.SolutionId!
 		);
 
 		return app;

@@ -2,11 +2,12 @@ using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Editor.App.NGameAvalonia;
-using NGame.Editor.App.Projects;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.SceneHierarchies.Services;
 using NGame.Editor.App.Windows.About.AboutWindows;
 using NGame.Editor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
 using NGame.Editor.App.Windows.ProjectEditor.Widgets.TopBarMenus;
+using NGame.Editor.App.Windows.ProjectSettings.ProjectSettingsWindows;
 using ReactiveUI;
 
 namespace NGame.Editor.App.Windows.ProjectEditor;
@@ -37,8 +38,9 @@ public static class MenuInstaller
 	private class MenuInitializer(
 		MenuViewModel menuViewModel,
 		IAboutWindow aboutWindow,
+		IProjectSettingsWindow projectSettingsWindow,
 		ISceneSaver sceneSaver,
-		IProjectSessionProvider sessionProvider,
+		ISolutionSessionProvider sessionProvider,
 		IProjectEditorWindow projectEditorWindow
 	)
 	{
@@ -46,6 +48,7 @@ public static class MenuInstaller
 		{
 			menuViewModel.SaveScene = ReactiveCommand.Create(sceneSaver.SaveCurrentScene);
 			menuViewModel.OpenAboutWindow = ReactiveCommand.Create(aboutWindow.Open);
+			menuViewModel.OpenProjectSettings = ReactiveCommand.Create(projectSettingsWindow.Open);
 			menuViewModel.ReloadProject = ReactiveCommand.CreateFromTask(ReloadProject);
 			menuViewModel.OpenDocumentation = ReactiveCommand.Create(() =>
 				Process.Start(
@@ -61,10 +64,10 @@ public static class MenuInstaller
 
 		private async Task ReloadProject()
 		{
-			var projectId = projectEditorWindow.ProjectId;
-			if (projectId == null) return;
+			var solutionId = projectEditorWindow.SolutionId;
+			if (solutionId == null) return;
 
-			await sessionProvider.Load(projectId);
+			await sessionProvider.Load(solutionId);
 		}
 	}
 }

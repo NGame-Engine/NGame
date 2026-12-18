@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using NGame.Editor.App.Projects;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
 
@@ -16,7 +16,7 @@ public interface IInspectorComponentViewModelMapper
 
 
 public class InspectorComponentViewModelMapper(
-	IProjectSessionProvider sessionProvider,
+	ISolutionSessionProvider sessionProvider,
 	SceneState sceneState,
 	IEditorElementMapper editorElementMapper
 )

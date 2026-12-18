@@ -1,6 +1,6 @@
 using System;
 using Microsoft.Extensions.Logging;
-using NGame.Editor.App.Projects;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.FileBrowsers.Services;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
@@ -13,7 +13,7 @@ namespace NGame.Editor.App.Widgets.SceneHierarchies.Services;
 
 
 public class PrefabFileOpener(
-	IProjectSessionProvider sessionProvider,
+	ISolutionSessionProvider sessionProvider,
 	SceneState sceneState,
 	IEditorLogger editorLogger,
 	ILogger<PrefabFileOpener> logger

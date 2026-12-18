@@ -9,7 +9,7 @@ namespace NGame.Editor.App.Shared;
 public interface ISpecialDirectoryProvider
 {
 	IAbsoluteDirectoryPath GetUserDirectory();
-	IAbsoluteDirectoryPath GetProjectSubfolder(ProjectId projectId);
+	IAbsoluteDirectoryPath GetSolutionSubfolder(SolutionId solutionId);
 }
 
 
@@ -33,18 +33,18 @@ public class SpecialDirectoryProvider : ISpecialDirectoryProvider
 	}
 
 
-	public IAbsoluteDirectoryPath GetProjectSubfolder(ProjectId projectId)
+	public IAbsoluteDirectoryPath GetSolutionSubfolder(SolutionId solutionId)
 	{
-		var projectFilePath = projectId.ProjectFilePath.PathExport;
-		var subfolderIdentifier = $"{GetStableHashCode(projectFilePath)}";
+		var solutionFilePath = solutionId.SolutionFilePath.PathExport;
+		var subfolderIdentifier = $"{GetStableHashCode(solutionFilePath)}";
 
-		var projectSubfolder = GetUserDirectory()
-			.CombineDirectory("Projects")
+		var solutionSubfolder = GetUserDirectory()
+			.CombineDirectory("Solutions")
 			.CombineDirectory(subfolderIdentifier);
 
-		projectSubfolder.Create();
+		solutionSubfolder.Create();
 
-		return projectSubfolder;
+		return solutionSubfolder;
 	}
 
 
