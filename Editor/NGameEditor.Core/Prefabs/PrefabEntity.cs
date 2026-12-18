@@ -53,7 +53,7 @@ public sealed class PrefabEntity
 	public PrefabEntity AddChild(string name)
 	{
 		var children = PrefabDocument.GetOrAddArray(_node, "Children");
-		var child = PrefabDocument.CreateEntityNode(name);
+		var child = _document.CreateEntityNode(name);
 		children.Add(child);
 		_document.MarkStructureChanged();
 

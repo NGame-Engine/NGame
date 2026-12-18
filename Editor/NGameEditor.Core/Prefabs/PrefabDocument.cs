@@ -15,6 +15,10 @@ namespace NGameEditor.Core.Prefabs;
 /// </summary>
 public sealed class PrefabDocument
 {
+	internal static readonly string TransformDiscriminator =
+		ComponentAttribute.GetDiscriminator(typeof(Transform));
+
+
 	public AssetDocument Document { get; }
 	public ProjectTypes Types { get; }
 	public JsonSerializerOptions JsonOptions { get; }
@@ -94,14 +98,25 @@ public sealed class PrefabDocument
 	}
 
 
-	internal static JsonObject CreateEntityNode(string name) =>
-		new()
+	/// <summary>
+	/// A new entity always gets a <see cref="Transform"/>: instantiating a prefab
+	/// only links a child to its parent when the child has one, so an entity
+	/// without it would silently become a root.
+	/// </summary>
+	internal JsonObject CreateEntityNode(string name)
+	{
+		var node = new JsonObject
 		{
 			["Id"] = Guid.NewGuid().ToString(),
 			["Name"] = name,
 			["Components"] = new JsonArray(),
 			["Children"] = new JsonArray()
 		};
+
+		node["Components"]!.AsArray().Add(CreateComponentNode(TransformDiscriminator));
+
+		return node;
+	}
 
 
 	internal static Guid ReadId(JsonObject node) =>

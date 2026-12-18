@@ -56,11 +56,19 @@ internal sealed class InspectorSchemaBuilder(
 			return EditorElement.Unsupported($"Unrecognized component '{component.Discriminator}'");
 		}
 
+		// The prefab tree is the parent relationship; the ParentId a file carries
+		// is overwritten from that tree when the prefab is instantiated.
+		var skipPropertyName =
+			component.Discriminator == PrefabDocument.TransformDiscriminator
+				? nameof(Transform.ParentId)
+				: null;
+
 		return BuildObject(
 			component.Node,
 			type,
 			ComponentAttribute.GetName(type),
-			onChanged
+			onChanged,
+			skipPropertyName
 		);
 	}
 

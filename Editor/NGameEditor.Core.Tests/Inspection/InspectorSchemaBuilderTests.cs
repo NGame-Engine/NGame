@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
+using NGame.Engine;
 using NGameEditor.Core.Assets;
 using NGameEditor.Core.Inspection;
 using NGameEditor.Core.Prefabs;
@@ -150,6 +151,20 @@ public class InspectorSchemaBuilderTests
 	}
 
 
+	[Fact]
+	public void HidesTheTransformParentId()
+	{
+		using var project = new TempProject();
+		var (builder, document) = CreateBuilder(project);
+
+		var component = document.Entities[0].AddComponent("NGame.Engine.Transform");
+		var element = builder.BuildComponent(component, () => { });
+
+		element.Children.Select(x => x.Label).Should()
+			.BeEquivalentTo(["Position", "EulerAngles", "Scale"]);
+	}
+
+
 	private static (InspectorSchemaBuilder Builder, PrefabDocument Document) CreateBuilder(
 		TempProject project
 	)
@@ -166,7 +181,9 @@ public class InspectorSchemaBuilderTests
 			"""
 		);
 
-		var types = ProjectTypeScanner.Scan([typeof(SampleComponent).Assembly]);
+		var types = ProjectTypeScanner.Scan(
+			[typeof(SampleComponent).Assembly, typeof(Transform).Assembly]
+		);
 		var index = new AssetFileIndex(project.Root);
 		index.Refresh();
 

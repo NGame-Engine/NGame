@@ -73,6 +73,22 @@ public class PrefabDocumentTests
 
 
 	[Fact]
+	public void GivesANewEntityATransform()
+	{
+		using var project = new TempProject();
+		var document = CreateDocument(project);
+
+		var entity = document.AddEntity(null, "New Entity");
+		var child = entity.AddChild("New Child");
+
+		entity.Components.Should().ContainSingle()
+			.Which.Discriminator.Should().Be("NGame.Engine.Transform");
+		child.Components.Should().ContainSingle()
+			.Which.Discriminator.Should().Be("NGame.Engine.Transform");
+	}
+
+
+	[Fact]
 	public void AddsAComponentWithItsDefaults()
 	{
 		using var project = new TempProject();

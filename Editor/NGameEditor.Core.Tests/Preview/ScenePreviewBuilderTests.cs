@@ -58,12 +58,10 @@ public class ScenePreviewBuilderTests
 		var builder = CreateBuilder(project);
 
 		var parent = document.AddEntity(null, "Parent");
-		parent.AddComponent("NGame.Engine.Transform")
-			.Node["Position"] = "10;0;0";
+		TransformOf(parent).Node["Position"] = "10;0;0";
 
 		var child = parent.AddChild("Child");
-		child.AddComponent("NGame.Engine.Transform")
-			.Node["Position"] = "1;2;0";
+		TransformOf(child).Node["Position"] = "1;2;0";
 		child.AddComponent("NGame.Engine.SpriteRenderer")
 			.Node["TextureAtlas"] = new JsonObject
 			{
@@ -80,6 +78,10 @@ public class ScenePreviewBuilderTests
 		preview.Sprites[1].Left.Should().BeApproximately(10.5f, 0.0001f);
 		preview.Sprites[1].Bottom.Should().BeApproximately(1.5f, 0.0001f);
 	}
+
+
+	private static PrefabComponent TransformOf(PrefabEntity entity) =>
+		entity.Components.Single(x => x.Discriminator == "NGame.Engine.Transform");
 
 
 	private static ScenePreviewBuilder CreateBuilder(TempProject project)
