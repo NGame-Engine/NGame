@@ -1,5 +1,7 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NGame.Aot;
 using NGame.Prefabs;
 using NGame.Prefabs.Serializers;
 
@@ -12,6 +14,22 @@ public static class PrefabInstallationExtensions
 	extension(IHost app)
 	{
 		/// <summary>
+		/// Registers a single component type by resolving its serializer at runtime.
+		/// </summary>
+		[RequiresUnreferencedCode(Messages.Trimming)]
+		[RequiresDynamicCode(Messages.Trimming)]
+		public IHost UseComponent<TComponent>() =>
+			app.UseComponentSerializers(
+				new ComponentTypeDescriptor(
+					ComponentSerializer.FromType(typeof(TComponent)),
+					typeof(TComponent),
+					ComponentAttribute.GetDiscriminator(typeof(TComponent)),
+					ComponentAttribute.GetName(typeof(TComponent))
+				)
+			);
+
+
+		/// <summary>
 		/// Registers component types, so that a prefab's <c>$type</c> discriminator
 		/// can be resolved to a serializer.
 		/// <para>
@@ -20,7 +38,8 @@ public static class PrefabInstallationExtensions
 		/// component type that must be registered outside of that.
 		/// </para>
 		/// </summary>
-		public IHost UseComponentSerializers(params ComponentTypeDescriptor[] descriptors)
+		public IHost UseComponentSerializers(
+			params IEnumerable<ComponentTypeDescriptor> descriptors)
 		{
 			var componentSerializerCollection =
 				app.Services.GetRequiredService<IComponentSerializerCollection>();
