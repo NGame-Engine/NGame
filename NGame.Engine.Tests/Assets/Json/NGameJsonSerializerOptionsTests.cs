@@ -10,7 +10,6 @@ namespace NGame.Engine.Tests.Assets.Json;
 
 
 
-[Collection("Setting IAssetJsonConverterImplementation")]
 public class NGameJsonSerializerOptionsTests
 {
 	[Fact]
@@ -22,7 +21,6 @@ public class NGameJsonSerializerOptionsTests
 			.AddAssets()
 			.AddJsonContext(ProfileContext.Default);
 		using var app = builder.Build();
-		app.UseAssets();
 
 		var jsonOptions =
 			app.Services.GetRequiredService<INGameJsonSerializerOptions>();
@@ -65,7 +63,6 @@ public class NGameJsonSerializerOptionsTests
 			.AddAssets()
 			.AddJsonContext(ProfileContext.Default);
 		using var app = builder.Build();
-		app.UseAssets();
 
 		var jsonOptions =
 			app.Services.GetRequiredService<INGameJsonSerializerOptions>();

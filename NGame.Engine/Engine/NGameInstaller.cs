@@ -59,7 +59,6 @@ public static class NGameInstaller
 		public IHost UseNGame() =>
 			app
 				.UseInputs()
-				.UseAssets()
 				.UseEcs()
 				// UseDefaultComponents after UseEcs, so that TransformSystem runs after
 				// FrameChangeApplier. Otherwise, WorldMatrices are Matrix4x4.Identity

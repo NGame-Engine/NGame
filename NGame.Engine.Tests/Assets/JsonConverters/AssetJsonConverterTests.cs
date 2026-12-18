@@ -1,10 +1,7 @@
 using System.Text.Json;
 using AwesomeAssertions;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using NGame.Assets;
 using NGame.Assets.JsonConverters;
-using NGame.Assets.SerializerProxies;
 using NGame.Assets.Storages;
 using NSubstitute;
 
@@ -12,25 +9,19 @@ namespace NGame.Engine.Tests.Assets.JsonConverters;
 
 
 
-[Collection("Setting IAssetJsonConverterImplementation")]
 public class AssetJsonConverterTests
 {
-	private static void SetImplementation(
-		IAssetJsonConverterImplementation converterImplementation
-	)
-	{
-		var builder = Host.CreateApplicationBuilder();
-		builder.Services.AddSingleton(converterImplementation);
-		var app = builder.Build();
-		app.UseAssets();
-	}
-
-
 	[Fact]
-	public void Read_UsesImplementation()
+	public void Read_UsesAssetProvider()
 	{
 		// Arrange
-		var assetJsonConverter = new AssetJsonConverter();
+		var assetProvider = Substitute.For<IAssetProvider>();
+		var testAsset = new TestAsset();
+		assetProvider
+			.GetAsset("TestAsset", Guid.Parse("bbe022fb-3090-4153-9981-d166a5c4b0e8"))
+			.Returns(testAsset);
+
+		var converter = CreateConverter(assetProvider);
 
 		var utf8JsonReader =
 			new Utf8JsonReader(
@@ -42,26 +33,14 @@ public class AssetJsonConverterTests
 				"""u8
 			);
 
-		var assetProvider = Substitute.For<IAssetProvider>();
-		var testAsset = new TestAsset();
-		assetProvider
-			.GetAsset("TestAsset", Guid.Parse("bbe022fb-3090-4153-9981-d166a5c4b0e8"))
-			.Returns(testAsset);
-
-		var converterImplementation =
-			new AssetJsonConverterImplementation(
-				assetProvider,
-				Substitute.For<IAssetSerializerRegistry>()
-			);
-		SetImplementation(converterImplementation);
-
 
 		// Act
-		var result = assetJsonConverter.Read(
+		var result = converter.Read(
 			ref utf8JsonReader,
 			typeof(TestAsset),
 			JsonSerializerOptions.Default
 		);
+
 
 		// Assert
 		result.Should().Be(testAsset);
@@ -69,28 +48,79 @@ public class AssetJsonConverterTests
 
 
 	[Fact]
-	public void Write_UsesImplementation()
+	public void Write_WritesReferenceObject()
 	{
 		// Arrange
-		var assetJsonConverter = new AssetJsonConverter();
-		using var memoryStream = new MemoryStream();
-		var utf8JsonWriter = new Utf8JsonWriter(memoryStream);
-		var converterImplementation = Substitute.For<IAssetJsonConverterImplementation>();
-		SetImplementation(converterImplementation);
+		var id = Guid.Parse("ebef957a-4d70-49d2-b323-0b84a06b4d09");
+		var asset = new TestAsset { Id = id };
 
-		var asset = new TestAsset();
+		var assetSerializerRegistry = Substitute.For<IAssetSerializerRegistry>();
+		assetSerializerRegistry
+			.GetDiscriminator(typeof(TestAsset))
+			.Returns("NGame.Engine.Tests.TestAsset");
+
+		var converter = CreateConverter(assetSerializerRegistry: assetSerializerRegistry);
+
+		using var memoryStream = new MemoryStream();
+		using var writer = new Utf8JsonWriter(memoryStream);
 
 
 		// Act
-		assetJsonConverter.Write(
-			utf8JsonWriter,
-			asset,
-			JsonSerializerOptions.Default
-		);
+		converter.Write(writer, asset, JsonSerializerOptions.Default);
+		writer.Flush();
+
 
 		// Assert
-		converterImplementation.Received().Write(utf8JsonWriter, asset);
+		memoryStream.Position = 0;
+		using var reader = new StreamReader(memoryStream);
+
+		reader.ReadToEnd().Should().Be(
+			"{" +
+			"\"$asset\":\"NGame.Engine.Tests.TestAsset\"," +
+			"\"Id\":\"ebef957a-4d70-49d2-b323-0b84a06b4d09\"" +
+			"}"
+		);
 	}
+
+
+	[Fact]
+	public void CanConvert_AssetType_ReturnsTrue()
+	{
+		// Arrange
+		var converter = CreateConverter();
+
+		// Act
+		var canConvert = converter.CanConvert(typeof(TestAsset));
+
+		// Assert
+		canConvert.Should().BeTrue();
+	}
+
+
+	[Fact]
+	public void CanConvert_IgnoredType_ReturnsFalse()
+	{
+		// Arrange
+		var converter = CreateConverter();
+		converter.AddTypeToIgnore(typeof(Prefab));
+
+		// Act
+		var canConvert = converter.CanConvert(typeof(Prefab));
+
+		// Assert
+		canConvert.Should().BeFalse();
+	}
+
+
+	private static AssetJsonConverter CreateConverter(
+		IAssetProvider? assetProvider = null,
+		IAssetSerializerRegistry? assetSerializerRegistry = null
+	) =>
+		new(
+			assetProvider ?? Substitute.For<IAssetProvider>(),
+			assetSerializerRegistry ?? Substitute.For<IAssetSerializerRegistry>()
+		);
+
 
 
 	private class TestAsset : Asset;

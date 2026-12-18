@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using NGame.Assets.SerializerProxies;
+using NGame.Assets.JsonConverters;
 using NGame.Engine;
 using NGame.Prefabs.Serializers;
 using NGame.Prefabs.StartupScenes;
@@ -40,10 +40,10 @@ public static class PrefabsInstaller
 	{
 		public IHost UsePrefabs()
 		{
-			var assetJsonConverterImplementation =
-				app.Services.GetRequiredService<IAssetJsonConverterImplementation>();
+			var assetJsonConverter =
+				app.Services.GetRequiredService<AssetJsonConverter>();
 
-			assetJsonConverterImplementation.AddTypeToIgnore(typeof(Prefab));
+			assetJsonConverter.AddTypeToIgnore(typeof(Prefab));
 
 			return app;
 		}

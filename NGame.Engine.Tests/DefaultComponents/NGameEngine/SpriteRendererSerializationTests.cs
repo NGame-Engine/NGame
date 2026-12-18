@@ -11,7 +11,6 @@ namespace NGame.Engine.Tests.DefaultComponents.NGameEngine;
 
 
 
-[Collection("Setting IAssetJsonConverterImplementation")]
 public class SpriteRendererSerializationTests
 {
 	public SpriteRendererSerializationTests()
@@ -23,11 +22,6 @@ public class SpriteRendererSerializationTests
 			.AddJsonContext(DefaultComponentContext.Default);
 
 		_host = builder.Build();
-
-		// Building the component type info calls AssetJsonConverter.CanConvert for
-		// the TextureAtlas property, which dereferences the static
-		// AssetJsonConverter.Implementation. UseAssets() assigns it.
-		_host.UseAssets();
 
 		_jsonOptions =
 			_host.Services.GetRequiredService<INGameJsonSerializerOptions>();
@@ -55,7 +49,7 @@ public class SpriteRendererSerializationTests
 	[Fact]
 	public void RoundTrip_ValueMembers_ArePreserved()
 	{
-		// Texture stays null: AssetJsonConverterImplementation.Read resolves an asset
+		// Texture stays null: AssetJsonConverter.Read resolves an asset
 		// reference through IAssetProvider, so a populated one needs a real asset
 		// storage. That plumbing is unrelated to SpriteRenderer's layout.
 		var spriteRenderer = new SpriteRenderer

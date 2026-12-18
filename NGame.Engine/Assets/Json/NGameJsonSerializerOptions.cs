@@ -45,7 +45,8 @@ public interface INGameJsonSerializerOptions
 
 internal sealed class NGameJsonSerializerOptions(
 	IEnumerable<JsonConverter> converters,
-	IEnumerable<IJsonTypeInfoResolver> resolvers
+	IEnumerable<IJsonTypeInfoResolver> resolvers,
+	AssetJsonConverter assetJsonConverter
 ) : INGameJsonSerializerOptions
 {
 	private JsonSerializerOptions? _assetOptions;
@@ -91,7 +92,7 @@ internal sealed class NGameJsonSerializerOptions(
 
 		if (includeAssetReferences)
 		{
-			options.Converters.Add(new AssetJsonConverter());
+			options.Converters.Add(assetJsonConverter);
 		}
 
 		foreach (var resolver in resolvers)
