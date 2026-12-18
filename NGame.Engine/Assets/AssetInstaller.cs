@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Assets.FileStorages;
 using NGame.Assets.JsonConverters;
-using NGame.Assets.SerializerProxies;
 using NGame.Assets.Storages;
 using NGame.Engine;
 
@@ -25,8 +24,7 @@ public static class AssetInstaller
 			builder.Services
 				.AddSingleton<INGameJsonSerializerOptions, NGameJsonSerializerOptions>();
 
-			builder.Services.AddTransient<IAssetJsonConverterImplementation,
-				AssetJsonConverterImplementation>();
+			builder.Services.AddSingleton<AssetJsonConverter>();
 
 			builder.Services
 				.AddFactory<IAssetRegistry, AssetRegistryFactory>();
@@ -50,18 +48,6 @@ public static class AssetInstaller
 		{
 			builder.Services.AddSingleton<IJsonTypeInfoResolver>(jsonSerializerContext);
 			return builder;
-		}
-	}
-
-
-
-	extension(IHost app)
-	{
-		public IHost UseAssets()
-		{
-			AssetJsonConverter.Implementation =
-				app.Services.GetRequiredService<IAssetJsonConverterImplementation>();
-			return app;
 		}
 	}
 }
