@@ -56,7 +56,26 @@ public class SceneState : ReactiveObject
 	}
 
 
-	private void OnDocumentChanged() => SceneChanged?.Invoke();
+	private void OnDocumentChanged()
+	{
+		foreach (var entity in SceneEntities)
+		{
+			Refresh(entity);
+		}
+
+		SceneChanged?.Invoke();
+	}
+
+
+	private static void Refresh(EntityState entity)
+	{
+		entity.Refresh();
+
+		foreach (var child in entity.Children)
+		{
+			Refresh(child);
+		}
+	}
 
 
 	private void Rebuild()

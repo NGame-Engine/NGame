@@ -9,9 +9,24 @@ namespace NGameEditor.App.Widgets.SceneHierarchies.Views;
 
 
 
-public class EntityNodeViewModel(EntityState entityState) : ReactiveObject
+public class EntityNodeViewModel : ReactiveObject
 {
-	public EntityState EntityState { get; } = entityState;
+	public EntityState EntityState { get; }
+
+
+	public EntityNodeViewModel(EntityState entityState)
+	{
+		EntityState = entityState;
+
+		entityState.PropertyChanged += (_, _) =>
+		{
+			this.RaisePropertyChanged(nameof(Name));
+			this.RaisePropertyChanged(nameof(DisplayName));
+			this.RaisePropertyChanged(nameof(IsRecognized));
+			this.RaisePropertyChanged(nameof(TextColor));
+		};
+	}
+
 
 	public Guid Id => EntityState.Id;
 	public bool IsRecognized => EntityState.IsRecognized;

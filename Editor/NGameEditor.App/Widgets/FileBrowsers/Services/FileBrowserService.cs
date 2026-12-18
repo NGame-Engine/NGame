@@ -8,6 +8,7 @@ using NGameEditor.App.Widgets.FileBrowsers.Views;
 using NGameEditor.App.Widgets.Progress.Data;
 using NGameEditor.App.Windows.Launcher.Data;
 using NGameEditor.Core.Assets;
+using NGameEditor.Core.Projects;
 using Singulink.IO;
 
 namespace NGameEditor.App.Widgets.FileBrowsers.Services;
@@ -63,6 +64,10 @@ public sealed class FileBrowserService(
 	{
 		ProjectId = projectId;
 		ShowProjectTree(projectId);
+
+		// The asset types of a file are only known once the project is loaded.
+		sessionProvider.Started -= OnSessionStarted;
+		sessionProvider.Started += OnSessionStarted;
 
 		FileSystemWatcher?.Dispose();
 
@@ -122,7 +127,17 @@ public sealed class FileBrowserService(
 	}
 
 
-	public void Dispose() => FileSystemWatcher?.Dispose();
+	public void Dispose()
+	{
+		sessionProvider.Started -= OnSessionStarted;
+		FileSystemWatcher?.Dispose();
+	}
+
+
+	private void OnSessionStarted(IProjectSession session)
+	{
+		if (ProjectId is { } projectId) ShowProjectTree(projectId);
+	}
 
 
 	private void ShowProjectTree(ProjectId projectId) =>

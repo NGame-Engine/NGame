@@ -42,6 +42,26 @@ public class SceneStateTests
 
 
 	[Fact]
+	public void NotifiesWhenAnEntityIsRenamed()
+	{
+		using var project = new TempProject();
+		var document = project.CreatePrefab();
+		var sceneState = new SceneState();
+		sceneState.Load(document);
+
+		var entity = sceneState.SceneEntities[0];
+		var notified = false;
+		entity.PropertyChanged += (_, _) => notified = true;
+
+		document.Entities[0].Name = "Renamed";
+
+		notified.Should().BeTrue();
+		entity.Name.Should().Be("Renamed");
+		sceneState.SceneEntities.Should().ContainSingle();
+	}
+
+
+	[Fact]
 	public void ClearsTheTree()
 	{
 		using var project = new TempProject();
