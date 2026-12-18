@@ -1,0 +1,16 @@
+using System.IO;
+using System.Windows.Input;
+using ReactiveUI;
+
+namespace NGameEditor.App.Widgets.FileBrowsers.Views;
+
+
+
+public class DirectoryContentItemViewModel : ReactiveObject
+{
+	public string Name { get; set; } = "";
+	public string DisplayName => Path.GetFileName(Name);
+	public bool IsFolder { get; set; }
+	public string Icon { get; set; } = "❔";
+	public ICommand? Open { get; set; }
+}

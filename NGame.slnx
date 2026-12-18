@@ -2,6 +2,14 @@
   <Project Path="NGame.Standard/NGame.Standard.csproj" />
   <Project Path="NGame.Standard.Tests/NGame.Standard.Tests.csproj" />
   <Project Path="NGame.Templates/NGame.Templates.csproj" />
+  <Folder Name="/Editor/">
+    <Project Path="Editor/NGame.Platform.Editor/NGame.Platform.Editor.csproj" />
+    <Project Path="Editor/NGameEditor.App.Tests/NGameEditor.App.Tests.csproj" />
+    <Project Path="Editor/NGameEditor.App/NGameEditor.App.csproj" />
+    <Project Path="Editor/NGameEditor.Backend.Tests/NGameEditor.Backend.Tests.csproj" />
+    <Project Path="Editor/NGameEditor.Backend/NGameEditor.Backend.csproj" />
+    <Project Path="Editor/NGameEditor.Bridge/NGameEditor.Bridge.csproj" />
+  </Folder>
   <Folder Name="/Platform.Android/">
     <Project Path="NGame.Platform.Android/NGame.Platform.Android.csproj" />
   </Folder>
@@ -20,5 +28,4 @@
   <Project Path="NGame.Engine.SourceGeneration/NGame.Engine.SourceGeneration.csproj" />
   <Project Path="NGame.Engine.SourceGeneration.Tests/NGame.Engine.SourceGeneration.Tests.csproj" />
   <Project Path="NGame.Engine.AotTest/NGame.Engine.AotTest.csproj" />
-  <Project Path="NGame.Platform.Editor/NGame.Platform.Editor.csproj" />
 </Solution>

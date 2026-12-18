@@ -1,0 +1,39 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editorTabViews="clr-namespace:NGameEditor.App.Widgets.UserLayouts.EditorTabViews"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="editorTabViews:EditorTabControlViewModel"
+             x:Class="NGameEditor.App.Widgets.UserLayouts.EditorTabViews.EditorTabControl">
+
+    <DockPanel>
+
+        <TabStrip
+            DockPanel.Dock="Top"
+            ItemsSource="{Binding Tabs}"
+            SelectedItem="{Binding SelectedTab}">
+
+            <TabStrip.ItemTemplate>
+                <DataTemplate x:DataType="editorTabViews:EditorTabViewModel">
+                    <TextBlock
+                        Text="{Binding Header}"
+                        FontSize="12" />
+                </DataTemplate>
+            </TabStrip.ItemTemplate>
+
+        </TabStrip>
+
+        <Border
+            BoxShadow="2 2 1 Black"
+            CornerRadius="3"
+            Margin="3">
+            <ContentControl
+                Content="{Binding Content}"
+                Background="{Binding Background}"
+                CornerRadius="3" />
+        </Border>
+
+    </DockPanel>
+
+</UserControl>
