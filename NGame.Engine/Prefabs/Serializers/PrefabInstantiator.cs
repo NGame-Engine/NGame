@@ -43,16 +43,32 @@ internal class PrefabInstantiator(
 
 	private Guid InstantiateRecursively(Prefab filledPrefab)
 	{
-		var entity =
+		var entityId =
 			ecs
 				.AddEntity(filledPrefab.Name)
-				.WithComponents(filledPrefab.Components);
+				.WithComponents(filledPrefab.Components)
+				.EntityId;
 
 		foreach (var child in filledPrefab.Children)
 		{
-			InstantiateRecursively(child);
+			var childEntityId = InstantiateRecursively(child);
+			AssignParent(child, childEntityId, entityId);
 		}
 
-		return entity.EntityId;
+		return entityId;
+	}
+
+
+	private void AssignParent(
+		Prefab childPrefab,
+		Guid childEntityId,
+		Guid parentEntityId
+	)
+	{
+		var component = childPrefab.Components.FirstOrDefault(x => x is Transform);
+		if (component is not Transform transform) return;
+
+		transform.ParentId = parentEntityId;
+		ecs.UpdateExistingComponent(childEntityId, transform);
 	}
 }

@@ -1,6 +1,8 @@
+using System.Numerics;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
 using NGame.Ecs;
+using NGame.Engine;
 using NGame.Prefabs.Serializers;
 using NSubstitute;
 
@@ -206,5 +208,81 @@ public class PrefabInstantiatorTests
 
 		ecs.Received(1).AddEntity(grandChild.Name);
 		grandChildBuilder.Received(1).WithComponents(grandChild.Components);
+	}
+
+
+	[Fact]
+	public void Instantiate_PrefabWithChildren_AssignsChildTransformParent()
+	{
+		// Arrange
+		var ecs = Substitute.For<IEcs>();
+
+		var instantiator = new PrefabInstantiator(
+			Substitute.For<IPrefabCache>(),
+			Substitute.For<IPrefabJsonProvider>(),
+			Substitute.For<IPrefabSerializer>(),
+			ecs
+		);
+
+		var grandChildPrefab = new Prefab
+		{
+			Name = "GrandChild",
+			Components = [new Transform { Position = Vector3.UnitY }]
+		};
+
+		var childPrefab = new Prefab
+		{
+			Name = "Child",
+			Components = [new Transform { Position = Vector3.UnitX }],
+			Children = [grandChildPrefab]
+		};
+
+		var rootPrefab = new Prefab
+		{
+			Name = "Root",
+			Components = [new Transform()],
+			Children = [childPrefab]
+		};
+
+		var rootEntityId = Guid.NewGuid();
+		var childEntityId = Guid.NewGuid();
+		var grandChildEntityId = Guid.NewGuid();
+
+		var rootBuilder = Substitute.For<IEntityBuilder>();
+		rootBuilder.EntityId.Returns(rootEntityId);
+		rootBuilder.WithComponents(rootPrefab.Components).Returns(rootBuilder);
+		ecs.AddEntity(rootPrefab.Name).Returns(rootBuilder);
+
+		var childBuilder = Substitute.For<IEntityBuilder>();
+		childBuilder.EntityId.Returns(childEntityId);
+		childBuilder.WithComponents(childPrefab.Components).Returns(childBuilder);
+		ecs.AddEntity(childPrefab.Name).Returns(childBuilder);
+
+		var grandChildBuilder = Substitute.For<IEntityBuilder>();
+		grandChildBuilder.EntityId.Returns(grandChildEntityId);
+		grandChildBuilder.WithComponents(grandChildPrefab.Components)
+			.Returns(grandChildBuilder);
+		ecs.AddEntity(grandChildPrefab.Name).Returns(grandChildBuilder);
+
+		// Act
+		var result = instantiator.Instantiate(rootPrefab);
+
+		// Assert
+		result.Should().Be(rootEntityId);
+
+		ecs.Received(1).UpdateExistingComponent(
+			childEntityId,
+			Arg.Is<Transform>(x => x.ParentId == rootEntityId)
+		);
+
+		ecs.Received(1).UpdateExistingComponent(
+			grandChildEntityId,
+			Arg.Is<Transform>(x => x.ParentId == childEntityId)
+		);
+
+		ecs.DidNotReceive().UpdateExistingComponent(
+			rootEntityId,
+			Arg.Any<Transform>()
+		);
 	}
 }
