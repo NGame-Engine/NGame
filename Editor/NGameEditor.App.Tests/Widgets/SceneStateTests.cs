@@ -1,0 +1,119 @@
+using AwesomeAssertions;
+using NGame.Engine;
+using NGameEditor.App.Widgets.SceneHierarchies.State;
+using NGameEditor.Core.Assets;
+using NGameEditor.Core.Prefabs;
+using NGameEditor.Core.Projects;
+
+namespace NGameEditor.App.Tests.Widgets;
+
+
+
+public class SceneStateTests
+{
+	[Fact]
+	public void ProjectsThePrefabTree()
+	{
+		using var project = new TempProject();
+		var document = project.CreatePrefab();
+		var sceneState = new SceneState();
+
+		sceneState.Load(document);
+
+		var parent = sceneState.SceneEntities.Should().ContainSingle().Subject;
+		parent.Name.Should().Be("Parent");
+		parent.Children.Should().ContainSingle().Which.Name.Should().Be("Child");
+		parent.Components.Should().ContainSingle().Which.IsRecognized.Should().BeTrue();
+	}
+
+
+	[Fact]
+	public void RebuildsWhenTheStructureChanges()
+	{
+		using var project = new TempProject();
+		var document = project.CreatePrefab();
+		var sceneState = new SceneState();
+		sceneState.Load(document);
+
+		document.AddEntity(null, "Another");
+
+		sceneState.SceneEntities.Should().HaveCount(2);
+	}
+
+
+	[Fact]
+	public void ClearsTheTree()
+	{
+		using var project = new TempProject();
+		var document = project.CreatePrefab();
+		var sceneState = new SceneState();
+		sceneState.Load(document);
+
+		sceneState.Clear();
+
+		sceneState.SceneEntities.Should().BeEmpty();
+		sceneState.Document.Should().BeNull();
+	}
+}
+
+
+
+internal sealed class TempProject : IDisposable
+{
+	private readonly string _root =
+		Path.Combine(Path.GetTempPath(), $"ngame-editor-app-tests-{Guid.NewGuid():N}");
+
+
+	public TempProject()
+	{
+		Directory.CreateDirectory(_root);
+	}
+
+
+	public PrefabDocument CreatePrefab()
+	{
+		var path = Path.Combine(_root, "Scene.ng.json");
+		File.WriteAllText(
+			path,
+			"""
+			{
+			  "$asset": "NGame.Engine.Prefab",
+			  "Id": "9887B030-0E28-48CD-B84C-D4887951D088",
+			  "Name": "Test Scene",
+			  "Children": [
+			    {
+			      "Id": "19EE72AC-68AD-491E-B40A-BDA3E2287168",
+			      "Name": "Parent",
+			      "Components": [ { "$type": "NGame.Engine.Transform" } ],
+			      "Children": [
+			        { "Id": "2B21BB47-C16A-4B4A-B125-C3DF7DC48CF0", "Name": "Child" }
+			      ]
+			    }
+			  ]
+			}
+			"""
+		);
+
+		var file = new AssetFile(path, Guid.NewGuid(), "NGame.Engine.Prefab", null);
+		var document = AssetDocument.Open(file).SuccessValue!;
+
+		var types = new ProjectTypes(
+			[],
+			[
+				new ComponentTypeInfo(
+					"Transform",
+					ComponentAttribute.GetDiscriminator(typeof(Transform)),
+					typeof(Transform)
+				)
+			]
+		);
+
+		return new PrefabDocument(document, types, TestEngine.JsonOptions);
+	}
+
+
+	public void Dispose()
+	{
+		if (Directory.Exists(_root)) Directory.Delete(_root, true);
+	}
+}

@@ -129,6 +129,7 @@ internal sealed class InspectorSchemaBuilder(
 			return BuildText(node, property, current, onChanged);
 		}
 
+
 		return BuildJson(node, property, current, onChanged);
 	}
 
@@ -201,7 +202,7 @@ internal sealed class InspectorSchemaBuilder(
 			Guid.NewGuid(),
 			EditorElementKind.Text,
 			property.Name,
-			FormatScalar(current),
+			FormatValue(current, property.PropertyType),
 			[],
 			new ValueUpdater(text =>
 			{
@@ -393,6 +394,27 @@ internal sealed class InspectorSchemaBuilder(
 			underlyingType == typeof(IntVector2) ||
 			underlyingType == typeof(IntVector3) ||
 			underlyingType == typeof(IntVector4);
+	}
+
+
+	private static string? FormatValue(JsonNode? node, Type propertyType)
+	{
+		var underlyingType = Nullable.GetUnderlyingType(propertyType) ?? propertyType;
+
+		if (underlyingType.IsEnum && node is JsonValue value)
+		{
+			if (value.TryGetValue<int>(out var number))
+			{
+				return Enum.ToObject(underlyingType, number).ToString();
+			}
+
+			if (value.TryGetValue<string>(out var text) && long.TryParse(text, out var parsed))
+			{
+				return Enum.ToObject(underlyingType, parsed).ToString();
+			}
+		}
+
+		return FormatScalar(node);
 	}
 
 

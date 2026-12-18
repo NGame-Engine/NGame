@@ -25,6 +25,14 @@ public class SampleComponent
 
 
 
+[Component(Discriminator = "Test.EnumComponent")]
+public class EnumComponent
+{
+	public ViewType Mode { get; set; }
+}
+
+
+
 public class NotAComponent
 {
 	public string Name { get; set; } = "";

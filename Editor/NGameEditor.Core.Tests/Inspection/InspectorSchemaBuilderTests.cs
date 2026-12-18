@@ -131,6 +131,25 @@ public class InspectorSchemaBuilderTests
 	}
 
 
+	[Fact]
+	public void ShowsEnumValuesByNameAndAcceptsThem()
+	{
+		using var project = new TempProject();
+		var (builder, document) = CreateBuilder(project);
+
+		var component = document.Entities[0].AddComponent("Test.EnumComponent");
+		component.Node["Mode"] = 1;
+
+		var element = builder.BuildComponent(component, () => { });
+		var mode = element.Children.Single(x => x.Label == "Mode");
+
+		mode.Value.Should().Be("Orthographic");
+
+		mode.Updater!.SetValue("Perspective").HasError.Should().BeFalse();
+		component.Node["Mode"]!.GetValue<int>().Should().Be(0);
+	}
+
+
 	private static (InspectorSchemaBuilder Builder, PrefabDocument Document) CreateBuilder(
 		TempProject project
 	)
