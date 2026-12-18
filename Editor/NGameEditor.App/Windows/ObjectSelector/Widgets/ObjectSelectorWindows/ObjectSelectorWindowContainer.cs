@@ -1,4 +1,4 @@
-using NGameEditor.App.Windows.SolutionEditor.Widgets.SolutionEditorWindows;
+using NGameEditor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
 
 namespace NGameEditor.App.Windows.ObjectSelector.Widgets.ObjectSelectorWindows;
 
@@ -6,7 +6,7 @@ namespace NGameEditor.App.Windows.ObjectSelector.Widgets.ObjectSelectorWindows;
 
 public class ObjectSelectorWindowContainer(
 	ObjectSelectorViewModel objectSelectorViewModel,
-	ISolutionEditorWindow solutionEditorWindow
+	IProjectEditorWindow projectEditorWindow
 ) : IObjectSelectorWindow
 {
 	private ObjectSelectorWindow? ObjectSelectorWindow { get; set; }
@@ -14,14 +14,14 @@ public class ObjectSelectorWindowContainer(
 
 	public void Open()
 	{
-		if (solutionEditorWindow.IsActive == false) return;
+		if (projectEditorWindow.IsActive == false) return;
 
 
 		if (ObjectSelectorWindow == null)
 		{
 			ObjectSelectorWindow = new ObjectSelectorWindow { DataContext = objectSelectorViewModel };
 			ObjectSelectorWindow.Closed += (_, _) => Close();
-			solutionEditorWindow.Closing += () => ObjectSelectorWindow?.Close();
+			projectEditorWindow.Closing += () => ObjectSelectorWindow?.Close();
 		}
 
 		ObjectSelectorWindow.Show();

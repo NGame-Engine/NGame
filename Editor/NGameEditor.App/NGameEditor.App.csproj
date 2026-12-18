@@ -28,8 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../NGame.Platform.Editor/NGame.Platform.Editor.csproj" />
-    <ProjectReference Include="..\NGameEditor.Bridge\NGameEditor.Bridge.csproj" />
+    <ProjectReference Include="..\NGameEditor.Core\NGameEditor.Core.csproj" />
   </ItemGroup>
 
 </Project>

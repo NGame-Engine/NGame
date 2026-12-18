@@ -41,12 +41,7 @@ public class HierarchyViewInitializer(
 		hierarchyViewModel
 			.SelectedEntities
 			.ToObservableChangeSet()
-			.Transform(x =>
-				sceneState
-					.SceneEntities
-					.FindCollectionWithEntity(x.Id)!
-					.First(entity => entity.Id == x.Id)
-			)
+			.Transform(x => x.EntityState)
 			.Bind(selectedEntitiesState.SelectedEntities)
 			.Subscribe();
 

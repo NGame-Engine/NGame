@@ -1,70 +1,50 @@
 using System;
-using System.IO;
-using System.Linq;
-using System.Text.Json;
-using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using NGame.Engine;
+using NGameEditor.App.Projects;
 using NGameEditor.App.Widgets.FileBrowsers.Services;
 using NGameEditor.App.Widgets.Progress.Data;
 using NGameEditor.App.Widgets.SceneHierarchies.State;
-using Singulink.IO;
+using NGameEditor.Core.Assets;
+using NGameEditor.Core.Prefabs;
+using NGameEditor.Core.Results;
 
 namespace NGameEditor.App.Widgets.SceneHierarchies.Services;
 
 
 
 public class PrefabFileOpener(
-	ILogger<FileBrowserService> logger,
+	IProjectSessionProvider sessionProvider,
+	SceneState sceneState,
 	IEditorLogger editorLogger,
-	SceneState sceneState
+	ILogger<PrefabFileOpener> logger
 ) : IAssetFileOpener
 {
-	public event Action<Prefab>? SceneUpdated;
+	public event Action<PrefabDocument>? SceneUpdated;
 
 
-	public async Task Open(FileStream fileStream, IAbsoluteFilePath filePath)
+	public void Open(AssetFile file)
 	{
-		var prefab = await JsonSerializer.DeserializeAsync<Prefab>(fileStream);
-
-		var duplicateIds =
-			prefab!
-				.Children
-				.GroupBy(x => x.Id)
-				.Where(x => x.Count() > 1)
-				.Select(x => x.Key)
-				.ToList();
-
-		if (duplicateIds.Any())
+		var session = sessionProvider.Current;
+		if (session == null)
 		{
-			var duplicateIdString = string.Join(", ", duplicateIds);
 			editorLogger.LogError(
-				$"Duplicate entity IDs {duplicateIdString}",
-				$"Found in file {filePath.PathDisplay}"
+				"Unable to open prefab",
+				"The project is not loaded yet."
 			);
 			return;
 		}
 
-		sceneState.RemoveAllEntities();
-
-		var entityNodeViewModels =
-			prefab
-				.Children
-				.Select(x =>
-					new EntityState(
-						x.Id,
-						x.Name,
-						[]
-					)
-				)
-				.ToList();
-
-		foreach (var entityNodeViewModel in entityNodeViewModels)
+		var result = AssetDocument.Open(file);
+		if (!result.TryGetValue(out var document))
 		{
-			sceneState.SceneEntities.Add(entityNodeViewModel);
+			result.IfError(editorLogger.Log);
+			return;
 		}
 
-		logger.LogInformation("Amount of entities: {0}", entityNodeViewModels.Count);
+		var prefab = new PrefabDocument(document, session.Types, session.JsonOptions);
+
+		sceneState.Load(prefab);
+		logger.LogInformation("Opened prefab {Name} with {Count} entities", prefab.Name, prefab.Entities.Count);
 
 		SceneUpdated?.Invoke(prefab);
 	}

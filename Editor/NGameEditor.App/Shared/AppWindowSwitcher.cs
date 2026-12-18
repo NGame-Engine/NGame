@@ -1,8 +1,7 @@
 using System;
-using System.Threading.Tasks;
 using NGameEditor.App.Windows.Launcher;
 using NGameEditor.App.Windows.Launcher.Data;
-using NGameEditor.App.Windows.SolutionEditor.Widgets.SolutionEditorWindows;
+using NGameEditor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
 
 namespace NGameEditor.App.Shared;
 
@@ -12,12 +11,12 @@ public interface IAppWindowSwitcher
 {
 	void SetUp(
 		ILauncherWindow launcherWindow,
-		ISolutionEditorWindow solutionEditorWindow
+		IProjectEditorWindow projectEditorWindow
 	);
 
 
 	void OpenLauncherWindow();
-	Task OpenSolution(SolutionId solutionId);
+	void OpenProject(ProjectId projectId);
 }
 
 
@@ -25,16 +24,16 @@ public interface IAppWindowSwitcher
 public class AppWindowSwitcher : IAppWindowSwitcher
 {
 	private ILauncherWindow? LauncherWindow { get; set; }
-	private ISolutionEditorWindow? SolutionEditorWindow { get; set; }
+	private IProjectEditorWindow? ProjectEditorWindow { get; set; }
 
 
 	public void SetUp(
 		ILauncherWindow launcherWindow,
-		ISolutionEditorWindow solutionEditorWindow
+		IProjectEditorWindow projectEditorWindow
 	)
 	{
 		LauncherWindow = launcherWindow;
-		SolutionEditorWindow = solutionEditorWindow;
+		ProjectEditorWindow = projectEditorWindow;
 	}
 
 
@@ -45,16 +44,16 @@ public class AppWindowSwitcher : IAppWindowSwitcher
 			throw new InvalidOperationException("No LauncherWindow");
 		}
 
-		SolutionEditorWindow?.Close();
+		ProjectEditorWindow?.Close();
 		LauncherWindow.Open();
 	}
 
 
-	public async Task OpenSolution(SolutionId solutionId)
+	public void OpenProject(ProjectId projectId)
 	{
-		if (SolutionEditorWindow == null)
+		if (ProjectEditorWindow == null)
 		{
-			throw new InvalidOperationException("No SolutionEditorWindow");
+			throw new InvalidOperationException("No ProjectEditorWindow");
 		}
 
 		if (LauncherWindow == null)
@@ -62,7 +61,7 @@ public class AppWindowSwitcher : IAppWindowSwitcher
 			throw new InvalidOperationException("No LauncherWindow");
 		}
 
-		await SolutionEditorWindow.Open(solutionId);
+		ProjectEditorWindow.Open(projectId);
 		LauncherWindow.Close();
 	}
 }

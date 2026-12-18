@@ -1,7 +1,7 @@
 using System;
 using Avalonia;
-using NGameEditor.App.Backends;
 using NGameEditor.App.NGameAvalonia;
+using NGameEditor.App.Projects;
 using NGameEditor.App.Shared;
 using NGameEditor.App.Widgets.FileBrowsers;
 using NGameEditor.App.Widgets.Inspectors;
@@ -13,7 +13,7 @@ using NGameEditor.App.Widgets.SceneRenderers;
 using NGameEditor.App.Windows.About;
 using NGameEditor.App.Windows.Launcher;
 using NGameEditor.App.Windows.ObjectSelector;
-using NGameEditor.App.Windows.SolutionEditor;
+using NGameEditor.App.Windows.ProjectEditor;
 
 namespace NGameEditor.App;
 
@@ -30,7 +30,8 @@ static class Program
 		builder
 			.AddViewModelDependencies()
 			.AddNGameEditorDomainShared()
-			.AddSolutions()
+			.AddProjects()
+			.AddProjectSessions()
 			.AddFileBrowser()
 			.AddLauncherWindow()
 			.AddLogMessages()
@@ -39,7 +40,6 @@ static class Program
 			.AddSceneRenderer()
 			.AddInspector()
 			.AddObjectSelector()
-			.AddBackend()
 			.AddSceneHierarchy();
 
 
@@ -51,7 +51,8 @@ static class Program
 
 		app
 			.UseNGameEditorDomainShared()
-			.UseSolutions()
+			.UseProjects()
+			.UseProjectSessions()
 			.UseFileBrowser()
 			.UseLogMessages()
 			.UseEditorProcesses()
@@ -59,7 +60,6 @@ static class Program
 			.UseSceneHierarchyView()
 			.UseInspector()
 			.UseObjectSelector()
-			.UseBackend()
 			.UseSceneHierarchy()
 			.UseLauncherWindow();
 

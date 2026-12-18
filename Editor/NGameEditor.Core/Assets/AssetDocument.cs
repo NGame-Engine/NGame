@@ -24,6 +24,11 @@ public sealed class AssetDocument
 
 	public event Action? Saved;
 
+	/// <summary>
+	/// Raised whenever an edit changed the document, before it is saved.
+	/// </summary>
+	public event Action? Changed;
+
 
 	private AssetDocument(AssetFile file, JsonObject root)
 	{
@@ -45,7 +50,11 @@ public sealed class AssetDocument
 		});
 
 
-	public void MarkChanged() => IsDirty = true;
+	public void MarkChanged()
+	{
+		IsDirty = true;
+		Changed?.Invoke();
+	}
 
 
 	public Result Save()

@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGameEditor.App.NGameAvalonia;
-using NGameEditor.App.Widgets.SceneHierarchies.State;
 using NGameEditor.App.Windows.Launcher.Widgets.LauncherWindows;
 using NGameEditor.App.Windows.Launcher.Widgets.ProjectHistoryViews;
 using NGameEditor.App.Windows.Launcher.Widgets.ProjectOperationsViews;
@@ -25,9 +24,6 @@ public static class LauncherWindowInstaller
 
 		builder.Services.AddSingleton<ProjectOperationsViewModel>();
 		builder.AddView<ProjectOperationsView, ProjectOperationsViewModel>();
-
-
-		builder.Services.AddSingleton<ProjectInformationState>();
 
 
 		builder.Services.AddTransient<ProjectOperationsInitializer>();

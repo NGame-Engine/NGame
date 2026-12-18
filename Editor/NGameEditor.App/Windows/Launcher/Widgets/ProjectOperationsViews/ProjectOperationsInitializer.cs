@@ -27,7 +27,7 @@ public class ProjectOperationsInitializer(
 	private async Task ShowCreateNewProjectDialog()
 	{
 		var projectId = await projectCreator.CreateProject();
-		await appWindowSwitcher.OpenSolution(projectId);
+		appWindowSwitcher.OpenProject(projectId);
 	}
 
 
@@ -44,7 +44,7 @@ public class ProjectOperationsInitializer(
 						new FileType
 						{
 							Name = "NGame Project",
-							Patterns = ["*.sln"]
+							Patterns = ["*.csproj"]
 						}
 					],
 					SuggestedStartLocation = null
@@ -53,9 +53,6 @@ public class ProjectOperationsInitializer(
 
 		if (filePaths.Count == 0) return;
 
-		var solutionFilePath = filePaths[0];
-		var projectId = new SolutionId(solutionFilePath);
-
-		await appWindowSwitcher.OpenSolution(projectId);
+		appWindowSwitcher.OpenProject(new ProjectId(filePaths[0]));
 	}
 }

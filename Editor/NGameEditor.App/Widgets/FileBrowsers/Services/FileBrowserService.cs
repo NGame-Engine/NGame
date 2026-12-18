@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using NGameEditor.App.Projects;
 using NGameEditor.App.Widgets.FileBrowsers.Views;
-using NGameEditor.App.Windows.SolutionEditor.Data;
+using NGameEditor.App.Widgets.Progress.Data;
+using NGameEditor.App.Windows.Launcher.Data;
+using NGameEditor.Core.Assets;
 using Singulink.IO;
 
 namespace NGameEditor.App.Widgets.FileBrowsers.Services;
@@ -17,49 +17,30 @@ namespace NGameEditor.App.Widgets.FileBrowsers.Services;
 public interface IFileBrowserService
 {
 	void AddAssetFileOpener(string discriminator, IAssetFileOpener assetFileOpener);
-	void ShowProject(SolutionConfig solutionConfig);
-	Task OpenFile(IAbsoluteFilePath filePath);
-	AssetFileInfo? GetAssetFileInfo(Guid id);
+	void ShowProject(ProjectId projectId);
+	void OpenFile(IAbsoluteFilePath filePath);
 }
-
-
-
-public static class EditorAssetConventions
-{
-	public static string AssetFileEnding => ".ngasset";
-}
-
-
-
-public class AssetJsonModel
-{
-	public Guid Id { get; init; }
-
-	[JsonPropertyName("$asset")] public required string Discriminator { get; init; }
-}
-
-
-
-public record AssetFileInfo(Guid Id, IAbsoluteFilePath FilePath);
 
 
 
 public interface IAssetFileOpener
 {
-	Task Open(FileStream fileStream, IAbsoluteFilePath filePath);
+	void Open(AssetFile file);
 }
 
 
 
 public sealed class FileBrowserService(
 	ILogger<FileBrowserService> logger,
-	IDirectoryOverviewPresenter directoryOverviewPresenter
+	IDirectoryOverviewPresenter directoryOverviewPresenter,
+	IProjectSessionProvider sessionProvider,
+	IEditorLogger editorLogger
 ) : IFileBrowserService, IDisposable
 {
 	private readonly Dictionary<string, IAssetFileOpener> _assetFileOpeners = [];
-	private readonly List<AssetFileInfo> _assetFileInfos = [];
 
 	private FileSystemWatcher? FileSystemWatcher { get; set; }
+	private ProjectId? ProjectId { get; set; }
 
 
 	public void AddAssetFileOpener(string discriminator, IAssetFileOpener assetFileOpener)
@@ -78,101 +59,72 @@ public sealed class FileBrowserService(
 	}
 
 
-	public void ShowProject(SolutionConfig solutionConfig)
+	public void ShowProject(ProjectId projectId)
 	{
-		Task.Run(() => ShowProjectTask(solutionConfig));
-	}
+		ProjectId = projectId;
+		ShowProjectTree(projectId);
 
-
-	private async Task ShowProjectTask(SolutionConfig solutionConfig)
-	{
 		FileSystemWatcher?.Dispose();
 
-		var projectId = solutionConfig.SolutionId;
-		var solutionDirectory = projectId.SolutionFilePath.ParentDirectory;
-
-		await UpdateAssetFileInfos(solutionDirectory);
-
-		directoryOverviewPresenter.ChangeRootDirectory(solutionDirectory);
+		var projectDirectory = projectId.ProjectFilePath.ParentDirectory;
 
 		FileSystemWatcher =
-			new FileSystemWatcher(solutionDirectory.PathExport)
+			new FileSystemWatcher(projectDirectory.PathExport)
 			{
 				IncludeSubdirectories = true,
 				EnableRaisingEvents = true,
 				NotifyFilter =
-					NotifyFilters.Attributes
-					| NotifyFilters.CreationTime
-					| NotifyFilters.DirectoryName
-					| NotifyFilters.FileName
-					| NotifyFilters.LastAccess
-					| NotifyFilters.LastWrite
-					| NotifyFilters.Security
-					| NotifyFilters.Size
+					NotifyFilters.DirectoryName |
+					NotifyFilters.FileName |
+					NotifyFilters.LastWrite |
+					NotifyFilters.Size
 			};
 
 		FileSystemWatcher.Changed += directoryOverviewPresenter.ChangeAtPath;
 		FileSystemWatcher.Created += directoryOverviewPresenter.AddPath;
 		FileSystemWatcher.Deleted += directoryOverviewPresenter.RemovePath;
 		FileSystemWatcher.Renamed += directoryOverviewPresenter.RenamePath;
-		FileSystemWatcher.Error += (_, e) => throw e.GetException();
+		FileSystemWatcher.Error += (_, e) => logger.LogError(e.GetException(), "File watcher error");
 	}
 
 
-	public async Task OpenFile(IAbsoluteFilePath filePath)
+	public void OpenFile(IAbsoluteFilePath filePath)
 	{
-		if (!filePath.Exists)
+		var session = sessionProvider.Current;
+		if (session == null)
 		{
-			logger.LogInformation("No file at {Display}", filePath.PathDisplay);
+			editorLogger.LogError(
+				"Unable to open file",
+				"The project is not loaded yet."
+			);
 			return;
 		}
 
-		var isAssetFilePath = filePath.PathExport.EndsWith(EditorAssetConventions.AssetFileEnding);
-		if (!isAssetFilePath)
+		var assetFile = session.Assets.Files
+			.FirstOrDefault(x => x.FilePath == filePath.PathExport);
+
+		if (assetFile == null)
 		{
-			logger.LogInformation("{Display} is not an Asset", filePath.PathDisplay);
+			logger.LogInformation("{Display} is not an asset", filePath.PathDisplay);
 			return;
 		}
 
-
-		await using var fileStream = File.OpenRead(filePath.PathExport);
-		var asset = await JsonSerializer.DeserializeAsync<AssetJsonModel>(fileStream);
-		fileStream.Position = 0;
-		var discriminator = asset!.Discriminator;
-
-		if (_assetFileOpeners.TryGetValue(discriminator, out var assetFileOpener))
+		if (_assetFileOpeners.TryGetValue(assetFile.Discriminator, out var assetFileOpener))
 		{
-			await assetFileOpener.Open(fileStream, filePath);
+			assetFileOpener.Open(assetFile);
+			return;
 		}
+
+		logger.LogInformation(
+			"No opener for asset type {Discriminator}",
+			assetFile.Discriminator
+		);
 	}
 
 
-	public AssetFileInfo? GetAssetFileInfo(Guid id) =>
-		_assetFileInfos.FirstOrDefault(x => x.Id == id);
+	public void Dispose() => FileSystemWatcher?.Dispose();
 
 
-	private async Task UpdateAssetFileInfos(IAbsoluteDirectoryPath solutionDirectory)
-	{
-		_assetFileInfos.Clear();
-
-		var getFileInfoTasks =
-			solutionDirectory
-				.GetChildFiles(
-					$"*{EditorAssetConventions.AssetFileEnding}",
-					new SearchOptions { Recursive = true }
-				)
-				.Select(async filePath =>
-					{
-						await using var fileStream = File.OpenRead(filePath.PathExport);
-						var asset = await JsonSerializer.DeserializeAsync<AssetJsonModel>(fileStream);
-						return new AssetFileInfo(asset!.Id, filePath);
-					}
-				);
-
-		var assetFileInfos = await Task.WhenAll(getFileInfoTasks);
-		_assetFileInfos.AddRange(assetFileInfos);
-	}
-
-
-	void IDisposable.Dispose() => FileSystemWatcher?.Dispose();
+	private void ShowProjectTree(ProjectId projectId) =>
+		directoryOverviewPresenter.ChangeRootDirectory(projectId.ProjectFilePath.ParentDirectory);
 }

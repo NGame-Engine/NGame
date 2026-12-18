@@ -18,6 +18,7 @@ public static class InspectorInstaller
 		builder.Services.AddSingleton<InspectorViewModel>();
 		builder.AddView<InspectorView, InspectorViewModel>();
 
+		builder.Services.AddTransient<IEditorElementMapper, EditorElementMapper>();
 		builder.Services.AddTransient<IInspectorComponentViewModelMapper, InspectorComponentViewModelMapper>();
 		builder.Services.AddTransient<IAssetInspectorMapper, AssetInspectorMapper>();
 

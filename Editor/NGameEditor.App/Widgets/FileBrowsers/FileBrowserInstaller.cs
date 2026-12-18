@@ -5,7 +5,7 @@ using NGameEditor.App.NGameAvalonia;
 using NGameEditor.App.Widgets.FileBrowsers.Services;
 using NGameEditor.App.Widgets.FileBrowsers.Views;
 using NGameEditor.App.Widgets.UserLayouts;
-using NGameEditor.App.Windows.SolutionEditor;
+using NGameEditor.App.Windows.ProjectEditor;
 
 namespace NGameEditor.App.Widgets.FileBrowsers;
 
@@ -27,7 +27,6 @@ public static class FileBrowserSetup
 		builder.AddView<DirectoryContentItemView, DirectoryContentItemViewModel>();
 
 		builder.Services.AddSingleton<IFileBrowserService, FileBrowserService>();
-
 
 		builder.Services.AddTransient<DirectoryContentInitializer>();
 
@@ -53,7 +52,7 @@ public static class FileBrowserSetup
 
 		app
 			.SetUpService<IFileBrowserService>()
-			.WhenSolutionOpened(x => x.ShowProject);
+			.WhenProjectOpened(x => x.ShowProject);
 
 		app.Services.GetRequiredService<DirectoryContentInitializer>().Create();
 		return app;

@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Extensions.Logging;
+using NGameEditor.App.Projects;
 using NGameEditor.App.Widgets.FileBrowsers.Views;
 using NGameEditor.App.Widgets.Inspectors.CustomEditorViews;
-using NGameEditor.Bridge;
-using NGameEditor.Bridge.InterProcessCommunication;
-using NGameEditor.Bridge.Results;
-using NGameEditor.Bridge.Shared;
+using NGameEditor.App.Widgets.Inspectors.Services;
+using NGameEditor.App.Widgets.Progress.Data;
+using NGameEditor.Core.Assets;
+using NGameEditor.Core.Results;
 
 namespace NGameEditor.App.Widgets.FileBrowsers.Services;
 
@@ -21,29 +21,35 @@ public interface IAssetInspectorMapper
 
 
 public class AssetInspectorMapper(
-	IClientRunner<IBackendApi> clientRunner,
-	ILogger<AssetInspectorMapper> logger,
-	IUiElementDtoMapper uiElementDtoMapper
+	IProjectSessionProvider sessionProvider,
+	IEditorElementMapper editorElementMapper,
+	IEditorLogger editorLogger
 ) : IAssetInspectorMapper
 {
-	public IEnumerable<CustomEditorViewModel> Map(DirectoryContentItemViewModel directoryContentItemViewModel)
+	public IEnumerable<CustomEditorViewModel> Map(
+		DirectoryContentItemViewModel directoryContentItemViewModel
+	)
 	{
-		var path = new CompatibleAbsolutePath(directoryContentItemViewModel.Name);
+		var session = sessionProvider.Current;
+		var fullPath = directoryContentItemViewModel.FullPath;
+		if (session == null || fullPath == null) return [];
 
-		var viewModelsResult =
-			clientRunner
-				.GetClientService()
-				.Then(x => x.GetEditorForAsset(path))
-				.Then(x =>
-					x
-						.Children
-						.Select(uiElementDtoMapper.Map)
-				)
-				.IfError(logger.Log);
+		var assetFile = session.Assets.Files.FirstOrDefault(x => x.FilePath == fullPath);
+		if (assetFile == null) return [];
 
-		return
-			viewModelsResult.HasError
-				? Array.Empty<CustomEditorViewModel>()
-				: viewModelsResult.SuccessValue!;
+		var result = AssetDocument.Open(assetFile);
+		if (!result.TryGetValue(out var document))
+		{
+			result.IfError(editorLogger.Log);
+			return [];
+		}
+
+		var element = session.Inspector.BuildAsset(document, () => Save(document));
+
+		return element.Children.Select(x => editorElementMapper.Map(x));
 	}
+
+
+	private void Save(AssetDocument document) =>
+		document.Save().IfError(editorLogger.Log);
 }

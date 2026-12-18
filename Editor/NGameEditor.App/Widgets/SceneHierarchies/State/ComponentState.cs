@@ -1,4 +1,4 @@
-using System;
+using NGameEditor.Core.Prefabs;
 using ReactiveUI;
 
 namespace NGameEditor.App.Widgets.SceneHierarchies.State;
@@ -6,12 +6,11 @@ namespace NGameEditor.App.Widgets.SceneHierarchies.State;
 
 
 public class ComponentState(
-	Guid id,
-	string name,
-	bool isRecognized
+	PrefabComponent component,
+	string name
 ) : ReactiveObject
 {
-	public Guid Id => id;
-	public string Name => name;
-	public bool IsRecognized { get; } = isRecognized;
+	public PrefabComponent Component { get; } = component;
+	public string Name { get; } = name;
+	public bool IsRecognized => Component.IsRecognized;
 }

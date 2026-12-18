@@ -4,7 +4,7 @@ using NGameEditor.App.NGameAvalonia;
 using NGameEditor.App.Widgets.Progress.Data;
 using NGameEditor.App.Widgets.Progress.ListWindow;
 using NGameEditor.App.Widgets.Progress.SummaryView;
-using NGameEditor.App.Windows.SolutionEditor.Widgets.SolutionEditorWindows;
+using NGameEditor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
 using ReactiveUI;
 
 namespace NGameEditor.App.Widgets.Progress;
@@ -42,7 +42,7 @@ public static class EditorProgressInstaller
 		var progressListWindow = app.Services.GetRequiredService<ProgressListWindow>();
 		summaryViewModel.OpenEditorProcessWindow =
 			ReactiveCommand.Create(progressListWindow.Show);
-		var projectWindow = app.Services.GetRequiredService<ISolutionEditorWindow>();
+		var projectWindow = app.Services.GetRequiredService<IProjectEditorWindow>();
 		projectWindow.Closing += progressListWindow.Close;
 
 		var windowPresenter = app.Services.GetRequiredService<IProgressListPresenter>();

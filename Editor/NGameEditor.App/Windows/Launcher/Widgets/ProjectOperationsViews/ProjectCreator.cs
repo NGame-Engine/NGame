@@ -10,7 +10,7 @@ namespace NGameEditor.App.Windows.Launcher.Widgets.ProjectOperationsViews;
 
 public interface IProjectCreator
 {
-	Task<SolutionId> CreateProject();
+	Task<ProjectId> CreateProject();
 }
 
 
@@ -19,9 +19,13 @@ public class ProjectCreator(
 	ILauncherWindow launcherWindow
 ) : IProjectCreator
 {
-	public async Task<SolutionId> CreateProject()
+	private const string TemplateShortName = "ngame.desktop";
+	private const string ProjectName = "UI-Created";
+
+
+	public async Task<ProjectId> CreateProject()
 	{
-		var filePaths = await launcherWindow.AskUserToPickFolder(
+		var folders = await launcherWindow.AskUserToPickFolder(
 			new OpenFolderOptions
 			{
 				Title = "Select folder",
@@ -30,58 +34,48 @@ public class ProjectCreator(
 			}
 		);
 
-		if (filePaths.Count == 0) throw new NotImplementedException();
+		if (folders.Count == 0)
+		{
+			throw new InvalidOperationException("No folder selected");
+		}
 
-		var projectParentFolder = filePaths[0];
-		const string projectName = "UI-Created";
+		var output = await RunDotNet(
+			["new", TemplateShortName, "-n", ProjectName],
+			folders[0].PathExport
+		);
 
-		return CreateProject(projectParentFolder, projectName);
+		var projectFolder = folders[0].CombineDirectory(ProjectName);
+		var projectFile = projectFolder.CombineFile($"{ProjectName}.csproj");
+
+		return projectFile.Exists
+			? new ProjectId(projectFile)
+			: throw new InvalidOperationException($"Unable to create project: {output}");
 	}
 
 
-	private SolutionId CreateProject(IAbsoluteDirectoryPath directory, string name)
+	private static async Task<string> RunDotNet(string[] arguments, string workingDirectory)
 	{
-		using var listTemplatesProcess = new Process();
-		listTemplatesProcess.StartInfo = new ProcessStartInfo
+		using var process = new Process();
+		process.StartInfo = new ProcessStartInfo
 		{
-			FileName = "dotnet new list ngame",
+			FileName = "dotnet",
+			WorkingDirectory = workingDirectory,
 			CreateNoWindow = true,
 			UseShellExecute = false,
-			RedirectStandardOutput = true
+			RedirectStandardOutput = true,
+			RedirectStandardError = true
 		};
 
-		listTemplatesProcess.Start();
-		var listTemplatesOutput = listTemplatesProcess.StandardOutput.ReadToEnd();
-		listTemplatesProcess.WaitForExit();
-
-		if (listTemplatesOutput.Contains("NGame Project") == false)
+		foreach (var argument in arguments)
 		{
-			throw new InvalidOperationException("NGame Project template not installed");
+			process.StartInfo.ArgumentList.Add(argument);
 		}
 
+		process.Start();
+		var output = await process.StandardOutput.ReadToEndAsync();
+		var error = await process.StandardError.ReadToEndAsync();
+		await process.WaitForExitAsync();
 
-		using var creationProcess = new Process();
-		creationProcess.StartInfo = new ProcessStartInfo
-		{
-			FileName = $"dotnet new ngame -n {name}",
-			WorkingDirectory = directory.PathExport,
-			CreateNoWindow = true,
-			UseShellExecute = false,
-			RedirectStandardOutput = true
-		};
-
-		creationProcess.Start();
-		var createOutput = creationProcess.StandardOutput.ReadToEnd();
-		creationProcess.WaitForExit();
-
-		const string successString = "The template \"NGame Project\" was created successfully.";
-		if (createOutput.Contains(successString) == false)
-		{
-			throw new InvalidOperationException($"Unable to create project: {createOutput}");
-		}
-
-		var solutionFolder = directory.CombineDirectory(name);
-		var solutionFile = solutionFolder.CombineFile($"{name}.sln");
-		return new SolutionId(solutionFile);
+		return $"{output}{error}";
 	}
 }

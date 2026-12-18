@@ -5,7 +5,6 @@ using System.Linq;
 using System.Text.Json;
 using NGameEditor.App.Shared;
 using NGameEditor.App.Windows.Launcher.Data;
-using NGameEditor.Bridge.Shared;
 using Singulink.IO;
 
 namespace NGameEditor.App.Windows.Launcher.Services;
@@ -14,9 +13,9 @@ namespace NGameEditor.App.Windows.Launcher.Services;
 
 public interface IProjectUsageRepository
 {
-	List<SolutionUsage> GetAll();
-	void MarkProjectAsOpened(SolutionId solutionId);
-	void SetLastOpenedScene(SolutionId solutionId, Guid sceneId);
+	List<ProjectUsage> GetAll();
+	void MarkProjectAsOpened(ProjectId projectId);
+	void SetLastOpenedScene(ProjectId projectId, Guid sceneId);
 }
 
 
@@ -31,70 +30,70 @@ public class ProjectUsageRepository(
 			WriteIndented = true,
 			Converters =
 			{
-				new SolutionIdConverter()
+				new ProjectIdConverter()
 			}
 		};
 
 
-	public List<SolutionUsage> GetAll() =>
+	public List<ProjectUsage> GetAll() =>
 		ReadAppConfiguration()?.Entries.ToList() ?? [];
 
 
-	public void MarkProjectAsOpened(SolutionId solutionId)
+	public void MarkProjectAsOpened(ProjectId projectId)
 	{
-		var projectUsage = GetEntry(solutionId);
+		var projectUsage = GetEntry(projectId);
 		projectUsage.LastUsed = DateTime.UtcNow;
 		SaveEntry(projectUsage);
 	}
 
 
-	public void SetLastOpenedScene(SolutionId solutionId, Guid sceneId)
+	public void SetLastOpenedScene(ProjectId projectId, Guid sceneId)
 	{
-		var projectUsage = GetEntry(solutionId);
+		var projectUsage = GetEntry(projectId);
 		projectUsage.LastOpenedSceneId = sceneId;
 		SaveEntry(projectUsage);
 	}
 
 
-	private SolutionUsage GetEntry(SolutionId solutionId) =>
-		GetSolutionHistory()
+	private ProjectUsage GetEntry(ProjectId projectId) =>
+		GetProjectHistory()
 			.Entries
-			.FirstOrDefault(x => x.SolutionId == solutionId)
-		?? new SolutionUsage(solutionId);
+			.FirstOrDefault(x => x.ProjectId == projectId)
+		?? new ProjectUsage(projectId);
 
 
-	private void SaveEntry(SolutionUsage solutionUsage)
+	private void SaveEntry(ProjectUsage projectUsage)
 	{
-		var solutionHistory = GetSolutionHistory();
+		var projectHistory = GetProjectHistory();
 
-		solutionHistory
+		projectHistory
 			.Entries
-			.RemoveAll(x => x.SolutionId == solutionUsage.SolutionId);
+			.RemoveAll(x => x.ProjectId == projectUsage.ProjectId);
 
-		solutionHistory.Entries.Add(solutionUsage);
-		SaveAppConfiguration(solutionHistory);
+		projectHistory.Entries.Add(projectUsage);
+		SaveAppConfiguration(projectHistory);
 	}
 
 
-	private SolutionHistory GetSolutionHistory() =>
-		ReadAppConfiguration() ?? new SolutionHistory();
+	private ProjectHistory GetProjectHistory() =>
+		ReadAppConfiguration() ?? new ProjectHistory();
 
 
-	private SolutionHistory? ReadAppConfiguration()
+	private ProjectHistory? ReadAppConfiguration()
 	{
 		var configFilePath = GetConfigFilePath();
 		if (!configFilePath.Exists) return null;
 
 		var allText = File.ReadAllText(configFilePath.PathExport);
-		return JsonSerializer.Deserialize<SolutionHistory>(allText, JsonSerializerOptions);
+		return JsonSerializer.Deserialize<ProjectHistory>(allText, JsonSerializerOptions);
 	}
 
 
-	private void SaveAppConfiguration(SolutionHistory solutionHistory)
+	private void SaveAppConfiguration(ProjectHistory projectHistory)
 	{
 		var configFilePath = GetConfigFilePath();
 
-		var json = JsonSerializer.Serialize(solutionHistory, JsonSerializerOptions);
+		var json = JsonSerializer.Serialize(projectHistory, JsonSerializerOptions);
 		FileHelper.SaveFileContentViaIntermediate(json, configFilePath);
 	}
 
@@ -102,5 +101,5 @@ public class ProjectUsageRepository(
 	private IAbsoluteFilePath GetConfigFilePath() =>
 		specialDirectoryProvider
 			.GetUserDirectory()
-			.CombineFile("solution-history.json");
+			.CombineFile("project-history.json");
 }

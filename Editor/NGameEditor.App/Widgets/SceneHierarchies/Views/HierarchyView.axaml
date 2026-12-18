@@ -5,7 +5,6 @@
              xmlns:views="clr-namespace:NGameEditor.App.Widgets.SceneHierarchies.Views"
              x:Class="NGameEditor.App.Widgets.SceneHierarchies.Views.HierarchyView"
              x:DataType="views:HierarchyViewModel"
-             d:DataContext="{x:Static views:HierarchyDesignData.Example}"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 
 	<StackPanel>
@@ -21,7 +20,7 @@
 			<TreeView.ItemTemplate>
 				<TreeDataTemplate ItemsSource="{Binding Children}">
 					<TextBlock
-						Foreground="{Binding TextColor, Converter={StaticResource SystemDrawingColorConverter}}"
+						Foreground="{Binding TextColor}"
 						Text="{Binding DisplayName}"
 						ContextMenu="{Binding ContextMenu, Converter={StaticResource ContextMenuConverter}}" />
 				</TreeDataTemplate>

@@ -4,7 +4,7 @@ namespace NGameEditor.App.Widgets.Inspectors.CustomEditorViews;
 
 
 
-public class CheckBoxEditorViewModel(bool isChecked) : CustomEditorViewModel
+public class CheckBoxEditorViewModel(bool isChecked, string label) : CustomEditorViewModel(label)
 {
 	public bool IsChecked
 	{

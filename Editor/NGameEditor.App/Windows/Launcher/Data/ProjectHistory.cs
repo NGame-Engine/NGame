@@ -5,16 +5,16 @@ namespace NGameEditor.App.Windows.Launcher.Data;
 
 
 
-public class SolutionHistory
+public class ProjectHistory
 {
-	public List<SolutionUsage> Entries { get; init; } = [];
+	public List<ProjectUsage> Entries { get; init; } = [];
 }
 
 
 
-public class SolutionUsage(SolutionId solutionId)
+public class ProjectUsage(ProjectId projectId)
 {
-	public SolutionId SolutionId { get; init; } = solutionId;
+	public ProjectId ProjectId { get; init; } = projectId;
 	public DateTime LastUsed { get; set; }
 	public Guid? LastOpenedSceneId { get; set; }
 }

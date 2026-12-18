@@ -9,8 +9,9 @@
              mc:Ignorable="d" d:DesignWidth="300" d:DesignHeight="30">
 
 	<DockPanel>
+		<Label DockPanel.Dock="Left" Width="120" Content="{Binding Label}" />
 		<Button DockPanel.Dock="Right" Content="⭕" Command="{Binding OpenSelector}" />
-		<TextBox Text="{Binding ObjectName}" />
+		<TextBox Text="{Binding ObjectName}" IsReadOnly="True" />
 	</DockPanel>
 
 </UserControl>

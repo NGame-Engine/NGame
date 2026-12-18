@@ -2,12 +2,14 @@ using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGameEditor.App.NGameAvalonia;
+using NGameEditor.App.Projects;
 using NGameEditor.App.Widgets.SceneHierarchies.Services;
 using NGameEditor.App.Windows.About.AboutWindows;
-using NGameEditor.App.Windows.SolutionEditor.Widgets.TopBarMenus;
+using NGameEditor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
+using NGameEditor.App.Windows.ProjectEditor.Widgets.TopBarMenus;
 using ReactiveUI;
 
-namespace NGameEditor.App.Windows.SolutionEditor;
+namespace NGameEditor.App.Windows.ProjectEditor;
 
 
 
@@ -35,22 +37,34 @@ public static class MenuInstaller
 	private class MenuInitializer(
 		MenuViewModel menuViewModel,
 		IAboutWindow aboutWindow,
-		ISceneSaver sceneSaver
+		ISceneSaver sceneSaver,
+		IProjectSessionProvider sessionProvider,
+		IProjectEditorWindow projectEditorWindow
 	)
 	{
 		public void Initialize()
 		{
 			menuViewModel.SaveScene = ReactiveCommand.Create(sceneSaver.SaveCurrentScene);
 			menuViewModel.OpenAboutWindow = ReactiveCommand.Create(aboutWindow.Open);
+			menuViewModel.ReloadProject = ReactiveCommand.CreateFromTask(ReloadProject);
 			menuViewModel.OpenDocumentation = ReactiveCommand.Create(() =>
 				Process.Start(
 					new ProcessStartInfo
 					{
-						FileName = "https://github.com/NGame-Engine/NGame/wiki",
+						FileName = "https://codeberg.org/NGame/NGame.Engine",
 						UseShellExecute = true
 					}
 				)
 			);
+		}
+
+
+		private async Task ReloadProject()
+		{
+			var projectId = projectEditorWindow.ProjectId;
+			if (projectId == null) return;
+
+			await sessionProvider.Load(projectId);
 		}
 	}
 }

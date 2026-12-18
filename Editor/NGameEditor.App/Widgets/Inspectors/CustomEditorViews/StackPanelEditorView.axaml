@@ -8,6 +8,13 @@
              d:DataContext="{x:Static customEditorViews:CustomEditorsDesignData.StackPanelExample}"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 
-	<ListBox ItemsSource="{Binding Items}" />
+	<StackPanel>
+		<DockPanel>
+			<Button DockPanel.Dock="Right" Content="🗑" Command="{Binding Remove}"
+			        IsVisible="{Binding CanRemove}" />
+			<Label Content="{Binding Label}" FontWeight="Bold" />
+		</DockPanel>
+		<ItemsControl ItemsSource="{Binding Items}" Margin="8,0,0,0" />
+	</StackPanel>
 
 </UserControl>

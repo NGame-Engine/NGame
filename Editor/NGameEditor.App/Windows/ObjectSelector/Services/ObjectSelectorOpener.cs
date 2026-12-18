@@ -1,14 +1,11 @@
-using System.Collections.Generic;
+using System;
 using System.Linq;
-using System.Text.Json;
-using Microsoft.Extensions.Logging;
+using NGameEditor.App.Projects;
+using NGameEditor.App.Widgets.Progress.Data;
 using NGameEditor.App.Windows.ObjectSelector.State;
 using NGameEditor.App.Windows.ObjectSelector.Widgets.ObjectSelectorWindows;
-using NGameEditor.Bridge;
-using NGameEditor.Bridge.Files;
-using NGameEditor.Bridge.InterProcessCommunication;
-using NGameEditor.Bridge.Results;
-using NGameEditor.Bridge.UserInterface;
+using NGameEditor.Core.Assets;
+using NGameEditor.Core.Inspection;
 using ReactiveUI;
 
 namespace NGameEditor.App.Windows.ObjectSelector.Services;
@@ -17,7 +14,7 @@ namespace NGameEditor.App.Windows.ObjectSelector.Services;
 
 public interface IObjectSelectorOpener
 {
-	void Open(JsonAssetInfo jsonAssetInfo, UiElementDto uiElementDto);
+	void Open(AssetReferenceInfo assetReferenceInfo, Action<AssetReferenceInfo> onChosen);
 }
 
 
@@ -25,73 +22,57 @@ public interface IObjectSelectorOpener
 public class ObjectSelectorOpener(
 	IObjectSelectorWindow objectSelectorWindow,
 	ObjectSelectionState objectSelectionState,
-	IClientRunner<IBackendApi> clientRunner,
-	ILogger<ObjectSelectorOpener> logger
+	IProjectSessionProvider sessionProvider,
+	IEditorLogger editorLogger
 ) : IObjectSelectorOpener
 {
-	public void Open(JsonAssetInfo jsonAssetInfo, UiElementDto uiElementDto)
-	{
-		var assetTypeDefinition = new AssetTypeDefinition(
-			jsonAssetInfo.TypeName,
-			jsonAssetInfo.TypeIdentifier
-		);
-
-		ClearOldObjects()
-			.Then(clientRunner.GetClientService)
-			.Then(x => x.GetAssetsOfType(assetTypeDefinition))
-			.Then(x =>
-				x.Select(description =>
-					Map(description, jsonAssetInfo, uiElementDto)
-				)
-			)
-			.Then(SetNewObjects)
-			.IfError(logger.Log);
-	}
-
-
-	private Result ClearOldObjects()
+	public void Open(AssetReferenceInfo assetReferenceInfo, Action<AssetReferenceInfo> onChosen)
 	{
 		objectSelectionState.AvailableObjects.Clear();
 
-		return Result.Success();
+		var session = sessionProvider.Current;
+		if (session == null)
+		{
+			editorLogger.LogError(
+				"Unable to list assets",
+				"The project is not loaded yet."
+			);
+			return;
+		}
+
+		var assetFiles = session.Assets.GetByDiscriminator(assetReferenceInfo.Discriminator);
+
+		objectSelectionState.AvailableObjects.AddRange(
+			assetFiles.Select(assetFile => Map(assetFile, assetReferenceInfo, onChosen))
+		);
+
+		objectSelectorWindow.Open();
 	}
 
 
 	private SelectableObjectState Map(
-		AssetDescription assetDescription,
-		JsonAssetInfo jsonAssetInfo,
-		UiElementDto uiElementDto
+		AssetFile assetFile,
+		AssetReferenceInfo assetReferenceInfo,
+		Action<AssetReferenceInfo> onChosen
 	) =>
 		new(
-			assetDescription.Id,
+			assetFile.Id,
 			ReactiveCommand.Create(() =>
 			{
-				logger.LogInformation("Asset desc open: {FilePath}", assetDescription.FilePath.Path);
-
-				jsonAssetInfo.SelectedFilePath = assetDescription.FilePath;
-				var serializedValue = JsonSerializer.Serialize(jsonAssetInfo);
-
-				clientRunner
-					.GetClientService()
-					.Then(x =>
-						x.UpdateEditorValue(uiElementDto.Id, serializedValue)
-					);
+				onChosen(new AssetReferenceInfo
+				{
+					Discriminator = assetReferenceInfo.Discriminator,
+					TypeName = assetReferenceInfo.TypeName,
+					Id = assetFile.Id,
+					FilePath = assetFile.FilePath
+				});
 
 				objectSelectorWindow.Hide();
 			})
 		)
 		{
-			Name = assetDescription.Name,
-			KindName = assetDescription.AssetTypeDefinition.Name,
-			Path = assetDescription.FilePath.Path
+			Name = assetFile.Name,
+			KindName = assetReferenceInfo.TypeName,
+			Path = assetFile.FilePath
 		};
-
-
-	private void SetNewObjects(
-		IEnumerable<SelectableObjectState> objectsForAssetType
-	)
-	{
-		objectSelectionState.AvailableObjects.AddRange(objectsForAssetType);
-		objectSelectorWindow.Open();
-	}
 }

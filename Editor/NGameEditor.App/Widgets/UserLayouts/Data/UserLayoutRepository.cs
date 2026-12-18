@@ -2,7 +2,6 @@ using System.IO;
 using System.Text.Json;
 using NGameEditor.App.Shared;
 using NGameEditor.App.Windows.Launcher.Data;
-using NGameEditor.Bridge.Shared;
 using Singulink.IO;
 
 namespace NGameEditor.App.Widgets.UserLayouts.Data;
@@ -11,11 +10,11 @@ namespace NGameEditor.App.Widgets.UserLayouts.Data;
 
 public interface IUserLayoutRepository
 {
-	UserLayoutJsonModel? GetLayoutForProject(SolutionId solutionId);
+	UserLayoutJsonModel? GetLayoutForProject(ProjectId projectId);
 
 
 	void SaveLayoutForProject(
-		SolutionId solutionId,
+		ProjectId projectId,
 		UserLayoutJsonModel userLayoutJsonModel
 	);
 }
@@ -34,9 +33,9 @@ public class UserLayoutRepository(
 		};
 
 
-	public UserLayoutJsonModel? GetLayoutForProject(SolutionId solutionId)
+	public UserLayoutJsonModel? GetLayoutForProject(ProjectId projectId)
 	{
-		var filePath = GetConfigFilePath(solutionId);
+		var filePath = GetConfigFilePath(projectId);
 		if (!filePath.Exists) return null;
 
 		var allText = File.ReadAllText(filePath.PathExport);
@@ -47,19 +46,19 @@ public class UserLayoutRepository(
 
 
 	public void SaveLayoutForProject(
-		SolutionId solutionId,
+		ProjectId projectId,
 		UserLayoutJsonModel userLayoutJsonModel
 	)
 	{
-		var filePath = GetConfigFilePath(solutionId);
+		var filePath = GetConfigFilePath(projectId);
 
 		var json = JsonSerializer.Serialize(userLayoutJsonModel, JsonSerializerOptions);
 		FileHelper.SaveFileContentViaIntermediate(json, filePath);
 	}
 
 
-	private IAbsoluteFilePath GetConfigFilePath(SolutionId solutionId) =>
+	private IAbsoluteFilePath GetConfigFilePath(ProjectId projectId) =>
 		specialDirectoryProvider
-			.GetSolutionSubfolder(solutionId)
+			.GetProjectSubfolder(projectId)
 			.CombineFile("user-layout.json");
 }

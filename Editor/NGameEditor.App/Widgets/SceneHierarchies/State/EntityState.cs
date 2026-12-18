@@ -1,22 +1,27 @@
 using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
+using System.Linq;
+using DynamicData.Binding;
+using NGameEditor.Core.Prefabs;
 using ReactiveUI;
 
 namespace NGameEditor.App.Widgets.SceneHierarchies.State;
 
 
 
-public class EntityState(
-	Guid id,
-	string name,
-	IEnumerable<ComponentState> components
-) : ReactiveObject
+public class EntityState : ReactiveObject
 {
-	public Guid Id { get; } = id;
+	public PrefabEntity Entity { get; }
 
-	public string Name { get; } = name;
+	public Guid Id => Entity.Id;
+	public string Name => Entity.Name;
+	public bool IsRecognized => Components.All(x => x.IsRecognized);
+
+	public ObservableCollectionExtended<ComponentState> Components { get; } = [];
+	public ObservableCollectionExtended<EntityState> Children { get; } = [];
 
 
-	public ObservableCollection<ComponentState> Components { get; } = new(components);
+	public EntityState(PrefabEntity entity)
+	{
+		Entity = entity;
+	}
 }

@@ -4,4 +4,4 @@ namespace NGameEditor.App.Windows.Launcher.Data;
 
 
 
-public record SolutionId(IAbsoluteFilePath SolutionFilePath);
+public record ProjectId(IAbsoluteFilePath ProjectFilePath);

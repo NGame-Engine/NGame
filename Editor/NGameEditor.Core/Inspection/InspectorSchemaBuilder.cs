@@ -23,8 +23,10 @@ public interface IInspectorSchemaBuilder
 
 	/// <summary>
 	/// Builds the editors for the properties of an asset file.
+	/// <paramref name="onChanged"/> replaces the default change notification,
+	/// so a caller can persist the asset after every edit.
 	/// </summary>
-	EditorElement BuildAsset(AssetDocument document);
+	EditorElement BuildAsset(AssetDocument document, Action? onChanged = null);
 }
 
 
@@ -53,7 +55,7 @@ internal sealed class InspectorSchemaBuilder(
 	}
 
 
-	public EditorElement BuildAsset(AssetDocument document)
+	public EditorElement BuildAsset(AssetDocument document, Action? onChanged = null)
 	{
 		var discriminator = document.Root["$asset"]?.GetValue<string>() ?? "";
 		var type = types.FindAssetType(discriminator)?.Type;
@@ -67,7 +69,7 @@ internal sealed class InspectorSchemaBuilder(
 			document.Root,
 			type,
 			AssetAttribute.GetName(type),
-			document.MarkChanged,
+			onChanged ?? document.MarkChanged,
 			skipPropertyName: nameof(Asset.Id)
 		);
 	}

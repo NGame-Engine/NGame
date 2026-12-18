@@ -4,7 +4,7 @@ namespace NGameEditor.App.Widgets.Inspectors.CustomEditorViews;
 
 
 
-public class TextEditorViewModel(string? text) : CustomEditorViewModel
+public class TextEditorViewModel(string? text, string label) : CustomEditorViewModel(label)
 {
 	public string? Text
 	{

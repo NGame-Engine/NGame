@@ -18,9 +18,6 @@ public static class SceneHierarchyViewInstaller
 		builder.Services.AddTransient<IEntityNodeViewModelMapper, EntityNodeViewModelMapper>();
 		builder.Services.AddTransient<IEntityCreator, EntityCreator>();
 		builder.Services.AddTransient<IAddComponentMenuEntryFactory, AddComponentMenuEntryFactory>();
-		builder.Services.AddTransient<IEntityStateMapper, EntityStateMapper>();
-		builder.Services.AddTransient<IComponentStateMapper, ComponentStateMapper>();
-
 
 		builder.Services.AddTransient<HierarchyViewInitializer>();
 

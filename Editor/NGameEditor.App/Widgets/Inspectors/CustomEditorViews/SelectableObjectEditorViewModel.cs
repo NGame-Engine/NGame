@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using ReactiveUI;
 
 namespace NGameEditor.App.Widgets.Inspectors.CustomEditorViews;
 
@@ -6,10 +7,17 @@ namespace NGameEditor.App.Widgets.Inspectors.CustomEditorViews;
 
 public class SelectableObjectEditorViewModel(
 	string objectName,
-	ICommand openSelector
-) : CustomEditorViewModel
+	ICommand openSelector,
+	string label
+) : CustomEditorViewModel(label)
 {
-	public string ObjectName { get; set; } = objectName;
+	private string _objectName = objectName;
 
-	public ICommand OpenSelector { get; set; } = openSelector;
+	public string ObjectName
+	{
+		get => _objectName;
+		set => this.RaiseAndSetIfChanged(ref _objectName, value);
+	}
+
+	public ICommand OpenSelector { get; } = openSelector;
 }

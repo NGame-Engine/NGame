@@ -2,4 +2,4 @@ namespace NGameEditor.App.Widgets.Inspectors.CustomEditorViews;
 
 
 
-public class UnrecognizedCustomEditorViewModel : CustomEditorViewModel;
+public class UnrecognizedCustomEditorViewModel(string label) : CustomEditorViewModel(label);

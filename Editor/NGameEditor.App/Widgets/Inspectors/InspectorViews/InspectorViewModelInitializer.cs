@@ -4,14 +4,10 @@ using System.Linq;
 using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
-using Microsoft.Extensions.Logging;
 using NGameEditor.App.Widgets.FileBrowsers.Services;
 using NGameEditor.App.Widgets.FileBrowsers.Views;
 using NGameEditor.App.Widgets.Inspectors.Services;
 using NGameEditor.App.Widgets.SceneHierarchies.State;
-using NGameEditor.Bridge;
-using NGameEditor.Bridge.InterProcessCommunication;
-using NGameEditor.Bridge.Results;
 using ReactiveUI;
 
 namespace NGameEditor.App.Widgets.Inspectors.InspectorViews;
@@ -22,8 +18,6 @@ public class InspectorViewModelInitializer(
 	InspectorViewModel inspectorViewModel,
 	SelectedEntitiesState selectedEntitiesState,
 	IInspectorComponentViewModelMapper inspectorComponentViewModelMapper,
-	IClientRunner<IBackendApi> clientRunner,
-	ILogger<InspectorViewModelInitializer> logger,
 	DirectoryContentViewModel directoryContentViewModel,
 	IAssetInspectorMapper assetInspectorMapper
 )
@@ -41,9 +35,7 @@ public class InspectorViewModelInitializer(
 			.SelectedItems
 			.ToObservableChangeSet()
 			.ToCollection()
-			.Where(x =>
-				x.Any(i => i.IsFolder == false)
-			)
+			.Where(x => x.Any(i => i.IsFolder == false))
 			.Do(SetDirectoryContentItem)
 			.Subscribe();
 
@@ -86,15 +78,9 @@ public class InspectorViewModelInitializer(
 		var entity = selectedEntities.First();
 
 		inspectorViewModel.Title = entity.Name;
+		inspectorViewModel.UpdateTitle = x => entity.Entity.Name = x;
 
-		inspectorViewModel.UpdateTitle = x =>
-			clientRunner
-				.GetClientService()
-				.Then(api => api.SetEntityName(entity.Id, x))
-				.IfError(logger.Log);
-
-		var componentEditors = inspectorComponentViewModelMapper.Map(entity);
-		inspectorViewModel.CustomEditors.AddRange(componentEditors);
+		inspectorViewModel.CustomEditors.AddRange(inspectorComponentViewModelMapper.Map(entity));
 	}
 
 
@@ -107,6 +93,12 @@ public class InspectorViewModelInitializer(
 		inspectorViewModel.UpdateTitle = null;
 		inspectorViewModel.CustomEditors.Clear();
 
+		if (selectedContentItems.Count == 0)
+		{
+			inspectorViewModel.Title = "No file selected";
+			return;
+		}
+
 		if (selectedContentItems.Count > 1)
 		{
 			inspectorViewModel.Title = "Multiple files selected";
@@ -117,8 +109,6 @@ public class InspectorViewModelInitializer(
 		var file = selectedContentItems.First();
 
 		inspectorViewModel.Title = file.DisplayName;
-
-		var componentEditors = assetInspectorMapper.Map(file);
-		inspectorViewModel.CustomEditors.AddRange(componentEditors);
+		inspectorViewModel.CustomEditors.AddRange(assetInspectorMapper.Map(file));
 	}
 }

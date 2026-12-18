@@ -1,7 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="NGameEditor.App.App"
-             xmlns:converters="clr-namespace:NGameEditor.App.Shared.Converters"
              xmlns:services="clr-namespace:NGameEditor.App.Widgets.ContextMenus.Services"
              xmlns:nGameAvalonia="clr-namespace:NGameEditor.App.NGameAvalonia"
              RequestedThemeVariant="Default">
@@ -11,7 +10,6 @@
     </Application.DataTemplates>
 
     <Application.Resources>
-        <converters:SystemDrawingColorConverter x:Key="SystemDrawingColorConverter" />
         <services:ContextMenuConverter x:Key="ContextMenuConverter" />
         <x:Double x:Key="ControlContentThemeFontSize">12</x:Double>
     </Application.Resources>

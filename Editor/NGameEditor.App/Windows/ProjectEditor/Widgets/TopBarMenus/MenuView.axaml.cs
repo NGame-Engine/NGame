@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace NGameEditor.App.Windows.SolutionEditor.Widgets.TopBarMenus;
+namespace NGameEditor.App.Windows.ProjectEditor.Widgets.TopBarMenus;
 
 
 

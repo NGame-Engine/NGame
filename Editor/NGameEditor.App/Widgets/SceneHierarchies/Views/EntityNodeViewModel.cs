@@ -1,35 +1,34 @@
 using System;
-using System.Drawing;
+using Avalonia.Media;
 using DynamicData.Binding;
 using NGameEditor.App.Widgets.ContextMenus.Views;
+using NGameEditor.App.Widgets.SceneHierarchies.State;
 using ReactiveUI;
 
 namespace NGameEditor.App.Widgets.SceneHierarchies.Views;
 
 
 
-public class EntityNodeViewModel(
-	Guid id,
-	string name,
-	bool isRecognized
-) : ReactiveObject
+public class EntityNodeViewModel(EntityState entityState) : ReactiveObject
 {
-	public Guid Id { get; } = id;
-	public bool IsRecognized { get; } = isRecognized;
+	public EntityState EntityState { get; } = entityState;
 
-	public string Name { get; } = name;
+	public Guid Id => EntityState.Id;
+	public bool IsRecognized => EntityState.IsRecognized;
+	public string Name => EntityState.Name;
 
 	public string DisplayName =>
 		IsRecognized
 			? Name
 			: $" 🚫 {Name}";
 
-	public Color TextColor =>
+
+	public IBrush TextColor =>
 		IsRecognized
-			? Color.White
-			: Color.Red;
+			? Brushes.White
+			: Brushes.Red;
 
 
 	public ContextMenuViewModel ContextMenu { get; } = new([]);
-	public ObservableCollectionExtended<EntityNodeViewModel> Children { get; set; } = [];
+	public ObservableCollectionExtended<EntityNodeViewModel> Children { get; } = [];
 }

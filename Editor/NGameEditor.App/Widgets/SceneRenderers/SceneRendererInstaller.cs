@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGameEditor.App.NGameAvalonia;
-using NGameEditor.App.Widgets.SceneHierarchies.Services;
 using NGameEditor.App.Widgets.SceneRenderers.Views;
 using NGameEditor.App.Widgets.UserLayouts;
 
@@ -15,9 +14,6 @@ public static class SceneRendererInstaller
 	{
 		builder.Services.AddSingleton<SceneRenderViewModel>();
 		builder.AddView<SceneRenderView, SceneRenderViewModel>();
-
-		builder.Services.AddSingleton<ISceneViewUpdater, SceneViewUpdater>();
-
 
 		builder.Services.AddTransient<SceneRenderViewInitializer>();
 

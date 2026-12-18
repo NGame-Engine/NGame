@@ -1,12 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Extensions.Logging;
 using NGameEditor.App.Widgets.ContextMenus.Views;
 using NGameEditor.App.Widgets.SceneHierarchies.State;
 using NGameEditor.App.Widgets.SceneHierarchies.Views;
-using NGameEditor.Bridge;
-using NGameEditor.Bridge.InterProcessCommunication;
-using NGameEditor.Bridge.Results;
 using ReactiveUI;
 
 namespace NGameEditor.App.Widgets.SceneHierarchies.Services;
@@ -22,27 +18,16 @@ public interface IEntityNodeViewModelMapper
 
 public class EntityNodeViewModelMapper(
 	IEntityCreator entityCreator,
-	IAddComponentMenuEntryFactory addComponentMenuEntryFactory,
-	IClientRunner<IBackendApi> clientRunner,
-	SceneState sceneState,
-	ILogger<EntityNodeViewModelMapper> logger
+	IAddComponentMenuEntryFactory addComponentMenuEntryFactory
 )
 	: IEntityNodeViewModelMapper
 {
 	public EntityNodeViewModel Map(EntityState entityState)
 	{
-		var entityNodeViewModel =
-			new EntityNodeViewModel(
-				entityState.Id,
-				entityState.Name,
-				entityState.Components.All(x => x.IsRecognized)
-			);
+		var entityNodeViewModel = new EntityNodeViewModel(entityState);
 
-		entityNodeViewModel
-			.ContextMenu
-			.Children
-			.AddRange(CreateContextMenuEntries(entityState));
-
+		entityNodeViewModel.Children.AddRange(entityState.Children.Select(Map));
+		entityNodeViewModel.ContextMenu.Children.AddRange(CreateContextMenuEntries(entityState));
 
 		return entityNodeViewModel;
 	}
@@ -54,23 +39,11 @@ public class EntityNodeViewModelMapper(
 		[
 			new MenuEntryViewModel(
 				"Add child",
-				ReactiveCommand.Create(() =>
-					entityCreator.CreateEntity(entityState))
+				ReactiveCommand.Create(() => entityCreator.CreateEntity(entityState))
 			),
 			new MenuEntryViewModel(
 				"Delete",
-				ReactiveCommand.Create(() =>
-					clientRunner
-						.GetClientService()
-						.Then(x => x.RemoveEntity(entityState.Id))
-						.Then(() =>
-							sceneState
-								.SceneEntities
-								.FindCollectionWithEntity(entityState.Id)!
-								.Remove(entityState)
-						)
-						.IfError(logger.Log)
-				)
+				ReactiveCommand.Create(entityState.Entity.Remove)
 			),
 			new MenuEntryViewModel(
 				"Add component",

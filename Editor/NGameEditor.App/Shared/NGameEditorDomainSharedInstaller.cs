@@ -2,9 +2,8 @@ using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGameEditor.App.NGameAvalonia;
-using NGameEditor.App.Widgets.FileBrowsers.Services;
 using NGameEditor.App.Windows.Launcher;
-using NGameEditor.App.Windows.SolutionEditor.Widgets.SolutionEditorWindows;
+using NGameEditor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
 
 namespace NGameEditor.App.Shared;
 
@@ -23,9 +22,6 @@ public static class NGameEditorDomainSharedInstaller
 
 		builder.Services.AddTransient<IFilePickerOpener, FilePickerOpener>();
 
-
-		builder.Services.AddTransient<IUiElementDtoMapper, UiElementDtoMapper>();
-
 		return builder;
 	}
 
@@ -34,8 +30,8 @@ public static class NGameEditorDomainSharedInstaller
 	{
 		var appWindowSwitcher = app.Services.GetRequiredService<IAppWindowSwitcher>();
 		var launcherWindow = app.Services.GetRequiredService<ILauncherWindow>();
-		var solutionEditorWindow = app.Services.GetRequiredService<ISolutionEditorWindow>();
-		appWindowSwitcher.SetUp(launcherWindow, solutionEditorWindow);
+		var projectEditorWindow = app.Services.GetRequiredService<IProjectEditorWindow>();
+		appWindowSwitcher.SetUp(launcherWindow, projectEditorWindow);
 
 		return app;
 	}

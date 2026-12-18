@@ -5,7 +5,7 @@ using NGameEditor.App.NGameAvalonia;
 using NGameEditor.App.Widgets.FileBrowsers;
 using NGameEditor.App.Widgets.SceneHierarchies.Services;
 using NGameEditor.App.Windows.Launcher.Services;
-using NGameEditor.App.Windows.SolutionEditor.Widgets.SolutionEditorWindows;
+using NGameEditor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
 
 namespace NGameEditor.App.Widgets.SceneHierarchies;
 
@@ -29,13 +29,17 @@ public static class PrefabSetup
 
 		var prefabFileOpener = app.Services.GetRequiredService<PrefabFileOpener>();
 
-		var projectWindow = app.Services.GetRequiredService<ISolutionEditorWindow>();
+		var projectWindow = app.Services.GetRequiredService<IProjectEditorWindow>();
 		prefabFileOpener.SceneUpdated += x => projectWindow.SetSceneName(x.Name);
 
 		var projectUsageRepository = app.Services.GetRequiredService<IProjectUsageRepository>();
-		prefabFileOpener.SceneUpdated +=
-			prefab => projectUsageRepository.SetLastOpenedScene(
-				projectWindow.SolutionConfig!.SolutionId, prefab.Id);
+		prefabFileOpener.SceneUpdated += prefab =>
+		{
+			var projectId = projectWindow.ProjectId;
+			if (projectId == null) return;
+
+			projectUsageRepository.SetLastOpenedScene(projectId, prefab.Id);
+		};
 
 		return app;
 	}

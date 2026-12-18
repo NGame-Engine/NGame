@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
+using NGame.Engine;
 using NGameEditor.App.Widgets.FileBrowsers.Services;
 using ReactiveUI;
 
@@ -16,6 +17,10 @@ public class DirectoryContentInitializer(
 	IFileBrowserService fileBrowserService
 )
 {
+	private static readonly string PrefabDiscriminator =
+		AssetAttribute.GetDiscriminator(typeof(Prefab));
+
+
 	public void Create()
 	{
 		var selectedDirectoriesChangeSet =
@@ -34,7 +39,6 @@ public class DirectoryContentInitializer(
 				)
 			)
 			.BindTo(directoryContentViewModel, x => x.DirectoryName);
-
 
 		selectedDirectoriesChangeSet
 			.TransformMany(x => x.Directories)
@@ -70,11 +74,9 @@ public class DirectoryContentInitializer(
 		new()
 		{
 			Name = fileViewModel.Name,
+			FullPath = fileViewModel.AbsoluteFilePath.PathExport,
 			IsFolder = false,
-			Icon =
-				fileViewModel.AssetTypeIdentifier == "NGame.SceneAsset"
-					? "🏞️"
-					: "❔",
+			Icon = fileViewModel.AssetTypeIdentifier == PrefabDiscriminator ? "🏞️" : "❔",
 			Open = ReactiveCommand.Create(() =>
 				fileBrowserService.OpenFile(fileViewModel.AbsoluteFilePath)
 			)

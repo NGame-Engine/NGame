@@ -7,7 +7,6 @@
              x:DataType="customEditorViews:UnrecognizedCustomEditorViewModel"
              x:Class="NGameEditor.App.Widgets.Inspectors.CustomEditorViews.UnrecognizedComponentEditorView">
 
-	Component not recognized
-	
-</UserControl>
+	<Label Content="{Binding Label}" Foreground="Orange" />
 
+</UserControl>

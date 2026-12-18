@@ -1,15 +1,14 @@
 using System;
-using System.IO;
 using System.Linq;
 using System.Reactive.Subjects;
-using System.Threading.Tasks;
 using System.Windows.Input;
+using NGameEditor.App.Projects;
 using NGameEditor.App.Shared;
-using NGameEditor.App.Widgets.FileBrowsers.Services;
 using NGameEditor.App.Widgets.SceneHierarchies.Services;
 using NGameEditor.App.Windows.Launcher.Data;
 using NGameEditor.App.Windows.Launcher.Services;
 using NGameEditor.App.Windows.Launcher.Widgets.ProjectHistoryViews;
+using NGameEditor.Core.Projects;
 using ReactiveUI;
 
 namespace NGameEditor.App.Windows.Launcher;
@@ -28,8 +27,8 @@ public class LauncherWindowOpener(
 	ProjectHistoryViewModel projectHistoryViewModel,
 	IAppWindowSwitcher appWindowSwitcher,
 	IUiThreadDispatcher dispatcher,
-	PrefabFileOpener prefabFileOpener,
-	IFileBrowserService fileBrowserService
+	IProjectSessionProvider sessionProvider,
+	PrefabFileOpener prefabFileOpener
 )
 	: ILauncherWindowOpener
 {
@@ -47,19 +46,19 @@ public class LauncherWindowOpener(
 	}
 
 
-	private HistoryEntryViewModel CreateHistoryEntryViewModel(SolutionUsage solutionUsage) =>
+	private HistoryEntryViewModel CreateHistoryEntryViewModel(ProjectUsage projectUsage) =>
 		new(
-			solutionUsage.SolutionId.SolutionFilePath.Name,
-			solutionUsage.SolutionId.SolutionFilePath.PathDisplay,
-			solutionUsage.LastUsed,
-			CreateOpenProjectCommand(solutionUsage)
+			projectUsage.ProjectId.ProjectFilePath.Name,
+			projectUsage.ProjectId.ProjectFilePath.PathDisplay,
+			projectUsage.LastUsed,
+			CreateOpenProjectCommand(projectUsage)
 		);
 
 
-	private ICommand CreateOpenProjectCommand(SolutionUsage solutionUsage)
+	private ICommand CreateOpenProjectCommand(ProjectUsage projectUsage)
 	{
 		var openProject =
-			ReactiveCommand.CreateFromTask(() => OpenProject(solutionUsage));
+			ReactiveCommand.Create(() => OpenProject(projectUsage));
 
 		var exceptionSink = new Subject<Exception>();
 		exceptionSink.Subscribe(exception =>
@@ -71,15 +70,40 @@ public class LauncherWindowOpener(
 	}
 
 
-	private async Task OpenProject(SolutionUsage solutionUsage)
+	private void OpenProject(ProjectUsage projectUsage)
 	{
-		await appWindowSwitcher.OpenSolution(solutionUsage.SolutionId);
-		if (solutionUsage.LastOpenedSceneId == null) return;
+		appWindowSwitcher.OpenProject(projectUsage.ProjectId);
+		OpenLastScene(projectUsage);
+	}
 
-		var prefabId = solutionUsage.LastOpenedSceneId.Value;
-		var assetFileInfo = fileBrowserService.GetAssetFileInfo(prefabId);
-		if (assetFileInfo == null) return;
-		await using var fileStream = File.OpenRead(assetFileInfo.FilePath.PathExport);
-		await prefabFileOpener.Open(fileStream, assetFileInfo.FilePath);
+
+	private void OpenLastScene(ProjectUsage projectUsage)
+	{
+		if (projectUsage.LastOpenedSceneId is not Guid sceneId) return;
+
+		if (sessionProvider.Current is { } session)
+		{
+			OpenScene(session, sceneId);
+			return;
+		}
+
+		sessionProvider.Started += OnStarted;
+		return;
+
+
+		void OnStarted(IProjectSession session)
+		{
+			sessionProvider.Started -= OnStarted;
+			OpenScene(session, sceneId);
+		}
+	}
+
+
+	private void OpenScene(IProjectSession session, Guid sceneId)
+	{
+		var assetFile = session.Assets.TryGetById(sceneId);
+		if (assetFile == null) return;
+
+		dispatcher.DoOnUiThread(() => prefabFileOpener.Open(assetFile));
 	}
 }

@@ -1,12 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Extensions.Logging;
+using NGameEditor.App.Projects;
 using NGameEditor.App.Widgets.ContextMenus.Views;
 using NGameEditor.App.Widgets.SceneHierarchies.State;
-using NGameEditor.Bridge;
-using NGameEditor.Bridge.InterProcessCommunication;
-using NGameEditor.Bridge.Results;
-using NGameEditor.Bridge.Scenes;
+using NGameEditor.Core.Projects;
 using ReactiveUI;
 
 namespace NGameEditor.App.Widgets.SceneHierarchies.Services;
@@ -21,31 +18,21 @@ public interface IAddComponentMenuEntryFactory
 
 
 public class AddComponentMenuEntryFactory(
-	IClientRunner<IBackendApi> clientRunner,
-	ILogger<EntityStateMapper> logger,
-	ProjectInformationState projectInformationState,
-	IComponentStateMapper componentStateMapper
+	IProjectSessionProvider sessionProvider
 ) : IAddComponentMenuEntryFactory
 {
 	public IEnumerable<MenuEntryViewModel> Create(EntityState entityState) =>
-		projectInformationState
-			.ProjectInformation
-			.ComponentTypeDefinitions
-			.Select(definition => CreateAddComponentMenuEntry(entityState, definition));
+		sessionProvider.Current?.Types.ComponentTypes
+			.Select(definition => CreateAddComponentMenuEntry(entityState, definition))
+		?? [];
 
 
-	private MenuEntryViewModel CreateAddComponentMenuEntry(EntityState entityState, ComponentTypeDefinition definition)
-	{
-		return new MenuEntryViewModel(
+	private static MenuEntryViewModel CreateAddComponentMenuEntry(
+		EntityState entityState,
+		ComponentTypeInfo definition
+	) =>
+		new(
 			definition.Name,
-			ReactiveCommand.Create(() =>
-				clientRunner
-					.GetClientService()
-					.Then(x => x.AddComponent(entityState.Id, definition))
-					.Then(componentStateMapper.MapComponent)
-					.Then(entityState.Components.Add)
-					.IfError(logger.Log)
-			)
+			ReactiveCommand.Create(() => entityState.Entity.AddComponent(definition.Discriminator))
 		);
-	}
 }

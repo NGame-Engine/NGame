@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using Avalonia.Threading;
 using Microsoft.Extensions.Logging;
 using NGameEditor.App.Widgets.Logs.Data;
+using NGameEditor.Core.Results;
 
 namespace NGameEditor.App.Widgets.Progress.Data;
 
@@ -38,6 +40,15 @@ public static class EditorLoggerExtensions
 
 	public static void LogError(this IEditorLogger editorLogger, string title, string description) =>
 		editorLogger.Log(LogLevel.Error, title, description);
+
+
+	public static void Log(this IEditorLogger editorLogger, IEnumerable<Error> errors)
+	{
+		foreach (var error in errors)
+		{
+			editorLogger.LogError(error.Title, error.Description);
+		}
+	}
 }
 
 

@@ -6,9 +6,11 @@
              x:Class="NGameEditor.App.Widgets.Inspectors.CustomEditorViews.CheckBoxEditorView"
              x:DataType="customEditorViews:CheckBoxEditorViewModel"
              d:DataContext="{x:Static customEditorViews:CustomEditorsDesignData.CheckBoxExample}"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
- >
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 
-	<CheckBox IsChecked="{Binding IsChecked}" />
+	<DockPanel>
+		<Label DockPanel.Dock="Left" Width="120" Content="{Binding Label}" />
+		<CheckBox IsChecked="{Binding IsChecked}" />
+	</DockPanel>
 
 </UserControl>

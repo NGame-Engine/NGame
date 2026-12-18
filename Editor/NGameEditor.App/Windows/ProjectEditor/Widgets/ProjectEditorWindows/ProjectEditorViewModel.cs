@@ -2,14 +2,14 @@ using System.Windows.Input;
 using NGameEditor.App.Widgets.Logs.LogSummaryView;
 using NGameEditor.App.Widgets.Progress.SummaryView;
 using NGameEditor.App.Widgets.UserLayouts.UserLayoutViews;
-using NGameEditor.App.Windows.SolutionEditor.Widgets.TopBarMenus;
+using NGameEditor.App.Windows.ProjectEditor.Widgets.TopBarMenus;
 using ReactiveUI;
 
-namespace NGameEditor.App.Windows.SolutionEditor.Widgets.SolutionEditorWindows;
+namespace NGameEditor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
 
 
 
-public class SolutionEditorViewModel(
+public class ProjectEditorViewModel(
 	MenuViewModel menuViewModel,
 	LogSummaryViewModel logSummaryViewModel,
 	ProgressSummaryViewModel progressSummaryViewModel

@@ -5,7 +5,7 @@ using NGameEditor.App.Widgets.UserLayouts.Data;
 using NGameEditor.App.Widgets.UserLayouts.EditorTabViews;
 using NGameEditor.App.Widgets.UserLayouts.Services;
 using NGameEditor.App.Widgets.UserLayouts.UserLayoutViews;
-using NGameEditor.App.Windows.SolutionEditor.Widgets.SolutionEditorWindows;
+using NGameEditor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
 
 namespace NGameEditor.App.Widgets.UserLayouts;
 
@@ -33,11 +33,11 @@ public static class UserLayoutInstaller
 
 	public static IAvaloniaApp UseUserLayouts(this IAvaloniaApp app)
 	{
-		var window = app.Services.GetRequiredService<ISolutionEditorWindow>();
+		var window = app.Services.GetRequiredService<IProjectEditorWindow>();
 		var layoutProvider = app.Services.GetRequiredService<IUserLayoutProvider>();
 		window.Closing += () => layoutProvider.SaveUserLayout(
-			window.ViewModel!.UserLayout,
-			window.SolutionConfig!.SolutionId
+			window.ViewModel!.UserLayout!,
+			window.ProjectId!
 		);
 
 		return app;

@@ -1,13 +1,8 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Extensions.Logging;
-using NGameEditor.App.Widgets.FileBrowsers.Services;
+using NGameEditor.App.Projects;
 using NGameEditor.App.Widgets.Inspectors.CustomEditorViews;
 using NGameEditor.App.Widgets.SceneHierarchies.State;
-using NGameEditor.Bridge;
-using NGameEditor.Bridge.InterProcessCommunication;
-using NGameEditor.Bridge.Results;
 
 namespace NGameEditor.App.Widgets.Inspectors.Services;
 
@@ -21,28 +16,28 @@ public interface IInspectorComponentViewModelMapper
 
 
 public class InspectorComponentViewModelMapper(
-	IClientRunner<IBackendApi> clientRunner,
-	ILogger<InspectorComponentViewModelMapper> logger,
-	IUiElementDtoMapper uiElementDtoMapper
+	IProjectSessionProvider sessionProvider,
+	SceneState sceneState,
+	IEditorElementMapper editorElementMapper
 )
 	: IInspectorComponentViewModelMapper
 {
 	public IEnumerable<CustomEditorViewModel> Map(EntityState entityState)
 	{
-		var viewModelsResult =
-			clientRunner
-				.GetClientService()
-				.Then(x => x.GetEditorForEntity(entityState.Id))
-				.Then(x =>
-					x
-						.Children
-						.Select(uiElementDtoMapper.Map)
-				)
-				.IfError(logger.Log);
+		var inspector = sessionProvider.Current?.Inspector;
+		if (inspector == null) return [];
 
-		return
-			viewModelsResult.HasError
-				? Array.Empty<CustomEditorViewModel>()
-				: viewModelsResult.SuccessValue!;
+		return entityState.Components.Select(component =>
+		{
+			var element = inspector.BuildComponent(
+				component.Component,
+				() => sceneState.Document?.MarkChanged()
+			);
+
+			return editorElementMapper.Map(
+				element,
+				() => entityState.Entity.RemoveComponent(component.Component)
+			);
+		});
 	}
 }
