@@ -1,12 +1,10 @@
-using NGame.Engine;
-
 namespace NGame.Ecs;
 
 
 
 public interface IQuery<TComponent>
 {
-	void Execute(Span<Entity> entities, Span<TComponent> componentSpan);
+	void Execute(Span<Guid> entityIds, Span<TComponent> componentSpan);
 }
 
 
@@ -14,7 +12,7 @@ public interface IQuery<TComponent>
 public interface IQuery<TComponent1, TComponent2>
 {
 	void Execute(
-		Span<Entity> entities,
+		Span<Guid> entityIds,
 		Span<TComponent1> component1Span,
 		Span<TComponent2> component2Span
 	);
@@ -25,7 +23,7 @@ public interface IQuery<TComponent1, TComponent2>
 public interface IQuery<TComponent1, TComponent2, TComponent3>
 {
 	void Execute(
-		Span<Entity> entities,
+		Span<Guid> entityIds,
 		Span<TComponent1> component1Span,
 		Span<TComponent2> component2Span,
 		Span<TComponent3> component3Span
@@ -37,7 +35,7 @@ public interface IQuery<TComponent1, TComponent2, TComponent3>
 public interface IQuery<TComponent1, TComponent2, TComponent3, TComponent4>
 {
 	void Execute(
-		Span<Entity> entities,
+		Span<Guid> entityIds,
 		Span<TComponent1> component1Span,
 		Span<TComponent2> component2Span,
 		Span<TComponent3> component3Span,
@@ -55,7 +53,7 @@ public interface IQuery<
 	TComponent5>
 {
 	void Execute(
-		Span<Entity> entities,
+		Span<Guid> entityIds,
 		Span<TComponent1> component1Span,
 		Span<TComponent2> component2Span,
 		Span<TComponent3> component3Span,
@@ -75,7 +73,7 @@ public interface IQuery<
 	TComponent6>
 {
 	void Execute(
-		Span<Entity> entities,
+		Span<Guid> entityIds,
 		Span<TComponent1> component1Span,
 		Span<TComponent2> component2Span,
 		Span<TComponent3> component3Span,
@@ -97,7 +95,7 @@ public interface IQuery<
 	TComponent7>
 {
 	void Execute(
-		Span<Entity> entities,
+		Span<Guid> entityIds,
 		Span<TComponent1> component1Span,
 		Span<TComponent2> component2Span,
 		Span<TComponent3> component3Span,
@@ -121,7 +119,7 @@ public interface IQuery<
 	TComponent8>
 {
 	void Execute(
-		Span<Entity> entities,
+		Span<Guid> entityIds,
 		Span<TComponent1> component1Span,
 		Span<TComponent2> component2Span,
 		Span<TComponent3> component3Span,
@@ -147,7 +145,7 @@ public interface IQuery<
 	TComponent9>
 {
 	void Execute(
-		Span<Entity> entities,
+		Span<Guid> entityIds,
 		Span<TComponent1> component1Span,
 		Span<TComponent2> component2Span,
 		Span<TComponent3> component3Span,

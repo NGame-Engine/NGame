@@ -13,19 +13,19 @@ public class TextSystem(
 )
 	: IComponentChangeListener<FontRenderer>
 {
-	public void Add(Entity entity, FontRenderer component)
+	public void Add(Guid entityId, FontRenderer component)
 	{
 		var fontBytes =
 			component.Font != null
 				? assetProvider.GetData(component.Font.Id)
 				: null;
 
-		textApi.Add(entity, fontBytes, component.Size);
+		textApi.Add(entityId, fontBytes, component.Size);
 	}
 
 
-	public void Remove(Entity entity, FontRenderer component) =>
-		textApi.Remove(entity);
+	public void Remove(Guid entityId, FontRenderer component) =>
+		textApi.Remove(entityId);
 
 
 	public void Draw() => textApi.DrawTexts();

@@ -15,10 +15,10 @@ public class EcsImplementationTests
 	{
 		// Arrange
 		var world = CreateWorld();
-		var changeBuffer = new ChangeBuffer(world);
+		var changeBuffer = new ChangeBuffer(world, new EntityNameRegistry());
 		var queryExecutor = new QueryExecutor(world);
 		IEcs ecs = new EcsImplementation(world, changeBuffer, queryExecutor);
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 
 		// Act / Assert
@@ -31,10 +31,10 @@ public class EcsImplementationTests
 	{
 		// Arrange
 		var world = CreateWorld();
-		var changeBuffer = new ChangeBuffer(world);
+		var changeBuffer = new ChangeBuffer(world, new EntityNameRegistry());
 		var queryExecutor = new QueryExecutor(world);
 		IEcs ecs = new EcsImplementation(world, changeBuffer, queryExecutor);
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 		world.DestroyEntity(entity);
 
@@ -48,13 +48,13 @@ public class EcsImplementationTests
 	{
 		// Arrange
 		var world = CreateWorld();
-		var changeBuffer = new ChangeBuffer(world);
+		var changeBuffer = new ChangeBuffer(world, new EntityNameRegistry());
 		var queryExecutor = new QueryExecutor(world);
 		IEcs ecs = new EcsImplementation(world, changeBuffer, queryExecutor);
 		var builder = ecs.AddEntity("Pending");
 
 		// Act / Assert
-		ecs.IsAlive(builder.Entity).Should().BeTrue();
+		ecs.IsAlive(builder.EntityId).Should().BeTrue();
 	}
 
 
@@ -63,10 +63,10 @@ public class EcsImplementationTests
 	{
 		// Arrange
 		var world = CreateWorld();
-		var changeBuffer = new ChangeBuffer(world);
+		var changeBuffer = new ChangeBuffer(world, new EntityNameRegistry());
 		var queryExecutor = new QueryExecutor(world);
 		IEcs ecs = new EcsImplementation(world, changeBuffer, queryExecutor);
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 		ecs.UpdateExistingComponent(entity, 99);
 
@@ -80,10 +80,10 @@ public class EcsImplementationTests
 	{
 		// Arrange
 		var world = CreateWorld();
-		var changeBuffer = new ChangeBuffer(world);
+		var changeBuffer = new ChangeBuffer(world, new EntityNameRegistry());
 		var queryExecutor = new QueryExecutor(world);
 		IEcs ecs = new EcsImplementation(world, changeBuffer, queryExecutor);
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		ecs.AddNewComponent(entity, 42);
 		ecs.UpdateExistingComponent(entity, 99);
 
@@ -97,10 +97,10 @@ public class EcsImplementationTests
 	{
 		// Arrange
 		var world = CreateWorld();
-		var changeBuffer = new ChangeBuffer(world);
+		var changeBuffer = new ChangeBuffer(world, new EntityNameRegistry());
 		var queryExecutor = new QueryExecutor(world);
 		IEcs ecs = new EcsImplementation(world, changeBuffer, queryExecutor);
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		ecs.AddNewComponent(entity, 42);
 
 		// Act / Assert
@@ -113,10 +113,10 @@ public class EcsImplementationTests
 	{
 		// Arrange
 		var world = CreateWorld();
-		var changeBuffer = new ChangeBuffer(world);
+		var changeBuffer = new ChangeBuffer(world, new EntityNameRegistry());
 		var queryExecutor = new QueryExecutor(world);
 		IEcs ecs = new EcsImplementation(world, changeBuffer, queryExecutor);
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		world.AddNewEntity(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 
 		// Act / Assert
@@ -129,10 +129,10 @@ public class EcsImplementationTests
 	{
 		// Arrange
 		var world = CreateWorld();
-		var changeBuffer = new ChangeBuffer(world);
+		var changeBuffer = new ChangeBuffer(world, new EntityNameRegistry());
 		var queryExecutor = new QueryExecutor(world);
 		IEcs ecs = new EcsImplementation(world, changeBuffer, queryExecutor);
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 
 		// Act
 		Action act = () => ecs.GetOptionalComponent<int>(entity);

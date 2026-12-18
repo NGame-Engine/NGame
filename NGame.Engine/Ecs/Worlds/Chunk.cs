@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using NGame.Engine;
 
 namespace NGame.Ecs.Worlds;
 
@@ -13,7 +12,7 @@ internal class Chunk(
 {
 	private readonly Array[] _componentArrays = componentArrays;
 	private readonly IReadOnlyDictionary<Type, int> _typeIndices = typeIndices;
-	private readonly Entity[] _keys = new Entity[maxSize];
+	private readonly Guid[] _keys = new Guid[maxSize];
 
 
 	public int MaxSize { get; } = maxSize;
@@ -23,7 +22,7 @@ internal class Chunk(
 	private int KeyCount { get; set; }
 
 
-	public Span<Entity> GetKeySpan() => _keys.AsSpan(0, KeyCount);
+	public Span<Guid> GetKeySpan() => _keys.AsSpan(0, KeyCount);
 
 
 	public Span<T> GetSpan<T>(int typeIndex)
@@ -57,12 +56,12 @@ internal class Chunk(
 		);
 
 
-	public int AddKey(Entity entity, IReadOnlyDictionary<Type, object> components)
+	public int AddKey(Guid entityId, IReadOnlyDictionary<Type, object> components)
 	{
 		Debug.Assert(KeyCount < MaxSize);
 
 		var rowIndex = KeyCount;
-		_keys[rowIndex] = entity;
+		_keys[rowIndex] = entityId;
 
 		foreach (var component in components)
 		{
@@ -85,7 +84,7 @@ internal class Chunk(
 
 
 	public int TransferKeyIn(
-		Entity entity,
+		Guid entityId,
 		Chunk source,
 		int sourceIndex,
 		IReadOnlyDictionary<Type, object>? addedComponents
@@ -94,7 +93,7 @@ internal class Chunk(
 		Debug.Assert(KeyCount < MaxSize);
 
 		var targetIndex = KeyCount;
-		_keys[targetIndex] = entity;
+		_keys[targetIndex] = entityId;
 
 		foreach (var (type, sourceTypeIndex) in source._typeIndices)
 		{
@@ -137,17 +136,17 @@ internal class Chunk(
 	}
 
 
-	public Entity? RemoveKey(int rowIndex)
+	public Guid? RemoveKey(int rowIndex)
 	{
 		var newKeyCount = KeyCount - 1;
 
-		Entity? swappedEntity = null;
+		Guid? swappedEntityId = null;
 
 		if (rowIndex != newKeyCount)
 		{
 			var lastKey = _keys[newKeyCount];
 			_keys[rowIndex] = lastKey;
-			swappedEntity = lastKey;
+			swappedEntityId = lastKey;
 
 			foreach (var componentType in _componentArrays)
 			{
@@ -162,8 +161,8 @@ internal class Chunk(
 			Array.Clear(componentType, KeyCount, 1);
 		}
 
-		_keys[KeyCount] = default!;
+		_keys[KeyCount] = Guid.Empty;
 
-		return swappedEntity;
+		return swappedEntityId;
 	}
 }

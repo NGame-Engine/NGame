@@ -1,12 +1,10 @@
-using NGame.Engine;
-
 namespace NGame.Ecs.ChangeBuffers;
 
 
 
-internal class ChangeSet(Entity entity, bool isNew)
+internal class ChangeSet(Guid entityId, bool isNew)
 {
-	public Entity Entity { get; } = entity;
+	public Guid EntityId { get; } = entityId;
 	public bool IsNew { get; } = isNew;
 	public bool DestroyEntity { get; set; }
 	public Dictionary<Type, object> ComponentsToAdd { get; } = [];
@@ -14,8 +12,8 @@ internal class ChangeSet(Entity entity, bool isNew)
 	public List<Type> ComponentsToDestroy { get; } = [];
 
 
-	public static ChangeSet ForNewEntity(Entity entity) => new(entity, true);
-	public static ChangeSet ForExistingEntity(Entity entity) => new(entity, false);
+	public static ChangeSet ForNewEntity(Guid entityId) => new(entityId, true);
+	public static ChangeSet ForExistingEntity(Guid entityId) => new(entityId, false);
 
 
 	public void AddComponents(IEnumerable<object> components)

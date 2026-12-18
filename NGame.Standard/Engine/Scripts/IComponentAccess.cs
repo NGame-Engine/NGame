@@ -10,7 +10,7 @@ public interface IComponentAccess
 		where TComponent : notnull;
 
 
-	void Add<TComponent>(TComponent component, Entity entity)
+	void Add<TComponent>(TComponent component, Guid entityId)
 		where TComponent : notnull;
 
 
@@ -18,13 +18,13 @@ public interface IComponentAccess
 		where TComponent : struct;
 
 
-	T Get<T>(Entity entity) where T : notnull;
+	T Get<T>(Guid entityId) where T : notnull;
 	T Get<T>() where T : notnull;
-	T? GetOptional<T>(Entity entity) where T : notnull;
+	T? GetOptional<T>(Guid entityId) where T : notnull;
 	T? GetOptional<T>() where T : notnull;
 
 
-	void UpdateExisting<TComponent>(TComponent component, Entity entity)
+	void UpdateExisting<TComponent>(TComponent component, Guid entityId)
 		where TComponent : notnull;
 
 

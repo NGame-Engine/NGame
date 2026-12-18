@@ -1,5 +1,4 @@
 using NGame.Ecs.Components;
-using NGame.Engine;
 
 namespace NGame.Ecs.Worlds;
 
@@ -30,12 +29,12 @@ internal class World(
 	}
 
 
-	public bool HasEntity(Entity entity) => _keyLocations.ContainsKey(entity.Id);
+	public bool HasEntity(Guid entityId) => _keyLocations.ContainsKey(entityId);
 
 
-	public bool TryGetComponent<TComponent>(Entity entity, out TComponent component)
+	public bool TryGetComponent<TComponent>(Guid entityId, out TComponent component)
 	{
-		if (_keyLocations.TryGetValue(entity.Id, out var keyLocation))
+		if (_keyLocations.TryGetValue(entityId, out var keyLocation))
 		{
 			return keyLocation.Chunk.TryGet(keyLocation.RowIndex, out component);
 		}
@@ -45,28 +44,28 @@ internal class World(
 	}
 
 
-	public void AddNewEntity(Entity entity, Dictionary<Type, object> components)
+	public void AddNewEntity(Guid entityId, Dictionary<Type, object> components)
 	{
-		var keyLocation = AddEntity(entity, components);
-		_keyLocations.Add(entity.Id, keyLocation);
+		var keyLocation = AddEntity(entityId, components);
+		_keyLocations.Add(entityId, keyLocation);
 		foreach (var component in components)
 		{
-			componentEventHub.NotifyAdded(entity, component.Key, component.Value);
+			componentEventHub.NotifyAdded(entityId, component.Key, component.Value);
 		}
 	}
 
 
 	public void AddNewComponents(
-		Entity entity,
+		Guid entityId,
 		IReadOnlyDictionary<Type, object> components
 	)
 	{
 		if (components.Count == 0) return;
 
-		var keyLocation = GetKeyLocation(entity);
+		var keyLocation = GetKeyLocation(entityId);
 		foreach (var type in components.Keys)
 		{
-			EnsureDoesNotHaveComponent(entity, type, keyLocation);
+			EnsureDoesNotHaveComponent(entityId, type, keyLocation);
 		}
 
 		var oldArchetype = keyLocation.Archetype;
@@ -74,76 +73,76 @@ internal class World(
 		var newTypes = new HashSet<Type>(oldArchetype.ComponentTypes);
 		newTypes.UnionWith(components.Keys);
 
-		_keyLocations[entity.Id] = MoveEntity(entity, keyLocation, newTypes, components);
+		_keyLocations[entityId] = MoveEntity(entityId, keyLocation, newTypes, components);
 
 		foreach (var component in components)
 		{
-			componentEventHub.NotifyAdded(entity, component.Key, component.Value);
+			componentEventHub.NotifyAdded(entityId, component.Key, component.Value);
 		}
 	}
 
 
-	public void UpdateComponent<TComponent>(Entity entity, TComponent component)
+	public void UpdateComponent<TComponent>(Guid entityId, TComponent component)
 		where TComponent : notnull
 	{
-		var keyLocation = GetKeyLocation(entity);
-		EnsureHasComponent(entity, typeof(TComponent), keyLocation);
+		var keyLocation = GetKeyLocation(entityId);
+		EnsureHasComponent(entityId, typeof(TComponent), keyLocation);
 		keyLocation.Chunk.UpdateComponent(keyLocation.RowIndex, component);
 	}
 
 
-	public void UpdateComponent(Entity entity, Type type, object component)
+	public void UpdateComponent(Guid entityId, Type type, object component)
 	{
-		var keyLocation = GetKeyLocation(entity);
-		EnsureHasComponent(entity, type, keyLocation);
+		var keyLocation = GetKeyLocation(entityId);
+		EnsureHasComponent(entityId, type, keyLocation);
 		keyLocation.Chunk.UpdateComponent(keyLocation.RowIndex, type, component);
 	}
 
 
-	public void DestroyComponent(Entity entity, Type type)
+	public void DestroyComponent(Guid entityId, Type type)
 	{
-		var keyLocation = GetKeyLocation(entity);
-		EnsureHasComponent(entity, type, keyLocation);
+		var keyLocation = GetKeyLocation(entityId);
+		EnsureHasComponent(entityId, type, keyLocation);
 		var oldChunk = keyLocation.Chunk;
 
 		var sourceIndex = keyLocation.RowIndex;
 		var component = oldChunk.GetValue(type, sourceIndex);
-		componentEventHub.NotifyRemoving(entity, type, component);
+		componentEventHub.NotifyRemoving(entityId, type, component);
 
 		var newTypes = new HashSet<Type>(keyLocation.Archetype.ComponentTypes);
 		newTypes.Remove(type);
 
-		_keyLocations[entity.Id] = MoveEntity(entity, keyLocation, newTypes, null);
+		_keyLocations[entityId] = MoveEntity(entityId, keyLocation, newTypes, null);
 	}
 
 
-	public void DestroyEntity(Entity entity)
+	public void DestroyEntity(Guid entityId)
 	{
-		var keyLocation = GetKeyLocation(entity);
+		var keyLocation = GetKeyLocation(entityId);
 		var chunk = keyLocation.Chunk;
 		var components = chunk.GetComponents(keyLocation.RowIndex);
 
 		foreach (var type in components.Keys)
 		{
-			componentEventHub.NotifyRemoving(entity, type, components[type]);
+			componentEventHub.NotifyRemoving(entityId, type, components[type]);
 		}
 
-		_keyLocations.Remove(entity.Id);
+		_keyLocations.Remove(entityId);
 		RemoveEntity(keyLocation);
 	}
 
 
-	private KeyLocation GetKeyLocation(Entity entity)
+	private KeyLocation GetKeyLocation(Guid entityId)
 	{
-		if (_keyLocations.TryGetValue(entity.Id, out var keyLocation)) return keyLocation;
+		if (_keyLocations.TryGetValue(entityId, out var keyLocation)) return keyLocation;
 
 		throw new InvalidOperationException(
-			$"Entity {entity} is not alive. The entity may have been destroyed or never added.");
+			$"Entity {entityId} is not alive. The entity may have been destroyed or never added.");
 	}
 
 
 	private static void EnsureHasComponent(
-		Entity entity,
+		Guid entityId,
 		Type type,
 		KeyLocation keyLocation
 	)
@@ -151,13 +150,13 @@ internal class World(
 		if (!keyLocation.Archetype.ComponentTypes.Contains(type))
 		{
 			throw new InvalidOperationException(
-				$"Entity {entity} does not have a component of type {type}.");
+				$"Entity {entityId} does not have a component of type {type}.");
 		}
 	}
 
 
 	private static void EnsureDoesNotHaveComponent(
-		Entity entity,
+		Guid entityId,
 		Type type,
 		KeyLocation keyLocation
 	)
@@ -165,13 +164,13 @@ internal class World(
 		if (keyLocation.Archetype.ComponentTypes.Contains(type))
 		{
 			throw new InvalidOperationException(
-				$"Entity {entity} already has a component of type {type}.");
+				$"Entity {entityId} already has a component of type {type}.");
 		}
 	}
 
 
 	private KeyLocation MoveEntity(
-		Entity entity,
+		Guid entityId,
 		KeyLocation keyLocation,
 		ICollection<Type> newTypes,
 		IReadOnlyDictionary<Type, object>? addedComponents
@@ -184,7 +183,7 @@ internal class World(
 
 		var sourceIndex = keyLocation.RowIndex;
 		var newRowIndex =
-			newChunk.TransferKeyIn(entity, oldChunk, sourceIndex, addedComponents);
+			newChunk.TransferKeyIn(entityId, oldChunk, sourceIndex, addedComponents);
 
 		RemoveEntity(keyLocation);
 
@@ -192,12 +191,15 @@ internal class World(
 	}
 
 
-	private KeyLocation AddEntity(Entity entity, Dictionary<Type, object> components)
+	private KeyLocation AddEntity(
+		Guid entityId,
+		Dictionary<Type, object> components
+	)
 	{
 		var archetype = GetArchetype(components.Keys);
 		var chunkList = _chunkLists[archetype];
 		var chunk = chunkList.GetChunkWithSpace();
-		var rowIndex = chunk.AddKey(entity, components);
+		var rowIndex = chunk.AddKey(entityId, components);
 		return new KeyLocation(archetype, chunk, rowIndex);
 	}
 
@@ -205,10 +207,10 @@ internal class World(
 	private void RemoveEntity(KeyLocation keyLocation)
 	{
 		var chunk = keyLocation.Chunk;
-		var swappedEntity = chunk.RemoveKey(keyLocation.RowIndex);
-		if (swappedEntity != null)
+		var swappedEntityId = chunk.RemoveKey(keyLocation.RowIndex);
+		if (swappedEntityId is { } swappedId)
 		{
-			_keyLocations[swappedEntity.Id] = keyLocation with { Chunk = chunk };
+			_keyLocations[swappedId] = keyLocation with { Chunk = chunk };
 		}
 
 		if (chunk.HasKeys) return;

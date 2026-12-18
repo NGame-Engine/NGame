@@ -10,29 +10,29 @@ internal sealed class DrawTileMapsQuery : IQuery<Transform, TileMapRenderer>
 	private readonly Dictionary<Guid, TileMapInstance> _tileMapInstances = [];
 
 
-	public void Add(Entity entity, TileMapInstance tileMapInstance)
+	public void Add(Guid entityId, TileMapInstance tileMapInstance)
 	{
-		_tileMapInstances.Add(entity.Id, tileMapInstance);
+		_tileMapInstances.Add(entityId, tileMapInstance);
 	}
 
 
-	public void Remove(Entity entity)
+	public void Remove(Guid entityId)
 	{
-		var tileMapInstance = _tileMapInstances[entity.Id];
+		var tileMapInstance = _tileMapInstances[entityId];
 		tileMapInstance.Destroy();
-		_tileMapInstances.Remove(entity.Id);
+		_tileMapInstances.Remove(entityId);
 	}
 
 
 	public void Execute(
-		Span<Entity> entities,
+		Span<Guid> entityIds,
 		Span<Transform> transforms,
 		Span<TileMapRenderer> renderers
 	)
 	{
-		for (var i = 0; i < entities.Length; i++)
+		for (var i = 0; i < entityIds.Length; i++)
 		{
-			var tileMapInstance = _tileMapInstances[entities[i].Id];
+			var tileMapInstance = _tileMapInstances[entityIds[i]];
 			tileMapInstance.Draw(transforms[i]);
 		}
 	}

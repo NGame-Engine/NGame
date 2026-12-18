@@ -12,10 +12,10 @@ public class TextApi(IFontRenderer fontStashRenderer)
 	private readonly Dictionary<Guid, FontEntry> _fontEntries = [];
 
 
-	public void Add(Entity entity, byte[]? fontBytes, int size)
+	public void Add(Guid entityId, byte[]? fontBytes, int size)
 	{
 		var fontEntry = GetFontEntry(fontBytes, size);
-		_fontEntries.Add(entity.Id, fontEntry);
+		_fontEntries.Add(entityId, fontEntry);
 	}
 
 
@@ -30,11 +30,11 @@ public class TextApi(IFontRenderer fontStashRenderer)
 	}
 
 
-	public void Remove(Entity entity)
+	public void Remove(Guid entityId)
 	{
-		var fontEntry = _fontEntries[entity.Id];
+		var fontEntry = _fontEntries[entityId];
 		fontEntry.FontSystem.Dispose();
-		_fontEntries.Remove(entity.Id);
+		_fontEntries.Remove(entityId);
 	}
 
 

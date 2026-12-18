@@ -5,9 +5,9 @@ namespace NGame.Scripts;
 
 
 
-internal class EntityAccess(Entity internalEntity, IEcs ecs) : IEntityAccess
+internal class EntityAccess(EntityAccessor entityAccessor, IEcs ecs) : IEntityAccess
 {
 	public IEntityBuilder Add(string name = "Entity") => ecs.AddEntity(name);
-	public void Destroy(Entity entity) => ecs.DestroyEntity(entity);
-	public void DestroySelf() => Destroy(internalEntity);
+	public void Destroy(Guid entityId) => ecs.DestroyEntity(entityId);
+	public void DestroySelf() => Destroy(entityAccessor.EntityId);
 }

@@ -1,12 +1,10 @@
-using NGame.Engine;
-
 namespace NGame.Ecs;
 
 
 
 public interface IEntityBuilder
 {
-	Entity Entity { get; }
+	Guid EntityId { get; }
 
 
 	IEntityBuilder WithComponent<TComponent>(TComponent component)

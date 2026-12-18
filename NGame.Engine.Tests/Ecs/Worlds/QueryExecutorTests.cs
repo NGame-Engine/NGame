@@ -25,13 +25,13 @@ public class QueryExecutorTests
 		var world = CreateWorld();
 		var queryExecutor = new QueryExecutor(world);
 
-		var entity1 = new Entity();
+		var entity1 = Guid.NewGuid();
 		world.AddNewEntity(entity1, CreateComponents<int>());
 
 		var query1 = new CollectIntQuery();
 		queryExecutor.Execute<CollectIntQuery, int>(ref query1);
 
-		var entity2 = new Entity();
+		var entity2 = Guid.NewGuid();
 		world.AddNewEntity(entity2, CreateComponents<int>());
 
 		// Act
@@ -52,13 +52,13 @@ public class QueryExecutorTests
 		var world = CreateWorld();
 		var queryExecutor = new QueryExecutor(world);
 
-		var entity1 = new Entity();
+		var entity1 = Guid.NewGuid();
 		world.AddNewEntity(entity1, CreateComponents<int>());
 
 		var query1 = new CollectIntQuery();
 		queryExecutor.Execute<CollectIntQuery, int>(ref query1);
 
-		var entity2 = new Entity();
+		var entity2 = Guid.NewGuid();
 		world.AddNewEntity(entity2, CreateComponents<int, string>());
 
 		// Act
@@ -78,10 +78,10 @@ public class QueryExecutorTests
 		var world = CreateWorld();
 		var queryExecutor = new QueryExecutor(world);
 
-		var entity1 = new Entity();
+		var entity1 = Guid.NewGuid();
 		world.AddNewEntity(entity1, CreateComponents<int>());
 
-		var entity2 = new Entity();
+		var entity2 = Guid.NewGuid();
 		world.AddNewEntity(entity2, CreateComponents<int, string>());
 
 		var query1 = new CollectIntQuery();
@@ -112,12 +112,12 @@ public class QueryExecutorTests
 
 	private sealed class CollectIntQuery : IQuery<int>
 	{
-		public List<Entity> Entities { get; } = [];
+		public List<Guid> Entities { get; } = [];
 
 
-		public void Execute(Span<Entity> entities, Span<int> componentSpan)
+		public void Execute(Span<Guid> entityIds, Span<int> componentSpan)
 		{
-			Entities.AddRange(entities.ToArray());
+			Entities.AddRange(entityIds.ToArray());
 		}
 	}
 }

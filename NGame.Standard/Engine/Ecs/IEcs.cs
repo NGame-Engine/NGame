@@ -6,23 +6,23 @@ namespace NGame.Engine;
 
 public interface IEcs
 {
-	IEntityBuilder AddEntity(string name, Guid? prefabId = null);
+	IEntityBuilder AddEntity(string name);
 
 
-	void AddNewComponent<TComponent>(Entity entity, TComponent component)
+	void AddNewComponent<TComponent>(Guid entityId, TComponent component)
 		where TComponent : notnull;
 
 
-	TComponent? GetOptionalComponent<TComponent>(Entity entity);
+	TComponent? GetOptionalComponent<TComponent>(Guid entityId);
 
 
-	void UpdateExistingComponent<TComponent>(Entity entity, TComponent component)
+	void UpdateExistingComponent<TComponent>(Guid entityId, TComponent component)
 		where TComponent : notnull;
 
 
-	bool IsAlive(Entity entity);
+	bool IsAlive(Guid entityId);
 
-	void DestroyEntity(Entity entity);
+	void DestroyEntity(Guid entityId);
 
 	void Execute<TQuery, TComponent>(ref TQuery query)
 		where TQuery : IQuery<TComponent>;

@@ -43,11 +43,11 @@ internal class PrefabJsonProvider(
 				);
 
 		var id =
-			jsonObject[nameof(Entity.Id)]?.GetValue<Guid>() ??
+			jsonObject[nameof(Prefab.Id)]?.GetValue<Guid>() ??
 			throw new InvalidOperationException("No entity ID in prefab entity");
 
 
-		const string prefabName = nameof(Entity.PrefabId);
+		const string prefabName = "PrefabId";
 
 		if (jsonObject.TryGetPropertyValue(prefabName, out var prefabIdNode) &&
 			prefabIdNode != null)

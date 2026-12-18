@@ -39,12 +39,12 @@ public static class TransformWrapperExtensions
 		}
 
 		/// <summary>
-		/// The parent entity. Null means this transform is a root.
+		/// The ID of the parent entity. Null means this transform is a root.
 		/// </summary>
-		public Entity? Parent
+		public Guid? ParentId
 		{
-			get => wrapper.Get().Parent;
-			set => wrapper.Edit((ref x) => x.Parent = value);
+			get => wrapper.Get().ParentId;
+			set => wrapper.Edit((ref x) => x.ParentId = value);
 		}
 
 		/// <summary>

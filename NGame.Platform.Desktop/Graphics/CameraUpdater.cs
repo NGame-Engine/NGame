@@ -23,19 +23,19 @@ internal class CameraUpdater(
 	private static readonly Matrix4x4 ZFlipMatrix =
 		Matrix4x4.CreateScale(1f, 1f, -1f);
 
-	private Entity? CameraEntity { get; set; }
+	private Guid? CameraEntityId { get; set; }
 	private Camera? Camera { get; set; }
 	private Matrix4x4 Projection { get; set; }
 
 
-	public void Add(Entity entity, Camera component)
+	public void Add(Guid entityId, Camera component)
 	{
 		if (Camera != null)
 		{
 			throw new InvalidOperationException("More than one camera");
 		}
 
-		CameraEntity = entity;
+		CameraEntityId = entityId;
 		Camera = component;
 
 		var windowSettings = windowOptions.Value;
@@ -73,22 +73,22 @@ internal class CameraUpdater(
 	}
 
 
-	public void Remove(Entity entity, Camera component)
+	public void Remove(Guid entityId, Camera component)
 	{
-		CameraEntity = null;
+		CameraEntityId = null;
 		Camera = null;
 	}
 
 
 	public void Update()
 	{
-		if (CameraEntity == null)
+		if (CameraEntityId is not { } cameraEntityId)
 		{
 			logger.LogWarning("No Camera in scene");
 			return;
 		}
 
-		var transform = ecs.GetComponent<Transform>(CameraEntity);
+		var transform = ecs.GetComponent<Transform>(cameraEntityId);
 		var cameraWorld = transform.WorldMatrix;
 		Matrix4x4.Invert(cameraWorld, out var viewMatrix);
 

@@ -16,17 +16,17 @@ internal class TileMapSystem(
 {
 
 
-	public void Add(Entity entity, TileMapRenderer component)
+	public void Add(Guid entityId, TileMapRenderer component)
 	{
-		var transform = ecs.GetComponent<Transform>(entity);
+		var transform = ecs.GetComponent<Transform>(entityId);
 		var tileMapInstance = tileMapInstanceFactory.Create(component, transform);
-		drawTileMapsQuery.Add(entity, tileMapInstance);
+		drawTileMapsQuery.Add(entityId, tileMapInstance);
 	}
 
 
-	public void Remove(Entity entity, TileMapRenderer component)
+	public void Remove(Guid entityId, TileMapRenderer component)
 	{
-		drawTileMapsQuery.Remove(entity);
+		drawTileMapsQuery.Remove(entityId);
 	}
 
 

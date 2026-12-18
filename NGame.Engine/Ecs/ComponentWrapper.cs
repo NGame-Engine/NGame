@@ -4,10 +4,10 @@ namespace NGame.Ecs;
 
 
 
-internal class ComponentWrapper<TComponent>(IEcs ecs, Entity entity)
+internal class ComponentWrapper<TComponent>(IEcs ecs, Guid entityId)
 	: IComponentWrapper<TComponent> where TComponent : struct
 {
-	public Entity Entity { get; } = entity;
-	public TComponent Get() => ecs.GetComponent<TComponent>(Entity);
-	public void Edit(ActionRef<TComponent> update) => ecs.EditComponent(Entity, update);
+	public Guid EntityId { get; } = entityId;
+	public TComponent Get() => ecs.GetComponent<TComponent>(EntityId);
+	public void Edit(ActionRef<TComponent> update) => ecs.EditComponent(EntityId, update);
 }

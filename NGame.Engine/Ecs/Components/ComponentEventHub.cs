@@ -1,5 +1,3 @@
-using NGame.Engine;
-
 namespace NGame.Ecs.Components;
 
 
@@ -7,8 +5,8 @@ namespace NGame.Ecs.Components;
 public interface IComponentEventHub
 {
 	IComponentEventSet<T> For<T>();
-	void NotifyAdded(Entity entity, Type type, object component);
-	void NotifyRemoving(Entity entity, Type type, object component);
+	void NotifyAdded(Guid entityId, Type type, object component);
+	void NotifyRemoving(Guid entityId, Type type, object component);
 	void FlushEvents();
 }
 
@@ -34,15 +32,15 @@ internal class ComponentEventHub : IComponentEventHub
 	}
 
 
-	public void NotifyAdded(Entity entity, Type type, object component)
+	public void NotifyAdded(Guid entityId, Type type, object component)
 	{
-		_addEvents.Add(new ComponentEvent(entity, type, component));
+		_addEvents.Add(new ComponentEvent(entityId, type, component));
 	}
 
 
-	public void NotifyRemoving(Entity entity, Type type, object component)
+	public void NotifyRemoving(Guid entityId, Type type, object component)
 	{
-		_removeEvents.Add(new ComponentEvent(entity, type, component));
+		_removeEvents.Add(new ComponentEvent(entityId, type, component));
 	}
 
 
@@ -53,7 +51,7 @@ internal class ComponentEventHub : IComponentEventHub
 		foreach (var componentEvent in addEvents)
 		{
 			if (!_eventSets.TryGetValue(componentEvent.Type, out var eventSet)) continue;
-			eventSet.InvokeAdded(componentEvent.Entity, componentEvent.Component);
+			eventSet.InvokeAdded(componentEvent.EntityId, componentEvent.Component);
 		}
 
 		var removeEvents = _removeEvents.ToList();
@@ -61,15 +59,15 @@ internal class ComponentEventHub : IComponentEventHub
 		foreach (var componentEvent in removeEvents)
 		{
 			if (!_eventSets.TryGetValue(componentEvent.Type, out var eventSet)) continue;
-			eventSet.InvokeRemoving(componentEvent.Entity, componentEvent.Component);
+			eventSet.InvokeRemoving(componentEvent.EntityId, componentEvent.Component);
 		}
 	}
 
 
 
-	private readonly struct ComponentEvent(Entity entity, Type type, object component)
+	private readonly struct ComponentEvent(Guid entityId, Type type, object component)
 	{
-		public readonly Entity Entity = entity;
+		public readonly Guid EntityId = entityId;
 		public readonly Type Type = type;
 		public readonly object Component = component;
 	}

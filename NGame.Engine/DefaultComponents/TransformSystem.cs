@@ -15,18 +15,18 @@ public class TransformSystem(IEcs ecs) : ISystem<Transform>
 	private bool _treeNeedsRebuild;
 
 
-	public void Add(Entity entity, Transform component)
+	public void Add(Guid entityId, Transform component)
 	{
 		_anyTransformDirty = true;
 	}
 
 
-	public void Remove(Entity entity, Transform component)
+	public void Remove(Guid entityId, Transform component)
 	{
-		if (!_nodesById.TryGetValue(entity.Id, out var node)) return;
+		if (!_nodesById.TryGetValue(entityId, out var node)) return;
 
 		UnlinkNode(node);
-		_nodesById.Remove(entity.Id);
+		_nodesById.Remove(entityId);
 		_treeNeedsRebuild = true;
 		_anyTransformDirty = true;
 	}
@@ -83,9 +83,9 @@ public class TransformSystem(IEcs ecs) : ISystem<Transform>
 
 		foreach (var node in _nodesById.Values)
 		{
-			var parent = node.Transform.Parent;
-			if (parent is not null &&
-				_nodesById.TryGetValue(parent.Id, out var parentNode))
+			var parentId = node.Transform.ParentId;
+			if (parentId is { } value &&
+				_nodesById.TryGetValue(value, out var parentNode))
 			{
 				node.Parent = parentNode;
 				parentNode.Children.Add(node);
@@ -118,7 +118,7 @@ public class TransformSystem(IEcs ecs) : ISystem<Transform>
 		if (!_visited.Add(node))
 		{
 			throw new InvalidOperationException(
-				$"Circular transform parents for Entity {node.Entity.Id}");
+				$"Circular transform parents for Entity {node.EntityId}");
 		}
 
 		if (node.IsDirty || parentDirty)
@@ -147,7 +147,7 @@ public class TransformSystem(IEcs ecs) : ISystem<Transform>
 
 	private sealed class Node
 	{
-		public Entity Entity = null!;
+		public Guid EntityId;
 		public Transform Transform;
 		public Node? Parent;
 		public readonly List<Node> Children = [];
@@ -169,14 +169,14 @@ public class TransformSystem(IEcs ecs) : ISystem<Transform>
 		UpdateState state
 	) : IQuery<Transform>
 	{
-		public void Execute(Span<Entity> entities, Span<Transform> transforms)
+		public void Execute(Span<Guid> entityIds, Span<Transform> transforms)
 		{
-			for (var i = 0; i < entities.Length; i++)
+			for (var i = 0; i < entityIds.Length; i++)
 			{
-				var entity = entities[i];
+				var entityId = entityIds[i];
 				var transform = transforms[i];
 
-				if (nodesById.TryGetValue(entity.Id, out var node))
+				if (nodesById.TryGetValue(entityId, out var node))
 				{
 					if (transform.ParentChanged)
 					{
@@ -194,11 +194,11 @@ public class TransformSystem(IEcs ecs) : ISystem<Transform>
 				{
 					node = new Node
 					{
-						Entity = entity,
+						EntityId = entityId,
 						Transform = transform,
 						IsDirty = true,
 					};
-					nodesById[entity.Id] = node;
+					nodesById[entityId] = node;
 					state.TreeNeedsRebuild = true;
 					state.AnyDirty = true;
 				}
@@ -211,12 +211,12 @@ public class TransformSystem(IEcs ecs) : ISystem<Transform>
 	private readonly struct ApplyWorldMatrices(Dictionary<Guid, Node> nodesById)
 		: IQuery<Transform>
 	{
-		public void Execute(Span<Entity> entities, Span<Transform> transforms)
+		public void Execute(Span<Guid> entityIds, Span<Transform> transforms)
 		{
-			for (var i = 0; i < entities.Length; i++)
+			for (var i = 0; i < entityIds.Length; i++)
 			{
-				var entity = entities[i];
-				var node = nodesById[entity.Id];
+				var entityId = entityIds[i];
+				var node = nodesById[entityId];
 				var transform = node.Transform;
 				transform.ParentChanged = false;
 				transforms[i] = transform;

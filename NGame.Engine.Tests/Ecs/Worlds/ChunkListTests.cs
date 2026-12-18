@@ -71,7 +71,7 @@ public class ChunkListTests
 		// Simulate filling up the chunk (not directly testable due to private `_keys`).
 		for (int i = 0; i < chunk.MaxSize; i++)
 		{
-			chunk.AddKey(new Entity(), new Dictionary<Type, object>
+			chunk.AddKey(Guid.NewGuid(), new Dictionary<Type, object>
 			{
 				{ typeof(int), i },
 				{ typeof(string), "Value" + i }
@@ -118,7 +118,7 @@ public class ChunkListTests
 		};
 		var archetype = new Archetype([.. componentValues.Keys]);
 		var chunkList = new ChunkList(archetype, new ComponentTypeRegistry());
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		var rowIndex = chunkList.GetChunkWithSpace().AddKey(entity, componentValues);
 
 		// Act

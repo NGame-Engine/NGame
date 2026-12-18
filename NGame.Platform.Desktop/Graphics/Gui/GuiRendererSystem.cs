@@ -15,7 +15,7 @@ public sealed class GuiRendererSystem(
 	private readonly Dictionary<GuiRenderer, Myra.Graphics2D.UI.Desktop> _desktops = [];
 
 
-	public void Add(Entity entity, GuiRenderer component)
+	public void Add(Guid entityId, GuiRenderer component)
 	{
 		var guiDefinition = component.GuiDefinition;
 
@@ -42,7 +42,7 @@ public sealed class GuiRendererSystem(
 	}
 
 
-	public void Remove(Entity entity, GuiRenderer component)
+	public void Remove(Guid entityId, GuiRenderer component)
 	{
 		_desktops.Remove(component);
 	}

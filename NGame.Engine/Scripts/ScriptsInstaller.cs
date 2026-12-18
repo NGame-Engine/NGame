@@ -18,8 +18,10 @@ public static class ScriptsInstaller
 
 		builder.Services.AddScoped<EntityAccessor>();
 
-		builder.Services.AddScoped(sp =>
-			sp.GetRequiredService<EntityAccessor>().GetRequiredEntity());
+		builder.Services.AddScoped(
+			typeof(Entity),
+			sp => sp.GetRequiredService<EntityAccessor>().GetRequiredEntity()
+		);
 
 		builder.Services.AddScoped<ScriptPlugin>();
 		builder.Services.AddScoped<IEntityAccess, EntityAccess>();

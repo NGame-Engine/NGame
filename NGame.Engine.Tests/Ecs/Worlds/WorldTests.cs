@@ -40,7 +40,7 @@ public class WorldTests
 		var componentEventHub = Substitute.For<IComponentEventHub>();
 		var world = CreateWorld(componentEventHub);
 
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		var components = new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
@@ -69,7 +69,7 @@ public class WorldTests
 		var componentEventHub = Substitute.For<IComponentEventHub>();
 		var world = CreateWorld(componentEventHub);
 
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		var components = new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 }
@@ -98,7 +98,7 @@ public class WorldTests
 		var componentEventHub = Substitute.For<IComponentEventHub>();
 		var world = CreateWorld(componentEventHub);
 
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		var components = new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 }
@@ -121,7 +121,7 @@ public class WorldTests
 		var componentEventHub = Substitute.For<IComponentEventHub>();
 		var world = CreateWorld(componentEventHub);
 
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		var components = new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
@@ -149,7 +149,7 @@ public class WorldTests
 		// Arrange
 		var world = CreateWorld();
 
-		var entity1 = new Entity();
+		var entity1 = Guid.NewGuid();
 		world.AddNewEntity(
 			entity1,
 			new Dictionary<Type, object>
@@ -159,7 +159,7 @@ public class WorldTests
 			}
 		);
 
-		var entity2 = new Entity();
+		var entity2 = Guid.NewGuid();
 		world.AddNewEntity(
 			entity2,
 			new Dictionary<Type, object>

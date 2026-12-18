@@ -14,7 +14,7 @@ public class ComponentEventHubTests
 		var componentEventHub = new ComponentEventHub();
 
 		// Act
-		componentEventHub.NotifyAdded(new Entity(), typeof(int), 123);
+		componentEventHub.NotifyAdded(Guid.NewGuid(), typeof(int), 123);
 
 
 		// Assert
@@ -31,7 +31,7 @@ public class ComponentEventHubTests
 		componentEventHub.For<int>().Added += (_, _) => hasBeenCalled = true;
 
 		// Act
-		componentEventHub.NotifyAdded(new Entity(), typeof(int), 123);
+		componentEventHub.NotifyAdded(Guid.NewGuid(), typeof(int), 123);
 		componentEventHub.FlushEvents();
 
 
@@ -48,7 +48,7 @@ public class ComponentEventHubTests
 
 
 		// Act
-		componentEventHub.NotifyRemoving(new Entity(), typeof(int), 123);
+		componentEventHub.NotifyRemoving(Guid.NewGuid(), typeof(int), 123);
 
 
 		// Assert
@@ -66,7 +66,7 @@ public class ComponentEventHubTests
 
 
 		// Act
-		componentEventHub.NotifyRemoving(new Entity(), typeof(int), 123);
+		componentEventHub.NotifyRemoving(Guid.NewGuid(), typeof(int), 123);
 		componentEventHub.FlushEvents();
 
 
