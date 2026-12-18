@@ -12,36 +12,39 @@ internal class EcsImplementation(
 	QueryExecutor queryExecutor
 ) : IEcs
 {
-	IEntityBuilder IEcs.AddEntity(string name, Guid? prefabId) =>
-		changeBuffer.AddEntity(name, prefabId);
+	IEntityBuilder IEcs.AddEntity(string name) =>
+		changeBuffer.AddEntity(name);
 
 
-	void IEcs.AddNewComponent<TComponent>(Entity entity, TComponent component) =>
-		changeBuffer.AddNewComponent(entity, component);
+	void IEcs.AddNewComponent<TComponent>(Guid entityId, TComponent component) =>
+		changeBuffer.AddNewComponent(entityId, component);
 
 
-	public TComponent? GetOptionalComponent<TComponent>(Entity entity)
+	public TComponent? GetOptionalComponent<TComponent>(Guid entityId)
 	{
-		if (changeBuffer.TryGetComponent<TComponent>(entity, out var pendingComponent))
+		if (changeBuffer.TryGetComponent<TComponent>(entityId, out var pendingComponent))
 		{
 			return pendingComponent;
 		}
 
-		if (!world.HasEntity(entity))
+		if (!world.HasEntity(entityId))
 		{
 			throw new InvalidOperationException(
-				$"Entity with ID {entity.Id} does not exist");
+				$"Entity with ID {entityId} does not exist");
 		}
 
-		return world.TryGetComponent<TComponent>(entity, out var component)
+		return world.TryGetComponent<TComponent>(entityId, out var component)
 			? component
 			: default;
 	}
 
 
-	void IEcs.UpdateExistingComponent<TComponent>(Entity entity, TComponent component)
+	void IEcs.UpdateExistingComponent<TComponent>(
+		Guid entityId,
+		TComponent component
+	)
 	{
-		var changeSet = changeBuffer.GetOptionalChangeSet(entity);
+		var changeSet = changeBuffer.GetOptionalChangeSet(entityId);
 
 		if (changeSet != null)
 		{
@@ -49,17 +52,17 @@ internal class EcsImplementation(
 			return;
 		}
 
-		world.UpdateComponent(entity, component);
+		world.UpdateComponent(entityId, component);
 	}
 
 
-	bool IEcs.IsAlive(Entity entity) =>
-		world.HasEntity(entity)
-		|| changeBuffer.GetOptionalChangeSet(entity)?.IsNew == true;
+	bool IEcs.IsAlive(Guid entityId) =>
+		world.HasEntity(entityId)
+		|| changeBuffer.GetOptionalChangeSet(entityId)?.IsNew == true;
 
 
-	void IEcs.DestroyEntity(Entity entity) =>
-		changeBuffer.DestroyEntity(entity);
+	void IEcs.DestroyEntity(Guid entityId) =>
+		changeBuffer.DestroyEntity(entityId);
 
 
 	void IEcs.Execute<TQuery, TComponent>(ref TQuery query) =>

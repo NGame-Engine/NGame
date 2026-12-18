@@ -23,6 +23,7 @@ public static class EcsInstaller
 			builder.Services.AddSingleton<ITypeFullNameComparer, TypeFullNameComparer>();
 
 			builder.Services.AddSingleton<ChangeBuffer>();
+			builder.Services.AddSingleton<EntityNameRegistry>();
 			builder.Services.AddSingleton<QueryExecutor>();
 			builder.Services.AddSingleton<IComponentEventHub, ComponentEventHub>();
 			builder.Services.AddSingleton<FrameChangeApplier>();

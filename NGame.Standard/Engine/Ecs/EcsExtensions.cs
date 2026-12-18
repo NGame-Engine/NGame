@@ -8,22 +8,22 @@ public static class EcsExtensions
 {
 	extension(IEcs ecs)
 	{
-		public TComponent GetComponent<TComponent>(Entity entity) =>
-			ecs.GetOptionalComponent<TComponent>(entity)
+		public TComponent GetComponent<TComponent>(Guid entityId) =>
+			ecs.GetOptionalComponent<TComponent>(entityId)
 			?? throw new InvalidOperationException(
-				$"No {typeof(TComponent).Name} component for entity {entity.Id}"
+				$"No {typeof(TComponent).Name} component for entity {entityId}"
 			);
 
 
 		public void EditComponent<TComponent>(
-			Entity entity,
+			Guid entityId,
 			ActionRef<TComponent> update
 		)
 			where TComponent : struct
 		{
-			var component = ecs.GetComponent<TComponent>(entity);
+			var component = ecs.GetComponent<TComponent>(entityId);
 			update(ref component);
-			ecs.UpdateExistingComponent(entity, component);
+			ecs.UpdateExistingComponent(entityId, component);
 		}
 	}
 }

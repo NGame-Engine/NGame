@@ -9,15 +9,15 @@ namespace NGame.Engine.Tests.Ecs.NGameEngine;
 public class ComponentWrapperTests
 {
 	[Fact]
-	public void Entity_ReturnsConstructorEntity()
+	public void EntityId_ReturnsConstructorEntityId()
 	{
 		// Arrange
 		var ecs = Substitute.For<IEcs>();
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		var wrapper = new ComponentWrapper<TestComponent>(ecs, entity);
 
 		// Act
-		var result = wrapper.Entity;
+		var result = wrapper.EntityId;
 
 		// Assert
 		result.Should().Be(entity);
@@ -29,7 +29,7 @@ public class ComponentWrapperTests
 	{
 		// Arrange
 		var ecs = Substitute.For<IEcs>();
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		var expectedComponent = new TestComponent { Value = 42 };
 
 		ecs.GetOptionalComponent<TestComponent>(entity).Returns(expectedComponent);
@@ -50,7 +50,7 @@ public class ComponentWrapperTests
 	{
 		// Arrange
 		var ecs = Substitute.For<IEcs>();
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		var initialComponent = new TestComponent { Value = 10 };
 
 		ecs.GetOptionalComponent<TestComponent>(entity).Returns(initialComponent);

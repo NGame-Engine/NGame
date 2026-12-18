@@ -21,12 +21,12 @@ internal class SpriteSystem(
 	private readonly Dictionary<Guid, SpriteMaterial> _materials = [];
 
 
-	public void Add(Entity entity, SpriteRenderer component) =>
-		_materials[entity.Id] = ResolveMaterial(entity, component);
+	public void Add(Guid entityId, SpriteRenderer component) =>
+		_materials[entityId] = ResolveMaterial(entityId, component);
 
 
-	public void Remove(Entity entity, SpriteRenderer component) =>
-		_materials.Remove(entity.Id);
+	public void Remove(Guid entityId, SpriteRenderer component) =>
+		_materials.Remove(entityId);
 
 
 	public void Draw()
@@ -62,12 +62,12 @@ internal class SpriteSystem(
 	}
 
 
-	private SpriteMaterial ResolveMaterial(Entity entity, SpriteRenderer component)
+	private SpriteMaterial ResolveMaterial(Guid entityId, SpriteRenderer component)
 	{
 		var textureAtlas =
 			component.TextureAtlas
 			?? throw new InvalidOperationException(
-				$"SpriteRenderer on entity '{entity.Name}' has no TextureAtlas"
+				$"SpriteRenderer on entity '{entityId}' has no TextureAtlas"
 			);
 
 		var atlasId = textureAtlas.Id;
@@ -141,19 +141,19 @@ internal class SpriteSystem(
 
 
 		public void Execute(
-			Span<Entity> entities,
+			Span<Guid> entityIds,
 			Span<Transform> transforms,
 			Span<SpriteRenderer> renderers
 		)
 		{
-			for (var i = 0; i < entities.Length; i++)
+			for (var i = 0; i < entityIds.Length; i++)
 			{
 				ref readonly var renderer = ref renderers[i];
 
-				if (!system._materials.TryGetValue(entities[i].Id, out var material))
+				if (!system._materials.TryGetValue(entityIds[i], out var material))
 				{
-					material = system.ResolveMaterial(entities[i], renderer);
-					system._materials[entities[i].Id] = material;
+					material = system.ResolveMaterial(entityIds[i], renderer);
+					system._materials[entityIds[i]] = material;
 				}
 
 				var matrix = transforms[i].WorldMatrix;

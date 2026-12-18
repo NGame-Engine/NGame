@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using NGame.Ecs;
 using NGame.Ecs.ChangeBuffers;
 using NGame.Ecs.Components;
 using NGame.Ecs.Worlds;
@@ -16,7 +17,7 @@ public class ChangeBufferTests
 		var changeBuffer = CreateChangeBuffer();
 
 		// Act
-		var entity = changeBuffer.AddEntity("", Guid.Empty).Entity;
+		var entity = changeBuffer.AddEntity("").EntityId;
 
 		// Assert
 		var changeSet = changeBuffer.GetOptionalChangeSet(entity);
@@ -32,7 +33,7 @@ public class ChangeBufferTests
 		var changeBuffer = CreateChangeBuffer();
 
 		// Act
-		var changeSet = changeBuffer.GetOptionalChangeSet(new Entity());
+		var changeSet = changeBuffer.GetOptionalChangeSet(Guid.NewGuid());
 
 		// Assert
 		changeSet.Should().BeNull();
@@ -44,7 +45,7 @@ public class ChangeBufferTests
 	{
 		// Arrange
 		var changeBuffer = CreateChangeBuffer();
-		var entity = changeBuffer.AddEntity("", Guid.Empty).Entity;
+		var entity = changeBuffer.AddEntity("").EntityId;
 		var originalChangeSet = changeBuffer.GetOptionalChangeSet(entity);
 
 		// Act
@@ -67,7 +68,7 @@ public class ChangeBufferTests
 	{
 		// Arrange
 		var changeBuffer = CreateChangeBuffer();
-		var entity = changeBuffer.AddEntity("", Guid.Empty).Entity;
+		var entity = changeBuffer.AddEntity("").EntityId;
 		changeBuffer.AddNewComponent(entity, 42);
 
 		// Act
@@ -84,7 +85,7 @@ public class ChangeBufferTests
 		// Arrange
 		var world = CreateWorld();
 		var changeBuffer = CreateChangeBuffer(world);
-		var entity = changeBuffer.AddEntity("", Guid.Empty).Entity;
+		var entity = changeBuffer.AddEntity("").EntityId;
 		changeBuffer.AddNewComponent(entity, 42);
 
 		// Act
@@ -105,7 +106,7 @@ public class ChangeBufferTests
 		// Arrange
 		var world = CreateWorld();
 		var changeBuffer = CreateChangeBuffer(world);
-		var entity = changeBuffer.AddEntity("", Guid.Empty).Entity;
+		var entity = changeBuffer.AddEntity("").EntityId;
 		changeBuffer.AddNewComponent(entity, 42);
 		changeBuffer.ApplyChanges();
 
@@ -125,10 +126,42 @@ public class ChangeBufferTests
 	}
 
 
+	[Fact]
+	public void AddEntity_RegistersEntityName()
+	{
+		// Arrange
+		var entityNames = new EntityNameRegistry();
+		var changeBuffer = new ChangeBuffer(CreateWorld(), entityNames);
+
+		// Act
+		var builder = changeBuffer.AddEntity("Named");
+
+		// Assert
+		entityNames.GetName(builder.EntityId).Should().Be("Named");
+	}
+
+
+	[Fact]
+	public void ApplyChanges_DestroyEntity_RemovesEntityName()
+	{
+		// Arrange
+		var entityNames = new EntityNameRegistry();
+		var changeBuffer = new ChangeBuffer(CreateWorld(), entityNames);
+		var builder = changeBuffer.AddEntity("Named");
+
+		// Act
+		changeBuffer.DestroyEntity(builder.EntityId);
+		changeBuffer.ApplyChanges();
+
+		// Assert
+		entityNames.GetName(builder.EntityId).Should().BeNull();
+	}
+
+
 	private static ChangeBuffer CreateChangeBuffer(World? world = null)
 	{
 		world ??= CreateWorld();
-		return new ChangeBuffer(world);
+		return new ChangeBuffer(world, new EntityNameRegistry());
 	}
 
 

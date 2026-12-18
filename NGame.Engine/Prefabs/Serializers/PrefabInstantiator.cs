@@ -8,7 +8,7 @@ namespace NGame.Prefabs.Serializers;
 internal interface IPrefabInstantiator
 {
 	Task<Prefab> LoadAsync(Guid id, CancellationToken ct = default);
-	Entity Instantiate(Prefab prefab);
+	Guid Instantiate(Prefab prefab);
 }
 
 
@@ -27,7 +27,7 @@ internal class PrefabInstantiator(
 	}
 
 
-	public Entity Instantiate(Prefab prefab) =>
+	public Guid Instantiate(Prefab prefab) =>
 		InstantiateRecursively(prefab);
 
 
@@ -41,11 +41,11 @@ internal class PrefabInstantiator(
 	}
 
 
-	private Entity InstantiateRecursively(Prefab filledPrefab)
+	private Guid InstantiateRecursively(Prefab filledPrefab)
 	{
 		var entity =
 			ecs
-				.AddEntity(filledPrefab.Name, filledPrefab.Id)
+				.AddEntity(filledPrefab.Name)
 				.WithComponents(filledPrefab.Components);
 
 		foreach (var child in filledPrefab.Children)
@@ -53,6 +53,6 @@ internal class PrefabInstantiator(
 			InstantiateRecursively(child);
 		}
 
-		return entity.Entity;
+		return entity.EntityId;
 	}
 }

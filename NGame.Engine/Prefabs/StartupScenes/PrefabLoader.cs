@@ -17,7 +17,7 @@ internal class PrefabLoader(
 		prefabInstantiator.LoadAsync(id, ct);
 
 
-	public Entity Instantiate(Prefab prefab) =>
+	public Guid Instantiate(Prefab prefab) =>
 		prefabInstantiator.Instantiate(prefab);
 
 

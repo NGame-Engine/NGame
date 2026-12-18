@@ -1,15 +1,13 @@
-using NGame.Engine;
-
 namespace NGame.Ecs.ChangeBuffers;
 
 
 
 internal class EntityBuilder(
-	Entity entity,
+	Guid entityId,
 	ChangeSet changeSet
 ) : IEntityBuilder
 {
-	public Entity Entity { get; } = entity;
+	public Guid EntityId { get; } = entityId;
 
 
 	public IEntityBuilder WithComponent<TComponent>(TComponent component)

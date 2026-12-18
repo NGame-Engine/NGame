@@ -46,14 +46,14 @@ public struct Transform()
 	}
 
 	/// <summary>
-	/// The parent entity. Null means this transform is a root.
+	/// The ID of the parent entity. Null means this transform is a root.
 	/// </summary>
-	public Entity? Parent
+	public Guid? ParentId
 	{
 		get;
 		set
 		{
-			if (EqualityComparer<Entity?>.Default.Equals(field, value)) return;
+			if (EqualityComparer<Guid?>.Default.Equals(field, value)) return;
 
 			field = value;
 			ParentChanged = true;

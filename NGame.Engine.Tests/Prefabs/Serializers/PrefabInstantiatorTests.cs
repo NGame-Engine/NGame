@@ -34,16 +34,16 @@ public class PrefabInstantiatorTests
 			Name = "CachedPrefab",
 			Components = [42, "comp"]
 		};
-		var expectedEntity = new Entity();
+		var expectedEntity = Guid.NewGuid();
 
 		prefabCache.HasPrefab(prefabId).Returns(true);
 		prefabCache.GetPrefab(prefabId).Returns(cachedJsonNode);
 		prefabSerializer.Deserialize(cachedJsonNode).Returns(prefab);
 
 		var entityBuilder = Substitute.For<IEntityBuilder>();
-		entityBuilder.Entity.Returns(expectedEntity);
+		entityBuilder.EntityId.Returns(expectedEntity);
 		entityBuilder.WithComponents(prefab.Components).Returns(entityBuilder);
-		ecs.AddEntity(prefab.Name, prefab.Id).Returns(entityBuilder);
+		ecs.AddEntity(prefab.Name).Returns(entityBuilder);
 
 		// Act
 		var loadedPrefab = await prefabLoader.LoadAsync(prefabId);
@@ -55,7 +55,7 @@ public class PrefabInstantiatorTests
 		_ = prefabJsonProvider.DidNotReceiveWithAnyArgs().GetMergedNode(default);
 		prefabCache.DidNotReceiveWithAnyArgs().AddPrefab(default, null!);
 		prefabSerializer.Received(1).Deserialize(cachedJsonNode);
-		ecs.Received(1).AddEntity(prefab.Name, prefab.Id);
+		ecs.Received(1).AddEntity(prefab.Name);
 		entityBuilder.Received(1).WithComponents(prefab.Components);
 	}
 
@@ -84,16 +84,16 @@ public class PrefabInstantiatorTests
 			Name = "MergedPrefab",
 			Components = ["test"]
 		};
-		var expectedEntity = new Entity();
+		var expectedEntity = Guid.NewGuid();
 
 		prefabCache.HasPrefab(prefabId).Returns(false);
 		prefabJsonProvider.GetMergedNode(prefabId).Returns(mergedJsonNode);
 		prefabSerializer.Deserialize(mergedJsonNode).Returns(prefab);
 
 		var entityBuilder = Substitute.For<IEntityBuilder>();
-		entityBuilder.Entity.Returns(expectedEntity);
+		entityBuilder.EntityId.Returns(expectedEntity);
 		entityBuilder.WithComponents(prefab.Components).Returns(entityBuilder);
-		ecs.AddEntity(prefab.Name, prefab.Id).Returns(entityBuilder);
+		ecs.AddEntity(prefab.Name).Returns(entityBuilder);
 
 		// Act
 		var loadedPrefab = await prefabLoader.LoadAsync(prefabId);
@@ -105,7 +105,7 @@ public class PrefabInstantiatorTests
 		prefabCache.Received(1).AddPrefab(prefabId, mergedJsonNode);
 		prefabCache.DidNotReceive().GetPrefab(prefabId);
 		prefabSerializer.Received(1).Deserialize(mergedJsonNode);
-		ecs.Received(1).AddEntity(prefab.Name, prefab.Id);
+		ecs.Received(1).AddEntity(prefab.Name);
 		entityBuilder.Received(1).WithComponents(prefab.Components);
 	}
 
@@ -158,10 +158,10 @@ public class PrefabInstantiatorTests
 			Children = [child1, child2]
 		};
 
-		var rootEntity = new Entity();
-		var child1Entity = new Entity();
-		var child2Entity = new Entity();
-		var grandChildEntity = new Entity();
+		var rootEntity = Guid.NewGuid();
+		var child1Entity = Guid.NewGuid();
+		var child2Entity = Guid.NewGuid();
+		var grandChildEntity = Guid.NewGuid();
 
 		var jsonNode = JsonNode.Parse("{}")!;
 		prefabCache.HasPrefab(rootId).Returns(true);
@@ -169,24 +169,24 @@ public class PrefabInstantiatorTests
 		prefabSerializer.Deserialize(jsonNode).Returns(rootPrefab);
 
 		var rootBuilder = Substitute.For<IEntityBuilder>();
-		rootBuilder.Entity.Returns(rootEntity);
+		rootBuilder.EntityId.Returns(rootEntity);
 		rootBuilder.WithComponents(rootPrefab.Components).Returns(rootBuilder);
-		ecs.AddEntity(rootPrefab.Name, rootPrefab.Id).Returns(rootBuilder);
+		ecs.AddEntity(rootPrefab.Name).Returns(rootBuilder);
 
 		var child1Builder = Substitute.For<IEntityBuilder>();
-		child1Builder.Entity.Returns(child1Entity);
+		child1Builder.EntityId.Returns(child1Entity);
 		child1Builder.WithComponents(child1.Components).Returns(child1Builder);
-		ecs.AddEntity(child1.Name, child1.Id).Returns(child1Builder);
+		ecs.AddEntity(child1.Name).Returns(child1Builder);
 
 		var child2Builder = Substitute.For<IEntityBuilder>();
-		child2Builder.Entity.Returns(child2Entity);
+		child2Builder.EntityId.Returns(child2Entity);
 		child2Builder.WithComponents(child2.Components).Returns(child2Builder);
-		ecs.AddEntity(child2.Name, child2.Id).Returns(child2Builder);
+		ecs.AddEntity(child2.Name).Returns(child2Builder);
 
 		var grandChildBuilder = Substitute.For<IEntityBuilder>();
-		grandChildBuilder.Entity.Returns(grandChildEntity);
+		grandChildBuilder.EntityId.Returns(grandChildEntity);
 		grandChildBuilder.WithComponents(grandChild.Components).Returns(grandChildBuilder);
-		ecs.AddEntity(grandChild.Name, grandChild.Id).Returns(grandChildBuilder);
+		ecs.AddEntity(grandChild.Name).Returns(grandChildBuilder);
 
 		// Act
 		var loadedPrefab = await prefabLoader.LoadAsync(rootId);
@@ -195,16 +195,16 @@ public class PrefabInstantiatorTests
 		// Assert
 		result.Should().Be(rootEntity);
 
-		ecs.Received(1).AddEntity(rootPrefab.Name, rootPrefab.Id);
+		ecs.Received(1).AddEntity(rootPrefab.Name);
 		rootBuilder.Received(1).WithComponents(rootPrefab.Components);
 
-		ecs.Received(1).AddEntity(child1.Name, child1.Id);
+		ecs.Received(1).AddEntity(child1.Name);
 		child1Builder.Received(1).WithComponents(child1.Components);
 
-		ecs.Received(1).AddEntity(child2.Name, child2.Id);
+		ecs.Received(1).AddEntity(child2.Name);
 		child2Builder.Received(1).WithComponents(child2.Components);
 
-		ecs.Received(1).AddEntity(grandChild.Name, grandChild.Id);
+		ecs.Received(1).AddEntity(grandChild.Name);
 		grandChildBuilder.Received(1).WithComponents(grandChild.Components);
 	}
 }

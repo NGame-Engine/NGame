@@ -43,7 +43,7 @@ public class TransformTests
 		var transform = new Transform();
 		_ = transform.LocalMatrix;
 
-		transform.Parent = new Entity();
+		transform.ParentId = Guid.NewGuid();
 
 		transform.TransformChanged.Should().BeTrue();
 	}

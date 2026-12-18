@@ -42,7 +42,7 @@ public class ChunkTests
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		var componentValues = new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
@@ -80,7 +80,7 @@ public class ChunkTests
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		chunk.AddKey(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 99 },
@@ -109,7 +109,7 @@ public class ChunkTests
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		var rowIndex = chunk.AddKey(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
@@ -138,7 +138,7 @@ public class ChunkTests
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		var rowIndex = chunk.AddKey(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
@@ -169,7 +169,7 @@ public class ChunkTests
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		var rowIndex = chunk.AddKey(entity, new Dictionary<Type, object> { { typeof(int), 42 } });
 
 		// Act
@@ -194,7 +194,7 @@ public class ChunkTests
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		var rowIndex = chunk.AddKey(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 1 },
@@ -224,8 +224,8 @@ public class ChunkTests
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
-		var entity1 = new Entity();
-		var entity2 = new Entity();
+		var entity1 = Guid.NewGuid();
+		var entity2 = Guid.NewGuid();
 		chunk.AddKey(entity1, new Dictionary<Type, object>
 		{
 			{ typeof(int), 1 },
@@ -262,7 +262,7 @@ public class ChunkTests
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
-		var entity = new Entity();
+		var entity = Guid.NewGuid();
 		chunk.AddKey(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },

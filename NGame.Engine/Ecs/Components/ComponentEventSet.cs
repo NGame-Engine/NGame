@@ -1,12 +1,10 @@
-using NGame.Engine;
-
 namespace NGame.Ecs.Components;
 
 
 
 public interface IComponentEventSet<T>
 {
-	public delegate void ReactToComponent(Entity entity, T component);
+	public delegate void ReactToComponent(Guid entityId, T component);
 
 	event ReactToComponent? Added;
 	event ReactToComponent? Removing;
@@ -16,8 +14,8 @@ public interface IComponentEventSet<T>
 
 internal abstract class ComponentEventSet
 {
-	public abstract void InvokeAdded(Entity entity, object component);
-	public abstract void InvokeRemoving(Entity entity, object component);
+	public abstract void InvokeAdded(Guid entityId, object component);
+	public abstract void InvokeRemoving(Guid entityId, object component);
 }
 
 
@@ -28,14 +26,14 @@ internal class ComponentEventSet<T> : ComponentEventSet, IComponentEventSet<T>
 	public event IComponentEventSet<T>.ReactToComponent? Removing;
 
 
-	public override void InvokeAdded(Entity entity, object component)
+	public override void InvokeAdded(Guid entityId, object component)
 	{
-		Added?.Invoke(entity, (T)component);
+		Added?.Invoke(entityId, (T)component);
 	}
 
 
-	public override void InvokeRemoving(Entity entity, object component)
+	public override void InvokeRemoving(Guid entityId, object component)
 	{
-		Removing?.Invoke(entity, (T)component);
+		Removing?.Invoke(entityId, (T)component);
 	}
 }
