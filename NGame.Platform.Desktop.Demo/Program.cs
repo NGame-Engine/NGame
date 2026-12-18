@@ -22,9 +22,10 @@ using var app = builder.Build();
 app
 	.UseDesktopInput()
 	.UseNGame()
-	.UseOpenGl2D()
-	.UseTestEntities();
+	.UseOpenGl2D();
 
 NGame.Platform.Desktop.Demo.GeneratedTypes.Use(app);
+
+app.UseTestEntities();
 
 app.RunDesktopPlatform();
