@@ -56,7 +56,7 @@ internal sealed class SolutionSessionFactory(
 			return Result.Error(buildResult.Errors);
 		}
 
-		return Result.Try(() => Load(layout, mainProject, assemblyPaths, log));
+		return Load(layout, mainProject, assemblyPaths, log);
 	}
 
 
@@ -86,7 +86,7 @@ internal sealed class SolutionSessionFactory(
 	}
 
 
-	private static ISolutionSession Load(
+	private static Result<ISolutionSession> Load(
 		SolutionLayout layout,
 		SolutionProject? mainProject,
 		IReadOnlyList<string> assemblyPaths,
@@ -99,17 +99,32 @@ internal sealed class SolutionSessionFactory(
 		{
 			var assemblies = LoadProjectAssemblies(context, assemblyPaths, log);
 
+			// The loader would hand the game this editor's Contracts whatever it
+			// asks for, so the version is checked here instead.
+			if (ContractsCompatibility.FindIncompatibility(assemblies) is { } incompatibility)
+			{
+				context.Unload();
+
+				return Result.Error(
+					"The game needs a different version of NGame.Contracts than this editor has",
+					incompatibility
+				);
+			}
+
+
 			var assets = new AssetFileIndex(layout.Directory);
 			assets.Start();
 
-			return new SolutionSession(
-				layout,
-				mainProject,
-				assemblyPaths,
-				ProjectTypeScanner.Scan(assemblies),
-				assets,
-				context,
-				CreateJsonOptions(assemblies)
+			return Result.Success<ISolutionSession>(
+				new SolutionSession(
+					layout,
+					mainProject,
+					assemblyPaths,
+					ProjectTypeScanner.Scan(assemblies),
+					assets,
+					context,
+					CreateJsonOptions(assemblies)
+				)
 			);
 		}
 		catch
