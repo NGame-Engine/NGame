@@ -7,7 +7,6 @@ using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.Inspectors.Services;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.Core.Assets;
-using NGame.Editor.Core.Results;
 
 namespace NGame.Editor.App.Widgets.FileBrowsers.Services;
 
@@ -38,11 +37,13 @@ public class AssetInspectorMapper(
 		if (assetFile == null) return [];
 
 		var result = AssetDocument.Open(assetFile);
-		if (!result.TryGetValue(out var document))
+		if (result.IsError)
 		{
-			result.IfError(editorLogger.Log);
+			editorLogger.Log(result.Errors);
 			return [];
 		}
+
+		var document = result.Value;
 
 		var element = session.Inspector.BuildAsset(document, () => Save(document));
 
@@ -50,6 +51,9 @@ public class AssetInspectorMapper(
 	}
 
 
-	private void Save(AssetDocument document) =>
-		document.Save().IfError(editorLogger.Log);
+	private void Save(AssetDocument document)
+	{
+		var result = document.Save();
+		if (result.IsError) editorLogger.Log(result.Errors);
+	}
 }

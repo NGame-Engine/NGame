@@ -1,11 +1,13 @@
+using System;
+using ErrorOr;
 using NGame.Editor.Core.Results;
 
 namespace NGame.Editor.Core.Inspection;
 
 
 
-internal sealed class ValueUpdater(Func<string?, Result> applyValue) : IValueUpdater
+internal sealed class ValueUpdater(Func<string?, ErrorOr<Success>> applyValue) : IValueUpdater
 {
-	public Result SetValue(string? serializedNewValue) =>
-		Result.Try(() => applyValue(serializedNewValue));
+	public ErrorOr<Success> SetValue(string? serializedNewValue) =>
+		EditorResult.Try(() => applyValue(serializedNewValue));
 }

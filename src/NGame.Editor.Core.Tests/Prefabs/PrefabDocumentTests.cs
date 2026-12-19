@@ -30,7 +30,7 @@ public class PrefabDocumentTests
 		);
 
 		var file = new AssetFile(path, Guid.NewGuid(), "NGame.Engine.Prefab", null);
-		var document = AssetDocument.Open(file).SuccessValue!;
+		var document = AssetDocument.Open(file).Value;
 		var types = ProjectTypeScanner.Scan([typeof(SampleComponent).Assembly]);
 
 		return new PrefabDocument(document, types, TestEngine.JsonOptions);
@@ -146,7 +146,7 @@ public class PrefabDocumentTests
 		var document = CreateDocument(project);
 
 		document.AddEntity(null, "New Entity");
-		document.Document.Save().HasError.Should().BeFalse();
+		document.Document.Save().IsError.Should().BeFalse();
 
 		var saved = File.ReadAllText(document.Document.Source.FilePath);
 		saved.Should().Contain("New Entity");

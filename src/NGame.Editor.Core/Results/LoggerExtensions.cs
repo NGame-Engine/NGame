@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using ErrorOr;
 using Microsoft.Extensions.Logging;
 
 namespace NGame.Editor.Core.Results;
@@ -10,13 +13,13 @@ public static class LoggerExtensions
 	{
 		if (string.IsNullOrEmpty(error.Description))
 		{
-			logger.LogError("{Title}", error.Title);
+			logger.LogError("{Title}", error.Code);
 			return;
 		}
 
 		logger.LogError(
 			"{Title}{NewLine}{Description}",
-			error.Title,
+			error.Code,
 			Environment.NewLine,
 			error.Description
 		);

@@ -1,4 +1,4 @@
-using NGame.Editor.Core.Results;
+using ErrorOr;
 
 namespace NGame.Editor.Core.Inspection;
 
@@ -18,7 +18,7 @@ public enum EditorElementKind
 
 public interface IValueUpdater
 {
-	Result SetValue(string? serializedNewValue);
+	ErrorOr<Success> SetValue(string? serializedNewValue);
 }
 
 

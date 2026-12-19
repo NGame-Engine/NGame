@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
-using NGame.Editor.Core.Results;
 
 namespace NGame.Editor.App.Widgets.SceneHierarchies.Services;
 
@@ -29,9 +28,13 @@ public class SceneSaver(
 			return;
 		}
 
-		document
-			.Save()
-			.Then(() => logger.LogInformation("Scene saved to {Path}", document.Source.FilePath))
-			.IfError(editorLogger.Log);
+		var saveResult = document.Save();
+		if (saveResult.IsError)
+		{
+			editorLogger.Log(saveResult.Errors);
+			return;
+		}
+
+		logger.LogInformation("Scene saved to {Path}", document.Source.FilePath);
 	}
 }

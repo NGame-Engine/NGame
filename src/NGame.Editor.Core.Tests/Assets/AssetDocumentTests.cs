@@ -24,13 +24,13 @@ public class AssetDocumentTests
 		);
 
 		var file = new AssetFile(path, Guid.NewGuid(), "Test.SampleAsset", null);
-		var document = AssetDocument.Open(file).SuccessValue!;
+		var document = AssetDocument.Open(file).Value;
 
 		document.Root["Name"] = "after";
 		document.MarkChanged();
 
 		document.IsDirty.Should().BeTrue();
-		document.Save().HasError.Should().BeFalse();
+		document.Save().IsError.Should().BeFalse();
 		document.IsDirty.Should().BeFalse();
 
 		var saved = File.ReadAllText(path);
@@ -49,6 +49,6 @@ public class AssetDocumentTests
 			null
 		);
 
-		AssetDocument.Open(file).HasError.Should().BeTrue();
+		AssetDocument.Open(file).IsError.Should().BeTrue();
 	}
 }

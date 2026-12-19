@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using ErrorOr;
 using NGame.Editor.Core.Results;
 
 namespace NGame.Editor.Core.Assets;
@@ -30,8 +31,8 @@ public sealed class AssetDocument
 	}
 
 
-	public static Result<AssetDocument> Open(AssetFile file) =>
-		Result.Try(() =>
+	public static ErrorOr<AssetDocument> Open(AssetFile file) =>
+		EditorResult.Try(() =>
 		{
 			var node = JsonNode.Parse(File.ReadAllText(file.FilePath));
 
@@ -50,9 +51,9 @@ public sealed class AssetDocument
 	}
 
 
-	public Result Save()
+	public ErrorOr<Success> Save()
 	{
-		var result = Result.Try(() =>
+		var result = EditorResult.Try(() =>
 		{
 			var json = Root.ToJsonString(WriteOptions);
 			var temporaryPath = $"{Source.FilePath}_TEMP";
@@ -60,10 +61,10 @@ public sealed class AssetDocument
 			File.WriteAllText(temporaryPath, json);
 			File.Move(temporaryPath, Source.FilePath, true);
 
-			return Result.Success();
+			return Result.Success;
 		});
 
-		if (result.HasError) return result;
+		if (result.IsError) return result;
 
 		IsDirty = false;
 		Saved?.Invoke();

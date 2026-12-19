@@ -28,7 +28,7 @@ public class SolutionLayoutTests
 
 		var result = await new SolutionLayoutReader().Read(projectFilePath, _ => { });
 
-		var layout = result.SuccessValue!;
+		var layout = result.Value;
 		layout.FilePath.Should().Be(projectFilePath);
 
 		var solutionProject = layout.Projects.Should().ContainSingle().Subject;
@@ -49,7 +49,7 @@ public class SolutionLayoutTests
 
 		var result = await new SolutionLayoutReader().Read(projectFilePath, _ => { });
 
-		result.SuccessValue!.OnlyExecutableProject.Should().BeNull();
+		result.Value.OnlyExecutableProject.Should().BeNull();
 	}
 
 

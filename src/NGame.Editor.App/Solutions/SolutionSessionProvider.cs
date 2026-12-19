@@ -6,7 +6,6 @@ using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Windows.Launcher.Data;
 using NGame.Editor.App.Windows.Launcher.Services;
 using NGame.Editor.Core.Projects;
-using NGame.Editor.Core.Results;
 
 namespace NGame.Editor.App.Solutions;
 
@@ -53,15 +52,17 @@ public sealed class SolutionSessionProvider(
 			line => logger.LogInformation("{Line}", line)
 		);
 
-		if (!result.TryGetValue(out var session))
+		if (result.IsError)
 		{
 			foreach (var error in result.Errors)
 			{
-				editorLogger.LogError(error.Title, error.Description);
+				editorLogger.LogError(error.Code, error.Description);
 			}
 
 			return;
 		}
+
+		var session = result.Value;
 
 		logger.LogInformation(
 			"Loaded {Projects} projects with {Assets} asset types and {Components} component types",

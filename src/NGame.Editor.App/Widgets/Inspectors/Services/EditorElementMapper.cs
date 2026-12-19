@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Text.Json;
+using ErrorOr;
 using NGame.Editor.App.NGameAvalonia;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.Progress.Data;
@@ -106,9 +107,9 @@ public class EditorElementMapper(
 	}
 
 
-	private Result Update(EditorElement element, string? value) =>
+	private ErrorOr<Success> Update(EditorElement element, string? value) =>
 		element.Updater == null
-			? Result.Success()
+			? Result.Success
 			: element.Updater.SetValue(value).IfError(editorLogger.Log);
 
 

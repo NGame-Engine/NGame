@@ -6,7 +6,6 @@ using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
 using NGame.Editor.Core.Assets;
 using NGame.Editor.Core.Prefabs;
-using NGame.Editor.Core.Results;
 
 namespace NGame.Editor.App.Widgets.SceneHierarchies.Services;
 
@@ -35,11 +34,13 @@ public class PrefabFileOpener(
 		}
 
 		var result = AssetDocument.Open(file);
-		if (!result.TryGetValue(out var document))
+		if (result.IsError)
 		{
-			result.IfError(editorLogger.Log);
+			editorLogger.Log(result.Errors);
 			return;
 		}
+
+		var document = result.Value;
 
 		var prefab = new PrefabDocument(document, session.Types, session.JsonOptions);
 
