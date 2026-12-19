@@ -9,9 +9,6 @@ namespace NGame.Editor.App.Widgets.SceneHierarchies.State;
 
 
 
-/// <summary>
-/// The prefab the editor has open, projected into the tree the hierarchy shows.
-/// </summary>
 public class SceneState : ReactiveObject
 {
 	public PrefabDocument? Document { get; private set; }

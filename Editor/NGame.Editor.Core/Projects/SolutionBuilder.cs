@@ -6,11 +6,6 @@ namespace NGame.Editor.Core.Projects;
 
 public interface ISolutionBuilder
 {
-	/// <summary>
-	/// Builds the given projects and returns the assemblies they produced. A
-	/// project that fails to build is reported through the log, so one project
-	/// that cannot build on this machine does not stop the others.
-	/// </summary>
 	Task<Result<IReadOnlyList<string>>> Build(
 		IReadOnlyList<string> projectFilePaths,
 		Action<string> log,

@@ -13,10 +13,6 @@ namespace NGame.Editor.App.Windows.Launcher.Services;
 
 public interface ISolutionUsageRepository
 {
-	/// <summary>
-	/// The stored preferences of a solution, or <c>null</c> if the editor has
-	/// not opened it before.
-	/// </summary>
 	SolutionUsage? Get(SolutionId solutionId);
 
 	List<SolutionUsage> GetAll();

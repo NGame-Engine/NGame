@@ -6,32 +6,17 @@ namespace NGame.Editor.Core.Projects;
 
 
 
-/// <summary>
-/// A game the editor has built and loaded. It owns the loaded assemblies, so
-/// disposing it releases them again.
-/// </summary>
 public interface ISolutionSession : IDisposable
 {
 	SolutionLayout Layout { get; }
 
-	/// <summary>
-	/// The project the editor built, or <c>null</c> when it built every project
-	/// of the solution.
-	/// </summary>
 	SolutionProject? MainProject { get; }
 
-	/// <summary>
-	/// The assemblies the built projects produced, in the order they were built.
-	/// </summary>
 	IReadOnlyList<string> AssemblyPaths { get; }
 
 	ProjectTypes Types { get; }
 	IAssetFileIndex Assets { get; }
 
-	/// <summary>
-	/// Serialization settings composed from what the game and its plugins
-	/// contribute, so a value the editor writes has the format the game reads.
-	/// </summary>
 	JsonSerializerOptions JsonOptions { get; }
 
 	IInspectorSchemaBuilder Inspector { get; }

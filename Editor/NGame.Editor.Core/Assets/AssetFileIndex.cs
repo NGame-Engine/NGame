@@ -9,10 +9,6 @@ public interface IAssetFileIndex
 {
 	IReadOnlyList<AssetFile> Files { get; }
 
-	/// <summary>
-	/// Raised after the index picked up a change on disk. Comes from a worker
-	/// thread when a file watcher triggered it.
-	/// </summary>
 	event Action? Changed;
 
 	AssetFile? TryGetById(Guid id);

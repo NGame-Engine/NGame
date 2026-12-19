@@ -26,9 +26,6 @@ public class EntityState : ReactiveObject
 	}
 
 
-	/// <summary>
-	/// Re-reads the values that can change without the tree changing shape.
-	/// </summary>
 	public void Refresh()
 	{
 		this.RaisePropertyChanged(nameof(Name));

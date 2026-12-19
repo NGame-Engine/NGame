@@ -5,20 +5,15 @@ namespace NGame.Tooling;
 
 
 
-/// <summary>
-/// Copies an asset list into a pack directory and writes its
-/// <c>assetpack.manifest.json</c>. Copies and the manifest are only touched
-/// when their content differs, so an unchanged build leaves every timestamp
-/// alone.
-/// </summary>
+// Copies an asset list into a pack directory and writes its
+// assetpack.manifest.json. Copies and the manifest are only touched when their
+// content differs, so an unchanged build leaves every timestamp alone.
 public class AssetIndexer
 {
 	public static string ManifestFileName => AssetConventions.PackManifestFileName;
 
 
-	/// <summary>
-	/// Returns the number of indexed assets.
-	/// </summary>
+	// Returns the number of indexed assets.
 	public int Index(
 		string rootDirectory,
 		string outputDirectory,

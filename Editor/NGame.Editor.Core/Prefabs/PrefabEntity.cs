@@ -5,10 +5,6 @@ namespace NGame.Editor.Core.Prefabs;
 
 
 
-/// <summary>
-/// One entity of a prefab. It is a view on the JSON of the prefab file, so
-/// editing it edits the file.
-/// </summary>
 public sealed class PrefabEntity
 {
 	private readonly JsonObject _node;

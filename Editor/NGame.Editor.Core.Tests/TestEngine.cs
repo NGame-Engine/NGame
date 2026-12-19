@@ -7,10 +7,6 @@ namespace NGame.Editor.Core.Tests;
 
 
 
-/// <summary>
-/// The value formats the engine contributes, composed the way the editor
-/// composes them, so tests exercise the production path.
-/// </summary>
 internal static class TestEngine
 {
 	public static JsonSerializerOptions JsonOptions { get; } = Create();

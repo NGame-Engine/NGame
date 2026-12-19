@@ -11,10 +11,6 @@ namespace NGame.Editor.App.Solutions;
 
 
 
-/// <summary>
-/// Holds the game the editor is working on. Loading builds the solution and
-/// loads its assemblies, so the editor sees the same types the game uses.
-/// </summary>
 public interface ISolutionSessionProvider
 {
 	ISolutionSession? Current { get; }

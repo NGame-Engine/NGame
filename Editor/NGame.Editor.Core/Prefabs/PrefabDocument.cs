@@ -10,10 +10,6 @@ namespace NGame.Editor.Core.Prefabs;
 
 
 
-/// <summary>
-/// A prefab asset opened for editing: the entity tree of the file, with the
-/// component types of the project behind it.
-/// </summary>
 public sealed class PrefabDocument
 {
 	public AssetDocument Document { get; }
@@ -95,11 +91,6 @@ public sealed class PrefabDocument
 	}
 
 
-	/// <summary>
-	/// A new entity always gets a transform: instantiating a prefab only links a
-	/// child to its parent when the child has one, so an entity without it would
-	/// silently become a root.
-	/// </summary>
 	internal JsonObject CreateEntityNode(string name)
 	{
 		var node = new JsonObject

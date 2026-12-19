@@ -6,9 +6,6 @@ namespace NGame.Editor.Core.Projects;
 
 
 
-/// <summary>
-/// A project of a game. The file path is absolute.
-/// </summary>
 public sealed record SolutionProject(string FilePath, bool ProducesExecutable)
 {
 	public string Name => Path.GetFileNameWithoutExtension(FilePath);
@@ -16,33 +13,17 @@ public sealed record SolutionProject(string FilePath, bool ProducesExecutable)
 
 
 
-/// <summary>
-/// The projects a game consists of, and the directory they live in. A single
-/// project counts as a solution that contains one project.
-/// </summary>
 public sealed record SolutionLayout(string FilePath, IReadOnlyList<SolutionProject> Projects)
 {
-	/// <summary>
-	/// The directory the game's files are in. This is what the editor browses
-	/// and where it looks for the files that describe assets.
-	/// </summary>
 	public string Directory => Path.GetDirectoryName(FilePath)!;
 
 
-	/// <summary>
-	/// The one project that produces an executable, if there is exactly one.
-	/// A game built for one platform has a single project like that.
-	/// </summary>
 	public SolutionProject? OnlyExecutableProject =>
 		Projects.Count(x => x.ProducesExecutable) == 1
 			? Projects.Single(x => x.ProducesExecutable)
 			: null;
 
 
-	/// <summary>
-	/// Finds a project by a path that is absolute or relative to the solution,
-	/// which is how the editor stores the chosen project.
-	/// </summary>
 	public SolutionProject? FindProject(string filePath)
 	{
 		var absolutePath = Path.GetFullPath(Path.Combine(Directory, filePath));
@@ -53,10 +34,6 @@ public sealed record SolutionLayout(string FilePath, IReadOnlyList<SolutionProje
 	}
 
 
-	/// <summary>
-	/// Turns a project path into the form the editor stores it in, so a game
-	/// keeps its settings when the directory it lives in moves.
-	/// </summary>
 	public string ToStoredPath(SolutionProject project) =>
 		Path.GetRelativePath(Directory, project.FilePath);
 }
@@ -87,6 +64,8 @@ internal sealed class SolutionLayoutReader : ISolutionLayoutReader
 	{
 		var absolutePath = Path.GetFullPath(solutionFilePath);
 
+		// A game that targets one platform needs no solution, so a project
+		// stands for a solution that holds only itself.
 		if (Path.GetExtension(absolutePath) == ProjectExtension)
 		{
 			return Result.Success(Create(absolutePath, [absolutePath]));

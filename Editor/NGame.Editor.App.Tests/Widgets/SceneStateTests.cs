@@ -141,8 +141,5 @@ internal sealed class TempProject : IDisposable
 
 
 
-/// <summary>
-/// Stands in for the engine's transform, so these tests need no engine reference.
-/// </summary>
 [Component(Discriminator = TransformConventions.Discriminator)]
 internal sealed class TestTransform;

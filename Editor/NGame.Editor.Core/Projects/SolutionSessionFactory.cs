@@ -11,11 +11,6 @@ namespace NGame.Editor.Core.Projects;
 
 public interface ISolutionSessionFactory
 {
-	/// <summary>
-	/// Builds the game and loads it. <paramref name="mainProjectFilePath"/> is
-	/// the project to build, absolute or relative to the solution; without it
-	/// every project of the solution is built.
-	/// </summary>
 	Task<Result<ISolutionSession>> Create(
 		string solutionFilePath,
 		string? mainProjectFilePath,
@@ -60,11 +55,9 @@ internal sealed class SolutionSessionFactory(
 	}
 
 
-	/// <summary>
-	/// A project the user picked wins. Without one, a game built for a single
-	/// platform is built through its only executable project, which leaves the
-	/// projects of the other platforms alone.
-	/// </summary>
+	// Building a project builds what it references, so the head of one platform
+	// is enough and the heads of the others stay untouched. Without a chosen
+	// project the only executable one is that head.
 	private static SolutionProject? ResolveMainProject(
 		SolutionLayout layout,
 		string? mainProjectFilePath,
@@ -135,11 +128,6 @@ internal sealed class SolutionSessionFactory(
 	}
 
 
-	/// <summary>
-	/// Walks the reference graph of the built assemblies and keeps the ones that
-	/// use NGame, so the projects of a split game and plugin assemblies all
-	/// contribute their types.
-	/// </summary>
 	private static List<Assembly> LoadProjectAssemblies(
 		ProjectAssemblyContext context,
 		IReadOnlyList<string> assemblyPaths,
@@ -208,10 +196,6 @@ internal sealed class SolutionSessionFactory(
 	}
 
 
-	/// <summary>
-	/// Builds the value formats from what the loaded assemblies contribute, so
-	/// the editor never has to know which converters an engine version ships.
-	/// </summary>
 	private static JsonSerializerOptions CreateJsonOptions(IEnumerable<Assembly> assemblies)
 	{
 		var options = new JsonSerializerOptions();

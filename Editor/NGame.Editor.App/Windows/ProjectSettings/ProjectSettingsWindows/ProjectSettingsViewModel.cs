@@ -8,10 +8,6 @@ namespace NGame.Editor.App.Windows.ProjectSettings.ProjectSettingsWindows;
 
 
 
-/// <summary>
-/// Lets the user pick the project the editor builds. The choice is saved with
-/// the other settings of the game and takes effect the next time it loads.
-/// </summary>
 public class ProjectSettingsViewModel : ReactiveObject
 {
 	private readonly Action<string?> _mainProjectChanged;
@@ -63,10 +59,6 @@ public class SolutionProjectChoiceViewModel(
 
 	public string Name => project.Name;
 
-	/// <summary>
-	/// Marks the projects that build an executable, which are the ones a game
-	/// is normally started through.
-	/// </summary>
 	public bool StartsTheGame => project.ProducesExecutable;
 
 	public string StoredPath => layout.ToStoredPath(project);

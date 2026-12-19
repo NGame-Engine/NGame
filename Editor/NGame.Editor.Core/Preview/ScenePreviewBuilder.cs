@@ -10,10 +10,6 @@ namespace NGame.Editor.Core.Preview;
 
 
 
-/// <summary>
-/// Turns a prefab into a draw list, using the same transform and sprite
-/// rectangle math the engine renders with.
-/// </summary>
 public sealed class ScenePreviewBuilder(
 	IAssetFileIndex assets,
 	ProjectTypes types,
@@ -249,10 +245,6 @@ public sealed class ScenePreviewBuilder(
 	}
 
 
-	/// <summary>
-	/// Reads an integer vector through the formats the project contributes, so
-	/// the editor does not have to know how the engine writes one.
-	/// </summary>
 	private int[] ReadIntVector(JsonNode? node, Type? type, int count)
 	{
 		var components = new int[count];

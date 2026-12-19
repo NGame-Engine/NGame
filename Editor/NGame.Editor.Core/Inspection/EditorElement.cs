@@ -23,11 +23,6 @@ public interface IValueUpdater
 
 
 
-/// <summary>
-/// One editable entry of the inspector. <see cref="Value"/> is the current
-/// value in the format the matching editor widget understands, and
-/// <see cref="Updater"/> writes a changed value back into the document.
-/// </summary>
 public sealed class EditorElement(
 	Guid id,
 	EditorElementKind kind,

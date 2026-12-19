@@ -2,21 +2,15 @@ namespace NGame.Tooling;
 
 
 
-/// <summary>
-/// Creates the <c>{data-file}.ng.json</c> sidecars for data files that do not
-/// have one yet. Existing sidecars are never touched, so a stale request list
-/// cannot overwrite hand-edited asset files.
-/// </summary>
+// Creates the {data-file}.ng.json sidecars for data files that do not have one
+// yet. Existing sidecars are never touched, so a stale request list cannot
+// overwrite hand-edited asset files.
 public static class AssetSidecarGenerator
 {
 	public const string SchemaUrl = "https://ngame-engine.net/schemas/asset/v1/schema.json";
 
 
-	/// <summary>
-	/// Returns the created sidecar paths, relative to the root, slash-separated.
-	/// Ids come from <see cref="AssetIdFactory"/>, so regenerating a sidecar
-	/// keeps every existing asset reference intact.
-	/// </summary>
+	// Returns the created sidecar paths, relative to the root, slash-separated.
 	public static IReadOnlyList<string> CreateMissing(
 		string rootDirectory,
 		string packName,

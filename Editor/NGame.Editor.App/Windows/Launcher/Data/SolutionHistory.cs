@@ -18,9 +18,7 @@ public class SolutionUsage(SolutionId solutionId)
 	public DateTime LastUsed { get; set; }
 	public Guid? LastOpenedSceneId { get; set; }
 
-	/// <summary>
-	/// The project the editor builds, relative to the solution. Without one the
-	/// editor builds every project of the solution.
-	/// </summary>
+	// Relative to the solution, so it survives moving the game. Without one the
+	// editor builds every project.
 	public string? MainProjectPath { get; set; }
 }

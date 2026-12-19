@@ -10,10 +10,6 @@ public sealed record ComponentTypeInfo(string Name, string Discriminator, Type T
 
 
 
-/// <summary>
-/// The asset and component types a game project declares, including the ones
-/// the engine itself ships.
-/// </summary>
 public sealed class ProjectTypes(
 	IReadOnlyList<AssetTypeInfo> assetTypes,
 	IReadOnlyList<ComponentTypeInfo> componentTypes

@@ -5,10 +5,6 @@ namespace NGame.Editor.Core.Projects;
 
 
 
-/// <summary>
-/// Finds the asset and component types of an assembly the same way the engine's
-/// own registration does, so the editor offers exactly the types a game can use.
-/// </summary>
 internal static class ProjectTypeScanner
 {
 	public static ProjectTypes Scan(IEnumerable<Assembly> assemblies)

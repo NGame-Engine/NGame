@@ -14,10 +14,6 @@ public interface IEditorProcessService
 	List<EditorProcess> GetAll();
 
 
-	/// <summary>
-	/// Shows a process that will be removed again when the resulting
-	/// <see cref="EditorProcess"/> is disposed.
-	/// </summary>
 	EditorProcess ShowProcess(string title, string subTitle = "", double? progress = null);
 }
 

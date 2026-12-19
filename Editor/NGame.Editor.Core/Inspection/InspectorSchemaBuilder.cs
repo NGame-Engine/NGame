@@ -15,16 +15,8 @@ namespace NGame.Editor.Core.Inspection;
 
 public interface IInspectorSchemaBuilder
 {
-	/// <summary>
-	/// Builds the editors for one component of a prefab entity.
-	/// </summary>
 	EditorElement BuildComponent(PrefabComponent component, Action onChanged);
 
-	/// <summary>
-	/// Builds the editors for the properties of an asset file.
-	/// <paramref name="onChanged"/> replaces the default change notification,
-	/// so a caller can persist the asset after every edit.
-	/// </summary>
 	EditorElement BuildAsset(AssetDocument document, Action? onChanged = null);
 }
 
@@ -36,10 +28,8 @@ internal sealed class InspectorSchemaBuilder(
 	JsonSerializerOptions jsonOptions
 ) : IInspectorSchemaBuilder
 {
-	/// <summary>
-	/// The inspector hands values over as text, so numbers have to be readable
-	/// from a JSON string as well.
-	/// </summary>
+	// A number a file carries can be a string, which the game's own
+	// converters accept on read.
 	private JsonSerializerOptions ReadOptions { get; } = new(jsonOptions)
 	{
 		NumberHandling = JsonNumberHandling.AllowReadingFromString
@@ -383,11 +373,6 @@ internal sealed class InspectorSchemaBuilder(
 			);
 
 
-	/// <summary>
-	/// A value is edited as text when the project's own formats turn it into a
-	/// single JSON value. Anything else is offered as raw JSON, so a type this
-	/// editor has never seen stays editable.
-	/// </summary>
 	private bool IsScalar(Type type)
 	{
 		var underlyingType = Nullable.GetUnderlyingType(type) ?? type;
@@ -401,6 +386,8 @@ internal sealed class InspectorSchemaBuilder(
 
 		try
 		{
+			// Whether a type is a single value is the game's converters' call, not
+			// something the type alone answers.
 			return JsonSerializer.SerializeToNode(
 				CreateDefault(underlyingType),
 				underlyingType,

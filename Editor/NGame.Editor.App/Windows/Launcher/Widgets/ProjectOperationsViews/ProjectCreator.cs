@@ -10,10 +10,6 @@ namespace NGame.Editor.App.Windows.Launcher.Widgets.ProjectOperationsViews;
 
 public interface IProjectCreator
 {
-	/// <summary>
-	/// Creates a game from the template and returns the file to open. The
-	/// template produces a single project, which the editor opens directly.
-	/// </summary>
 	Task<SolutionId> CreateSolution();
 }
 

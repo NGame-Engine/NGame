@@ -5,11 +5,6 @@ namespace NGame.Editor.Core.Projects;
 
 
 
-/// <summary>
-/// Loads a game and its dependencies next to the editor. Assemblies the editor
-/// already has are shared, so the engine types of both sides are the same types
-/// and an asset of the game is an <see cref="NGame.Engine.Asset"/> here.
-/// </summary>
 internal sealed class ProjectAssemblyContext(IReadOnlyList<string> assemblyPaths)
 	: AssemblyLoadContext(
 		$"NGame.Editor:{Path.GetDirectoryName(assemblyPaths[0])}",
@@ -26,6 +21,8 @@ internal sealed class ProjectAssemblyContext(IReadOnlyList<string> assemblyPaths
 	{
 		try
 		{
+			// Sharing the editor's copy is what makes the engine types of both
+			// sides the same types.
 			return Default.LoadFromAssemblyName(assemblyName);
 		}
 		catch (FileNotFoundException)

@@ -2,12 +2,9 @@ namespace NGame.Tooling;
 
 
 
-/// <summary>
-/// Reads the build's asset list for <see cref="AssetIndexer"/>. One file per
-/// line, five <c>|</c>-separated fields:
-/// <c>json-source|data-source|compiled|json-link|data-link</c>. Empty fields
-/// are allowed; paths may not contain <c>|</c>.
-/// </summary>
+// Reads the build's asset list for AssetIndexer. One file per line, five
+// '|'-separated fields: json-source|data-source|compiled|json-link|data-link.
+// Empty fields are allowed; paths may not contain '|'.
 public static class AssetIndexEntryList
 {
 	public static IReadOnlyList<AssetIndexEntry> ReadFromFile(string assetListPath)

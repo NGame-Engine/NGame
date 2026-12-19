@@ -2,11 +2,9 @@ namespace NGame.Tooling;
 
 
 
-/// <summary>
-/// Reads the list of data files that still need a sidecar. One file per line:
-/// <c>json-path|discriminator</c>. Paths are resolved relative to the root by
-/// <see cref="AssetSidecarGenerator"/>.
-/// </summary>
+// Reads the list of data files that still need a sidecar. One file per line:
+// json-path|discriminator. Paths are resolved relative to the root by
+// AssetSidecarGenerator.
 public static class AssetSidecarRequestList
 {
 	public static IReadOnlyList<AssetSidecarRequest> ReadFromFile(string requestListPath)

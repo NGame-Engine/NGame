@@ -6,10 +6,6 @@ namespace NGame.Editor.Core.Assets;
 
 
 
-/// <summary>
-/// An asset sidecar opened for editing. The JSON stays the source of truth, so
-/// properties the editor does not know survive a save untouched.
-/// </summary>
 public sealed class AssetDocument
 {
 	private static readonly JsonSerializerOptions WriteOptions = new()
@@ -24,9 +20,6 @@ public sealed class AssetDocument
 
 	public event Action? Saved;
 
-	/// <summary>
-	/// Raised whenever an edit changed the document, before it is saved.
-	/// </summary>
 	public event Action? Changed;
 
 

@@ -12,10 +12,6 @@ namespace NGame.Editor.App.Widgets.SceneRenderers.Services;
 
 
 
-/// <summary>
-/// Draws the prefab preview. Sprites are placed with the engine's transform
-/// math, so what the editor shows lines up with what the game renders.
-/// </summary>
 public class ScenePreviewRenderer(SceneRenderViewModel viewModel) : Control
 {
 	private readonly Dictionary<string, Bitmap?> _textures = [];

@@ -2,9 +2,6 @@ namespace NGame.Editor.Core.Tests;
 
 
 
-/// <summary>
-/// A throwaway project directory for tests that touch the file system.
-/// </summary>
 internal sealed class TempProject : IDisposable
 {
 	public string Root { get; } =
