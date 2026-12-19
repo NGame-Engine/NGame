@@ -9,17 +9,17 @@
     <Project Path="Editor/NGame.Editor.Core/NGame.Editor.Core.csproj" />
   </Folder>
   <Folder Name="/Platform.Android/">
-    <Project Path="NGame.Platform.Android/NGame.Platform.Android.csproj" />
+    <Project Path="Platform.Android/NGame.Platform.Android/NGame.Platform.Android.csproj" />
   </Folder>
   <Folder Name="/Platform.Desktop/">
-    <Project Path="NGame.Platform.Desktop.Demo/NGame.Platform.Desktop.Demo.csproj" />
-    <Project Path="NGame.Platform.Desktop.Tests/NGame.Platform.Desktop.Tests.csproj" />
-    <Project Path="NGame.Platform.Desktop/NGame.Platform.Desktop.csproj" />
+    <Project Path="Platform.Desktop/NGame.Platform.Desktop.Demo/NGame.Platform.Desktop.Demo.csproj" />
+    <Project Path="Platform.Desktop/NGame.Platform.Desktop.Tests/NGame.Platform.Desktop.Tests.csproj" />
+    <Project Path="Platform.Desktop/NGame.Platform.Desktop/NGame.Platform.Desktop.csproj" />
   </Folder>
   <Folder Name="/Tooling/">
-    <Project Path="NGame.Tooling.Cli/NGame.Tooling.Cli.csproj" />
-    <Project Path="NGame.Tooling.Tests/NGame.Tooling.Tests.csproj" />
-    <Project Path="NGame.Tooling/NGame.Tooling.csproj" />
+    <Project Path="Tooling/NGame.Tooling.Cli/NGame.Tooling.Cli.csproj" />
+    <Project Path="Tooling/NGame.Tooling.Tests/NGame.Tooling.Tests.csproj" />
+    <Project Path="Tooling/NGame.Tooling/NGame.Tooling.csproj" />
   </Folder>
   <Project Path="Engine/NGame.Engine.Tests/NGame.Engine.Tests.csproj" />
   <Project Path="Engine/NGame.Engine/NGame.Engine.csproj" />

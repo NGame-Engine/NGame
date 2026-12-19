@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <Import Project="../Engine/NGame.Engine/buildTransitive/NGame.Engine.props"/>
+    <Import Project="../../Engine/NGame.Engine/buildTransitive/NGame.Engine.props"/>
     <Import Project="../NGame.Platform.Desktop/buildTransitive/NGame.Platform.Desktop.props"/>
 
 
@@ -10,7 +10,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\NGame.Platform.Desktop\NGame.Platform.Desktop.csproj" />
-      <ProjectReference Include="..\Engine\NGame.Engine.SourceGeneration\NGame.Engine.SourceGeneration.csproj"
+      <ProjectReference Include="..\..\Engine\NGame.Engine.SourceGeneration\NGame.Engine.SourceGeneration.csproj"
                         OutputItemType="Analyzer"
                         ReferenceOutputAssembly="false" />
     </ItemGroup>
@@ -20,6 +20,6 @@
     </ItemGroup>
 
 
-    <Import Project="../Engine/NGame.Engine/buildTransitive/NGame.Engine.targets"/>
+    <Import Project="../../Engine/NGame.Engine/buildTransitive/NGame.Engine.targets"/>
 
 </Project>

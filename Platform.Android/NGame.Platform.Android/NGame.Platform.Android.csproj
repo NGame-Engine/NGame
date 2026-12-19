@@ -31,6 +31,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Engine\NGame.Engine\NGame.Engine.csproj" />
+      <ProjectReference Include="..\..\Engine\NGame.Engine\NGame.Engine.csproj" />
     </ItemGroup>
 </Project>
