@@ -1,0 +1,98 @@
+using System;
+using NGame.Editor.App.Widgets.SceneHierarchies.Services;
+using NGame.Editor.App.Widgets.UserLayouts.Services;
+using NGame.Editor.App.Windows.Launcher.Data;
+using NGame.Editor.App.Windows.Launcher.Services;
+using ReactiveUI;
+
+namespace NGame.Editor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
+
+
+
+public interface IProjectEditorWindow
+{
+	event Action<SolutionId> Opened;
+	event Action Closing;
+
+	bool IsActive { get; }
+	SolutionId? SolutionId { get; }
+	ProjectEditorViewModel? ViewModel { get; }
+
+	void Open(SolutionId solutionId);
+	void SetSceneName(string name);
+	void Close();
+}
+
+
+
+public class ProjectEditorWindowContainer(
+	Func<ProjectEditorViewModel> viewModelFactory,
+	ISceneSaver sceneSaver,
+	ISolutionUsageRepository usageRepository,
+	IUserLayoutProvider userLayoutProvider
+) : IProjectEditorWindow
+{
+	public event Action<SolutionId>? Opened;
+	public event Action? Closing;
+
+
+	public bool IsActive => ProjectEditorWindow?.IsActive == true;
+	public SolutionId? SolutionId { get; private set; }
+	public ProjectEditorViewModel? ViewModel { get; private set; }
+
+	private ProjectEditorWindow? ProjectEditorWindow { get; set; }
+	private string SolutionName { get; set; } = "";
+	private string SceneFileName { get; set; } = "";
+
+
+	public void Open(SolutionId solutionId)
+	{
+		if (ProjectEditorWindow != null) throw new InvalidOperationException();
+
+		usageRepository.MarkSolutionAsOpened(solutionId);
+
+		ViewModel = viewModelFactory();
+		ViewModel.SaveScene = ReactiveCommand.Create(sceneSaver.SaveCurrentScene);
+		ViewModel.UserLayout = userLayoutProvider.GetUserLayout(solutionId);
+		ProjectEditorWindow = new ProjectEditorWindow { DataContext = ViewModel };
+
+		ProjectEditorWindow.Closing += (_, _) => Close();
+		ProjectEditorWindow.Show();
+
+		SolutionId = solutionId;
+		SolutionName = solutionId.SolutionFilePath.NameWithoutExtension;
+		UpdateTitle();
+
+		Opened?.Invoke(solutionId);
+	}
+
+
+	public void SetSceneName(string name)
+	{
+		SceneFileName = name;
+		UpdateTitle();
+	}
+
+
+	public void Close()
+	{
+		if (ProjectEditorWindow == null) return;
+
+		var window = ProjectEditorWindow;
+		ProjectEditorWindow = null;
+
+		Closing?.Invoke();
+		window.Close();
+	}
+
+
+	private void UpdateTitle()
+	{
+		if (ProjectEditorWindow == null) return;
+
+		ProjectEditorWindow.Title =
+			string.IsNullOrEmpty(SceneFileName)
+				? SolutionName
+				: $"{SolutionName} - {SceneFileName}";
+	}
+}

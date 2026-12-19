@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <PackageId>NGame.Tooling</PackageId>
+        <Description>Reusable NGame tooling: asset indexing, sidecar generation, validation</Description>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\NGame.Contracts\NGame.Contracts.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -1,0 +1,43 @@
+namespace NGame.Engine;
+
+
+
+[Asset(Discriminator = BuiltInDiscriminators.Texture)]
+public class Texture : Asset
+{
+	public WrapMode WrapModeU { get; set; } = WrapMode.Repeat;
+	public WrapMode WrapModeV { get; set; } = WrapMode.Repeat;
+	public SamplerFilter MinFilter { get; set; } = SamplerFilter.Linear;
+	public SamplerFilter MagFilter { get; set; } = SamplerFilter.Linear;
+	public MipmapMode MipmapMode { get; set; } = MipmapMode.Linear;
+
+	public bool GenerateMipMap { get; set; }
+	public int MipmapMinLevel { get; set; }
+	public int MipmapMaxLevel { get; set; } = 8;
+}
+
+
+
+public enum WrapMode
+{
+	Repeat,
+	ClampToBorder,
+	ClampToEdge,
+	MirroredRepeat
+}
+
+
+
+public enum SamplerFilter
+{
+	Nearest,
+	Linear
+}
+
+
+
+public enum MipmapMode
+{
+	Nearest,
+	Linear
+}

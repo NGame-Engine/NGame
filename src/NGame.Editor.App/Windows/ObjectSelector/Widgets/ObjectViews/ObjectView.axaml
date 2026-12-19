@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:objectViews="clr-namespace:NGame.Editor.App.Windows.ObjectSelector.Widgets.ObjectViews"
+             xmlns:objectSelectorWindows="clr-namespace:NGame.Editor.App.Windows.ObjectSelector.Widgets.ObjectSelectorWindows"
+             x:Class="NGame.Editor.App.Windows.ObjectSelector.Widgets.ObjectViews.ObjectView"
+             x:DataType="objectViews:ObjectViewModel"
+             d:DataContext="{x:Static objectSelectorWindows:ObjectSelectorDesignData.ObjectExample}"
+             mc:Ignorable="d" d:DesignWidth="100" d:DesignHeight="120">
+
+	<StackPanel>
+		<Label Content="{Binding Icon}" FontSize="50" HorizontalAlignment="Center" />
+		<Label Content="{Binding DisplayName}" />
+		<Button x:Name="DoubleClick" IsVisible="False" Command="{Binding ChooseObject}" />
+	</StackPanel>
+
+</UserControl>
