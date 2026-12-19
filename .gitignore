@@ -1,4 +1,7 @@
 
+# Qwen Memory
+/.qwen/
+
 # User files
 *.user
 
