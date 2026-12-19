@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Numerics;
 using FontStashSharp;
 using FontStashSharp.Interfaces;
-using Myra;
+using Myra.Graphics2D;
 using Myra.Platform;
 using NGame.Platform.Desktop.Graphics.Apis;
 using Silk.NET.Maths;

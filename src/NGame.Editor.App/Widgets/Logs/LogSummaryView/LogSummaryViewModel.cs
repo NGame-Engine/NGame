@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using DynamicData;
+using NGame.Editor.App.NGameAvalonia;
 using NGame.Editor.App.Widgets.Logs.Data;
 using ReactiveUI;
 
@@ -54,7 +55,7 @@ public class LogSummaryViewModelFactory(
 						.OrderByDescending(x => x.Level)
 						.FirstOrDefault()
 				)
-				.ObserveOn(RxApp.MainThreadScheduler)
+				.ObserveOn(UiThreadScheduler.Capture())
 				.Publish()
 				.RefCount();
 

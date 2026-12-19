@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using System.Reactive;
 using NGame.Editor.Core.Preview;
 using ReactiveUI;
+using ReactiveUI.Primitives;
 
 namespace NGame.Editor.App.Widgets.SceneRenderers.Views;
 
@@ -28,6 +28,6 @@ public class SceneRenderViewModel : ReactiveObject
 	}
 
 
-	public ReactiveCommand<Vector2, Unit>? MoveCamera { get; set; }
+	public ReactiveCommand<Vector2, RxVoid>? MoveCamera { get; set; }
 	public Action UpdateVisuals { get; set; } = () => { };
 }
