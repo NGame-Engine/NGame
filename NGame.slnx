@@ -1,12 +1,19 @@
 <Solution>
-  <Project Path="Engine/NGame.Contracts/NGame.Contracts.csproj" />
-  <Project Path="Engine/NGame.Contracts.Tests/NGame.Contracts.Tests.csproj" />
   <Project Path="NGame.Templates/NGame.Templates.csproj" />
   <Folder Name="/Editor/">
     <Project Path="Editor/NGame.Editor.App.Tests/NGame.Editor.App.Tests.csproj" />
     <Project Path="Editor/NGame.Editor.App/NGame.Editor.App.csproj" />
     <Project Path="Editor/NGame.Editor.Core.Tests/NGame.Editor.Core.Tests.csproj" />
     <Project Path="Editor/NGame.Editor.Core/NGame.Editor.Core.csproj" />
+  </Folder>
+  <Folder Name="/Engine/">
+    <Project Path="Engine/NGame.Contracts.Tests/NGame.Contracts.Tests.csproj" />
+    <Project Path="Engine/NGame.Contracts/NGame.Contracts.csproj" />
+    <Project Path="Engine/NGame.Engine.AotTest/NGame.Engine.AotTest.csproj" />
+    <Project Path="Engine/NGame.Engine.SourceGeneration.Tests/NGame.Engine.SourceGeneration.Tests.csproj" />
+    <Project Path="Engine/NGame.Engine.SourceGeneration/NGame.Engine.SourceGeneration.csproj" />
+    <Project Path="Engine/NGame.Engine.Tests/NGame.Engine.Tests.csproj" />
+    <Project Path="Engine/NGame.Engine/NGame.Engine.csproj" />
   </Folder>
   <Folder Name="/Platform.Android/">
     <Project Path="Platform.Android/NGame.Platform.Android/NGame.Platform.Android.csproj" />
@@ -21,9 +28,4 @@
     <Project Path="Tooling/NGame.Tooling.Tests/NGame.Tooling.Tests.csproj" />
     <Project Path="Tooling/NGame.Tooling/NGame.Tooling.csproj" />
   </Folder>
-  <Project Path="Engine/NGame.Engine.Tests/NGame.Engine.Tests.csproj" />
-  <Project Path="Engine/NGame.Engine/NGame.Engine.csproj" />
-  <Project Path="Engine/NGame.Engine.SourceGeneration/NGame.Engine.SourceGeneration.csproj" />
-  <Project Path="Engine/NGame.Engine.SourceGeneration.Tests/NGame.Engine.SourceGeneration.Tests.csproj" />
-  <Project Path="Engine/NGame.Engine.AotTest/NGame.Engine.AotTest.csproj" />
 </Solution>
