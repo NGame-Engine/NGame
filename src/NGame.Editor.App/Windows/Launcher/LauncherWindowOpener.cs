@@ -1,7 +1,8 @@
 using System;
 using System.Linq;
-using System.Reactive.Subjects;
+using System.Reactive.Linq;
 using System.Windows.Input;
+using NGame.Editor.App.NGameAvalonia;
 using NGame.Editor.App.Shared;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.SceneHierarchies.Services;
@@ -60,11 +61,9 @@ public class LauncherWindowOpener(
 		var openSolution =
 			ReactiveCommand.Create(() => OpenSolution(solutionUsage));
 
-		var exceptionSink = new Subject<Exception>();
-		exceptionSink.Subscribe(exception =>
-			dispatcher.DoOnUiThread(() => throw exception)
-		);
-		openSolution.ThrownExceptions.Subscribe(exceptionSink);
+		openSolution.ThrownExceptions
+			.ObserveOn(UiThreadScheduler.Capture())
+			.Subscribe(exception => throw exception);
 
 		return openSolution;
 	}
@@ -81,21 +80,10 @@ public class LauncherWindowOpener(
 	{
 		if (solutionUsage.LastOpenedSceneId is not Guid sceneId) return;
 
-		if (sessionProvider.Current is { } session)
-		{
-			OpenScene(session, sceneId);
-			return;
-		}
-
-		sessionProvider.Started += OnStarted;
-		return;
-
-
-		void OnStarted(ISolutionSession session)
-		{
-			sessionProvider.Started -= OnStarted;
-			OpenScene(session, sceneId);
-		}
+		sessionProvider.CurrentChanged
+			.Where(session => session != null)
+			.Take(1)
+			.Subscribe(session => OpenScene(session!, sceneId));
 	}
 
 

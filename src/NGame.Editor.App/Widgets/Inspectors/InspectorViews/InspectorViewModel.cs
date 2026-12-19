@@ -1,4 +1,5 @@
 using System;
+using System.Reactive.Linq;
 using DynamicData.Binding;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using ReactiveUI;
@@ -9,6 +10,14 @@ namespace NGame.Editor.App.Widgets.Inspectors.InspectorViews;
 
 public class InspectorViewModel : ReactiveObject
 {
+	public InspectorViewModel()
+	{
+		_canEditTitle = this.WhenAnyValue(x => x.UpdateTitle)
+			.Select(updateTitle => updateTitle != null)
+			.ToProperty(this, x => x.CanEditTitle);
+	}
+
+
 	private string _icon = "❔";
 
 	public string Icon
@@ -34,13 +43,9 @@ public class InspectorViewModel : ReactiveObject
 		set => this.RaiseAndSetIfChanged(ref _updateTitle, value);
 	}
 
-	private bool _canEditTitle;
+	private readonly ObservableAsPropertyHelper<bool> _canEditTitle;
 
-	public bool CanEditTitle
-	{
-		get => _canEditTitle;
-		set => this.RaiseAndSetIfChanged(ref _canEditTitle, value);
-	}
+	public bool CanEditTitle => _canEditTitle.Value;
 
 
 	public ObservableCollectionExtended<CustomEditorViewModel> CustomEditors { get; } = [];

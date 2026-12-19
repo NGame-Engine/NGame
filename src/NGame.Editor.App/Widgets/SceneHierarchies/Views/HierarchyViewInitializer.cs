@@ -34,6 +34,7 @@ public class HierarchyViewInitializer(
 			.ToObservableChangeSet()
 			.Filter(observablePredicate)
 			.Transform(entityNodeViewModelMapper.Map)
+			.DisposeMany()
 			.Bind(hierarchyViewModel.SearchResults)
 			.Subscribe();
 

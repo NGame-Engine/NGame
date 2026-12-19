@@ -1,3 +1,6 @@
+using System;
+using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using System.Windows.Input;
 using ReactiveUI;
 
@@ -7,41 +10,40 @@ namespace NGame.Editor.App.Widgets.Progress.SummaryView;
 
 public class ProgressSummaryViewModel : ReactiveObject
 {
-	private bool _isVisible = true;
-
-	public bool IsVisible
+	public ProgressSummaryViewModel(
+		IObservable<bool> isVisible,
+		IObservable<string> title,
+		IObservable<double?> progress
+	)
 	{
-		get => _isVisible;
-		set => this.RaiseAndSetIfChanged(ref _isVisible, value);
+		_isVisible = isVisible.ToProperty(this, x => x.IsVisible);
+		_title = title.ToProperty(this, x => x.Title);
+		_progress = progress.ToProperty(this, x => x.Progress);
+		_isIndeterminate = this.WhenAnyValue(x => x.Progress)
+			.Select(value => value == null)
+			.ToProperty(this, x => x.IsIndeterminate);
 	}
 
-	private string _title = "";
 
-	public string Title
-	{
-		get => _title;
-		set => this.RaiseAndSetIfChanged(ref _title, value);
-	}
+	private readonly ObservableAsPropertyHelper<bool> _isVisible;
+	public bool IsVisible => _isVisible.Value;
 
+	private readonly ObservableAsPropertyHelper<string> _title;
+	public string Title => _title.Value;
 
-	private double? _progress;
+	private readonly ObservableAsPropertyHelper<double?> _progress;
+	public double? Progress => _progress.Value;
 
-	public double? Progress
-	{
-		get => _progress;
-		set => this.RaiseAndSetIfChanged(ref _progress, value);
-	}
-
-	public bool IsIndeterminate => Progress == null;
+	private readonly ObservableAsPropertyHelper<bool> _isIndeterminate;
+	public bool IsIndeterminate => _isIndeterminate.Value;
 
 	public ICommand? OpenEditorProcessWindow { get; set; }
 
 
 	public static ProgressSummaryViewModel Example { get; } =
-		new()
-		{
-			Title = "Loading project...",
-			IsVisible = true,
-			Progress = 0.35
-		};
+		new(
+			new BehaviorSubject<bool>(true),
+			new BehaviorSubject<string>("Loading project..."),
+			new BehaviorSubject<double?>(0.35)
+		);
 }

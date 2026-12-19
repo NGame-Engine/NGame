@@ -27,7 +27,6 @@ public static class LauncherWindowInstaller
 
 
 		builder.Services.AddTransient<ProjectOperationsInitializer>();
-		builder.Services.AddTransient<SolutionHistoryInitializer>();
 
 		return builder;
 	}
@@ -36,7 +35,6 @@ public static class LauncherWindowInstaller
 	public static IAvaloniaApp UseLauncherWindow(this IAvaloniaApp app)
 	{
 		app.Services.GetRequiredService<ProjectOperationsInitializer>().Initialize();
-		app.Services.GetRequiredService<SolutionHistoryInitializer>().Initialize();
 		app.Services.GetRequiredService<ILauncherWindowOpener>().Open();
 		return app;
 	}

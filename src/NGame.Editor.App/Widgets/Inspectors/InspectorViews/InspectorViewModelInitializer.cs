@@ -42,11 +42,6 @@ public class InspectorViewModelInitializer(
 
 
 		inspectorViewModel
-			.WhenAnyValue(x => x.UpdateTitle)
-			.Do(x => inspectorViewModel.CanEditTitle = x != null)
-			.Subscribe();
-
-		inspectorViewModel
 			.WhenAnyValue(x => x.Title)
 			.Throttle(TimeSpan.FromMilliseconds(100))
 			.Where(_ => inspectorViewModel.CanEditTitle)
@@ -56,12 +51,19 @@ public class InspectorViewModelInitializer(
 	}
 
 
+	private void ClearCustomEditors()
+	{
+		foreach (var editor in inspectorViewModel.CustomEditors) editor.Dispose();
+		inspectorViewModel.CustomEditors.Clear();
+	}
+
+
 	private void SetEntity(IReadOnlyCollection<EntityState> selectedEntities)
 	{
 		inspectorViewModel.Icon = "♟️";
 
 		inspectorViewModel.UpdateTitle = null;
-		inspectorViewModel.CustomEditors.Clear();
+		ClearCustomEditors();
 
 		if (selectedEntities.Count == 0)
 		{
@@ -92,7 +94,7 @@ public class InspectorViewModelInitializer(
 		inspectorViewModel.Icon = "📄";
 
 		inspectorViewModel.UpdateTitle = null;
-		inspectorViewModel.CustomEditors.Clear();
+		ClearCustomEditors();
 
 		if (selectedContentItems.Count == 0)
 		{

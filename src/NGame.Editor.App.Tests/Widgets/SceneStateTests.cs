@@ -43,6 +43,40 @@ public class SceneStateTests
 
 
 	[Fact]
+	public void PreservesEntityIdentityWhenTheStructureChanges()
+	{
+		using var project = new TempProject();
+		var document = project.CreatePrefab();
+		var sceneState = new SceneState();
+		sceneState.Load(document);
+
+		var parent = sceneState.SceneEntities[0];
+
+		document.AddEntity(null, "Another");
+
+		sceneState.SceneEntities[0].Should().BeSameAs(parent);
+	}
+
+
+	[Fact]
+	public void AddsAChildUnderAnExistingEntity()
+	{
+		using var project = new TempProject();
+		var document = project.CreatePrefab();
+		var sceneState = new SceneState();
+		sceneState.Load(document);
+
+		var parent = sceneState.SceneEntities[0];
+		parent.Children.Should().ContainSingle();
+
+		document.Entities[0].AddChild("Grandchild");
+
+		sceneState.SceneEntities[0].Should().BeSameAs(parent);
+		parent.Children.Should().HaveCount(2);
+	}
+
+
+	[Fact]
 	public void NotifiesWhenAnEntityIsRenamed()
 	{
 		using var project = new TempProject();

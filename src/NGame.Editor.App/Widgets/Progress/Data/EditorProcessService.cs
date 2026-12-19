@@ -1,6 +1,6 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.Reactive.Linq;
+using DynamicData;
 
 namespace NGame.Editor.App.Widgets.Progress.Data;
 
@@ -8,11 +8,7 @@ namespace NGame.Editor.App.Widgets.Progress.Data;
 
 public interface IEditorProcessService
 {
-	event Action<EditorProcess>? ProcessAdded;
-	event Action<EditorProcess>? ProcessRemoved;
-
-	List<EditorProcess> GetAll();
-
+	IObservable<IChangeSet<EditorProcess>> ObserveProcesses();
 
 	EditorProcess ShowProcess(string title, string subTitle = "", double? progress = null);
 }
@@ -21,40 +17,26 @@ public interface IEditorProcessService
 
 public class EditorProcessService : IEditorProcessService
 {
-	private readonly List<EditorProcess> _editorProcesses = [];
+	private readonly SourceList<EditorProcess> _processes = new();
+	private readonly IObservable<IChangeSet<EditorProcess>> _observableProcesses;
 
 
-	public event Action<EditorProcess>? ProcessAdded;
-	public event Action<EditorProcess>? ProcessRemoved;
+	public EditorProcessService()
+	{
+		_observableProcesses = _processes.Connect().Publish().RefCount();
+	}
 
 
-	public List<EditorProcess> GetAll() => _editorProcesses.ToList();
+	public IObservable<IChangeSet<EditorProcess>> ObserveProcesses() => _observableProcesses;
 
 
 	public EditorProcess ShowProcess(string title, string subTitle = "", double? progress = null)
 	{
-		var editorProcess = new EditorProcess(
-			title,
-			subTitle,
-			progress,
-			RemoveProcess
-		);
-
-		AddProcess(editorProcess);
-		return editorProcess;
+		var process = new EditorProcess(title, subTitle, progress, RemoveProcess);
+		_processes.Add(process);
+		return process;
 	}
 
 
-	private void AddProcess(EditorProcess editorProcess)
-	{
-		_editorProcesses.Add(editorProcess);
-		ProcessAdded?.Invoke(editorProcess);
-	}
-
-
-	private void RemoveProcess(EditorProcess editorProcess)
-	{
-		_editorProcesses.Remove(editorProcess);
-		ProcessRemoved?.Invoke(editorProcess);
-	}
+	private void RemoveProcess(EditorProcess process) => _processes.Remove(process);
 }

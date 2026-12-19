@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reactive.Linq;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Editor.App.NGameAvalonia;
@@ -46,10 +47,12 @@ public static class MenuInstaller
 	{
 		public void Initialize()
 		{
-			menuViewModel.SaveScene = ReactiveCommand.Create(sceneSaver.SaveCurrentScene);
+			var hasSession = sessionProvider.CurrentChanged.Select(session => session != null);
+
+			menuViewModel.SaveScene = ReactiveCommand.Create(sceneSaver.SaveCurrentScene, hasSession);
 			menuViewModel.OpenAboutWindow = ReactiveCommand.Create(aboutWindow.Open);
 			menuViewModel.OpenProjectSettings = ReactiveCommand.Create(projectSettingsWindow.Open);
-			menuViewModel.ReloadProject = ReactiveCommand.CreateFromTask(ReloadProject);
+			menuViewModel.ReloadProject = ReactiveCommand.CreateFromTask(ReloadProject, hasSession);
 			menuViewModel.OpenDocumentation = ReactiveCommand.Create(() =>
 				Process.Start(
 					new ProcessStartInfo

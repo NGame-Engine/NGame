@@ -1,5 +1,6 @@
 using System.Numerics;
-using NGame.Editor.App.Shared;
+using System.Reactive.Linq;
+using NGame.Editor.App.NGameAvalonia;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
 using NGame.Editor.Core.Preview;
@@ -12,8 +13,7 @@ namespace NGame.Editor.App.Widgets.SceneRenderers.Views;
 public class SceneRenderViewInitializer(
 	SceneRenderViewModel sceneRenderViewModel,
 	SceneState sceneState,
-	ISolutionSessionProvider sessionProvider,
-	IUiThreadDispatcher dispatcher
+	ISolutionSessionProvider sessionProvider
 )
 {
 	public void Initialize()
@@ -26,8 +26,9 @@ public class SceneRenderViewInitializer(
 			});
 
 		sceneState.SceneChanged += Refresh;
-		sessionProvider.Started += _ => dispatcher.DoOnUiThread(Refresh);
-		sessionProvider.Stopped += () => dispatcher.DoOnUiThread(() => sceneRenderViewModel.Preview = null);
+		sessionProvider.CurrentChanged
+			.ObserveOn(UiThreadScheduler.Capture())
+			.Subscribe(_ => Refresh());
 
 		Refresh();
 	}

@@ -17,7 +17,11 @@ public class SolutionHistoryViewModel : ReactiveObject
 	public HistoryEntryViewModel? SelectedEntry
 	{
 		get => _selectedEntry;
-		set => this.RaiseAndSetIfChanged(ref _selectedEntry, value);
+		set
+		{
+			this.RaiseAndSetIfChanged(ref _selectedEntry, value);
+			value?.OpenSolution();
+		}
 	}
 
 

@@ -1,12 +1,14 @@
 using System;
+using ReactiveUI;
 
 namespace NGame.Editor.App.Widgets.Progress.Data;
 
 
 
-public sealed class EditorProcess : IDisposable
+public sealed class EditorProcess : ReactiveObject, IDisposable
 {
 	private readonly Action<EditorProcess> _dispose;
+	private double? _progress;
 
 
 	internal EditorProcess(
@@ -19,26 +21,22 @@ public sealed class EditorProcess : IDisposable
 		_dispose = dispose;
 		Title = title;
 		SubTitle = subTitle;
-		Progress = progress;
+		_progress = progress;
 	}
 
-
-	public event Action<double?>? ProgressUpdated;
 
 	public string Title { get; }
 	public string SubTitle { get; }
-	public double? Progress { get; private set; }
 
-
-	public void UpdateProgress(double? progress)
+	public double? Progress
 	{
-		Progress = progress;
-		ProgressUpdated?.Invoke(Progress);
+		get => _progress;
+		private set => this.RaiseAndSetIfChanged(ref _progress, value);
 	}
 
 
-	public void Dispose()
-	{
-		_dispose(this);
-	}
+	public void UpdateProgress(double? progress) => Progress = progress;
+
+
+	public void Dispose() => _dispose(this);
 }

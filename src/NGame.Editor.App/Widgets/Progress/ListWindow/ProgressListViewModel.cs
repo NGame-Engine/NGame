@@ -1,11 +1,11 @@
-using DynamicData.Binding;
+using System.Collections.ObjectModel;
 using ReactiveUI;
 
 namespace NGame.Editor.App.Widgets.Progress.ListWindow;
 
 
 
-public class ProgressListViewModel : ReactiveObject
+public class ProgressListViewModel(ReadOnlyObservableCollection<ProgressViewModel> entries) : ReactiveObject
 {
-	public ObservableCollectionExtended<ProgressViewModel> Entries { get; } = [];
+	public ReadOnlyObservableCollection<ProgressViewModel> Entries { get; } = entries;
 }

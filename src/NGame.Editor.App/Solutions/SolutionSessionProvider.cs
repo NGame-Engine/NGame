@@ -1,4 +1,5 @@
 using System;
+using System.Reactive.Subjects;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using NGame.Editor.App.Widgets.Progress.Data;
@@ -15,8 +16,7 @@ public interface ISolutionSessionProvider
 {
 	ISolutionSession? Current { get; }
 
-	event Action<ISolutionSession>? Started;
-	event Action? Stopped;
+	IObservable<ISolutionSession?> CurrentChanged { get; }
 
 	Task Load(SolutionId solutionId);
 	void Close();
@@ -32,10 +32,11 @@ public sealed class SolutionSessionProvider(
 	ILogger<SolutionSessionProvider> logger
 ) : ISolutionSessionProvider, IDisposable
 {
-	public ISolutionSession? Current { get; private set; }
+	private readonly BehaviorSubject<ISolutionSession?> _current = new(null);
 
-	public event Action<ISolutionSession>? Started;
-	public event Action? Stopped;
+	public ISolutionSession? Current => _current.Value;
+
+	public IObservable<ISolutionSession?> CurrentChanged => _current;
 
 
 	public async Task Load(SolutionId solutionId)
@@ -62,7 +63,6 @@ public sealed class SolutionSessionProvider(
 			return;
 		}
 
-		Current = session;
 		logger.LogInformation(
 			"Loaded {Projects} projects with {Assets} asset types and {Components} component types",
 			session.Layout.Projects.Count,
@@ -70,17 +70,16 @@ public sealed class SolutionSessionProvider(
 			session.Types.ComponentTypes.Count
 		);
 
-		Started?.Invoke(session);
+		_current.OnNext(session);
 	}
 
 
 	public void Close()
 	{
 		var session = Current;
-		Current = null;
 		if (session == null) return;
 
-		Stopped?.Invoke();
+		_current.OnNext(null);
 		session.Dispose();
 	}
 
