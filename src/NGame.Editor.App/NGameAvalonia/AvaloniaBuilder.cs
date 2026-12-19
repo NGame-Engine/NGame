@@ -1,9 +1,8 @@
 using System;
 using Avalonia;
-using Avalonia.ReactiveUI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using ReactiveUI;
+using ReactiveUI.Avalonia;
 using Splat;
 using Splat.Microsoft.Extensions.DependencyInjection;
 
@@ -19,15 +18,10 @@ public static class AvaloniaBuilder
 
 		builder.Services.UseMicrosoftDependencyResolver();
 
-		// These .InitializeX() methods will add ReactiveUI platform 
-		// registrations to your container. They MUST be present if
-		// you *override* the default Locator.
+		// Splat has to be initialized into the container explicitly, 
+		// because the Microsoft DI container replaces the default Locator.
+		// Nothing is registered without this call.
 		Locator.CurrentMutable.InitializeSplat();
-		Locator.CurrentMutable.InitializeReactiveUI();
-
-		builder.Services.AddSingleton<IActivationForViewFetcher>(new AvaloniaActivationForViewFetcher());
-		builder.Services.AddSingleton<IPropertyBindingHook>(new AutoDataTemplateBindingHook());
-		RxApp.MainThreadScheduler = AvaloniaScheduler.Instance;
 
 		return builder;
 	}
@@ -39,15 +33,15 @@ public static class AvaloniaBuilder
 		Func<AppBuilder> buildAvaloniaApp
 	)
 	{
-		// The standard builder.Build() method makes the ServiceCollection readonly,
-		// which doesn't work with Avalonia DI. This is why we need to build the
-		// ServiceProvider manually.
-		var serviceProvider = builder.Services.BuildServiceProvider();
-
-		serviceProvider.UseMicrosoftDependencyResolver();
-
-		var appBuilder = buildAvaloniaApp();
+		var appBuilder = buildAvaloniaApp().UseReactiveUI(_ => { });
 		appBuilder.SetupWithClassicDesktopLifetime(args);
+
+		// ReactiveUI registers its services into the collection while Avalonia
+		// starts up, and that only works while the collection is still mutable.
+		// The provider is built afterwards and becomes the locator, so those
+		// registrations resolve next to the editor's own services.
+		var serviceProvider = builder.Services.BuildServiceProvider();
+		serviceProvider.UseMicrosoftDependencyResolver();
 
 		return new AvaloniaApp(
 			appBuilder,

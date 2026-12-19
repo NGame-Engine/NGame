@@ -3,18 +3,26 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Avalonia" Version="11.3.9" />
-    <PackageVersion Include="Avalonia.Desktop" Version="11.3.9" />
-    <PackageVersion Include="Avalonia.Themes.Fluent" Version="11.3.9" />
-    <PackageVersion Include="Avalonia.Fonts.Inter" Version="11.3.9" />
-    <PackageVersion Include="Avalonia.ReactiveUI" Version="11.3.9" />
+    <PackageVersion Include="Avalonia" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageVersion Include="ReactiveUI.Avalonia" Version="12.1.9" />
+    <PackageVersion Include="DynamicData" Version="9.5.0" />
+    <PackageVersion Include="System.Reactive" Version="7.0.0" />
     <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
     <PackageVersion Include="AwesomeAssertions.Analyzers" Version="9.0.8" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="JetBrains.Annotations" Version="2026.2.0" />
     <PackageVersion Include="Microsoft.Build.Utilities.Core" Version="18.13.1" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="3.3.4" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
+    <!--
+      Pinned to the lowest Roslyn the generator has to load into: a host that
+      still runs an older compiler rejects an analyzer built against a newer
+      Microsoft.CodeAnalysis with CS8032. The exact range keeps a transitive
+      requirement from raising the resolved version without anyone noticing.
+    -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="[3.3.4]" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="[4.8.0]" />
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
@@ -31,7 +39,7 @@
     <PackageVersion Include="Silk.NET.OpenGL" Version="2.23.0" />
     <PackageVersion Include="Silk.NET.Windowing" Version="2.23.0" />
     <PackageVersion Include="Singulink.IO.FileSystem" Version="3.5.0" />
-    <PackageVersion Include="Splat.Microsoft.Extensions.DependencyInjection" Version="15.5.3" />
+    <PackageVersion Include="Splat.Microsoft.Extensions.DependencyInjection" Version="22.0.1" />
     <PackageVersion Include="StbImageSharp" Version="2.30.16" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />

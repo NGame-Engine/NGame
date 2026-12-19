@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
+using NGame.Editor.App.NGameAvalonia;
 using NGame.Editor.App.Widgets.FileBrowsers.Services;
 using NGame.Editor.App.Widgets.FileBrowsers.Views;
 using NGame.Editor.App.Widgets.Inspectors.Services;
@@ -49,7 +50,7 @@ public class InspectorViewModelInitializer(
 			.WhenAnyValue(x => x.Title)
 			.Throttle(TimeSpan.FromMilliseconds(100))
 			.Where(_ => inspectorViewModel.CanEditTitle)
-			.ObserveOn(RxApp.MainThreadScheduler)
+			.ObserveOn(UiThreadScheduler.Capture())
 			.Do(x => inspectorViewModel.UpdateTitle?.Invoke(x))
 			.Subscribe();
 	}

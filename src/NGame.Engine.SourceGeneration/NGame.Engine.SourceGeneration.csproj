@@ -10,6 +10,8 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <!-- Both versions are pinned exactly in Directory.Packages.props; raising
+             them means the generator stops loading in hosts with an older Roslyn. -->
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
         <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
     </ItemGroup>

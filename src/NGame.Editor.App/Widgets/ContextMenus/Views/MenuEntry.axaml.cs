@@ -1,4 +1,4 @@
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 
 namespace NGame.Editor.App.Widgets.ContextMenus.Views;
 

@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using DynamicData;
+using NGame.Editor.App.NGameAvalonia;
 using NGame.Editor.App.Widgets.Logs.Data;
 using ReactiveUI;
 
@@ -52,7 +53,7 @@ public class LogListViewModelFactory(
 		logMessageStore
 			.ObserveMessages()
 			.Transform(Map)
-			.ObserveOn(RxApp.MainThreadScheduler)
+			.ObserveOn(UiThreadScheduler.Capture())
 			.Bind(out var viewModels)
 			.Subscribe();
 

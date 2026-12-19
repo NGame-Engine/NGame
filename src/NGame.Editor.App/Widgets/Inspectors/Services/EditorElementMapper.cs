@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Text.Json;
+using NGame.Editor.App.NGameAvalonia;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Windows.ObjectSelector.Services;
@@ -51,7 +52,7 @@ public class EditorElementMapper(
 		viewModel
 			.WhenAnyValue(x => x.IsChecked)
 			.Throttle(TimeSpan.FromMilliseconds(100))
-			.ObserveOn(RxApp.MainThreadScheduler)
+			.ObserveOn(UiThreadScheduler.Capture())
 			.Select(x => Update(element, x.ToString()))
 			.Subscribe();
 
@@ -66,7 +67,7 @@ public class EditorElementMapper(
 		viewModel
 			.WhenAnyValue(x => x.Text)
 			.Throttle(TimeSpan.FromMilliseconds(100))
-			.ObserveOn(RxApp.MainThreadScheduler)
+			.ObserveOn(UiThreadScheduler.Capture())
 			.Select(x => Update(element, x))
 			.Subscribe();
 
