@@ -11,8 +11,8 @@
     <PropertyGroup>
         <Authors>NGame Contributors</Authors>
         <Copyright>Copyright © NGame Contributors 2026</Copyright>
-        <PackageProjectUrl>https://codeberg.org/NGame/NGame.Engine</PackageProjectUrl>
-        <RepositoryUrl>https://codeberg.org/NGame/NGame.Engine</RepositoryUrl>
+        <PackageProjectUrl>https://github.com/NGame-Engine/NGame</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/NGame-Engine/NGame</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageTags>NGame;Game</PackageTags>
