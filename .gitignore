@@ -1,7 +1,4 @@
 
-# Ignore local NuGet packages for testing
-/LocalNugetFeed/
-
 # User files
 *.user
 
