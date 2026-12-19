@@ -15,7 +15,7 @@ Which versions count as the same one is decided by semantic versioning: the game
 and the editor must agree on the major version, and the game may not need a
 newer minor version than the editor offers. A game that asks for something else
 is refused with a message naming both versions, before any of its types are
-used. `docs/design/contracts-versioning.md` explains the rule.
+used. `design/contracts-versioning.md` explains the rule.
 
 ## Projects
 

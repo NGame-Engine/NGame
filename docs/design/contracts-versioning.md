@@ -88,7 +88,7 @@ references, compares it with its own, and refuses before it touches any type. Th
 message names the assembly that asked, the version the game was built against,
 and the version the editor has.
 
-The check lives in `Editor/NGame.Editor.Core/Projects/ContractsCompatibility.cs`,
+The check lives in `src/NGame.Editor.Core/Projects/ContractsCompatibility.cs`,
 and it runs while the editor is opening the game, so a refusal costs one build
 and no partial state.
 

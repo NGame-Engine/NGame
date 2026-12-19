@@ -5,6 +5,6 @@ echo ""
 echo "Generating packages with version $version"
 
 echo ""
-dotnet pack ./Engine/NGame.Engine/ -o $OutputPath --version $version /p:ContinuousIntegrationBuild=true
+dotnet pack ./src/NGame.Engine/ -o $OutputPath --version $version /p:ContinuousIntegrationBuild=true
 echo ""
-dotnet pack ./Platform.Desktop/NGame.Platform.Desktop/ -o $OutputPath --version $version /p:ContinuousIntegrationBuild=true
+dotnet pack ./src/NGame.Platform.Desktop/ -o $OutputPath --version $version /p:ContinuousIntegrationBuild=true

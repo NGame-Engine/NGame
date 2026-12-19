@@ -58,14 +58,14 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
 
       - name: Restore NuGet packages
-        run: dotnet restore Engine/NGame.Engine.AotTest/NGame.Engine.AotTest.csproj -r linux-x64
+        run: dotnet restore src/NGame.Engine.AotTest/NGame.Engine.AotTest.csproj -r linux-x64
 
       - name: Publish NativeAOT
         run: >
-          dotnet publish Engine/NGame.Engine.AotTest/NGame.Engine.AotTest.csproj
+          dotnet publish src/NGame.Engine.AotTest/NGame.Engine.AotTest.csproj
           --no-restore
           --configuration Release
           --runtime linux-x64
 
       - name: Run published binary
-        run: ./Engine/NGame.Engine.AotTest/bin/Release/net10.0/linux-x64/publish/NGame.Engine.AotTest
+        run: ./src/NGame.Engine.AotTest/bin/Release/net10.0/linux-x64/publish/NGame.Engine.AotTest

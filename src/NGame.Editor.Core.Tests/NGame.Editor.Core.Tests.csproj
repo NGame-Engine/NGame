@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Engine\NGame.Engine\NGame.Engine.csproj" />
+    <ProjectReference Include="..\NGame.Engine\NGame.Engine.csproj" />
     <ProjectReference Include="..\NGame.Editor.Core\NGame.Editor.Core.csproj" />
   </ItemGroup>
 
