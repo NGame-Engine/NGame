@@ -49,12 +49,14 @@ public class EditorElementMapper(
 		var isChecked = bool.TryParse(element.Value, out var value) && value;
 		var viewModel = new CheckBoxEditorViewModel(isChecked, element.Label);
 
-		viewModel
-			.WhenAnyValue(x => x.IsChecked)
-			.Throttle(TimeSpan.FromMilliseconds(100))
-			.ObserveOn(UiThreadScheduler.Capture())
-			.Select(x => Update(element, x.ToString()))
-			.Subscribe();
+		viewModel.Disposables.Add(
+			viewModel
+				.WhenAnyValue(x => x.IsChecked)
+				.Throttle(TimeSpan.FromMilliseconds(100))
+				.ObserveOn(UiThreadScheduler.Capture())
+				.Select(x => Update(element, x.ToString()))
+				.Subscribe()
+		);
 
 		return viewModel;
 	}
@@ -64,12 +66,14 @@ public class EditorElementMapper(
 	{
 		var viewModel = new TextEditorViewModel(element.Value, element.Label);
 
-		viewModel
-			.WhenAnyValue(x => x.Text)
-			.Throttle(TimeSpan.FromMilliseconds(100))
-			.ObserveOn(UiThreadScheduler.Capture())
-			.Select(x => Update(element, x))
-			.Subscribe();
+		viewModel.Disposables.Add(
+			viewModel
+				.WhenAnyValue(x => x.Text)
+				.Throttle(TimeSpan.FromMilliseconds(100))
+				.ObserveOn(UiThreadScheduler.Capture())
+				.Select(x => Update(element, x))
+				.Subscribe()
+		);
 
 		return viewModel;
 	}

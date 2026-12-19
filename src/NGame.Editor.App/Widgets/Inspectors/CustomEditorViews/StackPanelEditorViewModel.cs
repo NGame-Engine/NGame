@@ -14,4 +14,10 @@ public class StackPanelEditorViewModel(
 	public List<CustomEditorViewModel> Items { get; } = [.. items];
 	public ICommand? Remove { get; } = remove;
 	public bool CanRemove => Remove != null;
+
+	public override void Dispose()
+	{
+		foreach (var item in Items) item.Dispose();
+		base.Dispose();
+	}
 }

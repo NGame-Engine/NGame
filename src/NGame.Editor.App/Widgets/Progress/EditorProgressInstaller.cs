@@ -19,15 +19,17 @@ public static class EditorProgressInstaller
 	{
 		builder.Services.AddSingleton<IEditorProcessService, EditorProcessService>();
 
-		builder.Services.AddSingleton<ProgressSummaryViewModel>();
+		builder.Services.AddTransient<ProgressSummaryViewModelFactory>();
+		builder.Services.AddSingleton(services =>
+			services.GetRequiredService<ProgressSummaryViewModelFactory>().Create());
 		builder.AddView<ProgressSummaryView, ProgressSummaryViewModel>();
-		builder.Services.AddSingleton<IProgressSummaryPresenter, ProgressSummaryPresenter>();
 
+		builder.Services.AddTransient<ProgressListViewModelFactory>();
+		builder.Services.AddSingleton(services =>
+			services.GetRequiredService<ProgressListViewModelFactory>().Create());
 		builder.Services.AddSingleton(services =>
 			new ProgressListWindow { DataContext = services.GetRequiredService<ProgressListViewModel>() }
 		);
-		builder.Services.AddSingleton<ProgressListViewModel>();
-		builder.Services.AddSingleton<IProgressListPresenter, ProgressListPresenter>();
 		builder.AddView<ProgressView, ProgressViewModel>();
 
 		return builder;
@@ -36,22 +38,13 @@ public static class EditorProgressInstaller
 
 	public static IAvaloniaApp UseEditorProcesses(this IAvaloniaApp app)
 	{
-		var repository = app.Services.GetRequiredService<IEditorProcessService>();
-
 		var summaryViewModel = app.Services.GetRequiredService<ProgressSummaryViewModel>();
 		var progressListWindow = app.Services.GetRequiredService<ProgressListWindow>();
 		summaryViewModel.OpenEditorProcessWindow =
 			ReactiveCommand.Create(progressListWindow.Show);
+
 		var projectWindow = app.Services.GetRequiredService<IProjectEditorWindow>();
 		projectWindow.Closing += progressListWindow.Close;
-
-		var windowPresenter = app.Services.GetRequiredService<IProgressListPresenter>();
-		repository.ProcessAdded += windowPresenter.AddProcess;
-		repository.ProcessRemoved += windowPresenter.RemoveProcess;
-
-		var summaryPresenter = app.Services.GetRequiredService<IProgressSummaryPresenter>();
-		repository.ProcessAdded += summaryPresenter.AddProcess;
-		repository.ProcessRemoved += summaryPresenter.RemoveProcess;
 
 		return app;
 	}

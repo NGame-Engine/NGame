@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Reactive.Linq;
+using DynamicData;
+using DynamicData.Binding;
 using NGame.Editor.App.Widgets.ContextMenus.Views;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
 using NGame.Editor.App.Widgets.SceneHierarchies.Views;
@@ -26,7 +29,15 @@ public class EntityNodeViewModelMapper(
 	{
 		var entityNodeViewModel = new EntityNodeViewModel(entityState);
 
-		entityNodeViewModel.Children.AddRange(entityState.Children.Select(Map));
+		entityNodeViewModel.Disposables.Add(
+			entityState.Children
+				.ToObservableChangeSet()
+				.Transform(Map)
+				.DisposeMany()
+				.Bind(entityNodeViewModel.Children)
+				.Subscribe()
+		);
+
 		entityNodeViewModel.ContextMenu.Children.AddRange(CreateContextMenuEntries(entityState));
 
 		return entityNodeViewModel;

@@ -1,3 +1,4 @@
+using System.Reactive.Linq;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Assets;
@@ -31,7 +32,9 @@ public static class PrefabSetup
 
 		var sessionProvider = app.Services.GetRequiredService<ISolutionSessionProvider>();
 		var sceneState = app.Services.GetRequiredService<SceneState>();
-		sessionProvider.Stopped += sceneState.Clear;
+		sessionProvider.CurrentChanged
+			.Where(session => session == null)
+			.Subscribe(_ => sceneState.Clear());
 
 		var prefabFileOpener = app.Services.GetRequiredService<PrefabFileOpener>();
 

@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reactive.Linq;
 using Microsoft.Extensions.Logging;
+using NGame.Editor.App.NGameAvalonia;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.FileBrowsers.Views;
 using NGame.Editor.App.Widgets.Progress.Data;
@@ -40,7 +42,9 @@ public sealed class FileBrowserService(
 {
 	private readonly Dictionary<string, IAssetFileOpener> _assetFileOpeners = [];
 
-	private FileSystemWatcher? FileSystemWatcher { get; set; }
+	private FileSystemWatcher? _watcher;
+	private IDisposable? _watcherSubscription;
+	private IDisposable? _sessionSubscription;
 	private SolutionId? SolutionId { get; set; }
 
 
@@ -66,30 +70,39 @@ public sealed class FileBrowserService(
 		ShowSolutionTree(solutionId);
 
 		// The asset types of a file are only known once the solution is loaded.
-		sessionProvider.Started -= OnSessionStarted;
-		sessionProvider.Started += OnSessionStarted;
+		_sessionSubscription?.Dispose();
+		_sessionSubscription = sessionProvider.CurrentChanged
+			.Where(session => session != null)
+			.Subscribe(_ =>
+			{
+				if (SolutionId is { } id) ShowSolutionTree(id);
+			});
 
-		FileSystemWatcher?.Dispose();
+		_watcher?.Dispose();
+		_watcherSubscription?.Dispose();
 
 		var solutionDirectory = solutionId.SolutionFilePath.ParentDirectory;
 
-		FileSystemWatcher =
-			new FileSystemWatcher(solutionDirectory.PathExport)
-			{
-				IncludeSubdirectories = true,
-				EnableRaisingEvents = true,
-				NotifyFilter =
-					NotifyFilters.DirectoryName |
-					NotifyFilters.FileName |
-					NotifyFilters.LastWrite |
-					NotifyFilters.Size
-			};
+		var watcher = new FileSystemWatcher(solutionDirectory.PathExport)
+		{
+			IncludeSubdirectories = true,
+			NotifyFilter =
+				NotifyFilters.DirectoryName |
+				NotifyFilters.FileName |
+				NotifyFilters.LastWrite |
+				NotifyFilters.Size
+		};
 
-		FileSystemWatcher.Changed += directoryOverviewPresenter.ChangeAtPath;
-		FileSystemWatcher.Created += directoryOverviewPresenter.AddPath;
-		FileSystemWatcher.Deleted += directoryOverviewPresenter.RemovePath;
-		FileSystemWatcher.Renamed += directoryOverviewPresenter.RenamePath;
-		FileSystemWatcher.Error += (_, e) => logger.LogError(e.GetException(), "File watcher error");
+		watcher.Error += (_, e) => logger.LogError(e.GetException(), "File watcher error");
+
+		// Watcher events arrive on a thread-pool thread; the presenter mutates
+		// observable collections, so marshal them onto the UI thread.
+		_watcherSubscription = ObserveWatcher(watcher)
+			.ObserveOn(UiThreadScheduler.Capture())
+			.Subscribe(RouteToPresenter);
+
+		_watcher = watcher;
+		watcher.EnableRaisingEvents = true;
 	}
 
 
@@ -129,14 +142,55 @@ public sealed class FileBrowserService(
 
 	public void Dispose()
 	{
-		sessionProvider.Started -= OnSessionStarted;
-		FileSystemWatcher?.Dispose();
+		_sessionSubscription?.Dispose();
+		_watcherSubscription?.Dispose();
+		_watcher?.Dispose();
 	}
 
 
-	private void OnSessionStarted(ISolutionSession session)
+	private static IObservable<FileSystemEventArgs> ObserveWatcher(FileSystemWatcher watcher)
 	{
-		if (SolutionId is { } solutionId) ShowSolutionTree(solutionId);
+		var changed = Observable
+			.FromEventPattern<FileSystemEventHandler, FileSystemEventArgs>(
+				h => watcher.Changed += h, h => watcher.Changed -= h)
+			.Select(x => x.EventArgs);
+
+		var created = Observable
+			.FromEventPattern<FileSystemEventHandler, FileSystemEventArgs>(
+				h => watcher.Created += h, h => watcher.Created -= h)
+			.Select(x => x.EventArgs);
+
+		var deleted = Observable
+			.FromEventPattern<FileSystemEventHandler, FileSystemEventArgs>(
+				h => watcher.Deleted += h, h => watcher.Deleted -= h)
+			.Select(x => x.EventArgs);
+
+		var renamed = Observable
+			.FromEventPattern<RenamedEventHandler, RenamedEventArgs>(
+				h => watcher.Renamed += h, h => watcher.Renamed -= h)
+			.Select(x => (FileSystemEventArgs)x.EventArgs);
+
+		return changed.Merge(created).Merge(deleted).Merge(renamed);
+	}
+
+
+	private void RouteToPresenter(FileSystemEventArgs e)
+	{
+		switch (e.ChangeType)
+		{
+			case WatcherChangeTypes.Created:
+				directoryOverviewPresenter.AddPath(this, e);
+				break;
+			case WatcherChangeTypes.Deleted:
+				directoryOverviewPresenter.RemovePath(this, e);
+				break;
+			case WatcherChangeTypes.Changed:
+				directoryOverviewPresenter.ChangeAtPath(this, e);
+				break;
+			case WatcherChangeTypes.Renamed:
+				directoryOverviewPresenter.RenamePath(this, (RenamedEventArgs)e);
+				break;
+		}
 	}
 
 

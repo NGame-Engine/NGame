@@ -1,4 +1,6 @@
 using System;
+using System.Reactive.Linq;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.SceneHierarchies.Services;
 using NGame.Editor.App.Widgets.UserLayouts.Services;
 using NGame.Editor.App.Windows.Launcher.Data;
@@ -29,7 +31,8 @@ public class ProjectEditorWindowContainer(
 	Func<ProjectEditorViewModel> viewModelFactory,
 	ISceneSaver sceneSaver,
 	ISolutionUsageRepository usageRepository,
-	IUserLayoutProvider userLayoutProvider
+	IUserLayoutProvider userLayoutProvider,
+	ISolutionSessionProvider sessionProvider
 ) : IProjectEditorWindow
 {
 	public event Action<SolutionId>? Opened;
@@ -52,7 +55,10 @@ public class ProjectEditorWindowContainer(
 		usageRepository.MarkSolutionAsOpened(solutionId);
 
 		ViewModel = viewModelFactory();
-		ViewModel.SaveScene = ReactiveCommand.Create(sceneSaver.SaveCurrentScene);
+		ViewModel.SaveScene = ReactiveCommand.Create(
+			sceneSaver.SaveCurrentScene,
+			sessionProvider.CurrentChanged.Select(session => session != null)
+		);
 		ViewModel.UserLayout = userLayoutProvider.GetUserLayout(solutionId);
 		ProjectEditorWindow = new ProjectEditorWindow { DataContext = ViewModel };
 
