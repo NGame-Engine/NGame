@@ -1,6 +1,6 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
-    <Import Project="../NGame.Engine/buildTransitive/NGame.Engine.props"/>
+    <Import Project="../Engine/NGame.Engine/buildTransitive/NGame.Engine.props"/>
     <Import Project="../NGame.Platform.Desktop/buildTransitive/NGame.Platform.Desktop.props"/>
 
 
@@ -20,6 +20,6 @@
     </ItemGroup>
 
 
-    <Import Project="../NGame.Engine/buildTransitive/NGame.Engine.targets"/>
+    <Import Project="../Engine/NGame.Engine/buildTransitive/NGame.Engine.targets"/>
 
 </Project>
