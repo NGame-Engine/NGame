@@ -7,6 +7,10 @@ namespace NGame.Editor.Core.Tests.Projects;
 
 public class SolutionLayoutTests
 {
+	private static string GameDirectory { get; } =
+		Path.Combine(Path.GetTempPath(), "ngame-solution-layout");
+
+
 	[Fact]
 	public async Task ReadsASingleProjectAsASolutionOfOne()
 	{
@@ -52,7 +56,7 @@ public class SolutionLayoutTests
 	[Fact]
 	public void PicksTheOnlyExecutableProject()
 	{
-		var desktop = new SolutionProject(@"C:\MyGame\MyGame.Desktop\MyGame.Desktop.csproj", true);
+		var desktop = Project("MyGame.Desktop", producesExecutable: true);
 
 		var layout = CreateLayout(desktop);
 
@@ -63,8 +67,8 @@ public class SolutionLayoutTests
 	[Fact]
 	public void HasNoDefaultProjectWhenSeveralPlatformsExist()
 	{
-		var desktop = new SolutionProject(@"C:\MyGame\MyGame.Desktop\MyGame.Desktop.csproj", true);
-		var android = new SolutionProject(@"C:\MyGame\MyGame.Android\MyGame.Android.csproj", true);
+		var desktop = Project("MyGame.Desktop", producesExecutable: true);
+		var android = Project("MyGame.Android", producesExecutable: true);
 
 		var layout = CreateLayout(desktop, android);
 
@@ -75,11 +79,11 @@ public class SolutionLayoutTests
 	[Fact]
 	public void FindsAProjectThatIsStoredRelativeToTheSolution()
 	{
-		var common = new SolutionProject(@"C:\MyGame\MyGame.Common\MyGame.Common.csproj", false);
+		var common = Project("MyGame.Common", producesExecutable: false);
 		var layout = CreateLayout(common);
 
 		layout
-			.FindProject(@"MyGame.Common\MyGame.Common.csproj")
+			.FindProject(Path.Combine("MyGame.Common", "MyGame.Common.csproj"))
 			.Should()
 			.Be(common);
 	}
@@ -88,12 +92,10 @@ public class SolutionLayoutTests
 	[Fact]
 	public void IgnoresAProjectThatIsNotPartOfTheSolution()
 	{
-		var layout = CreateLayout(
-			new SolutionProject(@"C:\MyGame\MyGame.Common\MyGame.Common.csproj", false)
-		);
+		var layout = CreateLayout(Project("MyGame.Common", producesExecutable: false));
 
 		layout
-			.FindProject(@"C:\Elsewhere\Other\Other.csproj")
+			.FindProject(Path.Combine("Elsewhere", "Other", "Other.csproj"))
 			.Should()
 			.BeNull();
 	}
@@ -102,17 +104,24 @@ public class SolutionLayoutTests
 	[Fact]
 	public void StoresAProjectPathRelativeToTheSolution()
 	{
-		var desktop = new SolutionProject(@"C:\MyGame\MyGame.Desktop\MyGame.Desktop.csproj", true);
+		var desktop = Project("MyGame.Desktop", producesExecutable: true);
 
 		var layout = CreateLayout(desktop);
 
 		layout
 			.ToStoredPath(desktop)
 			.Should()
-			.Be(@"MyGame.Desktop\MyGame.Desktop.csproj");
+			.Be(Path.Combine("MyGame.Desktop", "MyGame.Desktop.csproj"));
 	}
 
 
+	private static SolutionProject Project(string name, bool producesExecutable) =>
+		new(
+			Path.Combine(GameDirectory, name, $"{name}.csproj"),
+			producesExecutable
+		);
+
+
 	private static SolutionLayout CreateLayout(params SolutionProject[] projects) =>
-		new(@"C:\MyGame\MyGame.slnx", projects);
+		new(Path.Combine(GameDirectory, "MyGame.slnx"), projects);
 }

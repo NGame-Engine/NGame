@@ -67,7 +67,7 @@ public class EditorElementMapperTests
 		{
 			Discriminator = "NGame.Engine.Texture",
 			TypeName = "Texture",
-			FilePath = @"C:\project\sheet.png.ng.json"
+			FilePath = Path.Combine(Path.GetTempPath(), "project", "sheet.png.ng.json")
 		};
 
 		var element = new EditorElement(
