@@ -39,7 +39,7 @@
     <PackageVersion Include="Silk.NET.OpenGL" Version="2.23.0" />
     <PackageVersion Include="Silk.NET.Windowing" Version="2.23.0" />
     <PackageVersion Include="Singulink.IO.FileSystem" Version="3.5.0" />
-    <PackageVersion Include="Splat.Microsoft.Extensions.DependencyInjection" Version="22.0.1" />
+    <PackageVersion Include="Splat.Microsoft.Extensions.DependencyInjection" Version="23.1.0" />
     <PackageVersion Include="StbImageSharp" Version="2.30.16" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
