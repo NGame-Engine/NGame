@@ -1,6 +1,6 @@
 <Solution>
   <Project Path="Engine/NGame.Contracts/NGame.Contracts.csproj" />
-  <Project Path="NGame.Contracts.Tests/NGame.Contracts.Tests.csproj" />
+  <Project Path="Engine/NGame.Contracts.Tests/NGame.Contracts.Tests.csproj" />
   <Project Path="NGame.Templates/NGame.Templates.csproj" />
   <Folder Name="/Editor/">
     <Project Path="Editor/NGame.Editor.App.Tests/NGame.Editor.App.Tests.csproj" />
@@ -21,9 +21,9 @@
     <Project Path="NGame.Tooling.Tests/NGame.Tooling.Tests.csproj" />
     <Project Path="NGame.Tooling/NGame.Tooling.csproj" />
   </Folder>
-  <Project Path="NGame.Engine.Tests/NGame.Engine.Tests.csproj" />
+  <Project Path="Engine/NGame.Engine.Tests/NGame.Engine.Tests.csproj" />
   <Project Path="Engine/NGame.Engine/NGame.Engine.csproj" />
-  <Project Path="NGame.Engine.SourceGeneration/NGame.Engine.SourceGeneration.csproj" />
-  <Project Path="NGame.Engine.SourceGeneration.Tests/NGame.Engine.SourceGeneration.Tests.csproj" />
-  <Project Path="NGame.Engine.AotTest/NGame.Engine.AotTest.csproj" />
+  <Project Path="Engine/NGame.Engine.SourceGeneration/NGame.Engine.SourceGeneration.csproj" />
+  <Project Path="Engine/NGame.Engine.SourceGeneration.Tests/NGame.Engine.SourceGeneration.Tests.csproj" />
+  <Project Path="Engine/NGame.Engine.AotTest/NGame.Engine.AotTest.csproj" />
 </Solution>
