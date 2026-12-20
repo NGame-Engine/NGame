@@ -42,7 +42,8 @@ internal sealed class InspectorSchemaBuilder(
 
 		if (type == null)
 		{
-			return EditorElement.Unsupported($"Unrecognized component '{component.Discriminator}'");
+			return EditorElement.Unsupported(
+				$"Unrecognized component '{component.Discriminator}'");
 		}
 
 		// The prefab tree is the parent relationship; the ParentId a file carries
@@ -148,11 +149,9 @@ internal sealed class InspectorSchemaBuilder(
 			JsonSerializer.Serialize(info),
 			[],
 			new ValueUpdater(text =>
-			{
-				var result = WriteAssetReference(node, property.Name, text);
-				if (!result.IsError) onChanged();
-				return result;
-			})
+				WriteAssetReference(node, property.Name, text)
+					.ThenDo(_ => onChanged())
+			)
 		);
 	}
 
@@ -165,8 +164,8 @@ internal sealed class InspectorSchemaBuilder(
 	)
 	{
 		var value = current is JsonValue jsonValue &&
-			jsonValue.TryGetValue<bool>(out var parsed) &&
-			parsed;
+		            jsonValue.TryGetValue<bool>(out var parsed) &&
+		            parsed;
 
 		return new EditorElement(
 			Guid.NewGuid(),
@@ -202,11 +201,9 @@ internal sealed class InspectorSchemaBuilder(
 			FormatValue(current, property.PropertyType),
 			[],
 			new ValueUpdater(text =>
-			{
-				var result = WriteScalar(node, property.Name, property.PropertyType, text);
-				if (!result.IsError) onChanged();
-				return result;
-			})
+				WriteScalar(node, property.Name, property.PropertyType, text)
+					.ThenDo(_ => onChanged())
+			)
 		);
 
 
@@ -227,11 +224,16 @@ internal sealed class InspectorSchemaBuilder(
 				JsonNode? parsed;
 				try
 				{
-					parsed = string.IsNullOrWhiteSpace(text) ? null : JsonNode.Parse(text);
+					parsed = string.IsNullOrWhiteSpace(text)
+						? null
+						: JsonNode.Parse(text);
 				}
 				catch (JsonException e)
 				{
-					return Error.Failure($"Invalid JSON for '{property.Name}'", e.Message);
+					return Error.Failure(
+						$"Invalid JSON for '{property.Name}'",
+						e.Message
+					);
 				}
 
 				node[property.Name] = parsed;
@@ -247,11 +249,11 @@ internal sealed class InspectorSchemaBuilder(
 		var typeName = AssetAttribute.GetName(propertyType);
 
 		var id = current is JsonObject reference &&
-			reference["Id"] is JsonValue idValue &&
-			idValue.TryGetValue<string>(out var idString) &&
-			Guid.TryParse(idString, out var parsedId)
-				? parsedId
-				: (Guid?)null;
+		         reference["Id"] is JsonValue idValue &&
+		         idValue.TryGetValue<string>(out var idString) &&
+		         Guid.TryParse(idString, out var parsedId)
+			? parsedId
+			: (Guid?)null;
 
 		return new AssetReferenceInfo
 		{
@@ -263,7 +265,11 @@ internal sealed class InspectorSchemaBuilder(
 	}
 
 
-	private ErrorOr<Success> WriteAssetReference(JsonObject node, string propertyName, string? text)
+	private ErrorOr<Success> WriteAssetReference(
+		JsonObject node,
+		string propertyName,
+		string? text
+	)
 	{
 		if (string.IsNullOrWhiteSpace(text))
 		{
@@ -319,19 +325,24 @@ internal sealed class InspectorSchemaBuilder(
 				return Error.Failure($"'{text}' is not a value of {underlyingType.Name}");
 			}
 
-			node[propertyName] = JsonSerializer.SerializeToNode(enumValue, underlyingType, jsonOptions);
+			node[propertyName] =
+				JsonSerializer.SerializeToNode(enumValue, underlyingType, jsonOptions);
 			return Result.Success;
 		}
 
 		try
 		{
-			var value = JsonSerializer.Deserialize(JsonValue.Create(text), propertyType, ReadOptions);
-			node[propertyName] = JsonSerializer.SerializeToNode(value, propertyType, jsonOptions);
+			var value = JsonSerializer.Deserialize(JsonValue.Create(text), propertyType,
+				ReadOptions);
+			node[propertyName] =
+				JsonSerializer.SerializeToNode(value, propertyType, jsonOptions);
 			return Result.Success;
 		}
-		catch (Exception e) when (e is JsonException or FormatException or NotSupportedException)
+		catch (Exception e) when (e is JsonException or FormatException
+			                          or NotSupportedException)
 		{
-			return Error.Failure($"Unable to parse '{text}' as {propertyType.Name}", e.Message);
+			return Error.Failure($"Unable to parse '{text}' as {propertyType.Name}",
+				e.Message);
 		}
 	}
 
@@ -341,9 +352,11 @@ internal sealed class InspectorSchemaBuilder(
 		try
 		{
 			var instance = CreateDefault(type);
-			return JsonSerializer.SerializeToNode(instance, type, jsonOptions) as JsonObject;
+			return JsonSerializer.SerializeToNode(instance, type, jsonOptions) as
+				JsonObject;
 		}
-		catch (Exception e) when (e is JsonException or NotSupportedException or MissingMethodException)
+		catch (Exception e) when (e is JsonException or NotSupportedException
+			                          or MissingMethodException)
 		{
 			return null;
 		}
@@ -378,8 +391,8 @@ internal sealed class InspectorSchemaBuilder(
 		var underlyingType = Nullable.GetUnderlyingType(type) ?? type;
 
 		if (underlyingType == typeof(string) ||
-			underlyingType.IsPrimitive ||
-			underlyingType.IsEnum)
+		    underlyingType.IsPrimitive ||
+		    underlyingType.IsEnum)
 		{
 			return true;
 		}
@@ -394,7 +407,8 @@ internal sealed class InspectorSchemaBuilder(
 				jsonOptions
 			) is JsonValue;
 		}
-		catch (Exception e) when (e is JsonException or NotSupportedException or MissingMethodException)
+		catch (Exception e) when (e is JsonException or NotSupportedException
+			                          or MissingMethodException)
 		{
 			return false;
 		}
@@ -412,7 +426,8 @@ internal sealed class InspectorSchemaBuilder(
 				return Enum.ToObject(underlyingType, number).ToString();
 			}
 
-			if (value.TryGetValue<string>(out var text) && long.TryParse(text, out var parsed))
+			if (value.TryGetValue<string>(out var text) &&
+			    long.TryParse(text, out var parsed))
 			{
 				return Enum.ToObject(underlyingType, parsed).ToString();
 			}

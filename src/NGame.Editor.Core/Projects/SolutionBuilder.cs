@@ -1,5 +1,4 @@
 using ErrorOr;
-using NGame.Editor.Core.Results;
 
 namespace NGame.Editor.Core.Projects;
 
@@ -31,17 +30,14 @@ internal sealed class SolutionBuilder : ISolutionBuilder
 
 		foreach (var projectFilePath in projectFilePaths)
 		{
-			var result = await BuildProject(projectFilePath, log, ct);
-
-			if (!result.IsError)
-			{
-				assemblyPaths.Add(result.Value);
-				continue;
-			}
-
-			var errorTitles = result.Errors.Select(error => error.Code);
-			var errorTitlesString = string.Join(Environment.NewLine, errorTitles);
-			log($"{Path.GetFileName(projectFilePath)}: {errorTitlesString}");
+			await BuildProject(projectFilePath, log, ct)
+				.ThenDo(assemblyPaths.Add)
+				.ElseDo(errors =>
+				{
+					var errorTitles = errors.Select(error => error.Code);
+					var errorTitlesString = string.Join(Environment.NewLine, errorTitles);
+					log($"{Path.GetFileName(projectFilePath)}: {errorTitlesString}");
+				});
 		}
 
 		if (assemblyPaths.Count == 0)

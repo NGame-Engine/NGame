@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.FileBrowsers.Views;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
@@ -14,7 +11,9 @@ namespace NGame.Editor.App.Widgets.FileBrowsers.Services;
 
 public interface IAssetInspectorMapper
 {
-	IEnumerable<CustomEditorViewModel> Map(DirectoryContentItemViewModel directoryContentItemViewModel);
+	IEnumerable<CustomEditorViewModel> Map(
+		DirectoryContentItemViewModel directoryContentItemViewModel
+	);
 }
 
 
@@ -36,24 +35,18 @@ public class AssetInspectorMapper(
 		var assetFile = session.Assets.Files.FirstOrDefault(x => x.FilePath == fullPath);
 		if (assetFile == null) return [];
 
-		var result = AssetDocument.Open(assetFile);
-		if (result.IsError)
-		{
-			editorLogger.Log(result.Errors);
-			return [];
-		}
 
-		var document = result.Value;
-
-		var element = session.Inspector.BuildAsset(document, () => Save(document));
-
-		return element.Children.Select(x => editorElementMapper.Map(x));
+		return AssetDocument
+			.Open(assetFile)
+			.Then(x => session.Inspector.BuildAsset(x, () => Save(x)))
+			.Then(x =>
+				x.Children.Select(element => editorElementMapper.Map(element))
+			)
+			.ElseDo(editorLogger.Log)
+			.Match(x => x, _ => []);
 	}
 
 
-	private void Save(AssetDocument document)
-	{
-		var result = document.Save();
-		if (result.IsError) editorLogger.Log(result.Errors);
-	}
+	private void Save(AssetDocument document) =>
+		document.Save().ElseDo(editorLogger.Log);
 }

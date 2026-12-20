@@ -28,13 +28,11 @@ public class SceneSaver(
 			return;
 		}
 
-		var saveResult = document.Save();
-		if (saveResult.IsError)
-		{
-			editorLogger.Log(saveResult.Errors);
-			return;
-		}
-
-		logger.LogInformation("Scene saved to {Path}", document.Source.FilePath);
+		document
+			.Save()
+			.ThenDo(_ =>
+				logger.LogInformation("Scene saved to {Path}", document.Source.FilePath)
+			)
+			.ElseDo(editorLogger.Log);
 	}
 }

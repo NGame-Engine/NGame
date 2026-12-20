@@ -92,7 +92,8 @@ internal sealed class SolutionSessionFactory(
 
 			// The loader would hand the game this editor's Contracts whatever it
 			// asks for, so the version is checked here instead.
-			if (ContractsCompatibility.FindIncompatibility(assemblies) is { } incompatibility)
+			if (ContractsCompatibility.FindIncompatibility(assemblies) is
+			    { } incompatibility)
 			{
 				context.Unload();
 
@@ -149,26 +150,28 @@ internal sealed class SolutionSessionFactory(
 				continue;
 			}
 
-			roots[assemblyName.FullName!] = context.LoadFromAssemblyPath(assemblyPath);
+			roots[assemblyName.FullName] = context.LoadFromAssemblyPath(assemblyPath);
 		}
 
 		var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-		var pending = new Queue<AssemblyName>(roots.Keys.Select(x => new AssemblyName(x)));
+		var pending =
+			new Queue<AssemblyName>(roots.Keys.Select(x => new AssemblyName(x)));
 
 		var assemblies = new List<Assembly>();
 
 		while (pending.Count > 0)
 		{
 			var name = pending.Dequeue();
-			if (!visited.Add(name.FullName!)) continue;
+			if (!visited.Add(name.FullName)) continue;
 
-			if (!roots.TryGetValue(name.FullName!, out var assembly))
+			if (!roots.TryGetValue(name.FullName, out var assembly))
 			{
 				try
 				{
 					assembly = context.LoadFromAssemblyName(name);
 				}
-				catch (Exception e) when (e is FileNotFoundException or BadImageFormatException)
+				catch (Exception e) when (e is FileNotFoundException
+					                          or BadImageFormatException)
 				{
 					continue;
 				}
@@ -182,7 +185,7 @@ internal sealed class SolutionSessionFactory(
 			}
 
 			if (references.Any(x =>
-					x.Name is "NGame.Contracts" or "NGame.Engine"))
+				    x.Name is "NGame.Contracts" or "NGame.Engine"))
 			{
 				assemblies.Add(assembly);
 			}
@@ -192,7 +195,9 @@ internal sealed class SolutionSessionFactory(
 	}
 
 
-	private static JsonSerializerOptions CreateJsonOptions(IEnumerable<Assembly> assemblies)
+	private static JsonSerializerOptions CreateJsonOptions(
+		IEnumerable<Assembly> assemblies
+	)
 	{
 		var options = new JsonSerializerOptions();
 

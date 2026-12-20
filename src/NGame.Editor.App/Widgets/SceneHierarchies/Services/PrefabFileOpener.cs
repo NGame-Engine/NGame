@@ -1,4 +1,3 @@
-using System;
 using Microsoft.Extensions.Logging;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.FileBrowsers.Services;
@@ -33,20 +32,18 @@ public class PrefabFileOpener(
 			return;
 		}
 
-		var result = AssetDocument.Open(file);
-		if (result.IsError)
-		{
-			editorLogger.Log(result.Errors);
-			return;
-		}
-
-		var document = result.Value;
-
-		var prefab = new PrefabDocument(document, session.Types, session.JsonOptions);
-
-		sceneState.Load(prefab);
-		logger.LogInformation("Opened prefab {Name} with {Count} entities", prefab.Name, prefab.Entities.Count);
-
-		SceneUpdated?.Invoke(prefab);
+		AssetDocument
+			.Open(file)
+			.Then(x => new PrefabDocument(x, session.Types, session.JsonOptions))
+			.ThenDo(sceneState.Load)
+			.ThenDo(x =>
+				logger.LogInformation(
+					"Opened prefab {Name} with {Count} entities",
+					x.Name,
+					x.Entities.Count
+				)
+			)
+			.ThenDo(x => SceneUpdated?.Invoke(x))
+			.ElseDo(editorLogger.Log);
 	}
 }
