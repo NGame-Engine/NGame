@@ -36,3 +36,19 @@ public static class EditorResult
 	private static Error ToError(Exception e) =>
 		Error.Unexpected(code: e.GetType().Name, description: e.Message);
 }
+
+
+
+public static class EditorResultExtensions
+{
+	extension<T>(ErrorOr<T> result)
+	{
+		public ErrorOr<T> IfError(
+			Action<IEnumerable<Error>> onError
+		)
+		{
+			if (result.IsError) onError(result.Errors);
+			return result;
+		}
+	}
+}

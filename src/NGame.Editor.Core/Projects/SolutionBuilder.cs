@@ -39,7 +39,9 @@ internal sealed class SolutionBuilder : ISolutionBuilder
 				continue;
 			}
 
-			log($"{Path.GetFileName(projectFilePath)}: {result.CombineErrorTitles()}");
+			var errorTitles = result.Errors.Select(error => error.Code);
+			var errorTitlesString = string.Join(Environment.NewLine, errorTitles);
+			log($"{Path.GetFileName(projectFilePath)}: {errorTitlesString}");
 		}
 
 		if (assemblyPaths.Count == 0)
@@ -93,7 +95,8 @@ internal sealed class SolutionBuilder : ISolutionBuilder
 
 		if (!targetPath.IsSuccess)
 		{
-			return Error.Failure("Unable to read the project output path", targetPath.Output);
+			return Error.Failure("Unable to read the project output path",
+				targetPath.Output);
 		}
 
 		var assemblyPath = targetPath.Output.Trim();
