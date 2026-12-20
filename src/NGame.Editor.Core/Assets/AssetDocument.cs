@@ -32,7 +32,7 @@ public sealed class AssetDocument
 
 
 	public static ErrorOr<AssetDocument> Open(AssetFile file) =>
-		EditorResult.Try(() =>
+		TryHelper.Try(() =>
 		{
 			var node = JsonNode.Parse(File.ReadAllText(file.FilePath));
 
@@ -51,9 +51,8 @@ public sealed class AssetDocument
 	}
 
 
-	public ErrorOr<Success> Save()
-	{
-		var result = EditorResult.Try(() =>
+	public ErrorOr<Success> Save() =>
+		TryHelper.Try(() =>
 		{
 			var json = Root.ToJsonString(WriteOptions);
 			var temporaryPath = $"{Source.FilePath}_TEMP";
@@ -61,14 +60,9 @@ public sealed class AssetDocument
 			File.WriteAllText(temporaryPath, json);
 			File.Move(temporaryPath, Source.FilePath, true);
 
+			IsDirty = false;
+			Saved?.Invoke();
+
 			return Result.Success;
 		});
-
-		if (result.IsError) return result;
-
-		IsDirty = false;
-		Saved?.Invoke();
-
-		return result;
-	}
 }

@@ -1,11 +1,10 @@
-using System;
 using ErrorOr;
 
 namespace NGame.Editor.Core.Results;
 
 
 
-public static class EditorResult
+public static class TryHelper
 {
 	public static ErrorOr<Success> Try(Func<ErrorOr<Success>> action)
 	{
@@ -35,20 +34,4 @@ public static class EditorResult
 
 	private static Error ToError(Exception e) =>
 		Error.Unexpected(code: e.GetType().Name, description: e.Message);
-}
-
-
-
-public static class EditorResultExtensions
-{
-	extension<T>(ErrorOr<T> result)
-	{
-		public ErrorOr<T> IfError(
-			Action<IEnumerable<Error>> onError
-		)
-		{
-			if (result.IsError) onError(result.Errors);
-			return result;
-		}
-	}
 }
