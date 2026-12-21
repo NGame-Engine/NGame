@@ -1,8 +1,8 @@
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using ErrorOr;
 using NGame.Editor.Core.Assets;
-using NGame.Editor.Core.Results;
 using NGame.Serialization;
 
 namespace NGame.Editor.Core.Projects;
@@ -11,7 +11,7 @@ namespace NGame.Editor.Core.Projects;
 
 public interface ISolutionSessionFactory
 {
-	Task<Result<ISolutionSession>> Create(
+	Task<ErrorOr<ISolutionSession>> Create(
 		string solutionFilePath,
 		string? mainProjectFilePath,
 		Action<string> log,
@@ -26,7 +26,7 @@ internal sealed class SolutionSessionFactory(
 	ISolutionBuilder solutionBuilder
 ) : ISolutionSessionFactory
 {
-	public async Task<Result<ISolutionSession>> Create(
+	public async Task<ErrorOr<ISolutionSession>> Create(
 		string solutionFilePath,
 		string? mainProjectFilePath,
 		Action<string> log,
@@ -34,10 +34,9 @@ internal sealed class SolutionSessionFactory(
 	)
 	{
 		var layoutResult = await layoutReader.Read(solutionFilePath, log, ct);
-		if (!layoutResult.TryGetValue(out var layout))
-		{
-			return Result.Error(layoutResult.Errors);
-		}
+		if (layoutResult.IsError) return layoutResult.Errors;
+
+		var layout = layoutResult.Value;
 
 		var mainProject = ResolveMainProject(layout, mainProjectFilePath, log);
 
@@ -46,10 +45,9 @@ internal sealed class SolutionSessionFactory(
 			: [mainProject.FilePath];
 
 		var buildResult = await solutionBuilder.Build(projectsToBuild, log, ct);
-		if (!buildResult.TryGetValue(out var assemblyPaths))
-		{
-			return Result.Error(buildResult.Errors);
-		}
+		if (buildResult.IsError) return buildResult.Errors;
+
+		var assemblyPaths = buildResult.Value;
 
 		return Load(layout, mainProject, assemblyPaths, log);
 	}
@@ -79,7 +77,7 @@ internal sealed class SolutionSessionFactory(
 	}
 
 
-	private static Result<ISolutionSession> Load(
+	private static ErrorOr<ISolutionSession> Load(
 		SolutionLayout layout,
 		SolutionProject? mainProject,
 		IReadOnlyList<string> assemblyPaths,
@@ -94,11 +92,12 @@ internal sealed class SolutionSessionFactory(
 
 			// The loader would hand the game this editor's Contracts whatever it
 			// asks for, so the version is checked here instead.
-			if (ContractsCompatibility.FindIncompatibility(assemblies) is { } incompatibility)
+			if (ContractsCompatibility.FindIncompatibility(assemblies) is
+				{ } incompatibility)
 			{
 				context.Unload();
 
-				return Result.Error(
+				return Error.Failure(
 					"The game needs a different version of NGame.Contracts than this editor has",
 					incompatibility
 				);
@@ -108,16 +107,14 @@ internal sealed class SolutionSessionFactory(
 			var assets = new AssetFileIndex(layout.Directory);
 			assets.Start();
 
-			return Result.Success<ISolutionSession>(
-				new SolutionSession(
-					layout,
-					mainProject,
-					assemblyPaths,
-					ProjectTypeScanner.Scan(assemblies),
-					assets,
-					context,
-					CreateJsonOptions(assemblies)
-				)
+			return new SolutionSession(
+				layout,
+				mainProject,
+				assemblyPaths,
+				ProjectTypeScanner.Scan(assemblies),
+				assets,
+				context,
+				CreateJsonOptions(assemblies)
 			);
 		}
 		catch
@@ -153,26 +150,28 @@ internal sealed class SolutionSessionFactory(
 				continue;
 			}
 
-			roots[assemblyName.FullName!] = context.LoadFromAssemblyPath(assemblyPath);
+			roots[assemblyName.FullName] = context.LoadFromAssemblyPath(assemblyPath);
 		}
 
 		var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-		var pending = new Queue<AssemblyName>(roots.Keys.Select(x => new AssemblyName(x)));
+		var pending =
+			new Queue<AssemblyName>(roots.Keys.Select(x => new AssemblyName(x)));
 
 		var assemblies = new List<Assembly>();
 
 		while (pending.Count > 0)
 		{
 			var name = pending.Dequeue();
-			if (!visited.Add(name.FullName!)) continue;
+			if (!visited.Add(name.FullName)) continue;
 
-			if (!roots.TryGetValue(name.FullName!, out var assembly))
+			if (!roots.TryGetValue(name.FullName, out var assembly))
 			{
 				try
 				{
 					assembly = context.LoadFromAssemblyName(name);
 				}
-				catch (Exception e) when (e is FileNotFoundException or BadImageFormatException)
+				catch (Exception e) when (e is FileNotFoundException
+											  or BadImageFormatException)
 				{
 					continue;
 				}
@@ -196,7 +195,9 @@ internal sealed class SolutionSessionFactory(
 	}
 
 
-	private static JsonSerializerOptions CreateJsonOptions(IEnumerable<Assembly> assemblies)
+	private static JsonSerializerOptions CreateJsonOptions(
+		IEnumerable<Assembly> assemblies
+	)
 	{
 		var options = new JsonSerializerOptions();
 

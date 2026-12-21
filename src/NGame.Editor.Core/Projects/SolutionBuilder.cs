@@ -1,4 +1,4 @@
-using NGame.Editor.Core.Results;
+using ErrorOr;
 
 namespace NGame.Editor.Core.Projects;
 
@@ -6,7 +6,7 @@ namespace NGame.Editor.Core.Projects;
 
 public interface ISolutionBuilder
 {
-	Task<Result<IReadOnlyList<string>>> Build(
+	Task<ErrorOr<IReadOnlyList<string>>> Build(
 		IReadOnlyList<string> projectFilePaths,
 		Action<string> log,
 		CancellationToken ct = default
@@ -20,7 +20,7 @@ internal sealed class SolutionBuilder : ISolutionBuilder
 	private const string Configuration = "Debug";
 
 
-	public async Task<Result<IReadOnlyList<string>>> Build(
+	public async Task<ErrorOr<IReadOnlyList<string>>> Build(
 		IReadOnlyList<string> projectFilePaths,
 		Action<string> log,
 		CancellationToken ct = default
@@ -30,30 +30,29 @@ internal sealed class SolutionBuilder : ISolutionBuilder
 
 		foreach (var projectFilePath in projectFilePaths)
 		{
-			var result = await BuildProject(projectFilePath, log, ct);
-
-			if (result.TryGetValue(out var assemblyPath))
-			{
-				assemblyPaths.Add(assemblyPath);
-				continue;
-			}
-
-			log($"{Path.GetFileName(projectFilePath)}: {result.CombineErrorTitles()}");
+			await BuildProject(projectFilePath, log, ct)
+				.ThenDo(assemblyPaths.Add)
+				.ElseDo(errors =>
+				{
+					var errorTitles = errors.Select(error => error.Code);
+					var errorTitlesString = string.Join(Environment.NewLine, errorTitles);
+					log($"{Path.GetFileName(projectFilePath)}: {errorTitlesString}");
+				});
 		}
 
 		if (assemblyPaths.Count == 0)
 		{
-			return Result.Error(
+			return Error.Failure(
 				"No project of the solution could be built",
 				string.Join(Environment.NewLine, projectFilePaths)
 			);
 		}
 
-		return Result.Success<IReadOnlyList<string>>(assemblyPaths);
+		return assemblyPaths;
 	}
 
 
-	private static async Task<Result<string>> BuildProject(
+	private static async Task<ErrorOr<string>> BuildProject(
 		string projectFilePath,
 		Action<string> log,
 		CancellationToken ct
@@ -61,7 +60,7 @@ internal sealed class SolutionBuilder : ISolutionBuilder
 	{
 		if (!File.Exists(projectFilePath))
 		{
-			return Result.Error($"There is no project at '{projectFilePath}'");
+			return Error.Failure($"There is no project at '{projectFilePath}'");
 		}
 
 		var projectDirectory = Path.GetDirectoryName(projectFilePath)!;
@@ -75,7 +74,7 @@ internal sealed class SolutionBuilder : ISolutionBuilder
 
 		if (!build.IsSuccess)
 		{
-			return Result.Error("Project build failed", build.Output);
+			return Error.Failure("Project build failed", build.Output);
 		}
 
 		var targetPath = await DotNetProcess.Run(
@@ -92,13 +91,17 @@ internal sealed class SolutionBuilder : ISolutionBuilder
 
 		if (!targetPath.IsSuccess)
 		{
-			return Result.Error("Unable to read the project output path", targetPath.Output);
+			return Error.Failure("Unable to read the project output path",
+				targetPath.Output);
 		}
 
 		var assemblyPath = targetPath.Output.Trim();
 
-		return File.Exists(assemblyPath)
-			? Result.Success(assemblyPath)
-			: Result.Error($"The build produced no assembly at '{assemblyPath}'");
+		if (!File.Exists(assemblyPath))
+		{
+			return Error.Failure($"The build produced no assembly at '{assemblyPath}'");
+		}
+
+		return assemblyPath;
 	}
 }

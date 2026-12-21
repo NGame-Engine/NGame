@@ -1,12 +1,10 @@
-using System;
 using System.Reactive.Subjects;
-using System.Threading.Tasks;
+using ErrorOr;
 using Microsoft.Extensions.Logging;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Windows.Launcher.Data;
 using NGame.Editor.App.Windows.Launcher.Services;
 using NGame.Editor.Core.Projects;
-using NGame.Editor.Core.Results;
 
 namespace NGame.Editor.App.Solutions;
 
@@ -47,30 +45,27 @@ public sealed class SolutionSessionProvider(
 
 		var mainProjectPath = usageRepository.Get(solutionId)?.MainProjectPath;
 
-		var result = await sessionFactory.Create(
-			solutionId.SolutionFilePath.PathExport,
-			mainProjectPath,
-			line => logger.LogInformation("{Line}", line)
-		);
-
-		if (!result.TryGetValue(out var session))
-		{
-			foreach (var error in result.Errors)
+		await sessionFactory
+			.Create(
+				solutionId.SolutionFilePath.PathExport,
+				mainProjectPath,
+				line => logger.LogInformation("{Line}", line)
+			)
+			.ThenDo(session =>
 			{
-				editorLogger.LogError(error.Title, error.Description);
-			}
+				logger.LogInformation(
+					"Loaded {Projects} projects with {Assets} asset types and {Components} component types",
+					session.Layout.Projects.Count,
+					session.Types.AssetTypes.Count,
+					session.Types.ComponentTypes.Count
+				);
 
-			return;
-		}
-
-		logger.LogInformation(
-			"Loaded {Projects} projects with {Assets} asset types and {Components} component types",
-			session.Layout.Projects.Count,
-			session.Types.AssetTypes.Count,
-			session.Types.ComponentTypes.Count
-		);
-
-		_current.OnNext(session);
+				_current.OnNext(session);
+			})
+			.ElseDo(errors =>
+				errors.ForEach(error =>
+					editorLogger.LogError(error.Code, error.Description))
+			);
 	}
 
 

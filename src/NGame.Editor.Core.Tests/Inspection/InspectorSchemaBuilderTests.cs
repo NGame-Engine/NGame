@@ -40,7 +40,7 @@ public class InspectorSchemaBuilderTests
 		var element = builder.BuildComponent(component, () => { });
 		var position = element.Children.Single(x => x.Label == "Position");
 
-		position.Updater!.SetValue("1;2;3").HasError.Should().BeFalse();
+		position.Updater!.SetValue("1;2;3").IsError.Should().BeFalse();
 
 		component.Node["Position"]!.GetValue<string>().Should().Be("1;2;3");
 	}
@@ -56,7 +56,7 @@ public class InspectorSchemaBuilderTests
 		var element = builder.BuildComponent(component, () => { });
 		var position = element.Children.Single(x => x.Label == "Position");
 
-		position.Updater!.SetValue("not a vector").HasError.Should().BeTrue();
+		position.Updater!.SetValue("not a vector").IsError.Should().BeTrue();
 	}
 
 
@@ -79,7 +79,7 @@ public class InspectorSchemaBuilderTests
 		};
 
 		asset.Updater!.SetValue(System.Text.Json.JsonSerializer.Serialize(reference))
-			.HasError.Should().BeFalse();
+			.IsError.Should().BeFalse();
 
 		component.Node["Asset"]!["$asset"]!.GetValue<string>().Should().Be("Test.SampleAsset");
 		component.Node["Asset"]!["Id"]!.GetValue<string>().Should().Be(AssetId.ToString());
@@ -121,13 +121,13 @@ public class InspectorSchemaBuilderTests
 		var builder = new InspectorSchemaBuilder(types, index, TestEngine.JsonOptions);
 
 		var file = index.TryGetById(AssetId)!;
-		var document = AssetDocument.Open(file).SuccessValue!;
+		var document = AssetDocument.Open(file).Value;
 		var element = builder.BuildAsset(document);
 
 		element.Children.Select(x => x.Label).Should().BeEquivalentTo(["Name", "Count"]);
 
 		var count = element.Children.Single(x => x.Label == "Count");
-		count.Updater!.SetValue("7").HasError.Should().BeFalse();
+		count.Updater!.SetValue("7").IsError.Should().BeFalse();
 		document.Root["Count"]!.GetValue<int>().Should().Be(7);
 	}
 
@@ -146,7 +146,7 @@ public class InspectorSchemaBuilderTests
 
 		mode.Value.Should().Be("Orthographic");
 
-		mode.Updater!.SetValue("Perspective").HasError.Should().BeFalse();
+		mode.Updater!.SetValue("Perspective").IsError.Should().BeFalse();
 		component.Node["Mode"]!.GetValue<int>().Should().Be(0);
 	}
 
@@ -188,7 +188,7 @@ public class InspectorSchemaBuilderTests
 		index.Refresh();
 
 		var file = new AssetFile(path, Guid.NewGuid(), "NGame.Engine.Prefab", null);
-		var document = AssetDocument.Open(file).SuccessValue!;
+		var document = AssetDocument.Open(file).Value;
 		var prefab = new PrefabDocument(document, types, TestEngine.JsonOptions);
 
 		return (new InspectorSchemaBuilder(types, index, TestEngine.JsonOptions), prefab);

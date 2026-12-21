@@ -1,6 +1,6 @@
 using System.Xml;
 using System.Xml.Linq;
-using NGame.Editor.Core.Results;
+using ErrorOr;
 
 namespace NGame.Editor.Core.Projects;
 
@@ -42,7 +42,7 @@ public sealed record SolutionLayout(string FilePath, IReadOnlyList<SolutionProje
 
 public interface ISolutionLayoutReader
 {
-	Task<Result<SolutionLayout>> Read(
+	Task<ErrorOr<SolutionLayout>> Read(
 		string solutionFilePath,
 		Action<string> log,
 		CancellationToken ct = default
@@ -56,7 +56,7 @@ internal sealed class SolutionLayoutReader : ISolutionLayoutReader
 	private const string ProjectExtension = ".csproj";
 
 
-	public async Task<Result<SolutionLayout>> Read(
+	public async Task<ErrorOr<SolutionLayout>> Read(
 		string solutionFilePath,
 		Action<string> log,
 		CancellationToken ct = default
@@ -68,16 +68,13 @@ internal sealed class SolutionLayoutReader : ISolutionLayoutReader
 		// stands for a solution that holds only itself.
 		if (Path.GetExtension(absolutePath) == ProjectExtension)
 		{
-			return Result.Success(Create(absolutePath, [absolutePath]));
+			return Create(absolutePath, [absolutePath]);
 		}
 
 		var listResult = await ListProjectFilePaths(absolutePath, log, ct);
-		if (!listResult.TryGetValue(out var projectFilePaths))
-		{
-			return Result.Error(listResult.Errors);
-		}
+		if (listResult.IsError) return listResult.Errors;
 
-		return Result.Success(Create(absolutePath, projectFilePaths));
+		return Create(absolutePath, listResult.Value);
 	}
 
 
@@ -93,7 +90,7 @@ internal sealed class SolutionLayoutReader : ISolutionLayoutReader
 		);
 
 
-	private static async Task<Result<IReadOnlyList<string>>> ListProjectFilePaths(
+	private static async Task<ErrorOr<IReadOnlyList<string>>> ListProjectFilePaths(
 		string solutionFilePath,
 		Action<string> log,
 		CancellationToken ct
@@ -110,7 +107,7 @@ internal sealed class SolutionLayoutReader : ISolutionLayoutReader
 
 		if (!list.IsSuccess)
 		{
-			return Result.Error("Unable to read the projects of the solution", list.Output);
+			return Error.Failure("Unable to read the projects of the solution", list.Output);
 		}
 
 		var projectFilePaths = list.Output
@@ -121,13 +118,13 @@ internal sealed class SolutionLayoutReader : ISolutionLayoutReader
 
 		if (projectFilePaths.Count == 0)
 		{
-			return Result.Error(
+			return Error.Failure(
 				$"The solution '{solutionFilePath}' contains no project",
 				list.Output
 			);
 		}
 
-		return Result.Success<IReadOnlyList<string>>(projectFilePaths);
+		return projectFilePaths;
 	}
 
 

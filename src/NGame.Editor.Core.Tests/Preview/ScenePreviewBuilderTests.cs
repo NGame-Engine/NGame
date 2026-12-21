@@ -152,7 +152,7 @@ public class ScenePreviewBuilderTests
 		var types = Types;
 
 		var file = new AssetFile(path, Guid.NewGuid(), "NGame.Engine.Prefab", null);
-		var document = AssetDocument.Open(file).SuccessValue!;
+		var document = AssetDocument.Open(file).Value;
 
 		return new PrefabDocument(document, types, TestEngine.JsonOptions);
 	}

@@ -150,7 +150,7 @@ internal sealed class TempProject : IDisposable
 		);
 
 		var file = new AssetFile(path, Guid.NewGuid(), "NGame.Engine.Prefab", null);
-		var document = AssetDocument.Open(file).SuccessValue!;
+		var document = AssetDocument.Open(file).Value;
 
 		var types = new ProjectTypes(
 			[],

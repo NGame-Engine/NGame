@@ -1,4 +1,3 @@
-using System;
 using Microsoft.Extensions.Logging;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.FileBrowsers.Services;
@@ -6,7 +5,6 @@ using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
 using NGame.Editor.Core.Assets;
 using NGame.Editor.Core.Prefabs;
-using NGame.Editor.Core.Results;
 
 namespace NGame.Editor.App.Widgets.SceneHierarchies.Services;
 
@@ -34,18 +32,18 @@ public class PrefabFileOpener(
 			return;
 		}
 
-		var result = AssetDocument.Open(file);
-		if (!result.TryGetValue(out var document))
-		{
-			result.IfError(editorLogger.Log);
-			return;
-		}
-
-		var prefab = new PrefabDocument(document, session.Types, session.JsonOptions);
-
-		sceneState.Load(prefab);
-		logger.LogInformation("Opened prefab {Name} with {Count} entities", prefab.Name, prefab.Entities.Count);
-
-		SceneUpdated?.Invoke(prefab);
+		AssetDocument
+			.Open(file)
+			.Then(x => new PrefabDocument(x, session.Types, session.JsonOptions))
+			.ThenDo(sceneState.Load)
+			.ThenDo(x =>
+				logger.LogInformation(
+					"Opened prefab {Name} with {Count} entities",
+					x.Name,
+					x.Entities.Count
+				)
+			)
+			.ThenDo(x => SceneUpdated?.Invoke(x))
+			.ElseDo(editorLogger.Log);
 	}
 }
