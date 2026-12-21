@@ -93,7 +93,7 @@ internal sealed class SolutionSessionFactory(
 			// The loader would hand the game this editor's Contracts whatever it
 			// asks for, so the version is checked here instead.
 			if (ContractsCompatibility.FindIncompatibility(assemblies) is
-			    { } incompatibility)
+				{ } incompatibility)
 			{
 				context.Unload();
 
@@ -171,7 +171,7 @@ internal sealed class SolutionSessionFactory(
 					assembly = context.LoadFromAssemblyName(name);
 				}
 				catch (Exception e) when (e is FileNotFoundException
-					                          or BadImageFormatException)
+											  or BadImageFormatException)
 				{
 					continue;
 				}
@@ -185,7 +185,7 @@ internal sealed class SolutionSessionFactory(
 			}
 
 			if (references.Any(x =>
-				    x.Name is "NGame.Contracts" or "NGame.Engine"))
+					x.Name is "NGame.Contracts" or "NGame.Engine"))
 			{
 				assemblies.Add(assembly);
 			}
