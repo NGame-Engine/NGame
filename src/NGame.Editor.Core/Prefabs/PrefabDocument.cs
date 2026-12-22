@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using ErrorOr;
 using NGame.Assets;
 using NGame.Editor.Core.Assets;
 using NGame.Editor.Core.Projects;
@@ -46,6 +47,83 @@ public sealed class PrefabDocument
 
 	public IReadOnlyList<PrefabEntity> Entities =>
 		ReadEntities(RootChildren, this);
+
+
+	public ErrorOr<IReadOnlyList<PrefabEntity>> Validate()
+	{
+		var entities = new List<PrefabEntity>();
+		CollectEntities(Entities, entities);
+
+		// A missing id carries no meaning in the file yet, so a generated one
+		// cannot clash with anything that references it. An id that is present
+		// may already be referenced, so it is reported instead of replaced.
+		var assignedIds = new List<PrefabEntity>();
+
+		foreach (var entity in entities.Where(x => x.Node[AssetConventions.IdPropertyName] == null))
+		{
+			entity.Node[AssetConventions.IdPropertyName] = Guid.NewGuid().ToString();
+			MarkChanged();
+			assignedIds.Add(entity);
+		}
+
+		var errors = new List<Error>();
+
+		errors.AddRange(
+			entities
+				.Where(x => x.Id == Guid.Empty)
+				.Select(x =>
+					Error.Validation(
+						"Prefab.InvalidEntityId",
+						$"The entity {DescribeName(x)} has an invalid id"
+					)
+				)
+		);
+
+		errors.AddRange(
+			entities
+				.Where(x => x.Id != Guid.Empty)
+				.GroupBy(x => x.Id)
+				.Where(x => x.Count() > 1)
+				.Select(x =>
+					Error.Validation(
+						"Prefab.DuplicateEntityId",
+						$"The entity id '{ReadIdText(x.First())}' is used {x.Count()} times: {DescribeNames(x)}"
+					)
+				)
+		);
+
+		if (errors.Count > 0) return errors;
+
+		return assignedIds;
+	}
+
+
+	private static void CollectEntities(
+		IEnumerable<PrefabEntity> entities,
+		List<PrefabEntity> collected
+	)
+	{
+		foreach (var entity in entities)
+		{
+			collected.Add(entity);
+			CollectEntities(entity.Children, collected);
+		}
+	}
+
+
+	private static string ReadIdText(PrefabEntity entity) =>
+		entity.Node[AssetConventions.IdPropertyName] is JsonValue value &&
+		value.TryGetValue<string>(out var text)
+			? text
+			: "";
+
+
+	private static string DescribeName(PrefabEntity entity) =>
+		string.IsNullOrEmpty(entity.Name) ? "(unnamed)" : $"'{entity.Name}'";
+
+
+	private static string DescribeNames(IEnumerable<PrefabEntity> entities) =>
+		string.Join(", ", entities.Select(DescribeName));
 
 
 	public PrefabEntity AddEntity(PrefabEntity? parent, string name)

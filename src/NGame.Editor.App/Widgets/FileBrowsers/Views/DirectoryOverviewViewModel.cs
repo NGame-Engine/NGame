@@ -12,8 +12,15 @@ public class DirectoryOverviewViewModel : ReactiveObject
 	public DirectoryViewModel? RootDirectory
 	{
 		get => _rootDirectory;
-		set => this.RaiseAndSetIfChanged(ref _rootDirectory, value);
+		set
+		{
+			this.RaiseAndSetIfChanged(ref _rootDirectory, value);
+
+			RootDirectories.Clear();
+			if (value != null) RootDirectories.Add(value);
+		}
 	}
 
+	public ObservableCollectionExtended<DirectoryViewModel> RootDirectories { get; } = [];
 	public ObservableCollectionExtended<DirectoryViewModel> SelectedDirectories { get; } = [];
 }
