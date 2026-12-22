@@ -61,6 +61,21 @@ public class EditorElementMapperTests
 
 
 	[Fact]
+	public void MapsAVector2ToTwoComponentInputs()
+	{
+		var element = new EditorElement(
+			Guid.NewGuid(), EditorElementKind.Vector2, "Offset", "5;-3", [], null
+		);
+
+		var viewModel = _mapper.Map(element).Should().BeOfType<Vector2EditorViewModel>().Subject;
+
+		viewModel.Label.Should().Be("Offset");
+		viewModel.X.Should().Be("5");
+		viewModel.Y.Should().Be("-3");
+	}
+
+
+	[Fact]
 	public void MapsAVector3ToThreeComponentInputs()
 	{
 		var element = new EditorElement(
@@ -73,6 +88,23 @@ public class EditorElementMapperTests
 		viewModel.X.Should().Be("5");
 		viewModel.Y.Should().Be("-3");
 		viewModel.Z.Should().Be("0");
+	}
+
+
+	[Fact]
+	public void MapsAVector4ToFourComponentInputs()
+	{
+		var element = new EditorElement(
+			Guid.NewGuid(), EditorElementKind.Vector4, "Color", "5;-3;0;1", [], null
+		);
+
+		var viewModel = _mapper.Map(element).Should().BeOfType<Vector4EditorViewModel>().Subject;
+
+		viewModel.Label.Should().Be("Color");
+		viewModel.X.Should().Be("5");
+		viewModel.Y.Should().Be("-3");
+		viewModel.Z.Should().Be("0");
+		viewModel.W.Should().Be("1");
 	}
 
 

@@ -24,6 +24,11 @@ public class JsonConverterCultureTests
 			""" "1.25;2.5;-0.5" """
 		);
 		AssertInvariant(
+			new Vector4JsonConverter(),
+			new Vector4(1.25f, 2.5f, -0.5f, 0.75f),
+			""" "1.25;2.5;-0.5;0.75" """
+		);
+		AssertInvariant(
 			new QuaternionJsonConverter(),
 			new Quaternion(0.25f, 0.5f, 0.75f, 1f),
 			""" "0.25;0.5;0.75;1" """

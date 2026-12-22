@@ -16,6 +16,7 @@ public static class DefaultJsonConverters
 
 		new Vector2JsonConverter(),
 		new Vector3JsonConverter(),
+		new Vector4JsonConverter(),
 		new QuaternionJsonConverter(),
 
 		new IntVector2JsonConverter(),

@@ -123,9 +123,21 @@ internal sealed class InspectorSchemaBuilder(
 			return BuildBool(node, property, current, onChanged);
 		}
 
-		if ((Nullable.GetUnderlyingType(propertyType) ?? propertyType) == typeof(Vector3))
+		var underlyingType = Nullable.GetUnderlyingType(propertyType) ?? propertyType;
+
+		if (underlyingType == typeof(Vector2))
 		{
-			return BuildVector3(node, property, current, onChanged);
+			return BuildVector(node, property, current, onChanged, EditorElementKind.Vector2, "0;0");
+		}
+
+		if (underlyingType == typeof(Vector3))
+		{
+			return BuildVector(node, property, current, onChanged, EditorElementKind.Vector3, "0;0;0");
+		}
+
+		if (underlyingType == typeof(Vector4))
+		{
+			return BuildVector(node, property, current, onChanged, EditorElementKind.Vector4, "0;0;0;0");
 		}
 
 		if (IsScalar(propertyType))
@@ -213,17 +225,19 @@ internal sealed class InspectorSchemaBuilder(
 		);
 
 
-	private EditorElement BuildVector3(
+	private EditorElement BuildVector(
 		JsonObject node,
 		PropertyInfo property,
 		JsonNode? current,
-		Action onChanged
+		Action onChanged,
+		EditorElementKind kind,
+		string defaultValue
 	) =>
 		new(
 			Guid.NewGuid(),
-			EditorElementKind.Vector3,
+			kind,
 			property.Name,
-			FormatScalar(current) ?? "0;0;0",
+			FormatScalar(current) ?? defaultValue,
 			[],
 			new ValueUpdater(text =>
 				WriteScalar(node, property.Name, property.PropertyType, text)

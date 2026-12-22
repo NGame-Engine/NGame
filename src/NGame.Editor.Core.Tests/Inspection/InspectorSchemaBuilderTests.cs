@@ -47,6 +47,32 @@ public class InspectorSchemaBuilderTests
 
 
 	[Fact]
+	public void BuildsVector2AndVector4AsTheirOwnElements()
+	{
+		using var project = new TempProject();
+		var (builder, document) = CreateBuilder(project);
+
+		var component = document.Entities[0].AddComponent("Test.VectorComponent");
+		component.Node["Offset"] = "1;2";
+		component.Node["Color"] = "1;2;3;4";
+		var element = builder.BuildComponent(component, () => { });
+		var offset = element.Children.Single(x => x.Label == "Offset");
+		var color = element.Children.Single(x => x.Label == "Color");
+
+		offset.Kind.Should().Be(EditorElementKind.Vector2);
+		offset.Value.Should().Be("1;2");
+		color.Kind.Should().Be(EditorElementKind.Vector4);
+		color.Value.Should().Be("1;2;3;4");
+
+		offset.Updater!.SetValue("3;4").IsError.Should().BeFalse();
+		color.Updater!.SetValue("5;6;7;8").IsError.Should().BeFalse();
+
+		component.Node["Offset"]!.GetValue<string>().Should().Be("3;4");
+		component.Node["Color"]!.GetValue<string>().Should().Be("5;6;7;8");
+	}
+
+
+	[Fact]
 	public void WritesAVectorInTheEnginesFormat()
 	{
 		using var project = new TempProject();
