@@ -192,6 +192,7 @@ public class LowLevelCalls(GL gl)
 	)
 	{
 		var handle = gl.GenTexture();
+		gl.ActiveTexture(TextureUnit.Texture0);
 		gl.BindTexture(TextureTarget.Texture2D, handle);
 
 		gl.TexImage2D(
@@ -206,10 +207,10 @@ public class LowLevelCalls(GL gl)
 			data
 		);
 
-		gl.TextureParameter(handle, TextureParameterName.TextureMinFilter, minFilter);
-		gl.TextureParameter(handle, TextureParameterName.TextureMagFilter, magFilter);
-		gl.TextureParameter(handle, TextureParameterName.TextureWrapS, wrapModeS);
-		gl.TextureParameter(handle, TextureParameterName.TextureWrapT, wrapModeT);
+		gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, minFilter);
+		gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, magFilter);
+		gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, wrapModeS);
+		gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, wrapModeT);
 
 		return handle;
 	}
