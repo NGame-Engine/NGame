@@ -11,7 +11,7 @@ namespace NGame.Editor.App.Widgets.Logs.LogListWindow;
 
 
 
-public class LogListViewModel : ReactiveObject
+public class LogListViewModel : ReactiveObject, IEditorView
 {
 	public static LogListViewModel Example { get; } = new(
 		new ReadOnlyObservableCollection<LogListEntryViewModel>([
@@ -36,6 +36,8 @@ public class LogListViewModel : ReactiveObject
 
 
 	public ReadOnlyObservableCollection<LogListEntryViewModel> Entries { get; }
+
+	public string DisplayName => "Logs";
 
 
 	private readonly ObservableAsPropertyHelper<string> _selectedDescription;

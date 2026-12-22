@@ -8,9 +8,11 @@ namespace NGame.Editor.App.Widgets.SceneRenderers.Views;
 
 
 
-public class SceneRenderViewModel : ReactiveObject
+public class SceneRenderViewModel : ReactiveObject, IEditorView
 {
 	private ScenePreview? _preview;
+
+	public string DisplayName => "Scene";
 
 	public ScenePreview? Preview
 	{

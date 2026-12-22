@@ -1,25 +1,39 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using NGame.Editor.App.Widgets;
 
 namespace NGame.Editor.App.Widgets.UserLayouts.Data;
 
 
 
+public record WidgetEntry(WidgetId Id, IEditorView View);
+
+
+
 public interface IWidgetStore
 {
-	void RegisterWidget(WidgetId key, object content);
-	object GetWidget(WidgetId key);
+	IReadOnlyList<WidgetEntry> Widgets { get; }
+
+	void RegisterWidget(WidgetId key, IEditorView content);
+	bool TryGetWidget(WidgetId key, [NotNullWhen(true)] out IEditorView? content);
 }
 
 
 
 public class WidgetStore : IWidgetStore
 {
-	private readonly Dictionary<WidgetId, object> _views = [];
+	private readonly Dictionary<WidgetId, IEditorView> _views = [];
 
 
-	public void RegisterWidget(WidgetId key, object content) =>
-		_views.Add(key, content);
+	public IReadOnlyList<WidgetEntry> Widgets =>
+			[.. _views.Select(entry => new WidgetEntry(entry.Key, entry.Value))];
 
 
-	public object GetWidget(WidgetId key) => _views[key];
+	public void RegisterWidget(WidgetId key, IEditorView content) =>
+			_views.Add(key, content);
+
+
+	public bool TryGetWidget(WidgetId key, [NotNullWhen(true)] out IEditorView? content) =>
+			_views.TryGetValue(key, out content);
 }

@@ -8,7 +8,9 @@ namespace NGame.Editor.App.Widgets.UserLayouts.Data;
 
 public record WidgetId(string Id)
 {
-	public static WidgetId For<T>() => new(typeof(T).Name);
+	public static WidgetId For<T>() => For(typeof(T));
+
+	public static WidgetId For(Type type) => new(type.Name);
 }
 
 
