@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -122,6 +123,11 @@ internal sealed class InspectorSchemaBuilder(
 			return BuildBool(node, property, current, onChanged);
 		}
 
+		if ((Nullable.GetUnderlyingType(propertyType) ?? propertyType) == typeof(Vector3))
+		{
+			return BuildVector3(node, property, current, onChanged);
+		}
+
 		if (IsScalar(propertyType))
 		{
 			return BuildText(node, property, current, onChanged);
@@ -199,6 +205,25 @@ internal sealed class InspectorSchemaBuilder(
 			EditorElementKind.Text,
 			property.Name,
 			FormatValue(current, property.PropertyType),
+			[],
+			new ValueUpdater(text =>
+				WriteScalar(node, property.Name, property.PropertyType, text)
+					.ThenDo(_ => onChanged())
+			)
+		);
+
+
+	private EditorElement BuildVector3(
+		JsonObject node,
+		PropertyInfo property,
+		JsonNode? current,
+		Action onChanged
+	) =>
+		new(
+			Guid.NewGuid(),
+			EditorElementKind.Vector3,
+			property.Name,
+			FormatScalar(current) ?? "0;0;0",
 			[],
 			new ValueUpdater(text =>
 				WriteScalar(node, property.Name, property.PropertyType, text)

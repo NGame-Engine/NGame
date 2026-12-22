@@ -9,6 +9,7 @@ public enum EditorElementKind
 	Group,
 	Bool,
 	Text,
+	Vector3,
 	Json,
 	AssetReference,
 	Unsupported

@@ -61,6 +61,22 @@ public class EditorElementMapperTests
 
 
 	[Fact]
+	public void MapsAVector3ToThreeComponentInputs()
+	{
+		var element = new EditorElement(
+			Guid.NewGuid(), EditorElementKind.Vector3, "Position", "5;-3;0", [], null
+		);
+
+		var viewModel = _mapper.Map(element).Should().BeOfType<Vector3EditorViewModel>().Subject;
+
+		viewModel.Label.Should().Be("Position");
+		viewModel.X.Should().Be("5");
+		viewModel.Y.Should().Be("-3");
+		viewModel.Z.Should().Be("0");
+	}
+
+
+	[Fact]
 	public void MapsAnAssetReferenceToASelectableObject()
 	{
 		var info = new AssetReferenceInfo

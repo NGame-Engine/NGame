@@ -35,6 +35,7 @@ public class EditorElementMapper(
 			),
 			EditorElementKind.Bool => CreateCheckBoxEditorViewModel(element),
 			EditorElementKind.Text or EditorElementKind.Json => CreateTextEditorViewModel(element),
+			EditorElementKind.Vector3 => CreateVector3EditorViewModel(element),
 			EditorElementKind.AssetReference => CreateSelectableObjectEditorViewModel(element),
 			_ => new UnrecognizedCustomEditorViewModel(element.Label)
 		};
@@ -66,6 +67,29 @@ public class EditorElementMapper(
 		viewModel.Disposables.Add(
 			viewModel
 				.WhenAnyValue(x => x.Text)
+				.Throttle(TimeSpan.FromMilliseconds(100))
+				.ObserveOn(UiThreadScheduler.Capture())
+				.Select(x => Update(element, x))
+				.Subscribe()
+		);
+
+		return viewModel;
+	}
+
+
+	private Vector3EditorViewModel CreateVector3EditorViewModel(EditorElement element)
+	{
+		var parts = (element.Value ?? "").Split(';');
+		var viewModel = new Vector3EditorViewModel(
+			parts.ElementAtOrDefault(0) ?? "0",
+			parts.ElementAtOrDefault(1) ?? "0",
+			parts.ElementAtOrDefault(2) ?? "0",
+			element.Label
+		);
+
+		viewModel.Disposables.Add(
+			viewModel
+				.WhenAnyValue(x => x.X, x => x.Y, x => x.Z, (x, y, z) => $"{x};{y};{z}")
 				.Throttle(TimeSpan.FromMilliseconds(100))
 				.ObserveOn(UiThreadScheduler.Capture())
 				.Select(x => Update(element, x))

@@ -31,6 +31,22 @@ public class InspectorSchemaBuilderTests
 
 
 	[Fact]
+	public void BuildsAVector3AsItsOwnElement()
+	{
+		using var project = new TempProject();
+		var (builder, document) = CreateBuilder(project);
+
+		var component = document.Entities[0].AddComponent("Test.SampleComponent");
+		component.Node["Position"] = "5;-3;0";
+		var element = builder.BuildComponent(component, () => { });
+		var position = element.Children.Single(x => x.Label == "Position");
+
+		position.Kind.Should().Be(EditorElementKind.Vector3);
+		position.Value.Should().Be("5;-3;0");
+	}
+
+
+	[Fact]
 	public void WritesAVectorInTheEnginesFormat()
 	{
 		using var project = new TempProject();

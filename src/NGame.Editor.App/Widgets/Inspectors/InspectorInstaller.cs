@@ -27,6 +27,7 @@ public static class InspectorInstaller
 		builder.AddView<SelectableObjectEditorView, SelectableObjectEditorViewModel>();
 		builder.AddView<StackPanelEditorView, StackPanelEditorViewModel>();
 		builder.AddView<TextEditorView, TextEditorViewModel>();
+		builder.AddView<Vector3EditorView, Vector3EditorViewModel>();
 		builder.AddView<UnrecognizedComponentEditorView, UnrecognizedCustomEditorViewModel>();
 
 		builder.Services.AddTransient<InspectorViewModelInitializer>();

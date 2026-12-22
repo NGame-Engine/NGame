@@ -11,6 +11,8 @@ public static class CustomEditorsDesignData
 
 	public static TextEditorViewModel TextEditorExample { get; } = new("editable text", "Name");
 
+	public static Vector3EditorViewModel Vector3Example { get; } = new("1", "2", "3", "Position");
+
 	public static UnrecognizedCustomEditorViewModel UnrecognizedExample { get; } =
 		new("Unrecognized component 'Some.Component'");
 
