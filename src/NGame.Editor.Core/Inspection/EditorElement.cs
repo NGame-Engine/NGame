@@ -12,6 +12,7 @@ public enum EditorElementKind
 	Vector2,
 	Vector3,
 	Vector4,
+	List,
 	Json,
 	AssetReference,
 	Unsupported
@@ -26,13 +27,27 @@ public interface IValueUpdater
 
 
 
+public interface IListEditorOperations
+{
+	int Count { get; }
+
+	EditorElement[] BuildEntries();
+
+	ErrorOr<Success> SetCount(int count);
+
+	ErrorOr<Success> Move(int fromIndex, int toIndex);
+}
+
+
+
 public sealed class EditorElement(
 	Guid id,
 	EditorElementKind kind,
 	string label,
 	string? value,
 	EditorElement[] children,
-	IValueUpdater? updater
+	IValueUpdater? updater,
+	IListEditorOperations? listEditor = null
 )
 {
 	public Guid Id { get; } = id;
@@ -41,6 +56,7 @@ public sealed class EditorElement(
 	public string? Value { get; } = value;
 	public EditorElement[] Children { get; } = children;
 	public IValueUpdater? Updater { get; } = updater;
+	public IListEditorOperations? ListEditor { get; } = listEditor;
 
 
 	public static EditorElement Group(string label, params EditorElement[] children) =>

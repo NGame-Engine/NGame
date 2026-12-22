@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -110,56 +111,80 @@ internal sealed class InspectorSchemaBuilder(
 		Action onChanged
 	)
 	{
-		var propertyType = property.PropertyType;
 		var current = node[property.Name] ?? defaults?[property.Name];
 
-		if (typeof(Asset).IsAssignableFrom(propertyType))
+		return BuildValue(
+			property.PropertyType,
+			property.Name,
+			current,
+			value => node[property.Name] = value,
+			onChanged
+		);
+	}
+
+
+	private EditorElement BuildValue(
+		Type valueType,
+		string label,
+		JsonNode? current,
+		Action<JsonNode?> assign,
+		Action onChanged
+	)
+	{
+		if (typeof(Asset).IsAssignableFrom(valueType))
 		{
-			return BuildAssetReference(node, property, current, onChanged);
+			return BuildAssetReference(valueType, label, current, assign, onChanged);
 		}
 
-		if (propertyType == typeof(bool) || propertyType == typeof(bool?))
+		if (valueType == typeof(bool) || valueType == typeof(bool?))
 		{
-			return BuildBool(node, property, current, onChanged);
+			return BuildBool(label, current, assign, onChanged);
 		}
 
-		var underlyingType = Nullable.GetUnderlyingType(propertyType) ?? propertyType;
+		var underlyingType = Nullable.GetUnderlyingType(valueType) ?? valueType;
 
 		// Editor.Core only references Contracts, so engine types are matched by name.
 		if (underlyingType == typeof(Vector2) || underlyingType.FullName == "NGame.Engine.IntVector2")
 		{
-			return BuildVector(node, property, current, onChanged, EditorElementKind.Vector2, "0;0");
+			return BuildVector(valueType, label, current, assign, onChanged,
+				EditorElementKind.Vector2, "0;0");
 		}
 
 		if (underlyingType == typeof(Vector3) || underlyingType.FullName == "NGame.Engine.IntVector3")
 		{
-			return BuildVector(node, property, current, onChanged, EditorElementKind.Vector3, "0;0;0");
+			return BuildVector(valueType, label, current, assign, onChanged,
+				EditorElementKind.Vector3, "0;0;0");
 		}
 
 		if (underlyingType == typeof(Vector4) || underlyingType.FullName == "NGame.Engine.IntVector4")
 		{
-			return BuildVector(node, property, current, onChanged, EditorElementKind.Vector4, "0;0;0;0");
+			return BuildVector(valueType, label, current, assign, onChanged,
+				EditorElementKind.Vector4, "0;0;0;0");
 		}
 
-		if (IsScalar(propertyType))
+		if (TryGetListElementType(underlyingType, out var elementType))
 		{
-			return BuildText(node, property, current, onChanged);
+			return BuildList(label, elementType, current, assign, onChanged);
 		}
 
+		if (IsScalar(valueType))
+		{
+			return BuildText(valueType, label, current, assign, onChanged);
+		}
 
-		return BuildJson(node, property, current, onChanged);
+		return BuildJson(label, current, assign, onChanged);
 	}
 
 
 	private EditorElement BuildAssetReference(
-		JsonObject node,
-		PropertyInfo property,
+		Type valueType,
+		string label,
 		JsonNode? current,
+		Action<JsonNode?> assign,
 		Action onChanged
 	)
 	{
-		var info = ReadAssetReference(property.PropertyType, current);
-		var label = property.Name;
+		var info = ReadAssetReference(valueType, current);
 
 		return new EditorElement(
 			Guid.NewGuid(),
@@ -168,7 +193,7 @@ internal sealed class InspectorSchemaBuilder(
 			JsonSerializer.Serialize(info),
 			[],
 			new ValueUpdater(text =>
-				WriteAssetReference(node, property.Name, text)
+				WriteAssetReference(text, assign)
 					.ThenDo(_ => onChanged())
 			)
 		);
@@ -176,9 +201,9 @@ internal sealed class InspectorSchemaBuilder(
 
 
 	private EditorElement BuildBool(
-		JsonObject node,
-		PropertyInfo property,
+		string label,
 		JsonNode? current,
+		Action<JsonNode?> assign,
 		Action onChanged
 	)
 	{
@@ -189,7 +214,7 @@ internal sealed class InspectorSchemaBuilder(
 		return new EditorElement(
 			Guid.NewGuid(),
 			EditorElementKind.Bool,
-			property.Name,
+			label,
 			value.ToString(),
 			[],
 			new ValueUpdater(text =>
@@ -199,7 +224,7 @@ internal sealed class InspectorSchemaBuilder(
 					return Error.Failure($"Unable to parse bool '{text}'");
 				}
 
-				node[property.Name] = newValue;
+				assign(newValue);
 				onChanged();
 				return Result.Success;
 			})
@@ -208,28 +233,30 @@ internal sealed class InspectorSchemaBuilder(
 
 
 	private EditorElement BuildText(
-		JsonObject node,
-		PropertyInfo property,
+		Type valueType,
+		string label,
 		JsonNode? current,
+		Action<JsonNode?> assign,
 		Action onChanged
 	) =>
 		new(
 			Guid.NewGuid(),
 			EditorElementKind.Text,
-			property.Name,
-			FormatValue(current, property.PropertyType),
+			label,
+			FormatValue(current, valueType),
 			[],
 			new ValueUpdater(text =>
-				WriteScalar(node, property.Name, property.PropertyType, text)
+				WriteScalar(valueType, text, assign)
 					.ThenDo(_ => onChanged())
 			)
 		);
 
 
 	private EditorElement BuildVector(
-		JsonObject node,
-		PropertyInfo property,
+		Type valueType,
+		string label,
 		JsonNode? current,
+		Action<JsonNode?> assign,
 		Action onChanged,
 		EditorElementKind kind,
 		string defaultValue
@@ -237,26 +264,26 @@ internal sealed class InspectorSchemaBuilder(
 		new(
 			Guid.NewGuid(),
 			kind,
-			property.Name,
+			label,
 			FormatScalar(current) ?? defaultValue,
 			[],
 			new ValueUpdater(text =>
-				WriteScalar(node, property.Name, property.PropertyType, text)
+				WriteScalar(valueType, text, assign)
 					.ThenDo(_ => onChanged())
 			)
 		);
 
 
 	private EditorElement BuildJson(
-		JsonObject node,
-		PropertyInfo property,
+		string label,
 		JsonNode? current,
+		Action<JsonNode?> assign,
 		Action onChanged
 	) =>
 		new(
 			Guid.NewGuid(),
 			EditorElementKind.Json,
-			$"{property.Name} (JSON)",
+			$"{label} (JSON)",
 			current?.ToJsonString(JsonWriteOptions),
 			[],
 			new ValueUpdater(text =>
@@ -271,16 +298,91 @@ internal sealed class InspectorSchemaBuilder(
 				catch (JsonException e)
 				{
 					return Error.Failure(
-						$"Invalid JSON for '{property.Name}'",
+						$"Invalid JSON for '{label}'",
 						e.Message
 					);
 				}
 
-				node[property.Name] = parsed;
+				assign(parsed);
 				onChanged();
 				return Result.Success;
 			})
 		);
+
+
+	private EditorElement BuildList(
+		string label,
+		Type elementType,
+		JsonNode? current,
+		Action<JsonNode?> assign,
+		Action onChanged
+	)
+	{
+		var array = current is JsonArray existing
+			? existing.DeepClone().AsArray()
+			: new JsonArray();
+		var attached = false;
+
+		void Commit()
+		{
+			if (!attached)
+			{
+				assign(array);
+				attached = true;
+			}
+
+			onChanged();
+		}
+
+		EditorElement BuildEntry(int index)
+		{
+			var item = array[index];
+
+			if (CanBuildObject(elementType))
+			{
+				var node = item as JsonObject ?? SerializeDefault(elementType) ?? new JsonObject();
+				var entryAttached = ReferenceEquals(item, node);
+
+				void OnEntryChanged()
+				{
+					if (!entryAttached)
+					{
+						array[index] = node;
+						entryAttached = true;
+					}
+
+					Commit();
+				}
+
+				return BuildObject(node, elementType, elementType.Name, OnEntryChanged);
+			}
+
+			return BuildValue(
+				elementType,
+				"",
+				item,
+				value => array[index] = value,
+				Commit
+			);
+		}
+
+		var operations = new ListEditorOperations(
+			array,
+			BuildEntry,
+			Commit,
+			() => CreateDefaultNode(elementType)
+		);
+
+		return new EditorElement(
+			Guid.NewGuid(),
+			EditorElementKind.List,
+			label,
+			array.Count.ToString(),
+			operations.BuildEntries(),
+			null,
+			operations
+		);
+	}
 
 
 	private AssetReferenceInfo ReadAssetReference(Type propertyType, JsonNode? current)
@@ -306,14 +408,13 @@ internal sealed class InspectorSchemaBuilder(
 
 
 	private ErrorOr<Success> WriteAssetReference(
-		JsonObject node,
-		string propertyName,
-		string? text
+		string? text,
+		Action<JsonNode?> assign
 	)
 	{
 		if (string.IsNullOrWhiteSpace(text))
 		{
-			node[propertyName] = null;
+			assign(null);
 			return Result.Success;
 		}
 
@@ -329,30 +430,29 @@ internal sealed class InspectorSchemaBuilder(
 
 		if (info?.Id == null)
 		{
-			node[propertyName] = null;
+			assign(null);
 			return Result.Success;
 		}
 
-		node[propertyName] = new JsonObject
+		assign(new JsonObject
 		{
 			["$asset"] = info.Discriminator,
 			["Id"] = info.Id.Value.ToString()
-		};
+		});
 
 		return Result.Success;
 	}
 
 
 	private ErrorOr<Success> WriteScalar(
-		JsonObject node,
-		string propertyName,
 		Type propertyType,
-		string? text
+		string? text,
+		Action<JsonNode?> assign
 	)
 	{
 		if (text == null)
 		{
-			node[propertyName] = null;
+			assign(null);
 			return Result.Success;
 		}
 
@@ -365,8 +465,7 @@ internal sealed class InspectorSchemaBuilder(
 				return Error.Failure($"'{text}' is not a value of {underlyingType.Name}");
 			}
 
-			node[propertyName] =
-				JsonSerializer.SerializeToNode(enumValue, underlyingType, jsonOptions);
+			assign(JsonSerializer.SerializeToNode(enumValue, underlyingType, jsonOptions));
 			return Result.Success;
 		}
 
@@ -374,8 +473,7 @@ internal sealed class InspectorSchemaBuilder(
 		{
 			var value = JsonSerializer.Deserialize(JsonValue.Create(text), propertyType,
 				ReadOptions);
-			node[propertyName] =
-				JsonSerializer.SerializeToNode(value, propertyType, jsonOptions);
+			assign(JsonSerializer.SerializeToNode(value, propertyType, jsonOptions));
 			return Result.Success;
 		}
 		catch (Exception e) when (e is JsonException or FormatException
@@ -389,11 +487,16 @@ internal sealed class InspectorSchemaBuilder(
 
 	private JsonObject? SerializeDefault(Type type)
 	{
+		return CreateDefaultNode(type) as JsonObject;
+	}
+
+
+	private JsonNode? CreateDefaultNode(Type type)
+	{
 		try
 		{
 			var instance = CreateDefault(type);
-			return JsonSerializer.SerializeToNode(instance, type, jsonOptions) as
-				JsonObject;
+			return JsonSerializer.SerializeToNode(instance, type, jsonOptions);
 		}
 		catch (Exception e) when (e is JsonException or NotSupportedException
 									  or MissingMethodException)
@@ -455,6 +558,61 @@ internal sealed class InspectorSchemaBuilder(
 	}
 
 
+	private bool CanBuildObject(Type type)
+	{
+		var underlyingType = Nullable.GetUnderlyingType(type) ?? type;
+
+		if (typeof(Asset).IsAssignableFrom(underlyingType) ||
+			IsScalar(underlyingType) ||
+			TryGetListElementType(underlyingType, out _))
+		{
+			return false;
+		}
+
+		return GetEditableProperties(underlyingType).Any();
+	}
+
+
+	private static bool TryGetListElementType(Type type, out Type elementType)
+	{
+		elementType = null!;
+
+		if (type == typeof(string)) return false;
+
+		if (type.IsArray)
+		{
+			var arrayElementType = type.GetElementType();
+			if (arrayElementType == null) return false;
+
+			elementType = arrayElementType;
+			return true;
+		}
+
+		if (typeof(IDictionary).IsAssignableFrom(type)) return false;
+
+		var candidates = type.IsGenericType
+			? type.GetInterfaces().Prepend(type)
+			: type.GetInterfaces();
+
+		if (candidates.Any(x =>
+			x.IsGenericType &&
+			(x.GetGenericTypeDefinition() == typeof(IDictionary<,>) ||
+			 x.GetGenericTypeDefinition() == typeof(IReadOnlyDictionary<,>))
+		))
+		{
+			return false;
+		}
+
+		var enumerable = candidates.FirstOrDefault(x =>
+			x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IEnumerable<>));
+
+		if (enumerable == null) return false;
+
+		elementType = enumerable.GetGenericArguments()[0];
+		return true;
+	}
+
+
 	private static string? FormatValue(JsonNode? node, Type propertyType)
 	{
 		var underlyingType = Nullable.GetUnderlyingType(propertyType) ?? propertyType;
@@ -481,6 +639,62 @@ internal sealed class InspectorSchemaBuilder(
 		node is JsonValue value && value.TryGetValue<string>(out var text)
 			? text
 			: node?.ToJsonString();
+
+
+	private sealed class ListEditorOperations(
+		JsonArray array,
+		Func<int, EditorElement> buildEntry,
+		Action commit,
+		Func<JsonNode?> createDefault
+	) : IListEditorOperations
+	{
+		public int Count => array.Count;
+
+
+		public EditorElement[] BuildEntries() =>
+			Enumerable.Range(0, array.Count).Select(buildEntry).ToArray();
+
+
+		public ErrorOr<Success> SetCount(int count)
+		{
+			if (count < 0)
+			{
+				return Error.Failure($"List size cannot be negative: {count}");
+			}
+
+			if (count == array.Count) return Result.Success;
+
+			while (array.Count > count) array.RemoveAt(array.Count - 1);
+			while (array.Count < count) array.Add(createDefault());
+
+			commit();
+			return Result.Success;
+		}
+
+
+		public ErrorOr<Success> Move(int fromIndex, int toIndex)
+		{
+			if (fromIndex < 0 || fromIndex >= array.Count)
+			{
+				return Error.Failure(
+					$"Invalid source index {fromIndex} for list of {array.Count}");
+			}
+
+			if (toIndex < 0 || toIndex >= array.Count)
+			{
+				return Error.Failure(
+					$"Invalid target index {toIndex} for list of {array.Count}");
+			}
+
+			if (fromIndex == toIndex) return Result.Success;
+
+			var item = array[fromIndex];
+			array.RemoveAt(fromIndex);
+			array.Insert(toIndex, item);
+			commit();
+			return Result.Success;
+		}
+	}
 
 
 	private static readonly JsonSerializerOptions JsonWriteOptions = new()

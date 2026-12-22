@@ -38,6 +38,7 @@ public class EditorElementMapper(
 			EditorElementKind.Vector2 => CreateVector2EditorViewModel(element),
 			EditorElementKind.Vector3 => CreateVector3EditorViewModel(element),
 			EditorElementKind.Vector4 => CreateVector4EditorViewModel(element),
+			EditorElementKind.List => CreateListEditorViewModel(element),
 			EditorElementKind.AssetReference => CreateSelectableObjectEditorViewModel(element),
 			_ => new UnrecognizedCustomEditorViewModel(element.Label)
 		};
@@ -146,6 +147,17 @@ public class EditorElementMapper(
 
 		return viewModel;
 	}
+
+
+	private ListEditorViewModel CreateListEditorViewModel(EditorElement element) =>
+		new(
+			element.Label,
+			element.Value ?? element.Children.Length.ToString(),
+			element.ListEditor!,
+			element.Children,
+			entry => Map(entry),
+			editorLogger
+		);
 
 
 	private SelectableObjectEditorViewModel CreateSelectableObjectEditorViewModel(EditorElement element)

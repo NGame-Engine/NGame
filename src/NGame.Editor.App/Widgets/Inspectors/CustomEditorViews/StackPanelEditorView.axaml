@@ -12,7 +12,7 @@
 		<DockPanel>
 			<Button DockPanel.Dock="Right" Content="🗑" Command="{Binding Remove}"
 			        IsVisible="{Binding CanRemove}" />
-			<Label Content="{Binding Label}" FontWeight="Bold" />
+			<Label Content="{Binding Label}" FontWeight="Bold" IsVisible="{Binding HasLabel}" />
 		</DockPanel>
 		<ItemsControl ItemsSource="{Binding Items}" Margin="8,0,0,0" />
 	</StackPanel>
