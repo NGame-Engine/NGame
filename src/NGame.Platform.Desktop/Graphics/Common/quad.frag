@@ -1,4 +1,5 @@
-#version 330 core
+#version 310 es
+precision mediump float;
 
 in vec4 vColor;
 in vec2 vTexCoord;
