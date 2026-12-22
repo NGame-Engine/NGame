@@ -1,3 +1,5 @@
+using System;
+using ErrorOr;
 using Microsoft.Extensions.Logging;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.FileBrowsers.Services;
@@ -35,6 +37,7 @@ public class PrefabFileOpener(
 		AssetDocument
 			.Open(file)
 			.Then(x => new PrefabDocument(x, session.Types, session.JsonOptions))
+			.ThenEnsure(x => EnsureValid(x, file))
 			.ThenDo(sceneState.Load)
 			.ThenDo(x =>
 				logger.LogInformation(
@@ -45,5 +48,23 @@ public class PrefabFileOpener(
 			)
 			.ThenDo(x => SceneUpdated?.Invoke(x))
 			.ElseDo(editorLogger.Log);
+	}
+
+
+	private ErrorOr<PrefabDocument> EnsureValid(PrefabDocument document, AssetFile file)
+	{
+		var validation = document.Validate();
+
+		if (validation.IsError) return validation.Errors;
+
+		foreach (var entity in validation.Value)
+		{
+			editorLogger.LogWarning(
+				"Entity without an id",
+				$"The entity '{entity.Name}' in '{file.FilePath}' had no id and was given '{entity.Id}'. Save the prefab to keep it."
+			);
+		}
+
+		return document;
 	}
 }

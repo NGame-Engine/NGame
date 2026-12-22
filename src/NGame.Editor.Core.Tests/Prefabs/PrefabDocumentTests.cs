@@ -29,6 +29,12 @@ public class PrefabDocumentTests
 			"""
 		);
 
+		return Open(path);
+	}
+
+
+	private static PrefabDocument Open(string path)
+	{
 		var file = new AssetFile(path, Guid.NewGuid(), "NGame.Engine.Prefab", null);
 		var document = AssetDocument.Open(file).Value;
 		var types = ProjectTypeScanner.Scan([typeof(SampleComponent).Assembly]);
@@ -151,5 +157,107 @@ public class PrefabDocumentTests
 		var saved = File.ReadAllText(document.Document.Source.FilePath);
 		saved.Should().Contain("New Entity");
 		saved.Should().Contain("Test.SampleComponent");
+	}
+
+
+	[Fact]
+	public void ValidatesAPrefabWithUniqueEntityIds()
+	{
+		using var project = new TempProject();
+		var document = CreateDocument(project);
+
+		var validation = document.Validate();
+
+		validation.IsError.Should().BeFalse();
+		validation.Value.Should().BeEmpty();
+	}
+
+
+	[Fact]
+	public void FindsAnEntityIdThatIsUsedMoreThanOnce()
+	{
+		using var project = new TempProject();
+		var path = project.Write(
+			"Scene.ng.json",
+			"""
+			{
+			  "$asset": "NGame.Engine.Prefab",
+			  "Id": "9887B030-0E28-48CD-B84C-D4887951D088",
+			  "Name": "Test Scene",
+			  "Children": [
+			    {
+			      "Id": "19EE72AC-68AD-491E-B40A-BDA3E2287168",
+			      "Name": "Camera",
+			      "Children": [
+			        { "Id": "19EE72AC-68AD-491E-B40A-BDA3E2287168", "Name": "Nested Camera" }
+			      ]
+			    },
+			    { "Id": "19EE72AC-68AD-491E-B40A-BDA3E2287168", "Name": "Camera Copy" }
+			  ]
+			}
+			"""
+		);
+		var document = Open(path);
+
+		var error = document.Validate().Errors.Should().ContainSingle().Subject;
+
+		error.Description.Should().Contain("19EE72AC-68AD-491E-B40A-BDA3E2287168");
+		error.Description.Should().Contain("3 times");
+		error.Description.Should().Contain("Camera Copy");
+	}
+
+
+	[Fact]
+	public void GeneratesAnIdForAnEntityWithoutOne()
+	{
+		using var project = new TempProject();
+		var path = project.Write(
+			"Scene.ng.json",
+			"""
+			{
+			  "$asset": "NGame.Engine.Prefab",
+			  "Id": "9887B030-0E28-48CD-B84C-D4887951D088",
+			  "Name": "Test Scene",
+			  "Children": [
+			    { "Name": "Camera" }
+			  ]
+			}
+			"""
+		);
+		var document = Open(path);
+
+		var validation = document.Validate();
+
+		validation.IsError.Should().BeFalse();
+		validation.Value.Should().ContainSingle();
+
+		document.Entities[0].Id.Should().NotBe(Guid.Empty);
+		document.Document.IsDirty.Should().BeTrue();
+	}
+
+
+	[Fact]
+	public void FindsAnInvalidEntityId()
+	{
+		using var project = new TempProject();
+		var path = project.Write(
+			"Scene.ng.json",
+			"""
+			{
+			  "$asset": "NGame.Engine.Prefab",
+			  "Id": "9887B030-0E28-48CD-B84C-D4887951D088",
+			  "Name": "Test Scene",
+			  "Children": [
+			    { "Id": "not-a-guid", "Name": "Camera" }
+			  ]
+			}
+			"""
+		);
+		var document = Open(path);
+
+		var error = document.Validate().Errors.Should().ContainSingle().Subject;
+
+		error.Code.Should().Be("Prefab.InvalidEntityId");
+		error.Description.Should().Contain("Camera");
 	}
 }

@@ -11,7 +11,7 @@
 	<StackPanel>
 		
 		<TreeView
-			ItemsSource="{Binding  RootDirectory.Directories}"
+			ItemsSource="{Binding RootDirectories}"
 			SelectedItems="{Binding SelectedDirectories}">
 			<TreeView.ItemTemplate>
 				<TreeDataTemplate ItemsSource="{Binding Directories}">

@@ -125,11 +125,8 @@ internal sealed class TempProject : IDisposable
 	}
 
 
-	public PrefabDocument CreatePrefab()
-	{
-		var path = Path.Combine(_root, "Scene.ng.json");
-		File.WriteAllText(
-			path,
+	public PrefabDocument CreatePrefab() =>
+		CreatePrefab(
 			"""
 			{
 			  "$asset": "NGame.Engine.Prefab",
@@ -149,7 +146,10 @@ internal sealed class TempProject : IDisposable
 			"""
 		);
 
-		var file = new AssetFile(path, Guid.NewGuid(), "NGame.Engine.Prefab", null);
+
+	public PrefabDocument CreatePrefab(string json)
+	{
+		var file = WritePrefab(json);
 		var document = AssetDocument.Open(file).Value;
 
 		var types = new ProjectTypes(
@@ -164,6 +164,15 @@ internal sealed class TempProject : IDisposable
 		);
 
 		return new PrefabDocument(document, types, new JsonSerializerOptions());
+	}
+
+
+	public AssetFile WritePrefab(string json)
+	{
+		var path = Path.Combine(_root, "Scene.ng.json");
+		File.WriteAllText(path, json);
+
+		return new AssetFile(path, Guid.NewGuid(), "NGame.Engine.Prefab", null);
 	}
 
 
