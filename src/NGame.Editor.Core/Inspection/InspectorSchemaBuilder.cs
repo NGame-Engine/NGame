@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -122,6 +123,24 @@ internal sealed class InspectorSchemaBuilder(
 			return BuildBool(node, property, current, onChanged);
 		}
 
+		var underlyingType = Nullable.GetUnderlyingType(propertyType) ?? propertyType;
+
+		// Editor.Core only references Contracts, so engine types are matched by name.
+		if (underlyingType == typeof(Vector2) || underlyingType.FullName == "NGame.Engine.IntVector2")
+		{
+			return BuildVector(node, property, current, onChanged, EditorElementKind.Vector2, "0;0");
+		}
+
+		if (underlyingType == typeof(Vector3) || underlyingType.FullName == "NGame.Engine.IntVector3")
+		{
+			return BuildVector(node, property, current, onChanged, EditorElementKind.Vector3, "0;0;0");
+		}
+
+		if (underlyingType == typeof(Vector4) || underlyingType.FullName == "NGame.Engine.IntVector4")
+		{
+			return BuildVector(node, property, current, onChanged, EditorElementKind.Vector4, "0;0;0;0");
+		}
+
 		if (IsScalar(propertyType))
 		{
 			return BuildText(node, property, current, onChanged);
@@ -199,6 +218,27 @@ internal sealed class InspectorSchemaBuilder(
 			EditorElementKind.Text,
 			property.Name,
 			FormatValue(current, property.PropertyType),
+			[],
+			new ValueUpdater(text =>
+				WriteScalar(node, property.Name, property.PropertyType, text)
+					.ThenDo(_ => onChanged())
+			)
+		);
+
+
+	private EditorElement BuildVector(
+		JsonObject node,
+		PropertyInfo property,
+		JsonNode? current,
+		Action onChanged,
+		EditorElementKind kind,
+		string defaultValue
+	) =>
+		new(
+			Guid.NewGuid(),
+			kind,
+			property.Name,
+			FormatScalar(current) ?? defaultValue,
 			[],
 			new ValueUpdater(text =>
 				WriteScalar(node, property.Name, property.PropertyType, text)

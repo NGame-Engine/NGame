@@ -25,6 +25,19 @@ public class SampleComponent
 
 
 
+[Component(Discriminator = "Test.VectorComponent")]
+public class VectorComponent
+{
+	public Vector2 Offset { get; set; }
+	public Vector3 Position { get; set; }
+	public Vector4 Color { get; set; }
+	public IntVector2 IntOffset { get; set; }
+	public IntVector3 IntPosition { get; set; }
+	public IntVector4 IntColor { get; set; }
+}
+
+
+
 [Component(Discriminator = "Test.EnumComponent")]
 public class EnumComponent
 {

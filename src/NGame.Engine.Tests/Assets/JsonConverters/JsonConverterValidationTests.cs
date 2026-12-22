@@ -15,6 +15,7 @@ public class JsonConverterValidationTests
 		{
 			new Vector2JsonConverter(),
 			new Vector3JsonConverter(),
+			new Vector4JsonConverter(),
 			new QuaternionJsonConverter(),
 			new IntVector2JsonConverter(),
 			new IntVector3JsonConverter(),
@@ -28,6 +29,8 @@ public class JsonConverterValidationTests
 	[InlineData(typeof(Vector2TestObject), "{\"Value\":\"1,2,3\"}", "Vector2")]
 	[InlineData(typeof(Vector3TestObject), "{\"Value\":\"1,2\"}", "Vector3")]
 	[InlineData(typeof(Vector3TestObject), "{\"Value\":\"1,2,3,4\"}", "Vector3")]
+	[InlineData(typeof(Vector4TestObject), "{\"Value\":\"1;2;3\"}", "Vector4")]
+	[InlineData(typeof(Vector4TestObject), "{\"Value\":\"1;2;3;4;5\"}", "Vector4")]
 	[InlineData(typeof(QuaternionTestObject), "{\"Value\":\"1,2,3\"}", "Quaternion")]
 	[InlineData(typeof(QuaternionTestObject), "{\"Value\":\"1,2,3,4,5\"}", "Quaternion")]
 	[InlineData(typeof(IntVector2TestObject), "{\"Value\":\"1\"}", "IntVector2")]
@@ -59,6 +62,12 @@ public class JsonConverterValidationTests
 	private class Vector3TestObject
 	{
 		public Vector3 Value { get; init; }
+	}
+
+
+	private class Vector4TestObject
+	{
+		public Vector4 Value { get; init; }
 	}
 
 

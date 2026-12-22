@@ -31,6 +31,80 @@ public class InspectorSchemaBuilderTests
 
 
 	[Fact]
+	public void BuildsAVector3AsItsOwnElement()
+	{
+		using var project = new TempProject();
+		var (builder, document) = CreateBuilder(project);
+
+		var component = document.Entities[0].AddComponent("Test.SampleComponent");
+		component.Node["Position"] = "5;-3;0";
+		var element = builder.BuildComponent(component, () => { });
+		var position = element.Children.Single(x => x.Label == "Position");
+
+		position.Kind.Should().Be(EditorElementKind.Vector3);
+		position.Value.Should().Be("5;-3;0");
+	}
+
+
+	[Fact]
+	public void BuildsVector2AndVector4AsTheirOwnElements()
+	{
+		using var project = new TempProject();
+		var (builder, document) = CreateBuilder(project);
+
+		var component = document.Entities[0].AddComponent("Test.VectorComponent");
+		component.Node["Offset"] = "1;2";
+		component.Node["Color"] = "1;2;3;4";
+		var element = builder.BuildComponent(component, () => { });
+		var offset = element.Children.Single(x => x.Label == "Offset");
+		var color = element.Children.Single(x => x.Label == "Color");
+
+		offset.Kind.Should().Be(EditorElementKind.Vector2);
+		offset.Value.Should().Be("1;2");
+		color.Kind.Should().Be(EditorElementKind.Vector4);
+		color.Value.Should().Be("1;2;3;4");
+
+		offset.Updater!.SetValue("3;4").IsError.Should().BeFalse();
+		color.Updater!.SetValue("5;6;7;8").IsError.Should().BeFalse();
+
+		component.Node["Offset"]!.GetValue<string>().Should().Be("3;4");
+		component.Node["Color"]!.GetValue<string>().Should().Be("5;6;7;8");
+	}
+
+
+	[Fact]
+	public void BuildsIntVectorsLikeFloatVectors()
+	{
+		using var project = new TempProject();
+		var (builder, document) = CreateBuilder(project);
+
+		var component = document.Entities[0].AddComponent("Test.VectorComponent");
+		component.Node["IntOffset"] = "1;2";
+		component.Node["IntPosition"] = "3;4;5";
+		component.Node["IntColor"] = "6;7;8;9";
+		var element = builder.BuildComponent(component, () => { });
+		var offset = element.Children.Single(x => x.Label == "IntOffset");
+		var position = element.Children.Single(x => x.Label == "IntPosition");
+		var color = element.Children.Single(x => x.Label == "IntColor");
+
+		offset.Kind.Should().Be(EditorElementKind.Vector2);
+		offset.Value.Should().Be("1;2");
+		position.Kind.Should().Be(EditorElementKind.Vector3);
+		position.Value.Should().Be("3;4;5");
+		color.Kind.Should().Be(EditorElementKind.Vector4);
+		color.Value.Should().Be("6;7;8;9");
+
+		offset.Updater!.SetValue("10;11").IsError.Should().BeFalse();
+		position.Updater!.SetValue("12;13;14").IsError.Should().BeFalse();
+		color.Updater!.SetValue("15;16;17;18").IsError.Should().BeFalse();
+
+		component.Node["IntOffset"]!.GetValue<string>().Should().Be("10;11");
+		component.Node["IntPosition"]!.GetValue<string>().Should().Be("12;13;14");
+		component.Node["IntColor"]!.GetValue<string>().Should().Be("15;16;17;18");
+	}
+
+
+	[Fact]
 	public void WritesAVectorInTheEnginesFormat()
 	{
 		using var project = new TempProject();
