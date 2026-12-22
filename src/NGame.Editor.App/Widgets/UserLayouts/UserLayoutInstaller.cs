@@ -45,7 +45,7 @@ public static class UserLayoutInstaller
 
 
 	public static IAvaloniaApp RegisterWidget<T>(this IAvaloniaApp app)
-		where T : notnull
+		where T : class, IEditorView
 	{
 		var content = app.Services.GetRequiredService<T>();
 		var store = app.Services.GetRequiredService<IWidgetStore>();

@@ -88,6 +88,25 @@ Prefab assets open into the hierarchy, which shows the entity tree of the file.
 Other asset files open into the inspector, and their edits are saved immediately.
 A prefab is saved with `Ctrl+S` or Scenes > Save.
 
+## Window layout
+
+The project window keeps its menu bar and the log and progress bar where they
+are. Everything between them is a tree of sections, and that tree belongs to the
+user:
+
+- A section is a tab list. Its `+` button lists every editor view the section
+  does not show yet; picking one adds it as a tab and shows it. A section shows a
+  given view at most once, but several sections may show the same view.
+- A tab moves to another section by dragging it onto that section's tab list.
+  Dropping it on the content of a section splits that section instead: the half
+  under the pointer becomes a new section that holds the dragged tab, and the
+  other half keeps the section that was there.
+- A section whose last tab is moved away disappears, and a list that is left
+  with a single section collapses into it.
+
+The layout is stored per game as `user-layout.json` in the user's application
+data and written when the window closes.
+
 ## Reloading
 
 Source changes are not picked up automatically. Project > Reload rebuilds the

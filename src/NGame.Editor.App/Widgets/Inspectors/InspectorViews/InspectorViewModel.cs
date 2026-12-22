@@ -8,7 +8,7 @@ namespace NGame.Editor.App.Widgets.Inspectors.InspectorViews;
 
 
 
-public class InspectorViewModel : ReactiveObject
+public class InspectorViewModel : ReactiveObject, IEditorView
 {
 	public InspectorViewModel()
 	{
@@ -17,6 +17,8 @@ public class InspectorViewModel : ReactiveObject
 			.ToProperty(this, x => x.CanEditTitle);
 	}
 
+
+	public string DisplayName => "Inspector";
 
 	private string _icon = "❔";
 

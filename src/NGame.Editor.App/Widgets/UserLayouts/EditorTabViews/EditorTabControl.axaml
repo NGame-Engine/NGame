@@ -9,30 +9,57 @@
 
     <DockPanel>
 
-        <TabStrip
-            DockPanel.Dock="Top"
-            ItemsSource="{Binding Tabs}"
-            SelectedItem="{Binding SelectedTab}">
+        <DockPanel Name="TabBar" DockPanel.Dock="Top">
 
-            <TabStrip.ItemTemplate>
-                <DataTemplate x:DataType="editorTabViews:EditorTabViewModel">
-                    <TextBlock
-                        Text="{Binding Header}"
-                        FontSize="12" />
-                </DataTemplate>
-            </TabStrip.ItemTemplate>
+            <Button
+                Name="AddTabButton"
+                DockPanel.Dock="Right"
+                Content="➕"
+                Margin="3"
+                Padding="6,0"
+                ToolTip.Tip="Add widget"
+                IsEnabled="{Binding HasAvailableWidgets}"
+                Click="OnAddTabButtonClicked" />
 
-        </TabStrip>
+            <TabStrip
+                Name="TabStrip"
+                ItemsSource="{Binding Tabs}"
+                SelectedItem="{Binding SelectedTab}">
 
-        <Border
-            BoxShadow="2 2 1 Black"
-            CornerRadius="3"
-            Margin="3">
-            <ContentControl
-                Content="{Binding Content}"
-                Background="{Binding Background}"
-                CornerRadius="3" />
-        </Border>
+                <TabStrip.ItemTemplate>
+                    <DataTemplate x:DataType="editorTabViews:EditorTabViewModel">
+                        <TextBlock
+                            Text="{Binding Header}"
+                            FontSize="12" />
+                    </DataTemplate>
+                </TabStrip.ItemTemplate>
+
+            </TabStrip>
+
+        </DockPanel>
+
+        <Panel>
+
+            <Border
+                Name="ContentBorder"
+                BoxShadow="2 2 1 Black"
+                CornerRadius="3"
+                Margin="3"
+                Background="#ff222222">
+                <ContentControl Content="{Binding Content}" />
+            </Border>
+
+            <Border
+                Name="DropHint"
+                IsVisible="False"
+                IsHitTestVisible="False"
+                Margin="3"
+                CornerRadius="3"
+                BorderThickness="1"
+                BorderBrush="#ff99ccff"
+                Background="#5599ccff" />
+
+        </Panel>
 
     </DockPanel>
 

@@ -7,9 +7,11 @@ namespace NGame.Editor.App.Widgets.SceneHierarchies.Views;
 
 
 
-public class HierarchyViewModel : ReactiveObject
+public class HierarchyViewModel : ReactiveObject, IEditorView
 {
 	private string _searchFilter = "";
+
+	public string DisplayName => "Hierarchy";
 
 
 	public string SearchFilter

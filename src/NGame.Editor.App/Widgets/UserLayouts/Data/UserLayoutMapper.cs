@@ -46,15 +46,18 @@ public class UserLayoutMapper(IWidgetStore widgetStore) : IUserLayoutMapper
 		};
 
 
-	private EditorTabControlViewModel MapToTabControl(ContentJsonModel contentJsonModel) =>
-		new() { Tabs = [.. contentJsonModel.Tabs.Select(MapToTabView)] };
-
-
-	private EditorTabViewModel MapToTabView(WidgetJsonModel jsonModel)
+	private EditorTabControlViewModel MapToTabControl(ContentJsonModel contentJsonModel)
 	{
-		var widgetId = jsonModel.WidgetId;
-		var widget = widgetStore.GetWidget(widgetId);
-		return new EditorTabViewModel(widgetId, widgetId.Id, widget);
+		var tabControl = new EditorTabControlViewModel(widgetStore);
+
+		foreach (var widgetJsonModel in contentJsonModel.Tabs)
+		{
+			tabControl.AddTab(widgetJsonModel.WidgetId);
+		}
+
+		tabControl.SelectedTab = tabControl.Tabs.FirstOrDefault();
+
+		return tabControl;
 	}
 
 	#endregion
