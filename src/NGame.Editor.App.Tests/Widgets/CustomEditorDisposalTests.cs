@@ -32,4 +32,32 @@ public class CustomEditorDisposalTests
 
 		child.Disposables.IsDisposed.Should().BeTrue();
 	}
+
+
+	[Fact]
+	public void DisposingAListDisposesItsEntries()
+	{
+		var mapper = new EditorElementMapper(
+			Substitute.For<IObjectSelectorOpener>(),
+			Substitute.For<IEditorLogger>()
+		);
+
+		var operations = Substitute.For<IListEditorOperations>();
+		var element = new EditorElement(
+			Guid.NewGuid(),
+			EditorElementKind.List,
+			"Numbers",
+			"1",
+			[new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "1", [], null)],
+			null,
+			operations
+		);
+
+		var list = mapper.Map(element).Should().BeOfType<ListEditorViewModel>().Subject;
+		var child = list.Entries[0].Item;
+
+		list.Dispose();
+
+		child.Disposables.IsDisposed.Should().BeTrue();
+	}
 }

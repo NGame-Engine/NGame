@@ -10,6 +10,8 @@ public abstract class CustomEditorViewModel(string label) : ReactiveObject, IDis
 {
 	public string Label { get; } = label;
 
+	public bool HasLabel => !string.IsNullOrEmpty(Label);
+
 	public CompositeDisposable Disposables { get; } = new();
 
 	public virtual void Dispose() => Disposables.Dispose();

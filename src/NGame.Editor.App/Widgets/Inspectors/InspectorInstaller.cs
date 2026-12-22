@@ -24,6 +24,7 @@ public static class InspectorInstaller
 
 
 		builder.AddView<CheckBoxEditorView, CheckBoxEditorViewModel>();
+		builder.AddView<ListEditorView, ListEditorViewModel>();
 		builder.AddView<SelectableObjectEditorView, SelectableObjectEditorViewModel>();
 		builder.AddView<StackPanelEditorView, StackPanelEditorViewModel>();
 		builder.AddView<TextEditorView, TextEditorViewModel>();

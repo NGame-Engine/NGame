@@ -26,7 +26,7 @@ public class InspectorSchemaBuilderTests
 
 		element.Kind.Should().Be(EditorElementKind.Group);
 		element.Children.Select(x => x.Label).Should()
-			.BeEquivalentTo(["Position", "Enabled", "Asset", "Numbers (JSON)"]);
+			.BeEquivalentTo(["Position", "Enabled", "Asset", "Numbers"]);
 	}
 
 
@@ -101,6 +101,76 @@ public class InspectorSchemaBuilderTests
 		component.Node["IntOffset"]!.GetValue<string>().Should().Be("10;11");
 		component.Node["IntPosition"]!.GetValue<string>().Should().Be("12;13;14");
 		component.Node["IntColor"]!.GetValue<string>().Should().Be("15;16;17;18");
+	}
+
+
+	[Fact]
+	public void BuildsListElementsForListsAndArrays()
+	{
+		using var project = new TempProject();
+		var (builder, document) = CreateBuilder(project);
+		var changed = false;
+
+		var component = document.Entities[0].AddComponent("Test.ListComponent");
+		component.Node["Numbers"] = new JsonArray(1, 2);
+		component.Node["Array"] = new JsonArray(3, 4, 5);
+		var element = builder.BuildComponent(component, () => changed = true);
+		var numbers = element.Children.Single(x => x.Label == "Numbers");
+		var array = element.Children.Single(x => x.Label == "Array");
+
+		numbers.Kind.Should().Be(EditorElementKind.List);
+		numbers.Value.Should().Be("2");
+		numbers.Children.Should().HaveCount(2);
+		numbers.Children[0].Kind.Should().Be(EditorElementKind.Text);
+		numbers.Children[0].Label.Should().BeEmpty();
+		numbers.Children[0].Value.Should().Be("1");
+
+		array.Kind.Should().Be(EditorElementKind.List);
+		array.Value.Should().Be("3");
+
+		numbers.Children[0].Updater!.SetValue("9").IsError.Should().BeFalse();
+		component.Node["Numbers"]![0]!.GetValue<int>().Should().Be(9);
+
+		numbers.ListEditor!.SetCount(4).IsError.Should().BeFalse();
+		component.Node["Numbers"]!.AsArray().Should().HaveCount(4);
+		component.Node["Numbers"]![2]!.GetValue<int>().Should().Be(0);
+
+		numbers.ListEditor.Move(0, 3).IsError.Should().BeFalse();
+		component.Node["Numbers"]!.AsArray().Select(x => x!.GetValue<int>())
+			.Should().Equal(2, 0, 0, 9);
+
+		numbers.ListEditor.BuildEntries().Select(x => x.Value)
+			.Should().Equal("2", "0", "0", "9");
+		changed.Should().BeTrue();
+	}
+
+
+	[Fact]
+	public void BuildsGroupsForObjectListEntries()
+	{
+		using var project = new TempProject();
+		var (builder, document) = CreateBuilder(project);
+
+		var component = document.Entities[0].AddComponent("Test.ListComponent");
+		var element = builder.BuildComponent(component, () => { });
+		var entries = element.Children.Single(x => x.Label == "Entries");
+
+		entries.Kind.Should().Be(EditorElementKind.List);
+
+		entries.ListEditor!.SetCount(1).IsError.Should().BeFalse();
+		component.Node["Entries"]!.AsArray().Should().HaveCount(1);
+
+		var entry = entries.ListEditor.BuildEntries().Single();
+		entry.Kind.Should().Be(EditorElementKind.Group);
+		entry.Label.Should().Be("SampleEntry");
+		entry.Children.Select(x => x.Label).Should()
+			.BeEquivalentTo(["Position", "Enabled", "Asset"]);
+
+		var position = entry.Children.Single(x => x.Label == "Position");
+		position.Kind.Should().Be(EditorElementKind.Vector3);
+		position.Updater!.SetValue("4;5;6").IsError.Should().BeFalse();
+
+		component.Node["Entries"]![0]!["Position"]!.GetValue<string>().Should().Be("4;5;6");
 	}
 
 
