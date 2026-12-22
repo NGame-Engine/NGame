@@ -125,17 +125,18 @@ internal sealed class InspectorSchemaBuilder(
 
 		var underlyingType = Nullable.GetUnderlyingType(propertyType) ?? propertyType;
 
-		if (underlyingType == typeof(Vector2))
+		// Editor.Core only references Contracts, so engine types are matched by name.
+		if (underlyingType == typeof(Vector2) || underlyingType.FullName == "NGame.Engine.IntVector2")
 		{
 			return BuildVector(node, property, current, onChanged, EditorElementKind.Vector2, "0;0");
 		}
 
-		if (underlyingType == typeof(Vector3))
+		if (underlyingType == typeof(Vector3) || underlyingType.FullName == "NGame.Engine.IntVector3")
 		{
 			return BuildVector(node, property, current, onChanged, EditorElementKind.Vector3, "0;0;0");
 		}
 
-		if (underlyingType == typeof(Vector4))
+		if (underlyingType == typeof(Vector4) || underlyingType.FullName == "NGame.Engine.IntVector4")
 		{
 			return BuildVector(node, property, current, onChanged, EditorElementKind.Vector4, "0;0;0;0");
 		}
