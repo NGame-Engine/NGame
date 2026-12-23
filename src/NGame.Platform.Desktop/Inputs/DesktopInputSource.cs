@@ -103,11 +103,10 @@ internal sealed class DesktopInputSource(
 		var mapped = button.ToInputSlotId();
 		registry.SetButton(_mouseId, mapped, pressed);
 
-		if (mapped == InputId.MouseLeft)
-		{
-			_leftButtonDown = pressed;
-			registry.SetPointer(_mouseId, _mousePointerId, mouse.Position, pressed);
-		}
+		if (mapped != InputId.MouseLeft) return;
+		
+		_leftButtonDown = pressed;
+		registry.SetPointer(_mouseId, _mousePointerId, mouse.Position, pressed);
 	}
 
 
