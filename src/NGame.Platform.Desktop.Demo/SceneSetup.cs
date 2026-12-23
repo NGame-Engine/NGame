@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Engine;
 using NGame.Platform.Desktop.Demo.Gui;
+using NGame.Plugin.Font;
 using NGame.Plugin.MyraUI;
 using NGame.Prefabs;
 
@@ -83,6 +84,8 @@ public class TestEntityAdder(IPrefabLoader prefabLoader, IEcs ecs)
 						Id = Guid.Parse("2e0b178a-03b2-4f9c-8c20-09ebbc9134e7"),
 					},
 					Size = 54,
+					Text = "Hello from Font plugin!",
+					Color = new IntVector4(220, 20, 60, 255),
 				},
 			]);
 	}

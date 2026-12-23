@@ -1,5 +1,5 @@
 {
   "$schema": "https://ngame-engine.net/schemas/asset/v1/schema.json",
-  "$asset": "NGame.Platform.Desktop.Font",
+  "$asset": "NGame.Plugin.Font.Font",
   "Id": "2e0b178a-03b2-4f9c-8c20-09ebbc9134e7"
 }

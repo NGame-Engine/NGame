@@ -5,6 +5,7 @@ using NGame.Platform.Desktop;
 using NGame.Platform.Desktop.Demo;
 using NGame.Platform.Desktop.Graphics;
 using NGame.Platform.Desktop.Inputs;
+using NGame.Plugin.Font;
 using NGame.Plugin.MyraUI;
 
 var builder = Host.CreateApplicationBuilder();
@@ -14,6 +15,7 @@ builder
 	.AddNGame()
 	.AddNGameDesktopPlatform()
 	.AddMyraUI()
+	.AddFontPlugin()
 	.AddJsonContext(GameJsonContext.Default)
 	.AddTestEntities();
 
@@ -26,6 +28,7 @@ app
 	.UseNGame()
 	.UseOpenGl2D()
 	.UseMyraUI()
+	.UseFontPlugin()
 	.UseAOTNGameTypesInThisAssembly()
 	.UseTestEntities();
 

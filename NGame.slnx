@@ -18,6 +18,8 @@
     <Project Path="src/NGame.Engine/NGame.Engine.csproj" />
   </Folder>
   <Folder Name="/Plugins/">
+    <Project Path="src/NGame.Plugin.Font/NGame.Plugin.Font.csproj" />
+    <Project Path="src/NGame.Plugin.Font.Tests/NGame.Plugin.Font.Tests.csproj" />
     <Project Path="src/NGame.Plugin.MyraUI/NGame.Plugin.MyraUI.csproj" />
     <Project Path="src/NGame.Plugin.MyraUI.Tests/NGame.Plugin.MyraUI.Tests.csproj" />
   </Folder>
