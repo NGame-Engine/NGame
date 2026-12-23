@@ -7,6 +7,7 @@ namespace NGame.DefaultComponents;
 
 [JsonSerializable(typeof(Transform))]
 [JsonSerializable(typeof(Camera))]
+[JsonSerializable(typeof(RenderLayer))]
 [JsonSerializable(typeof(SpriteRenderer))]
 [JsonSerializable(typeof(TileMapRenderer))]
 internal partial class DefaultComponentContext : JsonSerializerContext;

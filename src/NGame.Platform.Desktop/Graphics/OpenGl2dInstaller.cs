@@ -66,13 +66,11 @@ public static class OpenGl2DInstaller
 		builder.Services.AddSingleton<INgMyraRenderer, MyraRenderer>();
 
 
-		builder.Services.AddFactory<TileMapSystem, TileMapSystemFactory>();
+		builder.Services.AddFactory<TileMapPipeline, TileMapPipelineFactory>();
 		builder.Services.AddSingleton<TileMapInstanceFactory>();
-		builder.Services.AddSingleton<DrawTileMapsQuery>();
 
 
-		builder.Services.AddFactory<SpriteSystem, SpriteSystemFactory>();
-		builder.Services.AddSingleton<SpriteSorter>();
+		builder.Services.AddFactory<SpritePipeline, SpritePipelineFactory>();
 		builder.Services.AddFactory<AtlasBuffer, AtlasBufferFactory>();
 
 
@@ -123,8 +121,8 @@ public static class OpenGl2DInstaller
 			return app
 				.UseAOTNGameTypesInThisAssembly()
 				.UseComponentListener<CameraUpdater, Camera>()
-				.UseComponentListener<TileMapSystem, TileMapRenderer>()
-				.UseComponentListener<SpriteSystem, SpriteRenderer>()
+				.UseComponentListener<TileMapPipeline, TileMapRenderer>()
+				.UseComponentListener<SpritePipeline, SpriteRenderer>()
 				.UseComponentListener<GuiRendererSystem, GuiRenderer>()
 				.UseComponentListener<TextSystem, FontRenderer>()
 				.WhenResizingFramebuffer((INgMyraRenderer x) => x.Resize)

@@ -9,6 +9,7 @@ namespace NGame.Engine;
 public static class BuiltInDiscriminators
 {
 	public const string Camera = "NGame.Engine.Camera";
+	public const string RenderLayer = "NGame.Engine.RenderLayer";
 	public const string SpriteRenderer = "NGame.Engine.SpriteRenderer";
 	public const string TileMapRenderer = "NGame.Engine.TileMapRenderer";
 
