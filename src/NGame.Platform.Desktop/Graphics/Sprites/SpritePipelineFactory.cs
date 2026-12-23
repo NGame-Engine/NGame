@@ -7,17 +7,16 @@ namespace NGame.Platform.Desktop.Graphics.Sprites;
 
 
 
-internal class SpriteSystemFactory(
+internal class SpritePipelineFactory(
 	GlobalDataBuffer globalDataBuffer,
 	GL gl,
 	LowLevelCalls lowLevelCalls,
 	ShaderApi shaderApi,
 	IEcs ecs,
-	AtlasBuffer atlasBuffer,
-	SpriteSorter spriteSorter
-) : IFactory<SpriteSystem>
+	AtlasBuffer atlasBuffer
+) : IFactory<SpritePipeline>
 {
-	public SpriteSystem Create()
+	public SpritePipeline Create()
 	{
 		var vertexArray = lowLevelCalls.GenVertexArray();
 		lowLevelCalls.BindVertexArray(vertexArray);
@@ -29,7 +28,7 @@ internal class SpriteSystemFactory(
 			lowLevelCalls,
 			BufferTargetARB.ArrayBuffer,
 			BufferUsageARB.DynamicDraw,
-			new GpuSprite[spriteSorter.Capacity],
+			new GpuSprite[SpritePipeline.InitialCapacity],
 			bindingIndex
 		);
 
@@ -96,14 +95,13 @@ internal class SpriteSystemFactory(
 		var program = shaderApi.CompileShader(vertexSource, fragmentSource);
 
 
-		return new SpriteSystem(
+		return new SpritePipeline(
 			globalDataBuffer,
 			ecs,
 			lowLevelCalls,
 			vertexArray,
 			vertexBuffer,
 			atlasBuffer,
-			spriteSorter,
 			program
 		);
 	}

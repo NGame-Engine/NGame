@@ -13,13 +13,13 @@ internal class RenderSystem(
 	LowLevelCalls lowLevelCalls,
 	CameraUpdater cameraUpdater,
 	TileMapPipeline tileMapPipeline,
-	SpriteSystem spriteSystem,
+	SpritePipeline spritePipeline,
 	GuiRendererSystem guiRendererSystem,
 	TextSystem textSystem
 )
 {
-	private readonly RenderList _renderList = new(1);
-	private readonly IRenderPipeline[] _pipelines = [tileMapPipeline];
+	private readonly RenderList _renderList = new(2);
+	private readonly IRenderPipeline[] _pipelines = [tileMapPipeline, spritePipeline];
 
 
 	public void Draw()
@@ -47,7 +47,6 @@ internal class RenderSystem(
 			_pipelines[run.PipelineIndex].DrawRun(items);
 		}
 
-		spriteSystem.Draw();
 		guiRendererSystem.Draw();
 		textSystem.Draw();
 	}
@@ -56,7 +55,6 @@ internal class RenderSystem(
 	public void Destroy()
 	{
 		guiRendererSystem.Destroy();
-		spriteSystem.Destroy();
 		foreach (var pipeline in _pipelines)
 		{
 			pipeline.Destroy();
