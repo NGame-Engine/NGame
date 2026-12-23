@@ -88,6 +88,23 @@ Prefab assets open into the hierarchy, which shows the entity tree of the file.
 Other asset files open into the inspector, and their edits are saved immediately.
 A prefab is saved with `Ctrl+S` or Scenes > Save.
 
+## Editor plugins
+
+A game plugin can ship an editor part that replaces the generated inspector
+view for a CLR type. The editor part is an assembly named by the package's
+`editor/net10.0` folder, implements `IEditorPlugin` from `NGame.Editor`, and
+registers an Avalonia control factory per type. The factory receives the JSON
+value site, so plugin edits write into the document and mark it changed like
+built-in editors do.
+
+The editor package target copies editor plugin assemblies into
+`ngame-editor-plugins` beside the game output, and the editor scans those
+folders after building the game. `NGame.Engine` ships its editor part this way;
+it provides the vector field editors for `Vector2/3/4` and `IntVector2/3/4`.
+Editor plugins are loaded into the game's collectible assembly context and
+unloaded with it on Reload. The plugin's `NGame.Editor` major version must
+match the editor's and its minor version may not be newer.
+
 ## Window layout
 
 The project window keeps its menu bar and the log and progress bar where they

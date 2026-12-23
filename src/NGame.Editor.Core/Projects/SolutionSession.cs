@@ -1,6 +1,7 @@
 using System.Text.Json;
 using NGame.Editor.Core.Assets;
 using NGame.Editor.Core.Inspection;
+using NGame.Editor.Core.Plugins;
 
 namespace NGame.Editor.Core.Projects;
 
@@ -20,6 +21,8 @@ public interface ISolutionSession : IDisposable
 	JsonSerializerOptions JsonOptions { get; }
 
 	IInspectorSchemaBuilder Inspector { get; }
+
+	IEditorPluginHost Plugins { get; }
 }
 
 
@@ -31,7 +34,8 @@ internal sealed class SolutionSession(
 	ProjectTypes types,
 	AssetFileIndex assets,
 	ProjectAssemblyContext context,
-	JsonSerializerOptions jsonOptions
+	JsonSerializerOptions jsonOptions,
+	EditorPluginSession plugins
 ) : ISolutionSession
 {
 	public SolutionLayout Layout { get; } = layout;
@@ -41,14 +45,16 @@ internal sealed class SolutionSession(
 	public ProjectTypes Types { get; } = types;
 	public IAssetFileIndex Assets => assets;
 	public JsonSerializerOptions JsonOptions { get; } = jsonOptions;
+	public IEditorPluginHost Plugins => plugins;
 
 	public IInspectorSchemaBuilder Inspector { get; } =
-		new InspectorSchemaBuilder(types, assets, jsonOptions);
+		new InspectorSchemaBuilder(types, assets, jsonOptions, plugins);
 
 
 	public void Dispose()
 	{
 		assets.Dispose();
+		plugins.Dispose();
 		context.Unload();
 	}
 }

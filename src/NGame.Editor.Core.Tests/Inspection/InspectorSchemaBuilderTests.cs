@@ -1,7 +1,10 @@
+using System.Numerics;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
+using NGame.Editor;
 using NGame.Editor.Core.Assets;
 using NGame.Editor.Core.Inspection;
+using NGame.Editor.Core.Plugins;
 using NGame.Editor.Core.Prefabs;
 using NGame.Editor.Core.Projects;
 using NGame.Engine;
@@ -31,7 +34,37 @@ public class InspectorSchemaBuilderTests
 
 
 	[Fact]
-	public void BuildsAVector3AsItsOwnElement()
+	public void BuildsPluginElementsForCustomizedTypes()
+	{
+		using var project = new TempProject();
+		var plugins = new TestPluginHost(typeof(Vector3), typeof(IntVector3));
+		var (builder, document) = CreateBuilder(project, plugins);
+
+		var component = document.Entities[0].AddComponent("Test.VectorComponent");
+		component.Node["Position"] = "5;-3;0";
+		component.Node["IntPosition"] = "1;2;3";
+		var element = builder.BuildComponent(component, () => { });
+		var position = element.Children.Single(x => x.Label == "Position");
+		var intPosition = element.Children.Single(x => x.Label == "IntPosition");
+
+		position.Kind.Should().Be(EditorElementKind.Plugin);
+		position.ValueType.Should().Be(typeof(Vector3));
+		JsonNode.Parse(position.Value!)!.GetValue<string>().Should().Be("5;-3;0");
+
+		intPosition.Kind.Should().Be(EditorElementKind.Plugin);
+		intPosition.ValueType.Should().Be(typeof(IntVector3));
+
+		position.Updater!
+			.SetValue(JsonValue.Create("4;5;6").ToJsonString())
+			.IsError.Should().BeFalse();
+		component.Node["Position"]!.GetValue<string>().Should().Be("4;5;6");
+
+		position.Updater.SetValue("not json").IsError.Should().BeTrue();
+	}
+
+
+	[Fact]
+	public void UsesTheOrdinaryScalarEditorForUnclaimedTypes()
 	{
 		using var project = new TempProject();
 		var (builder, document) = CreateBuilder(project);
@@ -41,66 +74,8 @@ public class InspectorSchemaBuilderTests
 		var element = builder.BuildComponent(component, () => { });
 		var position = element.Children.Single(x => x.Label == "Position");
 
-		position.Kind.Should().Be(EditorElementKind.Vector3);
+		position.Kind.Should().Be(EditorElementKind.Text);
 		position.Value.Should().Be("5;-3;0");
-	}
-
-
-	[Fact]
-	public void BuildsVector2AndVector4AsTheirOwnElements()
-	{
-		using var project = new TempProject();
-		var (builder, document) = CreateBuilder(project);
-
-		var component = document.Entities[0].AddComponent("Test.VectorComponent");
-		component.Node["Offset"] = "1;2";
-		component.Node["Color"] = "1;2;3;4";
-		var element = builder.BuildComponent(component, () => { });
-		var offset = element.Children.Single(x => x.Label == "Offset");
-		var color = element.Children.Single(x => x.Label == "Color");
-
-		offset.Kind.Should().Be(EditorElementKind.Vector2);
-		offset.Value.Should().Be("1;2");
-		color.Kind.Should().Be(EditorElementKind.Vector4);
-		color.Value.Should().Be("1;2;3;4");
-
-		offset.Updater!.SetValue("3;4").IsError.Should().BeFalse();
-		color.Updater!.SetValue("5;6;7;8").IsError.Should().BeFalse();
-
-		component.Node["Offset"]!.GetValue<string>().Should().Be("3;4");
-		component.Node["Color"]!.GetValue<string>().Should().Be("5;6;7;8");
-	}
-
-
-	[Fact]
-	public void BuildsIntVectorsLikeFloatVectors()
-	{
-		using var project = new TempProject();
-		var (builder, document) = CreateBuilder(project);
-
-		var component = document.Entities[0].AddComponent("Test.VectorComponent");
-		component.Node["IntOffset"] = "1;2";
-		component.Node["IntPosition"] = "3;4;5";
-		component.Node["IntColor"] = "6;7;8;9";
-		var element = builder.BuildComponent(component, () => { });
-		var offset = element.Children.Single(x => x.Label == "IntOffset");
-		var position = element.Children.Single(x => x.Label == "IntPosition");
-		var color = element.Children.Single(x => x.Label == "IntColor");
-
-		offset.Kind.Should().Be(EditorElementKind.Vector2);
-		offset.Value.Should().Be("1;2");
-		position.Kind.Should().Be(EditorElementKind.Vector3);
-		position.Value.Should().Be("3;4;5");
-		color.Kind.Should().Be(EditorElementKind.Vector4);
-		color.Value.Should().Be("6;7;8;9");
-
-		offset.Updater!.SetValue("10;11").IsError.Should().BeFalse();
-		position.Updater!.SetValue("12;13;14").IsError.Should().BeFalse();
-		color.Updater!.SetValue("15;16;17;18").IsError.Should().BeFalse();
-
-		component.Node["IntOffset"]!.GetValue<string>().Should().Be("10;11");
-		component.Node["IntPosition"]!.GetValue<string>().Should().Be("12;13;14");
-		component.Node["IntColor"]!.GetValue<string>().Should().Be("15;16;17;18");
 	}
 
 
@@ -167,7 +142,7 @@ public class InspectorSchemaBuilderTests
 			.BeEquivalentTo(["Position", "Enabled", "Asset"]);
 
 		var position = entry.Children.Single(x => x.Label == "Position");
-		position.Kind.Should().Be(EditorElementKind.Vector3);
+		position.Kind.Should().Be(EditorElementKind.Text);
 		position.Updater!.SetValue("4;5;6").IsError.Should().BeFalse();
 
 		component.Node["Entries"]![0]!["Position"]!.GetValue<string>().Should().Be("4;5;6");
@@ -310,7 +285,8 @@ public class InspectorSchemaBuilderTests
 
 
 	private static (InspectorSchemaBuilder Builder, PrefabDocument Document) CreateBuilder(
-		TempProject project
+		TempProject project,
+		IEditorPluginHost? plugins = null
 	)
 	{
 		var path = project.Write(
@@ -335,6 +311,16 @@ public class InspectorSchemaBuilderTests
 		var document = AssetDocument.Open(file).Value;
 		var prefab = new PrefabDocument(document, types, TestEngine.JsonOptions);
 
-		return (new InspectorSchemaBuilder(types, index, TestEngine.JsonOptions), prefab);
+		return (new InspectorSchemaBuilder(types, index, TestEngine.JsonOptions, plugins), prefab);
+	}
+
+
+
+	private sealed class TestPluginHost(params Type[] types) : IEditorPluginHost
+	{
+		public bool IsCustomized(Type type) => types.Contains(type);
+
+
+		public object? CreateView(Type type, TypeEditorContext context) => null;
 	}
 }

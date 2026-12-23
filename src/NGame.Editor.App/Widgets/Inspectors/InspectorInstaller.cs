@@ -25,12 +25,10 @@ public static class InspectorInstaller
 
 		builder.AddView<CheckBoxEditorView, CheckBoxEditorViewModel>();
 		builder.AddView<ListEditorView, ListEditorViewModel>();
+		builder.AddView<PluginEditorView, PluginEditorViewModel>();
 		builder.AddView<SelectableObjectEditorView, SelectableObjectEditorViewModel>();
 		builder.AddView<StackPanelEditorView, StackPanelEditorViewModel>();
 		builder.AddView<TextEditorView, TextEditorViewModel>();
-		builder.AddView<Vector2EditorView, Vector2EditorViewModel>();
-		builder.AddView<Vector3EditorView, Vector3EditorViewModel>();
-		builder.AddView<Vector4EditorView, Vector4EditorViewModel>();
 		builder.AddView<UnrecognizedComponentEditorView, UnrecognizedCustomEditorViewModel>();
 
 		builder.Services.AddTransient<InspectorViewModelInitializer>();

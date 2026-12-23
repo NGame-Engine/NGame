@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.Inspectors.Services;
 using NGame.Editor.App.Widgets.Progress.Data;
@@ -17,7 +18,8 @@ public class CustomEditorDisposalTests
 	{
 		var mapper = new EditorElementMapper(
 			Substitute.For<IObjectSelectorOpener>(),
-			Substitute.For<IEditorLogger>()
+			Substitute.For<IEditorLogger>(),
+			Substitute.For<ISolutionSessionProvider>()
 		);
 
 		var element = EditorElement.Group(
@@ -39,7 +41,8 @@ public class CustomEditorDisposalTests
 	{
 		var mapper = new EditorElementMapper(
 			Substitute.For<IObjectSelectorOpener>(),
-			Substitute.For<IEditorLogger>()
+			Substitute.For<IEditorLogger>(),
+			Substitute.For<ISolutionSessionProvider>()
 		);
 
 		var operations = Substitute.For<IListEditorOperations>();
