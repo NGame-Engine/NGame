@@ -2,7 +2,7 @@ namespace NGame.Platform.Desktop.Graphics.Common;
 
 
 
-public static class Resources
+internal static class Resources
 {
 	public static readonly Resource FragmentShader = Create("quad.frag");
 	public static readonly Resource VertexShader = Create("quad.vert");

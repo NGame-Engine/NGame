@@ -6,7 +6,7 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public static class TextureExtensions
+internal static class TextureExtensions
 {
 	extension(WrapMode wrapMode)
 	{

@@ -6,7 +6,7 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public class TextApi(IFontRenderer fontStashRenderer)
+internal class TextApi(IFontRenderer fontStashRenderer)
 {
 	private readonly Dictionary<Guid, FontEntry> _fontEntries = [];
 

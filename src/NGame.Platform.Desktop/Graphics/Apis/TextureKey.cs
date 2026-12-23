@@ -4,7 +4,7 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public record TextureKey(uint Handle, uint Width, uint Height)
+internal record TextureKey(uint Handle, uint Width, uint Height)
 {
 	public IntVector2 Size => new((int)Width, (int)Height);
 }

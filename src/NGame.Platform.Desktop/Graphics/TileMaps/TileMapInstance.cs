@@ -5,7 +5,7 @@ namespace NGame.Platform.Desktop.Graphics.TileMaps;
 
 
 
-public class TileMapInstance(
+internal class TileMapInstance(
 	LowLevelCalls lowLevelCalls,
 	GlBuffer tileMapBuffer,
 	TextureKey textureKey,

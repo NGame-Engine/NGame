@@ -2,7 +2,7 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public class TextureRegistry(LowLevelCalls lowLevelCalls)
+internal class TextureRegistry(LowLevelCalls lowLevelCalls)
 {
 	private readonly List<TextureKey> _textureKeys = [];
 

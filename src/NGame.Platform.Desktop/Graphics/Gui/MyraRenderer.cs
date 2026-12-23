@@ -13,14 +13,14 @@ namespace NGame.Platform.Desktop.Graphics.Gui;
 
 
 
-public interface INgMyraRenderer : IMyraRenderer
+internal interface INgMyraRenderer : IMyraRenderer
 {
 	void Resize(Vector2D<int> vector2D);
 }
 
 
 
-public class MyraRenderer(
+internal class MyraRenderer(
 	IView view,
 	LowLevelCalls lowLevelCalls,
 	QuadApi quadApi,

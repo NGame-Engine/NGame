@@ -9,9 +9,11 @@ using NGame.Engine;
 using NGame.Platform.Desktop.Graphics.Apis;
 using NGame.Platform.Desktop.Graphics.Common;
 using NGame.Platform.Desktop.Graphics.Gui;
+using NGame.Platform.Desktop.Graphics.Rendering;
 using NGame.Platform.Desktop.Graphics.Sprites;
 using NGame.Platform.Desktop.Graphics.Texts;
 using NGame.Platform.Desktop.Graphics.TileMaps;
+using NGame.Rendering;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
@@ -44,6 +46,7 @@ public static class OpenGl2DInstaller
 
 		builder.Services.AddSingleton<TextureRegistry>();
 		builder.Services.AddSingleton<TextureAssetLoader>();
+		builder.Services.AddSingleton<ITextureFactory, DesktopTextureFactory>();
 
 		builder.Services.AddSingleton<ShaderApi>();
 		builder.Services.AddSingleton<TextApi>();
@@ -72,6 +75,8 @@ public static class OpenGl2DInstaller
 
 		builder.Services.AddFactory<SpritePipeline, SpritePipelineFactory>();
 		builder.Services.AddFactory<AtlasBuffer, AtlasBufferFactory>();
+
+		builder.Services.AddFactory<TrianglePipeline, TrianglePipelineFactory>();
 
 
 		builder.Services.AddTransient<ViewEventConnector>();

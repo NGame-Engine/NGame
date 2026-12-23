@@ -6,7 +6,7 @@ namespace NGame.Platform.Desktop.Graphics.Texts;
 
 
 
-public class FontStashRenderer2(
+internal class FontStashRenderer2(
 	ITexture2DManager textureManager,
 	QuadApi quadApi
 )

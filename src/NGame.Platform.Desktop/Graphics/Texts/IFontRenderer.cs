@@ -5,7 +5,7 @@ namespace NGame.Platform.Desktop.Graphics.Texts;
 
 
 
-public interface IFontRenderer : IFontStashRenderer2
+internal interface IFontRenderer : IFontStashRenderer2
 {
 	void Begin(Matrix4x4 projection);
 	void End();

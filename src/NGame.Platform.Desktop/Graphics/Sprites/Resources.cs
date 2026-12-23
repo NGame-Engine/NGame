@@ -2,7 +2,7 @@ namespace NGame.Platform.Desktop.Graphics.Sprites;
 
 
 
-public static class Resources
+internal static class Resources
 {
 	public static readonly Resource FragmentShader = Create("sprite.frag");
 	public static readonly Resource VertexShader = Create("sprite.vert");

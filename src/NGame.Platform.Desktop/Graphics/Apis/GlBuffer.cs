@@ -4,7 +4,7 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public class GlBuffer(
+internal class GlBuffer(
 	LowLevelCalls lowLevelCalls,
 	uint id,
 	BufferTargetARB bufferTarget,

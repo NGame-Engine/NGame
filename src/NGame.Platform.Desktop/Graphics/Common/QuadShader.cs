@@ -5,7 +5,7 @@ namespace NGame.Platform.Desktop.Graphics.Common;
 
 
 
-public class QuadShader(uint programId, int projectionLocation)
+internal class QuadShader(uint programId, int projectionLocation)
 {
 	public uint ProgramId { get; } = programId;
 	public int ProjectionLocation { get; } = projectionLocation;
@@ -13,7 +13,7 @@ public class QuadShader(uint programId, int projectionLocation)
 
 
 
-public class QuadShaderFactory(ShaderApi shaderApi) : IFactory<QuadShader>
+internal class QuadShaderFactory(ShaderApi shaderApi) : IFactory<QuadShader>
 {
 	public QuadShader Create()
 	{

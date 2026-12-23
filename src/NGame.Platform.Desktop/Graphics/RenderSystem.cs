@@ -4,22 +4,27 @@ using NGame.Platform.Desktop.Graphics.Rendering;
 using NGame.Platform.Desktop.Graphics.Sprites;
 using NGame.Platform.Desktop.Graphics.Texts;
 using NGame.Platform.Desktop.Graphics.TileMaps;
+using NGame.Rendering;
 
 namespace NGame.Platform.Desktop.Graphics;
 
 
 
 internal class RenderSystem(
-	LowLevelCalls lowLevelCalls,
-	CameraUpdater cameraUpdater,
-	TileMapPipeline tileMapPipeline,
-	SpritePipeline spritePipeline,
-	GuiRendererSystem guiRendererSystem,
-	TextSystem textSystem
+		LowLevelCalls lowLevelCalls,
+		CameraUpdater cameraUpdater,
+		TileMapPipeline tileMapPipeline,
+		SpritePipeline spritePipeline,
+		TrianglePipeline trianglePipeline,
+		GuiRendererSystem guiRendererSystem,
+		TextSystem textSystem,
+		IEnumerable<IRenderPass> renderPasses
 )
 {
-	private readonly RenderList _renderList = new(2);
-	private readonly IRenderPipeline[] _pipelines = [tileMapPipeline, spritePipeline];
+	private readonly RenderList _renderList = new(3);
+	private readonly IRenderPipeline[] _pipelines =
+			[tileMapPipeline, spritePipeline, trianglePipeline];
+	private readonly IRenderPass[] _renderPasses = renderPasses.ToArray();
 
 
 	public void Draw()
@@ -32,6 +37,18 @@ internal class RenderSystem(
 		{
 			_renderList.BeginPipeline(i);
 			_pipelines[i].Collect(_renderList);
+		}
+
+		var trianglePipelineIndex = Array.IndexOf(_pipelines, trianglePipeline);
+		_renderList.BeginPipeline(trianglePipelineIndex);
+		var renderFrame = new RenderFrame(
+				_renderList,
+				trianglePipeline,
+				lowLevelCalls.ViewportSize
+		);
+		foreach (var renderPass in _renderPasses)
+		{
+			renderPass.Collect(renderFrame);
 		}
 
 		_renderList.SortAndGroup();
@@ -58,6 +75,11 @@ internal class RenderSystem(
 		foreach (var pipeline in _pipelines)
 		{
 			pipeline.Destroy();
+		}
+
+		foreach (var renderPass in _renderPasses)
+		{
+			if (renderPass is IDisposable disposable) disposable.Dispose();
 		}
 	}
 }

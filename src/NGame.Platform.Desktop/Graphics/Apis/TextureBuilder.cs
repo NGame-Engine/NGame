@@ -5,7 +5,7 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public class TextureBuilder(
+internal class TextureBuilder(
 	LowLevelCalls lowLevelCalls,
 	Action<TextureKey> buildCallback
 )

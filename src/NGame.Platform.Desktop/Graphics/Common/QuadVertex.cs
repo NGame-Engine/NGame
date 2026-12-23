@@ -7,7 +7,7 @@ namespace NGame.Platform.Desktop.Graphics.Common;
 
 
 [StructLayout(LayoutKind.Sequential)]
-public struct QuadVertex
+internal struct QuadVertex
 {
 	public Vector3 Position;
 	public Vector4 Color;

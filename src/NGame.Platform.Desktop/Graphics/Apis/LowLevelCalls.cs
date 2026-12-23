@@ -7,9 +7,15 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public class LowLevelCalls(GL gl)
+internal class LowLevelCalls(GL gl)
 {
-	public void SetViewPort(IntVector2 size) => gl.Viewport(0, 0, (uint)size.X, (uint)size.Y);
+	public Vector2 ViewportSize { get; private set; }
+
+	public void SetViewPort(IntVector2 size)
+	{
+		ViewportSize = new Vector2(size.X, size.Y);
+		gl.Viewport(0, 0, (uint)size.X, (uint)size.Y);
+	}
 
 	public void ClearScreen() => gl.Clear(ClearBufferMask.ColorBufferBit);
 
@@ -105,6 +111,10 @@ public class LowLevelCalls(GL gl)
 			in data.GetPinnableReference()
 		);
 	}
+
+
+	public void BindBuffer(BufferTargetARB target, uint bufferId) =>
+		gl.BindBuffer(target, bufferId);
 
 
 	public void BindBufferBase(BufferTargetARB targetArb, uint index, uint handle) =>
@@ -270,18 +280,32 @@ public class LowLevelCalls(GL gl)
 		gl.UniformMatrix4(location, 1, false, (float*)&projection);
 	}
 
+
+	public unsafe void SetUniformMatrix4(int location, Matrix4x4 value) =>
+		gl.UniformMatrix4(location, 1, false, (float*)&value);
+
+
+	public void SetUniformInt(int location, int value) => gl.Uniform1(location, value);
+
 	#endregion
 
 
 	#region Draw
 
-	public unsafe void DrawTriangles(uint count) =>
+	public unsafe void DrawTriangles(uint count) => DrawTriangles(count, 0);
+
+
+	public unsafe void DrawTriangles(uint count, nint indexOffset)
+	{
+		var elementSize = sizeof(uint);
+		var start = indexOffset / elementSize;
 		gl.DrawElements(
 			PrimitiveType.Triangles,
 			count,
 			DrawElementsType.UnsignedInt,
-			null
+			(byte*)start
 		);
+	}
 
 
 	public void DrawTrianglesInstanced(int first, uint count, uint instanceCount) =>

@@ -7,7 +7,7 @@ namespace NGame.Platform.Desktop.Graphics.Texts;
 
 
 
-public class TextSystem(
+internal class TextSystem(
 	IAssetProvider assetProvider,
 	TextApi textApi
 )

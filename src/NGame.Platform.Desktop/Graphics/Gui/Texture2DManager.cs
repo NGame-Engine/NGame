@@ -7,7 +7,7 @@ namespace NGame.Platform.Desktop.Graphics.Gui;
 
 
 
-public class Texture2DManager(
+internal class Texture2DManager(
 	TextureRegistry textureRegistry,
 	LowLevelCalls lowLevelCalls
 	) : ITexture2DManager

@@ -7,7 +7,7 @@ namespace NGame.Platform.Desktop.Graphics;
 
 
 
-public class GlobalDataBufferFactory(LowLevelCalls lowLevelCalls)
+internal class GlobalDataBufferFactory(LowLevelCalls lowLevelCalls)
 	: IFactory<GlobalDataBuffer>
 {
 	public GlobalDataBuffer Create()
@@ -26,11 +26,12 @@ public class GlobalDataBufferFactory(LowLevelCalls lowLevelCalls)
 
 
 
-public class GlobalDataBuffer(GlBuffer glBuffer)
+internal class GlobalDataBuffer(GlBuffer glBuffer)
 {
 	private SceneBufferObject _sceneBufferObject;
 
 	internal Matrix4x4 CameraView { get; private set; }
+	internal Matrix4x4 CameraViewProjection { get; private set; } = Matrix4x4.Identity;
 	internal Frustum CameraFrustum { get; private set; }
 
 
@@ -42,6 +43,7 @@ public class GlobalDataBuffer(GlBuffer glBuffer)
 	{
 		_sceneBufferObject.CameraTransform = viewProjection;
 		CameraView = viewMatrix;
+		CameraViewProjection = viewProjection;
 		CameraFrustum = cameraFrustum;
 
 		glBuffer.UpdateData([_sceneBufferObject]);

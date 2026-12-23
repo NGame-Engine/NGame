@@ -8,7 +8,7 @@ namespace NGame.Platform.Desktop.Graphics.Gui;
 
 
 
-public sealed class GuiRendererSystem(
+internal sealed class GuiRendererSystem(
 	IAssetProvider assetProvider
 ) : IComponentChangeListener<GuiRenderer>
 {

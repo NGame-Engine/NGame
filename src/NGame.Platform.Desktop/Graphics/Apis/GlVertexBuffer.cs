@@ -5,7 +5,7 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public class GlVertexBuffer(
+internal class GlVertexBuffer(
 	LowLevelCalls lowLevelCalls,
 	uint id,
 	BufferTargetARB bufferTarget,

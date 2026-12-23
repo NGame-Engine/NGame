@@ -6,7 +6,7 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public class QuadApi(
+internal class QuadApi(
 	LowLevelCalls lowLevelCalls,
 	QuadShader quadShader,
 	int maxQuadsPerBatch,
