@@ -30,7 +30,8 @@ internal class SpriteSorter
 	public void Add(
 		in SpriteRenderer renderer,
 		in SpriteMaterial material,
-		in Matrix4x4 matrix
+		in Matrix4x4 matrix,
+		float depth
 	)
 	{
 		EnsureCapacity(VisibleCount + 1);
@@ -42,7 +43,7 @@ internal class SpriteSorter
 		sprite.Transform = matrix;
 
 		_sortKeys[VisibleCount] =
-			new SortKey(matrix.M43, material.TextureId, VisibleCount);
+			new SortKey(depth, material.TextureId, VisibleCount);
 
 		VisibleCount++;
 	}

@@ -34,7 +34,10 @@ internal class SpriteSystem(
 		spriteSorter.PrepareFrame();
 
 		var query = new CollectSprites(this, spriteSorter);
-		query.SetFrameData(globalDataBuffer.CameraAabb);
+		query.SetFrameData(
+			globalDataBuffer.CameraView,
+			globalDataBuffer.CameraFrustum
+		);
 		ecs.Execute<CollectSprites, Transform, SpriteRenderer>(ref query);
 
 		if (spriteSorter.VisibleCount == 0) return;
@@ -86,27 +89,6 @@ internal class SpriteSystem(
 	}
 
 
-	private static ScreenRectangle GetWorldBounds(in Matrix4x4 m, Vector2 offset)
-	{
-		var cx = 0.5f - offset.X;
-		var cy = 0.5f - offset.Y;
-
-		var centerX = cx * m.M11 + cy * m.M21 + m.M41;
-		var centerY = cx * m.M12 + cy * m.M22 + m.M42;
-
-		var halfX = 0.5f * (MathF.Abs(m.M11) + MathF.Abs(m.M21));
-		var halfY = 0.5f * (MathF.Abs(m.M12) + MathF.Abs(m.M22));
-
-		return new ScreenRectangle
-		{
-			Left = centerX - halfX,
-			Right = centerX + halfX,
-			Bottom = centerY - halfY,
-			Top = centerY + halfY,
-		};
-	}
-
-
 	private void DrawSprites(uint textureId, int startIndex, int spriteSetLength)
 	{
 		lowLevelCalls.BindTexture(textureId);
@@ -131,12 +113,17 @@ internal class SpriteSystem(
 		SpriteSorter spriteSorter
 	) : IQuery<Transform, SpriteRenderer>
 	{
-		private ScreenRectangle _cameraAabb;
+		private static readonly Vector3[] LocalCorners =
+			[new(0f, 0f, 0f), new(1f, 0f, 0f), new(0f, 1f, 0f), new(1f, 1f, 0f)];
+
+		private Matrix4x4 _view;
+		private Frustum _frustum;
 
 
-		public void SetFrameData(ScreenRectangle cameraAabb)
+		public void SetFrameData(Matrix4x4 view, Frustum frustum)
 		{
-			_cameraAabb = cameraAabb;
+			_view = view;
+			_frustum = frustum;
 		}
 
 
@@ -146,6 +133,8 @@ internal class SpriteSystem(
 			Span<SpriteRenderer> renderers
 		)
 		{
+			Span<Vector3> worldCorners = stackalloc Vector3[4];
+
 			for (var i = 0; i < entityIds.Length; i++)
 			{
 				ref readonly var renderer = ref renderers[i];
@@ -158,10 +147,23 @@ internal class SpriteSystem(
 
 				var matrix = transforms[i].WorldMatrix;
 
-				var worldBounds = GetWorldBounds(matrix, material.Offset);
-				if (!_cameraAabb.Overlaps(worldBounds)) continue;
+				for (var cornerIndex = 0; cornerIndex < worldCorners.Length; cornerIndex++)
+				{
+					worldCorners[cornerIndex] =
+						Vector3.Transform(LocalCorners[cornerIndex], matrix);
+				}
 
-				spriteSorter.Add(renderer, material, matrix);
+				if (!_frustum.Intersects(worldCorners)) continue;
+
+				var localCenter = new Vector3(
+					0.5f - material.Offset.X,
+					0.5f - material.Offset.Y,
+					0f
+				);
+				var worldCenter = Vector3.Transform(localCenter, matrix);
+				var depth = Vector3.Transform(worldCenter, _view).Z;
+
+				spriteSorter.Add(renderer, material, matrix, depth);
 			}
 		}
 	}
