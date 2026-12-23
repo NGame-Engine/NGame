@@ -1,4 +1,3 @@
-using System;
 using NGame.Editor.App.Windows.Launcher;
 using NGame.Editor.App.Windows.Launcher.Data;
 using NGame.Editor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;

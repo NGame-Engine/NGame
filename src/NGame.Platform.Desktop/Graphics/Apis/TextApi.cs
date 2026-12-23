@@ -1,6 +1,5 @@
 using System.Numerics;
 using FontStashSharp;
-using NGame.Engine;
 using NGame.Platform.Desktop.Graphics.Texts;
 
 namespace NGame.Platform.Desktop.Graphics.Apis;

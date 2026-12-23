@@ -1,6 +1,4 @@
-using System;
 using NGame.Parallelism;
-using NGame.UpdateLoop;
 
 namespace NGame.Engine.Tests.Parallelism;
 

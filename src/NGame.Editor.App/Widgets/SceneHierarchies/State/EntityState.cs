@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using DynamicData.Binding;
 using NGame.Editor.Core.Prefabs;
 using ReactiveUI;

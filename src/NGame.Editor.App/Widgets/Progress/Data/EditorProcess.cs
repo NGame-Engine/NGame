@@ -1,4 +1,3 @@
-using System;
 using ReactiveUI;
 
 namespace NGame.Editor.App.Widgets.Progress.Data;

@@ -1,5 +1,4 @@
 using System.Reflection;
-using NGame.Editor;
 using NGame.Editor.Core.Projects;
 
 namespace NGame.Editor.Core.Plugins;

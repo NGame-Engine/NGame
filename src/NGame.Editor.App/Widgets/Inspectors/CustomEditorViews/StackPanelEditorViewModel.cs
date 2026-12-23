@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Windows.Input;
 
 namespace NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;

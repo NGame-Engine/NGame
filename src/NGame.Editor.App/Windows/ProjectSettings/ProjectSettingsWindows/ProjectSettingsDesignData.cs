@@ -1,4 +1,3 @@
-using System.IO;
 using NGame.Editor.Core.Projects;
 
 namespace NGame.Editor.App.Windows.ProjectSettings.ProjectSettingsWindows;

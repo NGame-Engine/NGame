@@ -1,7 +1,6 @@
 using System.Numerics;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
-using NGame.Editor;
 using NGame.Editor.Core.Assets;
 using NGame.Editor.Core.Inspection;
 using NGame.Editor.Core.Plugins;

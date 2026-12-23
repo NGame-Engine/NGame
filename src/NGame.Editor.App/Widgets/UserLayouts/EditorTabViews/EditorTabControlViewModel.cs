@@ -1,9 +1,5 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.Linq;
-using NGame.Editor.App.Widgets;
 using NGame.Editor.App.Widgets.UserLayouts.Data;
 using NGame.Editor.App.Widgets.UserLayouts.UserLayoutViews;
 using ReactiveUI;

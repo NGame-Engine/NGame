@@ -1,4 +1,3 @@
-using System;
 using NGame.Editor.App.Windows.ObjectSelector.State;
 
 namespace NGame.Editor.App.Windows.ObjectSelector.Widgets.SelectedObjectViews;

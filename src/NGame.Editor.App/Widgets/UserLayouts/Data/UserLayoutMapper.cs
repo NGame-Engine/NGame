@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using NGame.Editor.App.Widgets.UserLayouts.EditorTabViews;
 using NGame.Editor.App.Widgets.UserLayouts.UserLayoutViews;
 

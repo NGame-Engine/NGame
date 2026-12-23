@@ -2,7 +2,6 @@ using System.Reactive.Linq;
 using DynamicData;
 using NGame.Editor.App.NGameAvalonia;
 using NGame.Editor.App.Widgets.Progress.Data;
-using ReactiveUI;
 
 namespace NGame.Editor.App.Widgets.Progress.ListWindow;
 

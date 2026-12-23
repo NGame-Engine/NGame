@@ -1,4 +1,3 @@
-using System;
 using System.Numerics;
 using NGame.Editor.Core.Preview;
 using ReactiveUI;

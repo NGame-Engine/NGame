@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
-using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
 using NGame.Editor.App.Widgets.ContextMenus.Views;

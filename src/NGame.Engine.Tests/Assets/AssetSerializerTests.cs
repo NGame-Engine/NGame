@@ -2,7 +2,6 @@ using System.Text;
 using System.Text.Json.Serialization;
 using AwesomeAssertions;
 using NGame.Assets;
-using NGame.Engine;
 
 namespace NGame.Engine.Tests.Assets;
 

@@ -1,7 +1,4 @@
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using NGame.Editor.App.Widgets;
 
 namespace NGame.Editor.App.Widgets.UserLayouts.Data;
 

@@ -1,4 +1,3 @@
-using System;
 using System.Reactive.Linq;
 using DynamicData.Binding;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;

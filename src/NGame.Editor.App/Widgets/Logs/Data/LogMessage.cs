@@ -1,4 +1,3 @@
-using System;
 using Microsoft.Extensions.Logging;
 
 namespace NGame.Editor.App.Widgets.Logs.Data;

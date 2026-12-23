@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Windows.ObjectSelector.State;

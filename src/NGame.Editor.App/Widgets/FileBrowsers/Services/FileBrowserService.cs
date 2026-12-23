@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Reactive.Linq;
 using Microsoft.Extensions.Logging;
 using NGame.Editor.App.NGameAvalonia;
@@ -10,7 +6,6 @@ using NGame.Editor.App.Widgets.FileBrowsers.Views;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Windows.Launcher.Data;
 using NGame.Editor.Core.Assets;
-using NGame.Editor.Core.Projects;
 using Singulink.IO;
 
 namespace NGame.Editor.App.Widgets.FileBrowsers.Services;

@@ -1,4 +1,3 @@
-using System;
 using NGame.Editor.App.Windows.ObjectSelector.Widgets.ObjectViews;
 using NGame.Editor.App.Windows.ObjectSelector.Widgets.SelectedObjectViews;
 using ReactiveUI;

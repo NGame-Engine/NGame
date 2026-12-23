@@ -3,7 +3,6 @@ using System.Text.Json.Nodes;
 using Avalonia.Controls;
 using AwesomeAssertions;
 using ErrorOr;
-using NGame.Editor;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.Inspectors.Services;
