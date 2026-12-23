@@ -1,11 +1,2 @@
 ﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-
-
-    <ItemGroup>
-        <NgAssetData Include="**/*.xmmp" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)">
-            <Discriminator>NGame.Engine.UserInterface</Discriminator>
-        </NgAssetData>
-    </ItemGroup>
-
-
 </Project>

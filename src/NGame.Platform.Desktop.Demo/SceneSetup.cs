@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Engine;
 using NGame.Platform.Desktop.Demo.Gui;
+using NGame.Plugin.MyraUI;
 using NGame.Prefabs;
 
 namespace NGame.Platform.Desktop.Demo;

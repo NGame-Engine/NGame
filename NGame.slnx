@@ -17,6 +17,10 @@
     <Project Path="src/NGame.Engine.Tests/NGame.Engine.Tests.csproj" />
     <Project Path="src/NGame.Engine/NGame.Engine.csproj" />
   </Folder>
+  <Folder Name="/Plugins/">
+    <Project Path="src/NGame.Plugin.MyraUI/NGame.Plugin.MyraUI.csproj" />
+    <Project Path="src/NGame.Plugin.MyraUI.Tests/NGame.Plugin.MyraUI.Tests.csproj" />
+  </Folder>
   <Folder Name="/Platform.Android/">
     <Project Path="src/NGame.Platform.Android/NGame.Platform.Android.csproj" />
   </Folder>

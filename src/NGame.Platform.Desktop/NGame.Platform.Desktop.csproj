@@ -35,7 +35,7 @@
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
-      <PackageReference Include="Myra.PlatformAgnostic" />
+      <PackageReference Include="FontStashSharp.PlatformAgnostic" />
       <PackageReference Include="Silk.NET.Input" />
       <PackageReference Include="Silk.NET.OpenGL" />
       <PackageReference Include="Silk.NET.Windowing" />

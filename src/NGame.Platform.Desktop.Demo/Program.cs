@@ -5,6 +5,7 @@ using NGame.Platform.Desktop;
 using NGame.Platform.Desktop.Demo;
 using NGame.Platform.Desktop.Graphics;
 using NGame.Platform.Desktop.Inputs;
+using NGame.Plugin.MyraUI;
 
 var builder = Host.CreateApplicationBuilder();
 
@@ -12,6 +13,7 @@ var builder = Host.CreateApplicationBuilder();
 builder
 	.AddNGame()
 	.AddNGameDesktopPlatform()
+	.AddMyraUI()
 	.AddJsonContext(GameJsonContext.Default)
 	.AddTestEntities();
 
@@ -23,6 +25,7 @@ app
 	.UseDesktopInput()
 	.UseNGame()
 	.UseOpenGl2D()
+	.UseMyraUI()
 	.UseAOTNGameTypesInThisAssembly()
 	.UseTestEntities();
 

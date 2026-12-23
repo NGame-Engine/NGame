@@ -2,6 +2,7 @@
 
     <Import Project="../NGame.Engine/buildTransitive/NGame.Engine.props"/>
     <Import Project="../NGame.Platform.Desktop/buildTransitive/NGame.Platform.Desktop.props"/>
+    <Import Project="../NGame.Plugin.MyraUI/buildTransitive/NGame.Plugin.MyraUI.props"/>
 
 
     <PropertyGroup>
@@ -10,6 +11,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\NGame.Platform.Desktop\NGame.Platform.Desktop.csproj" />
+      <ProjectReference Include="..\NGame.Plugin.MyraUI\NGame.Plugin.MyraUI.csproj" />
       <ProjectReference Include="..\NGame.Engine.SourceGeneration\NGame.Engine.SourceGeneration.csproj"
                         OutputItemType="Analyzer"
                         ReferenceOutputAssembly="false" />

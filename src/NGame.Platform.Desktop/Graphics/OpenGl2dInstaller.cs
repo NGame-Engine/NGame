@@ -2,8 +2,6 @@ using FontStashSharp;
 using FontStashSharp.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Myra;
-using Myra.Platform;
 using NGame.Assets;
 using NGame.Engine;
 using NGame.Platform.Desktop.Graphics.Apis;
@@ -64,11 +62,6 @@ public static class OpenGl2DInstaller
 		builder.Services.AddSingleton<ITextShapingInfoProvider, FontSystem>();
 
 
-		builder.Services.AddSingleton<GuiRendererSystem>();
-		builder.Services.AddSingleton<IMyraPlatform, MyraPlatform>();
-		builder.Services.AddSingleton<INgMyraRenderer, MyraRenderer>();
-
-
 		builder.Services.AddFactory<TileMapPipeline, TileMapPipelineFactory>();
 		builder.Services.AddSingleton<TileMapInstanceFactory>();
 
@@ -120,17 +113,12 @@ public static class OpenGl2DInstaller
 				app.Services.GetRequiredService<ViewEventConnector>();
 			viewEventConnector.ConnectViewEvents();
 
-			var myraPlatform = app.Services.GetRequiredService<IMyraPlatform>();
-			MyraEnvironment.Platform = myraPlatform;
-
 			return app
 				.UseAOTNGameTypesInThisAssembly()
 				.UseComponentListener<CameraUpdater, Camera>()
 				.UseComponentListener<TileMapPipeline, TileMapRenderer>()
 				.UseComponentListener<SpritePipeline, SpriteRenderer>()
-				.UseComponentListener<GuiRendererSystem, GuiRenderer>()
 				.UseComponentListener<TextSystem, FontRenderer>()
-				.WhenResizingFramebuffer((INgMyraRenderer x) => x.Resize)
 				.BeforeViewDestroyed((QuadApi x) => x.Destroy())
 				.BeforeViewDestroyed((TextApi x) => x.Destroy())
 				.BeforeViewDestroyed((TextureRegistry x) => x.UnloadAllTextures())

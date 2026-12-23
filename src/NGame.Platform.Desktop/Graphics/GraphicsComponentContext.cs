@@ -6,5 +6,4 @@ namespace NGame.Platform.Desktop.Graphics;
 
 
 [JsonSerializable(typeof(FontRenderer))]
-[JsonSerializable(typeof(GuiRenderer))]
 internal partial class GraphicsComponentContext : JsonSerializerContext;

@@ -1,5 +1,4 @@
 using NGame.Platform.Desktop.Graphics.Apis;
-using NGame.Platform.Desktop.Graphics.Gui;
 using NGame.Platform.Desktop.Graphics.Rendering;
 using NGame.Platform.Desktop.Graphics.Sprites;
 using NGame.Platform.Desktop.Graphics.Texts;
@@ -16,7 +15,6 @@ internal class RenderSystem(
 		TileMapPipeline tileMapPipeline,
 		SpritePipeline spritePipeline,
 		TrianglePipeline trianglePipeline,
-		GuiRendererSystem guiRendererSystem,
 		TextSystem textSystem,
 		IEnumerable<IRenderPass> renderPasses
 )
@@ -64,14 +62,12 @@ internal class RenderSystem(
 			_pipelines[run.PipelineIndex].DrawRun(items);
 		}
 
-		guiRendererSystem.Draw();
 		textSystem.Draw();
 	}
 
 
 	public void Destroy()
 	{
-		guiRendererSystem.Destroy();
 		foreach (var pipeline in _pipelines)
 		{
 			pipeline.Destroy();
