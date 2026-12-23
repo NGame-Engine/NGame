@@ -18,7 +18,7 @@ public class ContextMenuConverter : IValueConverter
 	)
 	{
 		if (value is not ContextMenuViewModel contextMenuViewModel ||
-			targetType.IsAssignableTo(typeof(ContextMenu)) == false)
+			!targetType.IsAssignableTo(typeof(ContextMenu)))
 		{
 			return new BindingNotification(new InvalidCastException(), BindingErrorType.Error);
 		}

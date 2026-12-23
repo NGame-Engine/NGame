@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
 using NGame.Editor.Core.Assets;
@@ -28,7 +29,7 @@ public class InspectorSchemaBuilderTests
 
 		element.Kind.Should().Be(EditorElementKind.Group);
 		element.Children.Select(x => x.Label).Should()
-			.BeEquivalentTo(["Position", "Enabled", "Asset", "Numbers"]);
+			.BeEquivalentTo("Position", "Enabled", "Asset", "Numbers");
 	}
 
 
@@ -138,7 +139,7 @@ public class InspectorSchemaBuilderTests
 		entry.Kind.Should().Be(EditorElementKind.Group);
 		entry.Label.Should().Be("SampleEntry");
 		entry.Children.Select(x => x.Label).Should()
-			.BeEquivalentTo(["Position", "Enabled", "Asset"]);
+			.BeEquivalentTo("Position", "Enabled", "Asset");
 
 		var position = entry.Children.Single(x => x.Label == "Position");
 		position.Kind.Should().Be(EditorElementKind.Text);
@@ -196,7 +197,7 @@ public class InspectorSchemaBuilderTests
 			Id = AssetId
 		};
 
-		asset.Updater!.SetValue(System.Text.Json.JsonSerializer.Serialize(reference))
+		asset.Updater!.SetValue(JsonSerializer.Serialize(reference))
 			.IsError.Should().BeFalse();
 
 		component.Node["Asset"]!["$asset"]!.GetValue<string>().Should().Be("Test.SampleAsset");
@@ -242,7 +243,7 @@ public class InspectorSchemaBuilderTests
 		var document = AssetDocument.Open(file).Value;
 		var element = builder.BuildAsset(document);
 
-		element.Children.Select(x => x.Label).Should().BeEquivalentTo(["Name", "Count"]);
+		element.Children.Select(x => x.Label).Should().BeEquivalentTo("Name", "Count");
 
 		var count = element.Children.Single(x => x.Label == "Count");
 		count.Updater!.SetValue("7").IsError.Should().BeFalse();
@@ -279,7 +280,7 @@ public class InspectorSchemaBuilderTests
 		var element = builder.BuildComponent(component, () => { });
 
 		element.Children.Select(x => x.Label).Should()
-			.BeEquivalentTo(["Position", "EulerAngles", "Scale"]);
+			.BeEquivalentTo("Position", "EulerAngles", "Scale");
 	}
 
 

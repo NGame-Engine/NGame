@@ -4,6 +4,7 @@ using NGame.Editor.Core.Assets;
 using NGame.Editor.Core.Prefabs;
 using NGame.Editor.Core.Preview;
 using NGame.Editor.Core.Projects;
+using NGame.Engine;
 
 namespace NGame.Editor.Core.Tests.Preview;
 
@@ -15,7 +16,7 @@ public class ScenePreviewBuilderTests
 	private static readonly Guid AtlasId = Guid.Parse("e593f538-90a5-4d45-bd05-f5ff23c96b38");
 
 	private static readonly ProjectTypes Types = ProjectTypeScanner.Scan(
-		[typeof(SampleComponent).Assembly, typeof(NGame.Engine.Transform).Assembly]
+		[typeof(SampleComponent).Assembly, typeof(Transform).Assembly]
 	);
 
 

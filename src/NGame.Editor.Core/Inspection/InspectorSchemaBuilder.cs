@@ -487,7 +487,7 @@ internal sealed class InspectorSchemaBuilder(
 
 		try
 		{
-			var value = JsonSerializer.Deserialize(JsonValue.Create(text), propertyType,
+			var value = JsonValue.Create(text).Deserialize(propertyType,
 				ReadOptions);
 			assign(JsonSerializer.SerializeToNode(value, propertyType, jsonOptions));
 			return Result.Success;

@@ -128,7 +128,7 @@ public class AsyncSchedulerTests
 		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
 
 		async Task RunAsync() =>
-			await scheduler.RunOnThread<int>(new Func<int>(() => throw new InvalidOperationException("boom")));
+			await scheduler.RunOnThread(new Func<int>(() => throw new InvalidOperationException("boom")));
 
 		var task = RunAsync();
 
@@ -152,7 +152,7 @@ public class AsyncSchedulerTests
 		var cts = new CancellationTokenSource();
 
 		async Task<int> RunAsync() =>
-			await scheduler.RunOnThread((CancellationToken ct) =>
+			await scheduler.RunOnThread(ct =>
 			{
 				Assert.False(ct.IsCancellationRequested);
 				return 42;

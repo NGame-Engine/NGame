@@ -107,7 +107,7 @@ public class ScenePreviewRenderer(SceneRenderViewModel viewModel) : Control
 		{
 			texture = new Bitmap(filePath);
 		}
-		catch (Exception e) when (e is System.IO.IOException or ArgumentException)
+		catch (Exception e) when (e is IOException or ArgumentException)
 		{
 			// A missing or unreadable texture leaves a hole in the preview.
 		}

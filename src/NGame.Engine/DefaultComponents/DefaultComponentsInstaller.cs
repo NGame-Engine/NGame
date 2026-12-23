@@ -3,7 +3,6 @@ using Microsoft.Extensions.Hosting;
 using NGame.Assets;
 using NGame.Engine;
 
-
 namespace NGame.DefaultComponents;
 
 

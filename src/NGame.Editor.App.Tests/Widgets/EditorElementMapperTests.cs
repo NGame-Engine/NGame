@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Avalonia.Controls;
 using AwesomeAssertions;
@@ -215,7 +216,7 @@ public class EditorElementMapperTests
 			Guid.NewGuid(),
 			EditorElementKind.AssetReference,
 			"Texture",
-			System.Text.Json.JsonSerializer.Serialize(info),
+			JsonSerializer.Serialize(info),
 			[],
 			null
 		);

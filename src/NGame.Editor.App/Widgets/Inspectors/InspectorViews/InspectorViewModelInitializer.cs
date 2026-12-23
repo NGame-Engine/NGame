@@ -32,7 +32,7 @@ public class InspectorViewModelInitializer(
 			.SelectedItems
 			.ToObservableChangeSet()
 			.ToCollection()
-			.Where(x => x.Any(i => i.IsFolder == false))
+			.Where(x => x.Any(i => !i.IsFolder))
 			.Do(SetDirectoryContentItem)
 			.Subscribe();
 

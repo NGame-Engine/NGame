@@ -1,7 +1,11 @@
 using System.Collections.Immutable;
 using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace NGame.Engine.SourceGeneration.Tests;
 
@@ -115,14 +119,14 @@ internal static class GeneratorTestHost
 
 		Assembly[] assemblies =
 		[
-			typeof(NGame.Engine.NGameInstaller).Assembly,
+			typeof(NGameInstaller).Assembly,
 			typeof(Asset).Assembly,
-			typeof(Microsoft.Extensions.Hosting.IHost).Assembly,
-			typeof(Microsoft.Extensions.DependencyInjection.IServiceCollection).Assembly,
-			typeof(Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions)
+			typeof(IHost).Assembly,
+			typeof(IServiceCollection).Assembly,
+			typeof(ServiceProviderServiceExtensions)
 				.Assembly,
-			typeof(System.Text.Json.JsonSerializer).Assembly,
-			typeof(System.Text.Json.Serialization.JsonSerializerContext).Assembly
+			typeof(JsonSerializer).Assembly,
+			typeof(JsonSerializerContext).Assembly
 		];
 
 		foreach (var assembly in assemblies)
