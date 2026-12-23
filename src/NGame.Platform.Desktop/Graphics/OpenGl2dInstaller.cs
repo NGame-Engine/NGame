@@ -66,9 +66,8 @@ public static class OpenGl2DInstaller
 		builder.Services.AddSingleton<INgMyraRenderer, MyraRenderer>();
 
 
-		builder.Services.AddFactory<TileMapSystem, TileMapSystemFactory>();
+		builder.Services.AddFactory<TileMapPipeline, TileMapPipelineFactory>();
 		builder.Services.AddSingleton<TileMapInstanceFactory>();
-		builder.Services.AddSingleton<DrawTileMapsQuery>();
 
 
 		builder.Services.AddFactory<SpriteSystem, SpriteSystemFactory>();
@@ -123,7 +122,7 @@ public static class OpenGl2DInstaller
 			return app
 				.UseAOTNGameTypesInThisAssembly()
 				.UseComponentListener<CameraUpdater, Camera>()
-				.UseComponentListener<TileMapSystem, TileMapRenderer>()
+				.UseComponentListener<TileMapPipeline, TileMapRenderer>()
 				.UseComponentListener<SpriteSystem, SpriteRenderer>()
 				.UseComponentListener<GuiRendererSystem, GuiRenderer>()
 				.UseComponentListener<TextSystem, FontRenderer>()
