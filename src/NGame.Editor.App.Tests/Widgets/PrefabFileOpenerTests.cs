@@ -65,7 +65,7 @@ public class PrefabFileOpenerTests
 		sceneState.Document.Should().NotBeNull();
 		editorLogger
 			.DidNotReceiveWithAnyArgs()
-			.Log(default, default!, default!);
+			.Log(default, null!, null!);
 	}
 
 

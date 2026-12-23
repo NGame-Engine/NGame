@@ -53,8 +53,8 @@ public class PrefabInstantiatorTests
 		// Assert
 		result.Should().Be(expectedEntity);
 		prefabCache.Received(1).GetPrefab(prefabId);
-		_ = prefabJsonProvider.DidNotReceiveWithAnyArgs().GetMergedNode(default);
-		prefabCache.DidNotReceiveWithAnyArgs().AddPrefab(default, null!);
+		_ = prefabJsonProvider.DidNotReceiveWithAnyArgs().GetMergedNode(Guid.Empty);
+		prefabCache.DidNotReceiveWithAnyArgs().AddPrefab(Guid.Empty, null!);
 		prefabSerializer.Received(1).Deserialize(cachedJsonNode);
 		ecs.Received(1).AddEntity(prefab.Name);
 		entityBuilder.Received(1).WithComponents(prefab.Components);
