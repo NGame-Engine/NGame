@@ -1,6 +1,8 @@
+using AwesomeAssertions;
 using NGame.Parallelism;
 
 namespace NGame.Engine.Tests.Parallelism;
+
 
 
 public class AsyncSchedulerTests
@@ -8,18 +10,25 @@ public class AsyncSchedulerTests
 	[Fact]
 	public async Task WaitNextFrame_ResumesOnNextUpdate()
 	{
+		// Arrange
 		var time = new Time();
-		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
+		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(),
+			new ContinuationQueue(time));
 
 		bool continued = false;
+
+
+		// Act
 		var task = RunAsync();
 
-		Assert.False(task.IsCompleted);
+
+		// Assert
+		task.IsCompleted.Should().BeFalse();
 
 		scheduler.Update();
 		await task;
 
-		Assert.True(continued);
+		continued.Should().BeTrue();
 		return;
 
 		async Task RunAsync()
@@ -33,14 +42,20 @@ public class AsyncSchedulerTests
 	[Fact]
 	public async Task WaitSimulated_WaitsForSimulatedTime()
 	{
+		// Arrange
 		var time = new Time();
-		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
+		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(),
+			new ContinuationQueue(time));
 
+
+		// Act
 		var task = RunAsync();
 
+
+		// Assert
 		time.UpdateTime(TimeSpan.FromSeconds(0.5), 1.0);
 		scheduler.Update();
-		Assert.False(task.IsCompleted);
+		task.IsCompleted.Should().BeFalse();
 
 		time.UpdateTime(TimeSpan.FromSeconds(0.6), 1.0);
 		scheduler.Update();
@@ -57,14 +72,20 @@ public class AsyncSchedulerTests
 	[Fact]
 	public async Task WaitRealtime_WaitsForRealTime()
 	{
+		// Arrange
 		var time = new Time();
-		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
+		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(),
+			new ContinuationQueue(time));
 
+
+		// Act
 		var task = RunAsync();
 
+
+		// Assert
 		time.UpdateTime(TimeSpan.FromSeconds(0.5), 2.0);
 		scheduler.Update();
-		Assert.False(task.IsCompleted);
+		task.IsCompleted.Should().BeFalse();
 
 		time.UpdateTime(TimeSpan.FromSeconds(0.6), 2.0);
 		scheduler.Update();
@@ -81,14 +102,20 @@ public class AsyncSchedulerTests
 	[Fact]
 	public async Task WaitSimulated_RespectsTimeFactor()
 	{
+		// Arrange
 		var time = new Time();
-		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
+		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(),
+			new ContinuationQueue(time));
 
+
+		// Act
 		var task = RunAsync();
 
+
+		// Assert
 		time.UpdateTime(TimeSpan.FromSeconds(0.4), 2.0);
 		scheduler.Update();
-		Assert.False(task.IsCompleted);
+		task.IsCompleted.Should().BeFalse();
 
 		time.UpdateTime(TimeSpan.FromSeconds(0.2), 2.0);
 		scheduler.Update();
@@ -105,12 +132,16 @@ public class AsyncSchedulerTests
 	[Fact]
 	public async Task RunOnThread_RunsOnBackgroundThreadAndResumesOnUpdateLoop()
 	{
+		// Arrange
 		var time = new Time();
-		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
+		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(),
+			new ContinuationQueue(time));
 
 		async Task<int> RunAsync() =>
 			await scheduler.RunOnThread(() => 42);
 
+
+		// Act
 		var task = RunAsync();
 
 		while (!task.IsCompleted)
@@ -121,19 +152,26 @@ public class AsyncSchedulerTests
 
 		var result = await task;
 
-		Assert.Equal(42, result);
+
+		// Assert
+		result.Should().Be(42);
 	}
 
 
 	[Fact]
 	public async Task RunOnThread_PropagatesExceptions()
 	{
+		// Arrange
 		var time = new Time();
-		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
+		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(),
+			new ContinuationQueue(time));
 
 		async Task RunAsync() =>
-			await scheduler.RunOnThread(new Func<int>(() => throw new InvalidOperationException("boom")));
+			await scheduler.RunOnThread(new Func<int>(() =>
+				throw new InvalidOperationException("boom")));
 
+
+		// Act
 		var task = RunAsync();
 
 		while (!task.IsCompleted)
@@ -144,24 +182,30 @@ public class AsyncSchedulerTests
 
 		var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => task);
 
-		Assert.Equal("boom", exception.Message);
+
+		// Assert
+		exception.Message.Should().Be("boom");
 	}
 
 
 	[Fact]
 	public async Task RunOnThread_CancellationTokenIsPassedToWork()
 	{
+		// Arrange
 		var time = new Time();
-		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(), new ContinuationQueue(time));
+		var scheduler = new AsyncScheduler(time, new UpdateLoopSynchronizationContext(),
+			new ContinuationQueue(time));
 		var cts = new CancellationTokenSource();
 
 		async Task<int> RunAsync() =>
 			await scheduler.RunOnThread(ct =>
 			{
-				Assert.False(ct.IsCancellationRequested);
+				ct.IsCancellationRequested.Should().BeFalse();
 				return 42;
 			}, cts.Token);
 
+
+		// Act
 		var task = RunAsync();
 
 		while (!task.IsCompleted)
@@ -172,6 +216,8 @@ public class AsyncSchedulerTests
 
 		var result = await task;
 
-		Assert.Equal(42, result);
+
+		// Assert
+		result.Should().Be(42);
 	}
 }

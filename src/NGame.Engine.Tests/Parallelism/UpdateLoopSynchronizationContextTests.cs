@@ -1,3 +1,4 @@
+using AwesomeAssertions;
 using NGame.Parallelism;
 
 namespace NGame.Engine.Tests.Parallelism;
@@ -16,7 +17,7 @@ public class UpdateLoopSynchronizationContextTests
 
 		context.Update();
 
-		Assert.True(called);
+		called.Should().BeTrue();
 	}
 
 
@@ -36,6 +37,6 @@ public class UpdateLoopSynchronizationContextTests
 
 		context.Update();
 
-		Assert.Equal(42, reportedValue);
+		reportedValue.Should().Be(42);
 	}
 }
