@@ -6,9 +6,9 @@ namespace NGame.Editor.App.Widgets.SceneHierarchies.State;
 
 
 
-public class EntityState : ReactiveObject
+public class EntityState(PrefabEntity entity) : ReactiveObject
 {
-	public PrefabEntity Entity { get; }
+	public PrefabEntity Entity { get; } = entity;
 
 	public Guid Id => Entity.Id;
 	public string Name => Entity.Name;
@@ -16,12 +16,6 @@ public class EntityState : ReactiveObject
 
 	public ObservableCollectionExtended<ComponentState> Components { get; } = [];
 	public ObservableCollectionExtended<EntityState> Children { get; } = [];
-
-
-	public EntityState(PrefabEntity entity)
-	{
-		Entity = entity;
-	}
 
 
 	public void Refresh()

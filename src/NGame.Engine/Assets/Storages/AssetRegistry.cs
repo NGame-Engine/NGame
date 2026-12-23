@@ -26,10 +26,7 @@ internal class AssetRegistry(Dictionary<Guid, IAssetStorage> storages) : IAssetR
 
 	public IAssetStorage GetAssetStorage(Guid id)
 	{
-		if (storages.TryGetValue(id, out var assetStorage))
-		{
-			return assetStorage;
-		}
+		if (storages.TryGetValue(id, out var assetStorage)) return assetStorage;
 
 		throw new InvalidOperationException($"Unable to find asset reader for ID {id}");
 	}
@@ -68,6 +65,7 @@ internal class AssetRegistry(Dictionary<Guid, IAssetStorage> storages) : IAssetR
 
 
 	public bool TryRemovePending(Guid id) => _inFlight.TryRemove(id, out _);
+
 
 	public List<PendingAsset> ReserveLoads(IReadOnlyList<AssetReference> references)
 	{

@@ -211,9 +211,7 @@ public sealed class ScenePreviewBuilder(
 	private string? ResolveTexture(JsonNode? reference)
 	{
 		var id = ReadReferenceId(reference);
-		if (id == null) return null;
-
-		return assets.TryGetById(id.Value)?.DataFilePath;
+		return id == null ? null : assets.TryGetById(id.Value)?.DataFilePath;
 	}
 
 

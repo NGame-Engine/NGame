@@ -15,38 +15,30 @@ public class LogListEntryViewModel : ReactiveObject
 	};
 
 
-	private string _statusIcon = "";
-
 	public string StatusIcon
 	{
-		get => _statusIcon;
-		set => this.RaiseAndSetIfChanged(ref _statusIcon, value);
-	}
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
+	} = "";
 
-
-	private string _firstLine = "";
 
 	public string FirstLine
 	{
-		get => _firstLine;
-		set => this.RaiseAndSetIfChanged(ref _firstLine, value);
-	}
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
+	} = "";
 
-
-	private string _secondLine = "";
 
 	public string SecondLine
 	{
-		get => _secondLine;
-		set => this.RaiseAndSetIfChanged(ref _secondLine, value);
-	}
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
+	} = "";
 
-
-	private ICommand? _selectThis;
 
 	public ICommand? SelectThis
 	{
-		get => _selectThis;
-		set => this.RaiseAndSetIfChanged(ref _selectThis, value);
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
 	}
 }

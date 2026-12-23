@@ -9,23 +9,19 @@ namespace NGame.Editor.App.Widgets.SceneRenderers.Views;
 
 public class SceneRenderViewModel : ReactiveObject, IEditorView
 {
-	private ScenePreview? _preview;
-
 	public string DisplayName => "Scene";
 
 	public ScenePreview? Preview
 	{
-		get => _preview;
-		set => this.RaiseAndSetIfChanged(ref _preview, value);
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
 	}
 
 
-	private Vector2 _cameraOffset;
-
 	public Vector2 CameraOffset
 	{
-		get => _cameraOffset;
-		set => this.RaiseAndSetIfChanged(ref _cameraOffset, value);
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
 	}
 
 

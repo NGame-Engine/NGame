@@ -12,9 +12,6 @@ public class EditorTabControlViewModel : DivisionViewContentBase
 {
 	private readonly IWidgetStore _widgetStore;
 
-	private EditorTabViewModel? _selectedTab;
-	private object? _content;
-
 
 	public EditorTabControlViewModel(IWidgetStore widgetStore)
 	{
@@ -42,10 +39,10 @@ public class EditorTabControlViewModel : DivisionViewContentBase
 
 	public EditorTabViewModel? SelectedTab
 	{
-		get => _selectedTab;
+		get;
 		set
 		{
-			this.RaiseAndSetIfChanged(ref _selectedTab, value);
+			this.RaiseAndSetIfChanged(ref field, value);
 			Content = value?.Content;
 		}
 	}
@@ -53,8 +50,8 @@ public class EditorTabControlViewModel : DivisionViewContentBase
 
 	public object? Content
 	{
-		get => _content;
-		private set => this.RaiseAndSetIfChanged(ref _content, value);
+		get;
+		private set => this.RaiseAndSetIfChanged(ref field, value);
 	}
 
 

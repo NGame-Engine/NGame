@@ -11,23 +11,15 @@ namespace NGame.Engine.SourceGeneration.Tests;
 
 
 
-internal sealed class GeneratorRun
+internal sealed class GeneratorRun(
+	string generatedSource,
+	ImmutableArray<Diagnostic> diagnostics,
+	ImmutableArray<Diagnostic> compilationErrors
+)
 {
-	public GeneratorRun(
-		string generatedSource,
-		ImmutableArray<Diagnostic> diagnostics,
-		ImmutableArray<Diagnostic> compilationErrors
-	)
-	{
-		GeneratedSource = generatedSource;
-		Diagnostics = diagnostics;
-		CompilationErrors = compilationErrors;
-	}
-
-
-	public string GeneratedSource { get; }
-	public ImmutableArray<Diagnostic> Diagnostics { get; }
-	public ImmutableArray<Diagnostic> CompilationErrors { get; }
+	public string GeneratedSource { get; } = generatedSource;
+	public ImmutableArray<Diagnostic> Diagnostics { get; } = diagnostics;
+	public ImmutableArray<Diagnostic> CompilationErrors { get; } = compilationErrors;
 
 
 	public bool HasDiagnostic(string id) =>

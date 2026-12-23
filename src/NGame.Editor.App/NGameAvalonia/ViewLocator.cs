@@ -8,10 +8,8 @@ namespace NGame.Editor.App.NGameAvalonia;
 
 public class ViewLocator : IDataTemplate
 {
-	private ViewRegistration? _viewRegistration;
-
 	private ViewRegistration ViewRegistration =>
-		_viewRegistration ??=
+		field ??=
 			Locator.Current.GetService<ViewRegistration>() ??
 			throw new InvalidOperationException("ViewRegistration not available from DI!");
 
