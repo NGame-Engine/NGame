@@ -20,6 +20,7 @@ public class AsyncSchedulerTests
 		await task;
 
 		Assert.True(continued);
+		return;
 
 		async Task RunAsync()
 		{
@@ -44,6 +45,7 @@ public class AsyncSchedulerTests
 		time.UpdateTime(TimeSpan.FromSeconds(0.6), 1.0);
 		scheduler.Update();
 		await task;
+		return;
 
 		async Task RunAsync()
 		{
@@ -67,6 +69,7 @@ public class AsyncSchedulerTests
 		time.UpdateTime(TimeSpan.FromSeconds(0.6), 2.0);
 		scheduler.Update();
 		await task;
+		return;
 
 		async Task RunAsync()
 		{
@@ -90,6 +93,7 @@ public class AsyncSchedulerTests
 		time.UpdateTime(TimeSpan.FromSeconds(0.2), 2.0);
 		scheduler.Update();
 		await task;
+		return;
 
 		async Task RunAsync()
 		{
