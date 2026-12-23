@@ -37,7 +37,8 @@ internal class ComponentSerializerCollection : IComponentSerializerCollection
 			return componentType.Serializer;
 		}
 
-		var registered = string.Join(", ", _serializers.Keys.OrderBy(x => x));
+		var keys = _serializers.Keys.OrderBy(x => x, StringComparer.Ordinal);
+		var registered = string.Join(", ", keys);
 
 		throw new InvalidOperationException(
 			$"No component serializer is registered for discriminator '{discriminator}'. " +

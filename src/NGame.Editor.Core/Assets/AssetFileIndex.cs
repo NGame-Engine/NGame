@@ -65,7 +65,7 @@ internal sealed class AssetFileIndex : IAssetFileIndex, IDisposable
 
 
 	public IReadOnlyList<AssetFile> GetByDiscriminator(string discriminator) =>
-		Files.Where(x => x.Discriminator == discriminator).ToList();
+		[.. Files.Where(x => x.Discriminator == discriminator)];
 
 
 	public void Refresh()

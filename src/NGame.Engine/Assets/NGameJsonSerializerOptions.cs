@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using NGame.Assets.JsonConverters;
 
-namespace NGame.Assets.Json;
+namespace NGame.Assets;
 
 
 

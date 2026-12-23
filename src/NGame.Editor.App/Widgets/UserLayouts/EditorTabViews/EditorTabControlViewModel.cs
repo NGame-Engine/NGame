@@ -31,7 +31,7 @@ public class EditorTabControlViewModel : DivisionViewContentBase
 			[.. _widgetStore
 						.Widgets
 						.Where(entry => Tabs.All(tab => tab.WidgetId != entry.Id))
-						.OrderBy(entry => entry.View.DisplayName)
+						.OrderBy(entry => entry.View.DisplayName, StringComparer.Ordinal)
 						.Select(entry => new WidgetChoice(entry.Id, entry.View.DisplayName))];
 
 

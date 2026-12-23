@@ -74,8 +74,8 @@ public class AssetIndexer
 
 			var jsonPackPath = ToPackPath(root, entry.JsonFilePath, jsonLink, "json");
 
-			var dataSource = (string?)null;
-			var dataPackPath = (string?)null;
+			string? dataSource = null;
+			string? dataPackPath = null;
 
 			if (!string.IsNullOrEmpty(entry.DataFilePath) ||
 				!string.IsNullOrEmpty(entry.CompiledFilePath))
