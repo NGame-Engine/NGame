@@ -4,6 +4,7 @@ using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Assets;
+using NGame.Assets.Json;
 
 namespace NGame.Engine.Tests.Assets.Json;
 
