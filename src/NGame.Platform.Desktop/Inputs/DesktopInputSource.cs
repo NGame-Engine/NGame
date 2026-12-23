@@ -104,7 +104,7 @@ internal sealed class DesktopInputSource(
 		registry.SetButton(_mouseId, mapped, pressed);
 
 		if (mapped != InputId.MouseLeft) return;
-		
+
 		_leftButtonDown = pressed;
 		registry.SetPointer(_mouseId, _mousePointerId, mouse.Position, pressed);
 	}

@@ -101,9 +101,9 @@ internal sealed class AssetFileIndex : IAssetFileIndex, IDisposable
 			var current = pending.Pop();
 
 			foreach (var file in Directory.EnumerateFiles(
-				         current,
-				         $"*{AssetFileConventions.SidecarSuffix}"
-			         ))
+						 current,
+						 $"*{AssetFileConventions.SidecarSuffix}"
+					 ))
 			{
 				yield return file;
 			}
@@ -127,8 +127,8 @@ internal sealed class AssetFileIndex : IAssetFileIndex, IDisposable
 			var root = document.RootElement;
 
 			if (!root.TryGetProperty(
-				    AssetConventions.DiscriminatorPropertyName,
-				    out var discriminatorElement)) return null;
+					AssetConventions.DiscriminatorPropertyName,
+					out var discriminatorElement)) return null;
 			if (!root.TryGetProperty(AssetConventions.IdPropertyName, out var idElement))
 				return null;
 

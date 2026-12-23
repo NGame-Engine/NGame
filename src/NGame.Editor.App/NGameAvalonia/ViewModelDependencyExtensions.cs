@@ -38,7 +38,7 @@ public static class ViewModelDependencyExtensions
 				 DynamicallyAccessedMemberTypes.PublicConstructors),
 			 MeansImplicitUse(
 				 ImplicitUseKindFlags.InstantiatedNoFixedConstructorSignature)]
-			TView, TViewModel>()
+		TView, TViewModel>()
 			where TView : Control
 			where TViewModel : ReactiveObject
 		{

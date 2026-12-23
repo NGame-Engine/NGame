@@ -88,7 +88,7 @@ public partial class EditorTabControl : UserControl
 
 		var delta = e.GetPosition(this) - _pressedPosition;
 		if (Math.Abs(delta.X) < DragThreshold &&
-		    Math.Abs(delta.Y) < DragThreshold) return;
+			Math.Abs(delta.Y) < DragThreshold) return;
 
 		ResetPressed();
 		StartTabDrag(tab, pressedEvent);
@@ -239,9 +239,9 @@ public partial class EditorTabControl : UserControl
 		for (var visual = source; visual != null; visual = visual.GetVisualParent())
 		{
 			if (visual is StyledElement
-			    {
-				    DataContext: EditorTabViewModel tab
-			    }) return tab;
+				{
+					DataContext: EditorTabViewModel tab
+				}) return tab;
 		}
 
 		return null;

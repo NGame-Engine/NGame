@@ -161,7 +161,7 @@ public class EditorTabControlViewModel : DivisionViewContentBase
 		list.Remove(division);
 
 		while (list.Items.Count == 1 && list.Container is { } container &&
-		       container.Owner is { } parent)
+			   container.Owner is { } parent)
 		{
 			var remaining = list.Items[0];
 			remaining.Size = container.Size;

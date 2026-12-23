@@ -250,9 +250,9 @@ internal sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 		_deviceList.Remove(deviceState.Device);
 
 		foreach (var pointerId in _pointers
-			         .Where(pair => pair.Value.DeviceId == id)
-			         .Select(pair => pair.Key)
-			         .ToList())
+					 .Where(pair => pair.Value.DeviceId == id)
+					 .Select(pair => pair.Key)
+					 .ToList())
 		{
 			_pointers.Remove(pointerId);
 		}

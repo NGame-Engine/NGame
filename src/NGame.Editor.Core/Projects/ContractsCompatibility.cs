@@ -30,7 +30,7 @@ internal static class ContractsCompatibility
 		// Semantic versioning makes no promise about a 0.x version, so there is
 		// no rule to apply while either side is still in it.
 		if (gameVersion.Major < FirstReleaseMajor ||
-		    editorVersion.Major < FirstReleaseMajor)
+			editorVersion.Major < FirstReleaseMajor)
 		{
 			return true;
 		}

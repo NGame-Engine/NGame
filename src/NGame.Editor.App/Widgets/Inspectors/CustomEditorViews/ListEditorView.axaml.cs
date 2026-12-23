@@ -61,7 +61,7 @@ public partial class ListEditorView : UserControl
 	private void OnPointerMoved(object? sender, PointerEventArgs e)
 	{
 		if (_pressedEntry is not { } entry ||
-		    _pressedEvent is not { } pressedEvent) return;
+			_pressedEvent is not { } pressedEvent) return;
 
 		if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
 		{
@@ -71,7 +71,7 @@ public partial class ListEditorView : UserControl
 
 		var delta = e.GetPosition(this) - _pressedPosition;
 		if (Math.Abs(delta.X) < DragThreshold &&
-		    Math.Abs(delta.Y) < DragThreshold) return;
+			Math.Abs(delta.Y) < DragThreshold) return;
 
 		ResetPressed();
 		StartDrag(entry, pressedEvent);
@@ -130,7 +130,7 @@ public partial class ListEditorView : UserControl
 
 			var top = container.TranslatePoint(new Point(0, 0), EntriesControl);
 			if (top is { } point &&
-			    position.Y < point.Y + container.Bounds.Height / 2)
+				position.Y < point.Y + container.Bounds.Height / 2)
 			{
 				return index;
 			}
@@ -145,9 +145,9 @@ public partial class ListEditorView : UserControl
 		for (var visual = source; visual != null; visual = visual.GetVisualParent())
 		{
 			if (visual is StyledElement
-			    {
-				    DataContext: ListEntryViewModel entry
-			    }) return entry;
+				{
+					DataContext: ListEntryViewModel entry
+				}) return entry;
 		}
 
 		return null;
