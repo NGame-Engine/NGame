@@ -42,7 +42,7 @@ public class EditorElementMapper(
 			EditorElementKind.List => CreateListEditorViewModel(element),
 			EditorElementKind.AssetReference => CreateSelectableObjectEditorViewModel(element),
 			EditorElementKind.Plugin => CreatePluginEditorViewModel(element),
-			_ => new UnrecognizedCustomEditorViewModel(element.Label)
+			_ => new UnrecognizedCustomEditorViewModel(element.Label),
 		};
 	}
 

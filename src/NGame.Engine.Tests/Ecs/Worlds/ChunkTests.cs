@@ -16,7 +16,7 @@ public class ChunkTests
 		var typeIndices = new Dictionary<Type, int>
 		{
 			{ typeof(int), 0 },
-			{ typeof(string), 1 }
+			{ typeof(string), 1 },
 		};
 
 		// Act
@@ -38,7 +38,7 @@ public class ChunkTests
 		var typeIndices = new Dictionary<Type, int>
 		{
 			{ typeof(int), 0 },
-			{ typeof(string), 1 }
+			{ typeof(string), 1 },
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
@@ -46,7 +46,7 @@ public class ChunkTests
 		var componentValues = new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
-			{ typeof(string), "Hello" }
+			{ typeof(string), "Hello" },
 		};
 
 		// Act
@@ -76,7 +76,7 @@ public class ChunkTests
 		var typeIndices = new Dictionary<Type, int>
 		{
 			{ typeof(int), 0 },
-			{ typeof(string), 1 }
+			{ typeof(string), 1 },
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
@@ -84,7 +84,7 @@ public class ChunkTests
 		chunk.AddKey(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 99 },
-			{ typeof(string), "Test" }
+			{ typeof(string), "Test" },
 		});
 
 		// Act
@@ -105,7 +105,7 @@ public class ChunkTests
 		var typeIndices = new Dictionary<Type, int>
 		{
 			{ typeof(int), 0 },
-			{ typeof(string), 1 }
+			{ typeof(string), 1 },
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
@@ -113,7 +113,7 @@ public class ChunkTests
 		var rowIndex = chunk.AddKey(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
-			{ typeof(string), "OldValue" }
+			{ typeof(string), "OldValue" },
 		});
 
 		// Act
@@ -134,7 +134,7 @@ public class ChunkTests
 		var typeIndices = new Dictionary<Type, int>
 		{
 			{ typeof(int), 0 },
-			{ typeof(string), 1 }
+			{ typeof(string), 1 },
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
@@ -142,7 +142,7 @@ public class ChunkTests
 		var rowIndex = chunk.AddKey(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
-			{ typeof(string), "Hello" }
+			{ typeof(string), "Hello" },
 		});
 
 		// Act
@@ -165,7 +165,7 @@ public class ChunkTests
 		var componentArrays = new Array[] { new int[10] };
 		var typeIndices = new Dictionary<Type, int>
 		{
-			{ typeof(int), 0 }
+			{ typeof(int), 0 },
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
@@ -190,7 +190,7 @@ public class ChunkTests
 		var typeIndices = new Dictionary<Type, int>
 		{
 			{ typeof(int), 0 },
-			{ typeof(string), 1 }
+			{ typeof(string), 1 },
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
@@ -198,7 +198,7 @@ public class ChunkTests
 		var rowIndex = chunk.AddKey(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 1 },
-			{ typeof(string), "Value" }
+			{ typeof(string), "Value" },
 		});
 
 		// Act
@@ -220,7 +220,7 @@ public class ChunkTests
 		var typeIndices = new Dictionary<Type, int>
 		{
 			{ typeof(int), 0 },
-			{ typeof(string), 1 }
+			{ typeof(string), 1 },
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
@@ -229,12 +229,12 @@ public class ChunkTests
 		chunk.AddKey(entity1, new Dictionary<Type, object>
 		{
 			{ typeof(int), 1 },
-			{ typeof(string), "Value1" }
+			{ typeof(string), "Value1" },
 		});
 		chunk.AddKey(entity2, new Dictionary<Type, object>
 		{
 			{ typeof(int), 2 },
-			{ typeof(string), "Value2" }
+			{ typeof(string), "Value2" },
 		});
 
 		// Act
@@ -258,7 +258,7 @@ public class ChunkTests
 		var typeIndices = new Dictionary<Type, int>
 		{
 			{ typeof(int), 0 },
-			{ typeof(string), 1 }
+			{ typeof(string), 1 },
 		};
 		var chunk = new Chunk(maxSize, componentArrays, typeIndices);
 
@@ -266,7 +266,7 @@ public class ChunkTests
 		chunk.AddKey(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
-			{ typeof(string), "Hello" }
+			{ typeof(string), "Hello" },
 		});
 
 		// Act

@@ -21,7 +21,7 @@ public class IntVector4JsonConverterTests
 		// Arrange
 		var jsonSerializerOptions = new JsonSerializerOptions
 		{
-			Converters = { new IntVector4JsonConverter() }
+			Converters = { new IntVector4JsonConverter() },
 		};
 
 		var json = """{"Position":null}""";
@@ -43,7 +43,7 @@ public class IntVector4JsonConverterTests
 		var testObject = new TestObject { Position = new IntVector4(1, -2, 3, 4) };
 		var jsonSerializerOptions = new JsonSerializerOptions
 		{
-			Converters = { new IntVector4JsonConverter() }
+			Converters = { new IntVector4JsonConverter() },
 		};
 
 

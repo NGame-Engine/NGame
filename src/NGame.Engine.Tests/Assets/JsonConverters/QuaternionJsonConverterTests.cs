@@ -22,7 +22,7 @@ public class QuaternionJsonConverterTests
 		// Arrange
 		var jsonSerializerOptions = new JsonSerializerOptions
 		{
-			Converters = { new QuaternionJsonConverter() }
+			Converters = { new QuaternionJsonConverter() },
 		};
 
 		var json = """{"Position":null}""";
@@ -47,7 +47,7 @@ public class QuaternionJsonConverterTests
 		{ Position = new Quaternion(1.0f, 2.0f, 3.0f, 4.0f) };
 		var jsonSerializerOptions = new JsonSerializerOptions
 		{
-			Converters = { new QuaternionJsonConverter() }
+			Converters = { new QuaternionJsonConverter() },
 		};
 
 

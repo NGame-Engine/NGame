@@ -43,15 +43,15 @@ public class ProjectOperationsInitializer(
 						new FileType
 						{
 							Name = "NGame Solution",
-							Patterns = ["*.slnx", "*.sln"]
+							Patterns = ["*.slnx", "*.sln"],
 						},
 						new FileType
 						{
 							Name = "NGame Project",
-							Patterns = ["*.csproj"]
-						}
+							Patterns = ["*.csproj"],
+						},
 					],
-					SuggestedStartLocation = null
+					SuggestedStartLocation = null,
 				}
 			);
 

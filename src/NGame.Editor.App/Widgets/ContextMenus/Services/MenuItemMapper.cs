@@ -15,6 +15,6 @@ public static class MenuItemMapper
 			ItemsSource =
 				menuEntryViewModel
 					.Children
-					.Select(Map)
+					.Select(Map),
 		};
 }

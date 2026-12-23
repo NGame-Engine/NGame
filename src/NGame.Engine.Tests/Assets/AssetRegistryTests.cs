@@ -161,7 +161,7 @@ public class AssetRegistryTests
 		// Act
 		var pending = assetRegistry.ReserveLoads([
 			new AssetReference("Cached", cachedId),
-			new AssetReference("Pending", pendingId)
+			new AssetReference("Pending", pendingId),
 		]);
 
 

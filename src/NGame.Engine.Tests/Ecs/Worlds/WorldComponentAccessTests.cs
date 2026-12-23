@@ -26,7 +26,7 @@ public class WorldComponentAccessTests
 		world.AddNewEntity(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
-			{ typeof(string), "Hello" }
+			{ typeof(string), "Hello" },
 		});
 
 		// Act
@@ -100,7 +100,7 @@ public class WorldComponentAccessTests
 		world.AddNewEntity(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
-			{ typeof(string), "Old" }
+			{ typeof(string), "Old" },
 		});
 
 		// Act
@@ -123,7 +123,7 @@ public class WorldComponentAccessTests
 		var entity = Guid.NewGuid();
 		world.AddNewEntity(entity, new Dictionary<Type, object>
 		{
-			{ typeof(TestStruct), new TestStruct { Value = 1 } }
+			{ typeof(TestStruct), new TestStruct { Value = 1 } },
 		});
 
 		// Act
@@ -145,7 +145,7 @@ public class WorldComponentAccessTests
 		world.AddNewEntity(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
-			{ typeof(string), "Old" }
+			{ typeof(string), "Old" },
 		});
 
 		// Act
@@ -174,7 +174,7 @@ public class WorldComponentAccessTests
 		world.AddNewEntity(entity, new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
-			{ typeof(string), "Old" }
+			{ typeof(string), "Old" },
 		});
 
 		// Act
@@ -218,7 +218,7 @@ public class WorldComponentAccessTests
 		world.AddNewComponents(entity, new Dictionary<Type, object>
 		{
 			{ typeof(string), "New" },
-			{ typeof(bool), true }
+			{ typeof(bool), true },
 		});
 
 		// Assert
@@ -281,7 +281,7 @@ public class WorldComponentAccessTests
 		// Act
 		Action act = () => world.AddNewComponents(entity, new Dictionary<Type, object>
 		{
-			{ typeof(string), "test" }
+			{ typeof(string), "test" },
 		});
 
 		// Assert
@@ -371,7 +371,7 @@ public class WorldComponentAccessTests
 		// Act
 		Action act = () => world.AddNewComponents(entity, new Dictionary<Type, object>
 		{
-			{ typeof(int), 99 }
+			{ typeof(int), 99 },
 		});
 
 		// Assert

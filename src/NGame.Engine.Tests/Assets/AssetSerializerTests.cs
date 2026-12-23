@@ -15,7 +15,7 @@ public class AssetSerializerTests
 		var asset = new TestAsset
 		{
 			Id = Guid.Parse("EB7F3566-C475-41BF-82BD-985698BD506B"),
-			Value = 42
+			Value = 42,
 		};
 
 		var serializer = AssetSerializer.FromJsonTypeInfo(AssetSerializerDefaultContext.Default.TestAsset);

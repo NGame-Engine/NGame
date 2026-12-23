@@ -74,7 +74,7 @@ public class ChunkListTests
 			chunk.AddKey(Guid.NewGuid(), new Dictionary<Type, object>
 			{
 				{ typeof(int), i },
-				{ typeof(string), "Value" + i }
+				{ typeof(string), "Value" + i },
 			});
 		}
 
@@ -114,7 +114,7 @@ public class ChunkListTests
 		Dictionary<Type, object> componentValues = new()
 		{
 			{ typeof(int), 42 },
-			{ typeof(string), "Hello" }
+			{ typeof(string), "Hello" },
 		};
 		var archetype = new Archetype([.. componentValues.Keys]);
 		var chunkList = new ChunkList(archetype, new ComponentTypeRegistry());

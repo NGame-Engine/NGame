@@ -11,7 +11,7 @@ internal enum RegistrationKind
 {
 	Asset,
 	Component,
-	Script
+	Script,
 }
 
 

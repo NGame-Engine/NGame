@@ -183,14 +183,14 @@ public partial class EditorTabControl : UserControl
 		{
 			DropSide.Left => HorizontalAlignment.Left,
 			DropSide.Right => HorizontalAlignment.Right,
-			_ => HorizontalAlignment.Stretch
+			_ => HorizontalAlignment.Stretch,
 		};
 
 		DropHint.VerticalAlignment = side switch
 		{
 			DropSide.Top => VerticalAlignment.Top,
 			DropSide.Bottom => VerticalAlignment.Bottom,
-			_ => VerticalAlignment.Stretch
+			_ => VerticalAlignment.Stretch,
 		};
 
 		if (side.IsHorizontal()) DropHint.Width = size.Width / 2;

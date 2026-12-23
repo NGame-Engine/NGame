@@ -56,7 +56,7 @@ public class EntityNodeViewModelMapper(
 			new MenuEntryViewModel(
 				"Add component",
 				addComponentMenuEntryFactory.Create(entityState)
-			)
+			),
 		];
 	}
 }

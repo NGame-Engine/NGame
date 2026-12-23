@@ -71,7 +71,7 @@ public class ScenePreviewBuilderTests
 			.Node["TextureAtlas"] = new JsonObject
 			{
 				["$asset"] = "NGame.Engine.TextureAtlas",
-				["Id"] = AtlasId.ToString()
+				["Id"] = AtlasId.ToString(),
 			};
 		child.Components
 			.Single(x => x.Discriminator == "NGame.Engine.SpriteRenderer")

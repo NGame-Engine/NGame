@@ -176,7 +176,7 @@ public sealed class PrefabDocument
 			[AssetConventions.IdPropertyName] = Guid.NewGuid().ToString(),
 			[PrefabConventions.Name] = name,
 			[PrefabConventions.Components] = new JsonArray(),
-			[PrefabConventions.Children] = new JsonArray()
+			[PrefabConventions.Children] = new JsonArray(),
 		};
 
 		node[PrefabConventions.Components]!.AsArray()

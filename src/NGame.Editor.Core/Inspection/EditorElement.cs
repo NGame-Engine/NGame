@@ -13,7 +13,7 @@ public enum EditorElementKind
 	Json,
 	AssetReference,
 	Plugin,
-	Unsupported
+	Unsupported,
 }
 
 

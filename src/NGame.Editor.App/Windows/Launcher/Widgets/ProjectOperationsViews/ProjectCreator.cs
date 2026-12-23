@@ -27,7 +27,7 @@ public class ProjectCreator(
 			{
 				Title = "Select folder",
 				AllowMultiple = false,
-				SuggestedStartLocation = null
+				SuggestedStartLocation = null,
 			}
 		);
 
@@ -60,7 +60,7 @@ public class ProjectCreator(
 			CreateNoWindow = true,
 			UseShellExecute = false,
 			RedirectStandardOutput = true,
-			RedirectStandardError = true
+			RedirectStandardError = true,
 		};
 
 		foreach (var argument in arguments)

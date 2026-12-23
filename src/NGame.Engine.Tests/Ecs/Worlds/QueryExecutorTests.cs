@@ -106,7 +106,7 @@ public class QueryExecutorTests
 	private static Dictionary<Type, object> CreateComponents<T1, T2>() => new()
 	{
 		{ typeof(T1), 0 },
-		{ typeof(T2), "" }
+		{ typeof(T2), "" },
 	};
 
 

@@ -194,7 +194,7 @@ public class InspectorSchemaBuilderTests
 		var reference = new AssetReferenceInfo
 		{
 			Discriminator = "Test.SampleAsset",
-			Id = AssetId
+			Id = AssetId,
 		};
 
 		asset.Updater!.SetValue(JsonSerializer.Serialize(reference))

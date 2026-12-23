@@ -11,7 +11,7 @@ public class LogListEntryViewModel : ReactiveObject
 	{
 		StatusIcon = "🗨",
 		FirstLine = "First line of a log list entry.",
-		SecondLine = "Second line of a log list entry."
+		SecondLine = "Second line of a log list entry.",
 	};
 
 

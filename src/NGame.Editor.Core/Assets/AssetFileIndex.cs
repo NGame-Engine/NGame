@@ -43,7 +43,7 @@ internal sealed class AssetFileIndex : IAssetFileIndex, IDisposable
 			NotifyFilter =
 				NotifyFilters.FileName |
 				NotifyFilters.LastWrite |
-				NotifyFilters.Size
+				NotifyFilters.Size,
 		};
 	}
 

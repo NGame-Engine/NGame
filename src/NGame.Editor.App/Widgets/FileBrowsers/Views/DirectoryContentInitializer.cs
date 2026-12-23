@@ -63,7 +63,7 @@ public class DirectoryContentInitializer(
 
 				selectedDirectories.Clear();
 				selectedDirectories.Add(directoryViewModel);
-			})
+			}),
 		};
 
 
@@ -76,6 +76,6 @@ public class DirectoryContentInitializer(
 			Icon = fileViewModel.AssetTypeIdentifier == PrefabDiscriminator ? "🏞️" : "❔",
 			Open = ReactiveCommand.Create(() =>
 				fileBrowserService.OpenFile(fileViewModel.AbsoluteFilePath)
-			)
+			),
 		};
 }

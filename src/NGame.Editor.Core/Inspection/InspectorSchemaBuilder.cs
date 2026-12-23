@@ -35,7 +35,7 @@ internal sealed class InspectorSchemaBuilder(
 	// converters accept on read.
 	private JsonSerializerOptions ReadOptions { get; } = new(jsonOptions)
 	{
-		NumberHandling = JsonNumberHandling.AllowReadingFromString
+		NumberHandling = JsonNumberHandling.AllowReadingFromString,
 	};
 
 
@@ -418,7 +418,7 @@ internal sealed class InspectorSchemaBuilder(
 			Discriminator = discriminator,
 			TypeName = typeName,
 			Id = id,
-			FilePath = id == null ? null : assets.TryGetById(id.Value)?.FilePath
+			FilePath = id == null ? null : assets.TryGetById(id.Value)?.FilePath,
 		};
 	}
 
@@ -453,7 +453,7 @@ internal sealed class InspectorSchemaBuilder(
 		assign(new JsonObject
 		{
 			["$asset"] = info.Discriminator,
-			["Id"] = info.Id.Value.ToString()
+			["Id"] = info.Id.Value.ToString(),
 		});
 
 		return Result.Success;
@@ -718,6 +718,6 @@ internal sealed class InspectorSchemaBuilder(
 
 	private static readonly JsonSerializerOptions JsonWriteOptions = new()
 	{
-		WriteIndented = true
+		WriteIndented = true,
 	};
 }

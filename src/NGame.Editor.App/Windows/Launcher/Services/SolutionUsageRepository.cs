@@ -29,8 +29,8 @@ public class SolutionUsageRepository(
 			WriteIndented = true,
 			Converters =
 			{
-				new SolutionIdConverter()
-			}
+				new SolutionIdConverter(),
+			},
 		};
 
 

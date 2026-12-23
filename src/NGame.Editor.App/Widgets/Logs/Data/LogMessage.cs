@@ -30,6 +30,6 @@ public static class LogMessageExtensions
 			LogLevel.Warning => "⚠",
 			LogLevel.Error => "⛔",
 			LogLevel.Critical => "⛔",
-			_ => throw new ArgumentOutOfRangeException(nameof(logMessage))
+			_ => throw new ArgumentOutOfRangeException(nameof(logMessage)),
 		};
 }

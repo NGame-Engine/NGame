@@ -28,7 +28,7 @@ public class UserLayoutRepository(
 		new()
 		{
 			WriteIndented = true,
-			Converters = { new WidgetIdConverter() }
+			Converters = { new WidgetIdConverter() },
 		};
 
 

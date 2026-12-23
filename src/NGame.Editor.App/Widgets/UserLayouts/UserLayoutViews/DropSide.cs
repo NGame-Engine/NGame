@@ -7,7 +7,7 @@ public enum DropSide
 	Left,
 	Right,
 	Top,
-	Bottom
+	Bottom,
 }
 
 

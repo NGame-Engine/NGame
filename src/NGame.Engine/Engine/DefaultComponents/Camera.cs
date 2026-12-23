@@ -14,5 +14,5 @@ public class Camera
 public enum ViewType
 {
 	Perspective,
-	Orthographic
+	Orthographic,
 }

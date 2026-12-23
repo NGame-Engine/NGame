@@ -18,7 +18,7 @@ public static class CustomEditorsDesignData
 	[
 		CheckBoxExample,
 		TextEditorExample,
-		UnrecognizedExample
+		UnrecognizedExample,
 	],
 		"Transform",
 		ReactiveCommand.Create(() => { })

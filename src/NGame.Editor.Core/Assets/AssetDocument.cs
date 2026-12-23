@@ -11,7 +11,7 @@ public sealed class AssetDocument
 {
 	private static readonly JsonSerializerOptions WriteOptions = new()
 	{
-		WriteIndented = true
+		WriteIndented = true,
 	};
 
 

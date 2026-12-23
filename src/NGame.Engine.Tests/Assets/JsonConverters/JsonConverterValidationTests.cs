@@ -19,8 +19,8 @@ public class JsonConverterValidationTests
 			new QuaternionJsonConverter(),
 			new IntVector2JsonConverter(),
 			new IntVector3JsonConverter(),
-			new IntVector4JsonConverter()
-		}
+			new IntVector4JsonConverter(),
+		},
 	};
 
 

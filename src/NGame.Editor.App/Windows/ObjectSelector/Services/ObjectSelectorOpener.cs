@@ -62,7 +62,7 @@ public class ObjectSelectorOpener(
 					Discriminator = assetReferenceInfo.Discriminator,
 					TypeName = assetReferenceInfo.TypeName,
 					Id = assetFile.Id,
-					FilePath = assetFile.FilePath
+					FilePath = assetFile.FilePath,
 				});
 
 				objectSelectorWindow.Hide();
@@ -71,6 +71,6 @@ public class ObjectSelectorOpener(
 		{
 			Name = assetFile.Name,
 			KindName = assetReferenceInfo.TypeName,
-			Path = assetFile.FilePath
+			Path = assetFile.FilePath,
 		};
 }

@@ -40,7 +40,7 @@ public static class AssetInstallExtensions
 						typeof(TAsset),
 						AssetAttribute.GetDiscriminator(typeof(TAsset)),
 						AssetAttribute.GetName(typeof(TAsset))
-					)
+					),
 				]
 			);
 

@@ -30,7 +30,7 @@ public class ContextMenuConverter : IValueConverter
 				ItemsSource =
 					contextMenuViewModel
 						.Children
-						.Select(MenuItemMapper.Map)
+						.Select(MenuItemMapper.Map),
 			};
 	}
 

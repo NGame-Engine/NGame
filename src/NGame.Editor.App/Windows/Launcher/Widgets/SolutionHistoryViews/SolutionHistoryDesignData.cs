@@ -30,7 +30,7 @@ public static class SolutionHistoryDesignData
 					"/a third path/ThirdProject.sln",
 					DateTime.UnixEpoch,
 					ReactiveCommand.Create(() => { })
-				)
-			}
+				),
+			},
 		};
 }

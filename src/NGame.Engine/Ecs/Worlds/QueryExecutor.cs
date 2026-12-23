@@ -136,7 +136,7 @@ internal class QueryExecutor(World world)
 			typeof(TComponent1),
 			typeof(TComponent2),
 			typeof(TComponent3),
-			typeof(TComponent4)
+			typeof(TComponent4),
 		];
 	}
 
@@ -197,7 +197,7 @@ internal class QueryExecutor(World world)
 			typeof(TComponent2),
 			typeof(TComponent3),
 			typeof(TComponent4),
-			typeof(TComponent5)
+			typeof(TComponent5),
 		];
 	}
 
@@ -270,7 +270,7 @@ internal class QueryExecutor(World world)
 			typeof(TComponent3),
 			typeof(TComponent4),
 			typeof(TComponent5),
-			typeof(TComponent6)
+			typeof(TComponent6),
 		];
 	}
 
@@ -350,7 +350,7 @@ internal class QueryExecutor(World world)
 			typeof(TComponent4),
 			typeof(TComponent5),
 			typeof(TComponent6),
-			typeof(TComponent7)
+			typeof(TComponent7),
 		];
 	}
 
@@ -437,7 +437,7 @@ internal class QueryExecutor(World world)
 			typeof(TComponent5),
 			typeof(TComponent6),
 			typeof(TComponent7),
-			typeof(TComponent8)
+			typeof(TComponent8),
 		];
 	}
 
@@ -531,7 +531,7 @@ internal class QueryExecutor(World world)
 			typeof(TComponent6),
 			typeof(TComponent7),
 			typeof(TComponent8),
-			typeof(TComponent9)
+			typeof(TComponent9),
 		];
 	}
 

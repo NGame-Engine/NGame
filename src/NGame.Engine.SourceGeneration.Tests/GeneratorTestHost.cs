@@ -126,7 +126,7 @@ internal static class GeneratorTestHost
 			typeof(ServiceProviderServiceExtensions)
 				.Assembly,
 			typeof(JsonSerializer).Assembly,
-			typeof(JsonSerializerContext).Assembly
+			typeof(JsonSerializerContext).Assembly,
 		];
 
 		foreach (var assembly in assemblies)

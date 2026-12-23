@@ -31,7 +31,7 @@ public class AssetIndexerTests
 					"",
 					""
 				),
-				new AssetIndexEntry("scenes/entry.ng.json", "", "", "", "")
+				new AssetIndexEntry("scenes/entry.ng.json", "", "", "", ""),
 			};
 
 			// Act
@@ -82,7 +82,7 @@ public class AssetIndexerTests
 					"",
 					"",
 					""
-				)
+				),
 			};
 
 			// Act
@@ -125,7 +125,7 @@ public class AssetIndexerTests
 					"obj/compiled/logo.png",
 					"",
 					""
-				)
+				),
 			};
 
 			// Act
@@ -170,7 +170,7 @@ public class AssetIndexerTests
 					"",
 					"ui/icon.png.ng.json",
 					"ui/icon.png"
-				)
+				),
 			};
 
 			// Act
@@ -213,7 +213,7 @@ public class AssetIndexerTests
 					"",
 					"",
 					"ui/icon.png"
-				)
+				),
 			};
 
 			// Act
@@ -244,7 +244,7 @@ public class AssetIndexerTests
 		var oldTimestamp = DateTime.UtcNow.AddDays(-1);
 		var entries = new[]
 		{
-			new AssetIndexEntry("asset.ng.json", "asset.bin", "", "", "")
+			new AssetIndexEntry("asset.ng.json", "asset.bin", "", "", ""),
 		};
 
 		try
@@ -279,7 +279,7 @@ public class AssetIndexerTests
 		var oldTimestamp = DateTime.UtcNow.AddDays(-1);
 		var entries = new[]
 		{
-			new AssetIndexEntry("asset.ng.json", "asset.bin", "", "", "")
+			new AssetIndexEntry("asset.ng.json", "asset.bin", "", "", ""),
 		};
 
 		try
@@ -313,12 +313,12 @@ public class AssetIndexerTests
 		var output = Path.Combine(root, "obj", "pack");
 		var remaining = new[]
 		{
-			new AssetIndexEntry("keep.ng.json", "keep.bin", "", "", "")
+			new AssetIndexEntry("keep.ng.json", "keep.bin", "", "", ""),
 		};
 		var both = new[]
 		{
 			remaining[0],
-			new AssetIndexEntry("sub/gone.ng.json", "sub/gone.bin", "", "", "")
+			new AssetIndexEntry("sub/gone.ng.json", "sub/gone.bin", "", "", ""),
 		};
 
 		try
@@ -364,7 +364,7 @@ public class AssetIndexerTests
 			var entries = new[]
 			{
 				new AssetIndexEntry("a.ng.json", "", "", "", ""),
-				new AssetIndexEntry("b.ng.json", "", "", "", "")
+				new AssetIndexEntry("b.ng.json", "", "", "", ""),
 			};
 
 			// Act
@@ -397,7 +397,7 @@ public class AssetIndexerTests
 			var entries = new[]
 			{
 				new AssetIndexEntry("a.ng.json", "", "", "same.ng.json", ""),
-				new AssetIndexEntry("b.ng.json", "", "", "same.ng.json", "")
+				new AssetIndexEntry("b.ng.json", "", "", "same.ng.json", ""),
 			};
 
 			// Act
@@ -429,7 +429,7 @@ public class AssetIndexerTests
 
 			var entries = new[]
 			{
-				new AssetIndexEntry("a.ng.json", "a.bin", "", "", "../outside.bin")
+				new AssetIndexEntry("a.ng.json", "a.bin", "", "", "../outside.bin"),
 			};
 
 			// Act
@@ -466,7 +466,7 @@ public class AssetIndexerTests
 					"",
 					AssetIndexer.ManifestFileName,
 					""
-				)
+				),
 			};
 
 			// Act
@@ -517,7 +517,7 @@ public class AssetIndexerTests
 				path,
 				[
 					"a.ng.json|a.bin|obj/a.bin|link/a.ng.json|link/a.bin",
-					"b.ng.json||||"
+					"b.ng.json||||",
 				]
 			);
 

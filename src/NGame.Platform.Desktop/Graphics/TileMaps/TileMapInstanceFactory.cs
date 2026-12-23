@@ -63,7 +63,7 @@ internal class TileMapInstanceFactory(
 		{
 			Transform = transform.WorldMatrix,
 			UvSize = rectangleSize / textureSize,
-			HalfTexel = new Vector2(0.5f) / textureSize
+			HalfTexel = new Vector2(0.5f) / textureSize,
 		};
 
 		var tileMapBuffer = GlBuffer.Create(

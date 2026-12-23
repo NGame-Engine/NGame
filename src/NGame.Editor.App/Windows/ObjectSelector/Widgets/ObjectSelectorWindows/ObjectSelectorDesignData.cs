@@ -21,7 +21,7 @@ public static class ObjectSelectorDesignData
 		{
 			Name = "Full Name",
 			KindName = "NGame.Assets.Example Asset",
-			Path = "Examples/Assets/FullName.ngasset"
+			Path = "Examples/Assets/FullName.ngasset",
 		};
 
 
@@ -34,7 +34,7 @@ public static class ObjectSelectorDesignData
 				ObjectExample,
 				ObjectExample,
 				ObjectExample,
-				ObjectExample
-			}
+				ObjectExample,
+			},
 		};
 }

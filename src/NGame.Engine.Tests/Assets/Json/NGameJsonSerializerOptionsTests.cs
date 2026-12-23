@@ -34,7 +34,7 @@ public class NGameJsonSerializerOptionsTests
 					typeof(ProfileAsset),
 					AssetAttribute.GetDiscriminator(typeof(ProfileAsset)),
 					AssetAttribute.GetName(typeof(ProfileAsset))
-				)
+				),
 			}
 		);
 

@@ -15,6 +15,6 @@ public static class MouseButtonMapper
 			MouseButton.Middle => InputId.MouseMiddle,
 			MouseButton.Button4 => InputId.MouseXButton1,
 			MouseButton.Button5 => InputId.MouseXButton2,
-			_ => InputId.MouseUnknown
+			_ => InputId.MouseUnknown,
 		};
 }

@@ -85,7 +85,7 @@ public sealed class FileBrowserService(
 				NotifyFilters.DirectoryName |
 				NotifyFilters.FileName |
 				NotifyFilters.LastWrite |
-				NotifyFilters.Size
+				NotifyFilters.Size,
 		};
 
 		watcher.Error += (_, e) => logger.LogError(e.GetException(), "File watcher error");

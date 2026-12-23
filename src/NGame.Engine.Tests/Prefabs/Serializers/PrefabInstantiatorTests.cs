@@ -33,7 +33,7 @@ public class PrefabInstantiatorTests
 		{
 			Id = prefabId,
 			Name = "CachedPrefab",
-			Components = [42, "comp"]
+			Components = [42, "comp"],
 		};
 		var expectedEntity = Guid.NewGuid();
 
@@ -83,7 +83,7 @@ public class PrefabInstantiatorTests
 		{
 			Id = prefabId,
 			Name = "MergedPrefab",
-			Components = ["test"]
+			Components = ["test"],
 		};
 		var expectedEntity = Guid.NewGuid();
 
@@ -136,27 +136,27 @@ public class PrefabInstantiatorTests
 		{
 			Id = grandChildId,
 			Name = "GrandChild",
-			Components = ["grandChildComp"]
+			Components = ["grandChildComp"],
 		};
 		var child1 = new Prefab
 		{
 			Id = child1Id,
 			Name = "Child1",
 			Components = ["child1Comp"],
-			Children = [grandChild]
+			Children = [grandChild],
 		};
 		var child2 = new Prefab
 		{
 			Id = child2Id,
 			Name = "Child2",
-			Components = ["child2Comp"]
+			Components = ["child2Comp"],
 		};
 		var rootPrefab = new Prefab
 		{
 			Id = rootId,
 			Name = "Root",
 			Components = ["rootComp"],
-			Children = [child1, child2]
+			Children = [child1, child2],
 		};
 
 		var rootEntity = Guid.NewGuid();
@@ -226,21 +226,21 @@ public class PrefabInstantiatorTests
 		var grandChildPrefab = new Prefab
 		{
 			Name = "GrandChild",
-			Components = [new Transform { Position = Vector3.UnitY }]
+			Components = [new Transform { Position = Vector3.UnitY }],
 		};
 
 		var childPrefab = new Prefab
 		{
 			Name = "Child",
 			Components = [new Transform { Position = Vector3.UnitX }],
-			Children = [grandChildPrefab]
+			Children = [grandChildPrefab],
 		};
 
 		var rootPrefab = new Prefab
 		{
 			Name = "Root",
 			Components = [new Transform()],
-			Children = [childPrefab]
+			Children = [childPrefab],
 		};
 
 		var rootEntityId = Guid.NewGuid();

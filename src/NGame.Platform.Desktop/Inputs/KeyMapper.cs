@@ -115,6 +115,6 @@ public static class KeyMapper
 			Key.AltRight => InputId.KeyAltRight,
 			Key.SuperRight => InputId.KeySystemRight,
 			Key.Menu => InputId.KeyMenu,
-			_ => InputId.KeyUnknown
+			_ => InputId.KeyUnknown,
 		};
 }

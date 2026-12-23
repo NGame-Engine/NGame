@@ -79,7 +79,7 @@ public class AssetTypeExtensionsTests
 			typeof(TestAsset),
 			"TestAsset",
 			"Test Asset"
-		)
+		),
 	];
 }
 

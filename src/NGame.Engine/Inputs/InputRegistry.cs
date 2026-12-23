@@ -338,7 +338,7 @@ internal sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 		SetSurfaceSize,
 		CommitText,
 		CommitComposition,
-		SetTextInputVisible
+		SetTextInputVisible,
 	}
 
 

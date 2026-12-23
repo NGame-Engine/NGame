@@ -27,7 +27,7 @@ public class ContentJsonModel
 public enum ContentType
 {
 	DivisionView,
-	TabView
+	TabView,
 }
 
 

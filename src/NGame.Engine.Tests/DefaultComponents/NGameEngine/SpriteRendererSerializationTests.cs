@@ -36,7 +36,7 @@ public class SpriteRendererSerializationTests
 					typeof(Texture),
 					AssetAttribute.GetDiscriminator(typeof(Texture)),
 					AssetAttribute.GetName(typeof(Texture))
-				)
+				),
 			}
 		);
 	}
@@ -56,7 +56,7 @@ public class SpriteRendererSerializationTests
 		{
 			Color = new IntVector4(220, 20, 60, 255),
 			Offset = new Vector2(0.25f, 0.75f),
-			SpriteName = "topleft"
+			SpriteName = "topleft",
 		};
 
 		var typeInfo = _jsonOptions.GetComponentTypeInfo<SpriteRenderer>();
