@@ -135,7 +135,7 @@ internal static class GeneratorTestHost
 		}
 
 		return paths
-			.Select(path => (MetadataReference)MetadataReference.CreateFromFile(path))
+			.Select(MetadataReference (path) => MetadataReference.CreateFromFile(path))
 			.ToImmutableArray();
 	}
 }

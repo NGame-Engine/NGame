@@ -163,7 +163,7 @@ public sealed class FileBrowserService(
 		var renamed = Observable
 			.FromEventPattern<RenamedEventHandler, RenamedEventArgs>(
 				h => watcher.Renamed += h, h => watcher.Renamed -= h)
-			.Select(x => (FileSystemEventArgs)x.EventArgs);
+			.Select(FileSystemEventArgs (x) => x.EventArgs);
 
 		return changed.Merge(created).Merge(deleted).Merge(renamed);
 	}
@@ -174,16 +174,16 @@ public sealed class FileBrowserService(
 		switch (e.ChangeType)
 		{
 			case WatcherChangeTypes.Created:
-				directoryOverviewPresenter.AddPath(this, e);
+				directoryOverviewPresenter.AddPath(e);
 				break;
 			case WatcherChangeTypes.Deleted:
-				directoryOverviewPresenter.RemovePath(this, e);
+				directoryOverviewPresenter.RemovePath(e);
 				break;
 			case WatcherChangeTypes.Changed:
-				directoryOverviewPresenter.ChangeAtPath(this, e);
+				directoryOverviewPresenter.ChangeAtPath(e);
 				break;
 			case WatcherChangeTypes.Renamed:
-				directoryOverviewPresenter.RenamePath(this, (RenamedEventArgs)e);
+				directoryOverviewPresenter.RenamePath((RenamedEventArgs)e);
 				break;
 		}
 	}
