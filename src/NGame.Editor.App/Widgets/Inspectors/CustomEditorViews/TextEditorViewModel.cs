@@ -8,7 +8,7 @@ public class TextEditorViewModel(string? text, string label) : CustomEditorViewM
 {
 	public string? Text
 	{
-		get => text;
-		set => this.RaiseAndSetIfChanged(ref text, value);
-	}
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
+	} = text;
 }

@@ -19,19 +19,16 @@ internal sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 	private readonly Dictionary<Guid, PointerSlot> _pointers = [];
 	private readonly List<PointerState> _pointerList = [];
 
-	private Vector2 _surfaceSize;
-	private bool _textInputVisible;
-
-
-	public IReadOnlyList<InputDevice> Devices => _deviceList;
-	public IReadOnlyList<PointerState> Pointers => _pointerList;
-	public Vector2 SurfaceSize => _surfaceSize;
-	public bool IsTextInputVisible => _textInputVisible;
-
 	public event Action<string>? TextCommitted;
 	public event Action<string, int>? TextComposition;
 	public event Action<bool>? TextInputVisibilityChanged;
 	public event Action<bool>? TextInputVisibilityRequested;
+
+
+	public IReadOnlyList<InputDevice> Devices => _deviceList;
+	public IReadOnlyList<PointerState> Pointers => _pointerList;
+	public Vector2 SurfaceSize { get; private set; }
+	public bool IsTextInputVisible { get; private set; }
 
 
 	public IInputDeviceToken AddDevice(Guid id, DeviceInfo info)
@@ -214,7 +211,7 @@ internal sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 				break;
 
 			case InputCommandKind.SetSurfaceSize:
-				_surfaceSize = command.Size;
+				SurfaceSize = command.Size;
 				break;
 
 			case InputCommandKind.CommitText:
@@ -226,7 +223,7 @@ internal sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 				break;
 
 			case InputCommandKind.SetTextInputVisible:
-				_textInputVisible = command.Pressed;
+				IsTextInputVisible = command.Pressed;
 				TextInputVisibilityChanged?.Invoke(command.Pressed);
 				break;
 		}
@@ -253,9 +250,9 @@ internal sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 		_deviceList.Remove(deviceState.Device);
 
 		foreach (var pointerId in _pointers
-					 .Where(pair => pair.Value.DeviceId == id)
-					 .Select(pair => pair.Key)
-					 .ToList())
+			         .Where(pair => pair.Value.DeviceId == id)
+			         .Select(pair => pair.Key)
+			         .ToList())
 		{
 			_pointers.Remove(pointerId);
 		}

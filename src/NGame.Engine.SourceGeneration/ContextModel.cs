@@ -35,12 +35,7 @@ internal readonly struct EquatableArray<T>(ImmutableArray<T> items)
 	{
 		if (Items.Length != other.Items.Length) return false;
 
-		for (var i = 0; i < Items.Length; i++)
-		{
-			if (!Items[i].Equals(other.Items[i])) return false;
-		}
-
-		return true;
+		return !Items.Where((t, i) => !t.Equals(other.Items[i])).Any();
 	}
 
 

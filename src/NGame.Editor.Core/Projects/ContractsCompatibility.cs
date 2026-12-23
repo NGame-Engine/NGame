@@ -29,7 +29,8 @@ internal static class ContractsCompatibility
 	{
 		// Semantic versioning makes no promise about a 0.x version, so there is
 		// no rule to apply while either side is still in it.
-		if (gameVersion.Major < FirstReleaseMajor || editorVersion.Major < FirstReleaseMajor)
+		if (gameVersion.Major < FirstReleaseMajor ||
+		    editorVersion.Major < FirstReleaseMajor)
 		{
 			return true;
 		}
@@ -40,21 +41,16 @@ internal static class ContractsCompatibility
 	}
 
 
-	public static string? FindIncompatibility(IEnumerable<Assembly> assemblies)
-	{
-		foreach (var assembly in assemblies)
-		{
-			var gameVersion = GetRequiredVersion(assembly);
-
-			if (gameVersion == null || IsSupported(gameVersion)) continue;
-
-			return
-				$"'{assembly.GetName().Name}' was built against {ContractsAssemblyName} " +
-				$"{Format(gameVersion)}, and this editor has {Format(EditorVersion)}.";
-		}
-
-		return null;
-	}
+	public static string? FindIncompatibility(IEnumerable<Assembly> assemblies) =>
+		assemblies
+			.Select(x => (Assembly: x.GetName().Name, Version: GetRequiredVersion(x)))
+			.Where(x => x.Version != null)
+			.Where(x => !IsSupported(x.Version!))
+			.Select(x =>
+				$"'{x.Assembly}' was built against {ContractsAssemblyName} " +
+				$"{Format(x.Version!)}, and this editor has {Format(EditorVersion)}."
+			)
+			.FirstOrDefault();
 
 
 	public static Version? GetRequiredVersion(Assembly assembly) =>

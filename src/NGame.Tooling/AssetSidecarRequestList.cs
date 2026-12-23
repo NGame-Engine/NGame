@@ -7,25 +7,17 @@ namespace NGame.Tooling;
 // AssetSidecarGenerator.
 public static class AssetSidecarRequestList
 {
-	public static IReadOnlyList<AssetSidecarRequest> ReadFromFile(string requestListPath)
-	{
-		var requests = new List<AssetSidecarRequest>();
-
-		foreach (var line in File.ReadLines(requestListPath))
-		{
-			if (string.IsNullOrWhiteSpace(line)) continue;
-
-			// Discriminators never contain '|', so the last separator splits a
-			// path that might.
-			var separatorIndex = line.LastIndexOf('|');
-			if (separatorIndex <= 0 || separatorIndex == line.Length - 1) continue;
-
-			var jsonFilePath = line[..separatorIndex];
-			var discriminator = line[(separatorIndex + 1)..];
-
-			requests.Add(new AssetSidecarRequest(jsonFilePath, discriminator));
-		}
-
-		return requests;
-	}
+	public static IEnumerable<AssetSidecarRequest> ReadFromFile(string requestListPath) =>
+		File
+			.ReadLines(requestListPath)
+			.Where(x => !string.IsNullOrWhiteSpace(x))
+			.Select(x => (Line: x, SeparatorIndex: x.LastIndexOf('|')))
+			.Where(x => x.SeparatorIndex > 0)
+			.Where(x => x.SeparatorIndex < x.Line.Length - 1)
+			.Select(x =>
+				new AssetSidecarRequest(
+					x.Line[..x.SeparatorIndex],
+					x.Line[(x.SeparatorIndex + 1)..]
+				)
+			);
 }

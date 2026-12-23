@@ -24,10 +24,8 @@ internal sealed class AssetFileIndex : IAssetFileIndex, IDisposable
 	private readonly FileSystemWatcher _watcher;
 	private readonly Timer _debounce;
 
-	private IReadOnlyList<AssetFile> _files = [];
 
-
-	public IReadOnlyList<AssetFile> Files => _files;
+	public IReadOnlyList<AssetFile> Files { get; private set; } = [];
 
 	public event Action? Changed;
 
@@ -35,7 +33,8 @@ internal sealed class AssetFileIndex : IAssetFileIndex, IDisposable
 	public AssetFileIndex(string rootDirectory)
 	{
 		_rootDirectory = rootDirectory;
-		_debounce = new Timer(_ => Refresh(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+		_debounce = new Timer(_ => Refresh(), null, Timeout.InfiniteTimeSpan,
+			Timeout.InfiniteTimeSpan);
 		_watcher = new FileSystemWatcher(rootDirectory)
 		{
 			IncludeSubdirectories = true,
@@ -70,15 +69,13 @@ internal sealed class AssetFileIndex : IAssetFileIndex, IDisposable
 
 	public void Refresh()
 	{
-		var files = new List<AssetFile>();
+		Files =
+			EnumerateSidecars(_rootDirectory)
+				.Select(Read)
+				.Where(x => x != null)
+				.Select(x => x!)
+				.ToList();
 
-		foreach (var filePath in EnumerateSidecars(_rootDirectory))
-		{
-			var file = Read(filePath);
-			if (file != null) files.Add(file);
-		}
-
-		_files = files;
 		Changed?.Invoke();
 	}
 
@@ -104,9 +101,9 @@ internal sealed class AssetFileIndex : IAssetFileIndex, IDisposable
 			var current = pending.Pop();
 
 			foreach (var file in Directory.EnumerateFiles(
-				current,
-				$"*{AssetFileConventions.SidecarSuffix}"
-			))
+				         current,
+				         $"*{AssetFileConventions.SidecarSuffix}"
+			         ))
 			{
 				yield return file;
 			}
@@ -130,9 +127,10 @@ internal sealed class AssetFileIndex : IAssetFileIndex, IDisposable
 			var root = document.RootElement;
 
 			if (!root.TryGetProperty(
-					AssetConventions.DiscriminatorPropertyName,
-					out var discriminatorElement)) return null;
-			if (!root.TryGetProperty(AssetConventions.IdPropertyName, out var idElement)) return null;
+				    AssetConventions.DiscriminatorPropertyName,
+				    out var discriminatorElement)) return null;
+			if (!root.TryGetProperty(AssetConventions.IdPropertyName, out var idElement))
+				return null;
 
 			var discriminator = discriminatorElement.GetString();
 			if (discriminator == null || !idElement.TryGetGuid(out var id)) return null;

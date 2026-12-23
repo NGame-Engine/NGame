@@ -615,7 +615,7 @@ internal sealed class InspectorSchemaBuilder(
 		if (typeof(IDictionary).IsAssignableFrom(type)) return false;
 
 		var candidates = type.IsGenericType
-			? type.GetInterfaces().Prepend(type)
+			? type.GetInterfaces().Prepend(type).ToArray()
 			: type.GetInterfaces();
 
 		if (candidates.Any(x =>

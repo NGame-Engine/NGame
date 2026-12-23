@@ -222,7 +222,7 @@ public class InspectorSchemaBuilderTests
 	public void BuildsEditorsForAnAssetFile()
 	{
 		using var project = new TempProject();
-		var path = project.Write(
+		project.Write(
 			"Sample.ng.json",
 			$$"""
 			{

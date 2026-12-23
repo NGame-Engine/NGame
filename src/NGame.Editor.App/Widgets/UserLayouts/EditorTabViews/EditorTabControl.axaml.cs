@@ -15,7 +15,7 @@ public partial class EditorTabControl : UserControl
 	private const double DragThreshold = 4d;
 
 	private static readonly DataFormat<EditorTabViewModel> TabFormat =
-			DataFormat.CreateInProcessFormat<EditorTabViewModel>("ngame-editor-tab");
+		DataFormat.CreateInProcessFormat<EditorTabViewModel>("ngame-editor-tab");
 
 	private PointerPressedEventArgs? _pressedEvent;
 	private EditorTabViewModel? _pressedTab;
@@ -87,7 +87,8 @@ public partial class EditorTabControl : UserControl
 		}
 
 		var delta = e.GetPosition(this) - _pressedPosition;
-		if (Math.Abs(delta.X) < DragThreshold && Math.Abs(delta.Y) < DragThreshold) return;
+		if (Math.Abs(delta.X) < DragThreshold &&
+		    Math.Abs(delta.Y) < DragThreshold) return;
 
 		ResetPressed();
 		StartTabDrag(tab, pressedEvent);
@@ -95,10 +96,13 @@ public partial class EditorTabControl : UserControl
 
 
 	private void OnPointerReleased(object? sender, PointerReleasedEventArgs e) =>
-			ResetPressed();
+		ResetPressed();
 
 
-	private async void StartTabDrag(EditorTabViewModel tab, PointerPressedEventArgs pressedEvent)
+	private static async void StartTabDrag(
+		EditorTabViewModel tab,
+		PointerPressedEventArgs pressedEvent
+	)
 	{
 		var dataTransfer = new DataTransfer();
 		dataTransfer.Add(DataTransferItem.Create(TabFormat, tab));
@@ -113,9 +117,9 @@ public partial class EditorTabControl : UserControl
 		if (!TryGetDraggedTab(e.DataTransfer, out var tab)) return;
 
 		e.DragEffects =
-				CanDropIntoTabStrip(viewModel, tab)
-						? DragDropEffects.Move
-						: DragDropEffects.None;
+			CanDropIntoTabStrip(viewModel, tab)
+				? DragDropEffects.Move
+				: DragDropEffects.None;
 
 		e.Handled = true;
 	}
@@ -145,7 +149,8 @@ public partial class EditorTabControl : UserControl
 			return;
 		}
 
-		ShowDropHint(GetDropSide(e.GetPosition(ContentBorder), ContentBorder.Bounds.Size));
+		ShowDropHint(GetDropSide(e.GetPosition(ContentBorder),
+			ContentBorder.Bounds.Size));
 
 		e.DragEffects = DragDropEffects.Move;
 		e.Handled = true;
@@ -153,7 +158,7 @@ public partial class EditorTabControl : UserControl
 
 
 	private void OnContentDragLeave(object? sender, DragEventArgs e) =>
-			HideDropHint();
+		HideDropHint();
 
 
 	private void OnContentDrop(object? sender, DragEventArgs e)
@@ -203,9 +208,12 @@ public partial class EditorTabControl : UserControl
 	private void HideDropHint() => DropHint.IsVisible = false;
 
 
-	private static bool CanDropIntoTabStrip(EditorTabControlViewModel viewModel, EditorTabViewModel tab) =>
-			tab.Section == viewModel ||
-			viewModel.Tabs.All(existing => existing.WidgetId != tab.WidgetId);
+	private static bool CanDropIntoTabStrip(
+		EditorTabControlViewModel viewModel,
+		EditorTabViewModel tab
+	) =>
+		tab.Section == viewModel ||
+		viewModel.Tabs.All(existing => existing.WidgetId != tab.WidgetId);
 
 
 	private int GetInsertIndex(Point position)
@@ -215,8 +223,8 @@ public partial class EditorTabControl : UserControl
 			if (TabStrip.ContainerFromIndex(index) is not { } container) continue;
 
 			var center = container.TranslatePoint(
-					new Point(container.Bounds.Width / 2, 0),
-					TabStrip
+				new Point(container.Bounds.Width / 2, 0),
+				TabStrip
 			);
 
 			if (center is { } point && position.X < point.X) return index;
@@ -230,7 +238,10 @@ public partial class EditorTabControl : UserControl
 	{
 		for (var visual = source; visual != null; visual = visual.GetVisualParent())
 		{
-			if (visual is StyledElement { DataContext: EditorTabViewModel tab }) return tab;
+			if (visual is StyledElement
+			    {
+				    DataContext: EditorTabViewModel tab
+			    }) return tab;
 		}
 
 		return null;
@@ -238,8 +249,8 @@ public partial class EditorTabControl : UserControl
 
 
 	private static bool TryGetDraggedTab(
-			IDataTransfer? dataTransfer,
-			out EditorTabViewModel tab
+		IDataTransfer? dataTransfer,
+		out EditorTabViewModel tab
 	)
 	{
 		tab = null!;

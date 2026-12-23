@@ -76,12 +76,13 @@ public class LauncherWindowOpener(
 
 	private void OpenLastScene(SolutionUsage solutionUsage)
 	{
-		if (solutionUsage.LastOpenedSceneId is not Guid sceneId) return;
+		var sceneId = solutionUsage.LastOpenedSceneId;
+		if (sceneId == null) return;
 
 		sessionProvider.CurrentChanged
 			.Where(session => session != null)
 			.Take(1)
-			.Subscribe(session => OpenScene(session!, sceneId));
+			.Subscribe(session => OpenScene(session!, sceneId.Value));
 	}
 
 

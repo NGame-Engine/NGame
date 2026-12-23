@@ -38,9 +38,11 @@ public class EditorElementMapper(
 				remove == null ? null : ReactiveCommand.Create(remove)
 			),
 			EditorElementKind.Bool => CreateCheckBoxEditorViewModel(element),
-			EditorElementKind.Text or EditorElementKind.Json => CreateTextEditorViewModel(element),
+			EditorElementKind.Text or EditorElementKind.Json => CreateTextEditorViewModel(
+				element),
 			EditorElementKind.List => CreateListEditorViewModel(element),
-			EditorElementKind.AssetReference => CreateSelectableObjectEditorViewModel(element),
+			EditorElementKind.AssetReference => CreateSelectableObjectEditorViewModel(
+				element),
 			EditorElementKind.Plugin => CreatePluginEditorViewModel(element),
 			_ => new UnrecognizedCustomEditorViewModel(element.Label),
 		};
@@ -146,27 +148,25 @@ public class EditorElementMapper(
 	}
 
 
-	private SelectableObjectEditorViewModel CreateSelectableObjectEditorViewModel(EditorElement element)
+	private SelectableObjectEditorViewModel CreateSelectableObjectEditorViewModel(
+		EditorElement element
+	)
 	{
 		var info = JsonSerializer.Deserialize<AssetReferenceInfo>(element.Value!)!;
 
-		SelectableObjectEditorViewModel? viewModel = null;
+		var viewModel =
+			new SelectableObjectEditorViewModel(
+				Describe(info),
+				element.Label
+			);
 
-		var openSelector = ReactiveCommand.Create(() =>
+		viewModel.OpenSelector = ReactiveCommand.Create(() =>
 			objectSelectorOpener.Open(info, chosen =>
-			{
-				Update(element, JsonSerializer.Serialize(chosen));
-
-				if (viewModel == null) return;
-
-				viewModel.ObjectName = Describe(chosen);
-			})
-		);
-
-		viewModel = new SelectableObjectEditorViewModel(
-			Describe(info),
-			openSelector,
-			element.Label
+				{
+					Update(element, JsonSerializer.Serialize(chosen));
+					viewModel.ObjectName = Describe(chosen);
+				}
+			)
 		);
 
 		return viewModel;

@@ -11,50 +11,6 @@ namespace NGame.Engine;
 /// </summary>
 public interface IInput
 {
-	/// <summary>The currently connected input devices.</summary>
-	IReadOnlyList<InputDevice> Devices { get; }
-
-	/// <summary>
-	/// The active pointers, for example the mouse cursor or touch contacts.
-	/// </summary>
-	IReadOnlyList<PointerState> Pointers { get; }
-
-	/// <summary>The size of the input surface in pixels, supplied by the platform.</summary>
-	Vector2 SurfaceSize { get; }
-
-	/// <summary>True when any connected device is holding the slot down.</summary>
-	bool IsDown(InputId slot);
-
-	/// <summary>True while the device holds the slot down.</summary>
-	bool IsDown(Guid deviceId, InputId slot);
-
-	/// <summary>True on the update where the slot changed from up to down.</summary>
-	bool IsPressed(Guid deviceId, InputId slot);
-
-	/// <summary>True on the update where the slot changed from down to up.</summary>
-	bool IsReleased(Guid deviceId, InputId slot);
-
-	/// <summary>The current value of the device's axis, or 0 when it has none.</summary>
-	float GetAxis(Guid deviceId, InputId slot);
-
-	/// <summary>The buttons the device is holding down right now.</summary>
-	IReadOnlySet<InputId> GetHeld(Guid deviceId);
-
-	/// <summary>The buttons that changed from up to down this update.</summary>
-	IReadOnlySet<InputId> GetPressed(Guid deviceId);
-
-	/// <summary>The buttons that changed from down to up this update.</summary>
-	IReadOnlySet<InputId> GetReleased(Guid deviceId);
-
-	/// <summary>True while a text input, for example a virtual keyboard, is open.</summary>
-	bool IsTextInputVisible { get; }
-
-	/// <summary>
-	/// Asks the platform to show or hide its text input (for example a
-	/// virtual keyboard). Fires <see cref="TextInputVisibilityRequested"/>.
-	/// </summary>
-	void SetTextInputVisible(bool visible);
-
 	/// <summary>
 	/// Raised when text is committed, for example on Enter or from a virtual
 	/// keyboard.
@@ -75,4 +31,58 @@ public interface IInput
 	/// platform handles the request.
 	/// </summary>
 	event Action<bool>? TextInputVisibilityRequested;
+
+
+	/// <summary>The currently connected input devices.</summary>
+	IReadOnlyList<InputDevice> Devices { get; }
+
+	/// <summary>
+	/// The active pointers, for example the mouse cursor or touch contacts.
+	/// </summary>
+	IReadOnlyList<PointerState> Pointers { get; }
+
+	/// <summary>The size of the input surface in pixels, supplied by the platform.</summary>
+	Vector2 SurfaceSize { get; }
+
+	/// <summary>True while a text input, for example a virtual keyboard, is open.</summary>
+	bool IsTextInputVisible { get; }
+
+
+	/// <summary>True when any connected device is holding the slot down.</summary>
+	bool IsDown(InputId slot);
+
+
+	/// <summary>True while the device holds the slot down.</summary>
+	bool IsDown(Guid deviceId, InputId slot);
+
+
+	/// <summary>True on the update where the slot changed from up to down.</summary>
+	bool IsPressed(Guid deviceId, InputId slot);
+
+
+	/// <summary>True on the update where the slot changed from down to up.</summary>
+	bool IsReleased(Guid deviceId, InputId slot);
+
+
+	/// <summary>The current value of the device's axis, or 0 when it has none.</summary>
+	float GetAxis(Guid deviceId, InputId slot);
+
+
+	/// <summary>The buttons the device is holding down right now.</summary>
+	IReadOnlySet<InputId> GetHeld(Guid deviceId);
+
+
+	/// <summary>The buttons that changed from up to down this update.</summary>
+	IReadOnlySet<InputId> GetPressed(Guid deviceId);
+
+
+	/// <summary>The buttons that changed from down to up this update.</summary>
+	IReadOnlySet<InputId> GetReleased(Guid deviceId);
+
+
+	/// <summary>
+	/// Asks the platform to show or hide its text input (for example a
+	/// virtual keyboard). Fires <see cref="TextInputVisibilityRequested"/>.
+	/// </summary>
+	void SetTextInputVisible(bool visible);
 }

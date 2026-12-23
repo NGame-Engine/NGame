@@ -27,7 +27,6 @@ public static class CustomEditorsDesignData
 	public static SelectableObjectEditorViewModel SelectableObjectExample { get; } =
 		new(
 			"📦 NGame.Assets.Example Object",
-			ReactiveCommand.Create(() => { }),
 			"TextureAtlas"
 		);
 }
