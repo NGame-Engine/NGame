@@ -22,8 +22,9 @@ public static class MyraUIInstaller
 		builder.Services.AddSingleton<MyraRenderer>();
 		builder.Services.AddSingleton<IMyraRenderer>(services =>
 				services.GetRequiredService<MyraRenderer>());
-		builder.Services.AddSingleton<ITexture2DManager, MyraTexture2DManager>();
 		builder.Services.AddSingleton<MyraTexture2DManager>();
+		builder.Services.AddSingleton<ITexture2DManager>(services =>
+				services.GetRequiredService<MyraTexture2DManager>());
 		builder.Services.AddSingleton<IMyraPlatform, MyraPlatform>();
 		builder.Services.AddSingleton<GuiRendererSystem>();
 		builder.Services.AddSingleton<IRenderPass>(services =>

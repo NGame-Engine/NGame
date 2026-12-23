@@ -21,6 +21,7 @@ internal sealed class MyraRenderer(ITexture2DManager textureManager) : IMyraRend
 	private int _layer;
 	private float _depth;
 	private Matrix4x4 _transform = Matrix4x4.Identity;
+	private ITexture2D? _whiteTexture;
 
 
 	public ITexture2DManager TextureManager { get; } = textureManager;
@@ -103,12 +104,7 @@ internal sealed class MyraRenderer(ITexture2DManager textureManager) : IMyraRend
 			ref VertexPositionColorTexture bottomRight
 	)
 	{
-		if (texture is not ITexture2D texture2D)
-		{
-			throw new InvalidOperationException(
-					"Myra texture was not created by the engine texture service."
-			);
-		}
+		var texture2D = ResolveTexture(texture);
 
 		if (!Equals(_texture, texture2D))
 		{
@@ -141,6 +137,29 @@ internal sealed class MyraRenderer(ITexture2DManager textureManager) : IMyraRend
 	{
 		_vertices.Clear();
 		_indices.Clear();
+	}
+
+
+	private ITexture2D ResolveTexture(object? texture)
+	{
+		if (texture is ITexture2D texture2D) return texture2D;
+
+		if (texture != null)
+		{
+			throw new InvalidOperationException(
+					"Myra texture was not created by the engine texture service."
+			);
+		}
+
+		if (_whiteTexture != null) return _whiteTexture;
+
+		_whiteTexture = (ITexture2D)TextureManager.CreateTexture(1, 1);
+		TextureManager.SetTextureData(
+				_whiteTexture,
+				new Rectangle(0, 0, 1, 1),
+				[byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue]
+		);
+		return _whiteTexture;
 	}
 
 

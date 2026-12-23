@@ -6,6 +6,7 @@ using NGame.Platform.Desktop.Demo.Gui;
 using NGame.Plugin.Font;
 using NGame.Plugin.MyraUI;
 using NGame.Prefabs;
+using NGame.Rendering;
 
 namespace NGame.Platform.Desktop.Demo;
 
@@ -65,6 +66,11 @@ public class TestEntityAdder(IPrefabLoader prefabLoader, IEcs ecs)
 		ecs
 			.AddEntity("TheGui")
 			.WithComponents([
+				new Transform(),
+				new RenderLayer
+				{
+					Layer = 100,
+				},
 				new GuiRenderer
 				{
 					GuiDefinition = new GameGui
@@ -77,6 +83,14 @@ public class TestEntityAdder(IPrefabLoader prefabLoader, IEcs ecs)
 		ecs
 			.AddEntity("A Piece of Text")
 			.WithComponents([
+				new Transform
+				{
+					Position = new Vector3(20, 20, 0),
+				},
+				new RenderLayer
+				{
+					Layer = 100,
+				},
 				new FontRenderer
 				{
 					Font = new Font
@@ -86,6 +100,31 @@ public class TestEntityAdder(IPrefabLoader prefabLoader, IEcs ecs)
 					Size = 54,
 					Text = "Hello from Font plugin!",
 					Color = new IntVector4(220, 20, 60, 255),
+				},
+			]);
+
+		ecs
+			.AddEntity("World Text")
+			.WithComponents([
+				new Transform
+				{
+					Position = new Vector3(2, 2, 0),
+					Scale = new Vector3(0.02f, 0.02f, 1),
+				},
+				new RenderLayer
+				{
+					Layer = 1,
+				},
+				new FontRenderer
+				{
+					Font = new Font
+					{
+						Id = Guid.Parse("2e0b178a-03b2-4f9c-8c20-09ebbc9134e7"),
+					},
+					Size = 54,
+					Text = "World text",
+					Color = new IntVector4(255, 255, 255, 255),
+					Space = RenderSpace.World,
 				},
 			]);
 	}
