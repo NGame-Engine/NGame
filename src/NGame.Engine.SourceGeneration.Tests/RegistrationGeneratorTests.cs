@@ -275,7 +275,7 @@ public class RegistrationGeneratorTests
 		var diagnostic = run.FindDiagnostic("NG0001");
 
 		diagnostic.Should().NotBeNull();
-		diagnostic!.Severity.Should().Be(DiagnosticSeverity.Error);
+		diagnostic.Severity.Should().Be(DiagnosticSeverity.Error);
 		diagnostic.GetMessage().Should().Contain("TestGame.Shared");
 	}
 

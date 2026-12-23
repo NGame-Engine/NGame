@@ -24,7 +24,7 @@ public class UserLayoutTests
 		var tab = section.AddTab(Scene);
 
 		tab.Should().NotBeNull();
-		tab!.Section.Should().BeSameAs(section);
+		tab.Section.Should().BeSameAs(section);
 		section.Tabs.Should().ContainSingle().Which.WidgetId.Should().Be(Scene);
 		section.SelectedTab.Should().BeSameAs(tab);
 		section.Content.Should().BeOfType<TestView>().Which.DisplayName.Should().Be("Scene");
@@ -230,7 +230,7 @@ public class UserLayoutTests
 	public void MapsAnEditedLayoutToJsonAndBack()
 	{
 		var store = CreateStore();
-		var (section, division) = CreateSection(store, Hierarchy, Scene);
+		var (_, division) = CreateSection(store, Hierarchy, Scene);
 		division.Size = 2d;
 		var root = new DivisionListViewModel(DivisionOrientation.Vertical, [division]);
 		var mapper = new UserLayoutMapper(store);

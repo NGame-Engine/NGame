@@ -59,7 +59,7 @@ public class DirectoryOverviewPresenter(
 		if (!File.Exists(e.FullPath)) return;
 
 		var filePath = FilePath.ParseAbsolute(e.FullPath);
-		var fileParent = FindDirectory(rootViewModel, filePath.ParentDirectory!);
+		var fileParent = FindDirectory(rootViewModel, filePath.ParentDirectory);
 		if (fileParent == null || fileParent.Files.Any(x => x.AbsoluteFilePath == filePath)) return;
 
 		fileParent.Files.Add(CreateFileViewModel(filePath));

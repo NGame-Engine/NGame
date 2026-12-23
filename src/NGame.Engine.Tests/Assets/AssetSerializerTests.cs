@@ -28,7 +28,7 @@ public class AssetSerializerTests
 
 		// Assert
 		result.Should().NotBeNull();
-		result!.Id.Should().Be(asset.Id);
+		result.Id.Should().Be(asset.Id);
 		result.Value.Should().Be(42);
 	}
 
