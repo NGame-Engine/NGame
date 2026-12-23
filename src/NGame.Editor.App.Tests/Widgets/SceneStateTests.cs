@@ -159,7 +159,7 @@ internal sealed class TempProject : IDisposable
 					"Transform",
 					TransformConventions.Discriminator,
 					typeof(TestTransform)
-				)
+				),
 			]
 		);
 

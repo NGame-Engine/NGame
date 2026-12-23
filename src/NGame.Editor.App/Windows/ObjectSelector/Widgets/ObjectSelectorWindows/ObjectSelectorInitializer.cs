@@ -1,11 +1,8 @@
-using System;
-using System.Linq;
 using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
 using NGame.Editor.App.Widgets.Inspectors.Services;
 using NGame.Editor.App.Windows.ObjectSelector.State;
-using ReactiveUI;
 
 namespace NGame.Editor.App.Windows.ObjectSelector.Widgets.ObjectSelectorWindows;
 

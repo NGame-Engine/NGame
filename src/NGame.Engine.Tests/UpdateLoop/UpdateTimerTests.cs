@@ -55,7 +55,7 @@ public class UpdateTimerTests
 		var options = new UpdateLoopOptions
 		{
 			FixedTimeStep = TimeSpan.FromMilliseconds(10),
-			MaxUpdatesPerCall = 10
+			MaxUpdatesPerCall = 10,
 		};
 		var timeProvider = new FakeTimeProvider();
 		var updateTimer = CreateUpdateTimer(options, timeProvider);
@@ -78,7 +78,7 @@ public class UpdateTimerTests
 		var options = new UpdateLoopOptions
 		{
 			FixedTimeStep = TimeSpan.FromMilliseconds(10),
-			MaxUpdatesPerCall = 2
+			MaxUpdatesPerCall = 2,
 		};
 		var timeProvider = new FakeTimeProvider();
 		var updateTimer = CreateUpdateTimer(options, timeProvider);
@@ -101,7 +101,7 @@ public class UpdateTimerTests
 		var options = new UpdateLoopOptions
 		{
 			FixedTimeStep = TimeSpan.FromMilliseconds(10),
-			MaxUpdatesPerCall = 10
+			MaxUpdatesPerCall = 10,
 		};
 		var timeProvider = new FakeTimeProvider();
 		var updateTimer = CreateUpdateTimer(options, timeProvider);
@@ -127,7 +127,7 @@ public class UpdateTimerTests
 		{
 			FixedTimeStep = TimeSpan.FromMilliseconds(10),
 			ForceOneUpdatePerDraw = true,
-			MaxUpdatesPerCall = 10
+			MaxUpdatesPerCall = 10,
 		};
 		var timeProvider = new FakeTimeProvider();
 		var updateTimer = CreateUpdateTimer(options, timeProvider);
@@ -150,7 +150,7 @@ public class UpdateTimerTests
 		var options = new UpdateLoopOptions
 		{
 			FixedTimeStep = TimeSpan.FromMilliseconds(10),
-			MaxUpdatesPerCall = 10
+			MaxUpdatesPerCall = 10,
 		};
 		var timeProvider = new FakeTimeProvider();
 		var updateTimer = CreateUpdateTimer(options, timeProvider);
@@ -178,7 +178,7 @@ public class UpdateTimerTests
 		// Arrange
 		var options = new UpdateLoopOptions
 		{
-			FixedTimeStep = TimeSpan.Zero
+			FixedTimeStep = TimeSpan.Zero,
 		};
 		var factory = new TickTimeCalculatorFactory(
 			Options.Create(options),
@@ -200,7 +200,7 @@ public class UpdateTimerTests
 		var options = new UpdateLoopOptions
 		{
 			FixedTimeStep = TimeSpan.FromMilliseconds(10),
-			MaxUpdatesPerCall = 0
+			MaxUpdatesPerCall = 0,
 		};
 		var factory = new TickTimeCalculatorFactory(
 			Options.Create(options),

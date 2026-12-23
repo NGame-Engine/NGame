@@ -30,7 +30,7 @@ public static class FileBrowserDesignData
 				new DirectoryViewModel(
 					DirectoryPath.GetAppBase().CombineDirectory("Fakefolder 3"),
 					new ContextMenuViewModel([])
-				)
+				),
 			},
 			Files =
 			{
@@ -41,14 +41,14 @@ public static class FileBrowserDesignData
 				new FileViewModel(
 					FilePath.ParseAbsolute("NGame.Assets.Example File 2.png"),
 					null
-				)
-			}
+				),
+			},
 		};
 
 	public static DirectoryOverviewViewModel DirectoryOverviewExample { get; } =
 		new()
 		{
-			RootDirectory = DirectoryExample
+			RootDirectory = DirectoryExample,
 		};
 
 	public static DirectoryContentViewModel DirectoryContentExample { get; } =
@@ -58,8 +58,8 @@ public static class FileBrowserDesignData
 			Items =
 			{
 				DirectoryContentItemExample,
-				DirectoryContentItemExample
-			}
+				DirectoryContentItemExample,
+			},
 		};
 
 

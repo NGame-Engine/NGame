@@ -35,7 +35,7 @@ internal class MyraPlatform(
 			Wheel =
 				mouse.ScrollWheels.Any()
 					? mouse.ScrollWheels[0].Y
-					: 0f
+					: 0f,
 		};
 	}
 
@@ -52,7 +52,7 @@ internal class MyraPlatform(
 					{
 						IsFound = isFound,
 						MyraKey = x,
-						SilkKey = silkKey
+						SilkKey = silkKey,
 					};
 				}
 			)
@@ -113,7 +113,7 @@ internal class MyraPlatform(
 						nameof(mouseCursorType),
 						mouseCursorType,
 						null
-					)
+					),
 			};
 	}
 

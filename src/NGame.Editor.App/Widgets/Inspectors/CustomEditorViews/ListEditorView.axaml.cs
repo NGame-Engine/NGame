@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -62,7 +60,8 @@ public partial class ListEditorView : UserControl
 
 	private void OnPointerMoved(object? sender, PointerEventArgs e)
 	{
-		if (_pressedEntry is not { } entry || _pressedEvent is not { } pressedEvent) return;
+		if (_pressedEntry is not { } entry ||
+			_pressedEvent is not { } pressedEvent) return;
 
 		if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
 		{
@@ -71,17 +70,22 @@ public partial class ListEditorView : UserControl
 		}
 
 		var delta = e.GetPosition(this) - _pressedPosition;
-		if (Math.Abs(delta.X) < DragThreshold && Math.Abs(delta.Y) < DragThreshold) return;
+		if (Math.Abs(delta.X) < DragThreshold &&
+			Math.Abs(delta.Y) < DragThreshold) return;
 
 		ResetPressed();
 		StartDrag(entry, pressedEvent);
 	}
 
 
-	private void OnPointerReleased(object? sender, PointerReleasedEventArgs e) => ResetPressed();
+	private void OnPointerReleased(object? sender, PointerReleasedEventArgs e) =>
+		ResetPressed();
 
 
-	private async void StartDrag(ListEntryViewModel entry, PointerPressedEventArgs pressedEvent)
+	private static async void StartDrag(
+		ListEntryViewModel entry,
+		PointerPressedEventArgs pressedEvent
+	)
 	{
 		var dataTransfer = new DataTransfer();
 		dataTransfer.Add(DataTransferItem.Create(EntryFormat, entry));
@@ -140,7 +144,10 @@ public partial class ListEditorView : UserControl
 	{
 		for (var visual = source; visual != null; visual = visual.GetVisualParent())
 		{
-			if (visual is StyledElement { DataContext: ListEntryViewModel entry }) return entry;
+			if (visual is StyledElement
+				{
+					DataContext: ListEntryViewModel entry
+				}) return entry;
 		}
 
 		return null;
@@ -165,9 +172,7 @@ public partial class ListEditorView : UserControl
 	{
 		entry = null!;
 
-		if (dataTransfer == null) return false;
-
-		var dragged = dataTransfer.TryGetValue(EntryFormat);
+		var dragged = dataTransfer?.TryGetValue(EntryFormat);
 		if (dragged == null) return false;
 
 		entry = dragged;

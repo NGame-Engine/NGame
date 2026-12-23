@@ -1,8 +1,5 @@
-using System;
 using System.Diagnostics;
-using System.Threading.Tasks;
 using NGame.Editor.App.Windows.Launcher.Data;
-using Singulink.IO;
 
 namespace NGame.Editor.App.Windows.Launcher.Widgets.ProjectOperationsViews;
 
@@ -30,7 +27,7 @@ public class ProjectCreator(
 			{
 				Title = "Select folder",
 				AllowMultiple = false,
-				SuggestedStartLocation = null
+				SuggestedStartLocation = null,
 			}
 		);
 
@@ -63,7 +60,7 @@ public class ProjectCreator(
 			CreateNoWindow = true,
 			UseShellExecute = false,
 			RedirectStandardOutput = true,
-			RedirectStandardError = true
+			RedirectStandardError = true,
 		};
 
 		foreach (var argument in arguments)

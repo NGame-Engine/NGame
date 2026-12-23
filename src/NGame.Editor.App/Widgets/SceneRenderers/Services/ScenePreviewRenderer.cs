@@ -1,12 +1,9 @@
-using System;
-using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using NGame.Editor.App.Widgets.SceneRenderers.Views;
 using NGame.Editor.Core.Preview;
-using NGame.Engine;
 
 namespace NGame.Editor.App.Widgets.SceneRenderers.Services;
 
@@ -110,7 +107,7 @@ public class ScenePreviewRenderer(SceneRenderViewModel viewModel) : Control
 		{
 			texture = new Bitmap(filePath);
 		}
-		catch (Exception e) when (e is System.IO.IOException or ArgumentException)
+		catch (Exception e) when (e is IOException or ArgumentException)
 		{
 			// A missing or unreadable texture leaves a hole in the preview.
 		}

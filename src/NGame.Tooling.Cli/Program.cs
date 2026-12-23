@@ -29,7 +29,7 @@ try
 	{
 		"index" => Index(options),
 		"generate-sidecars" => GenerateSidecars(options),
-		_ => UnknownCommand(command)
+		_ => UnknownCommand(command),
 	};
 }
 catch (Exception exception)

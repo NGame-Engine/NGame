@@ -17,7 +17,7 @@ public static class TextureExtensions
 				WrapMode.ClampToBorder => TextureWrapMode.ClampToBorder,
 				WrapMode.ClampToEdge => TextureWrapMode.ClampToEdge,
 				WrapMode.MirroredRepeat => TextureWrapMode.MirroredRepeat,
-				_ => throw new ArgumentOutOfRangeException()
+				_ => throw new ArgumentOutOfRangeException(),
 			};
 	}
 
@@ -30,7 +30,7 @@ public static class TextureExtensions
 			{
 				SamplerFilter.Nearest => TextureMinFilter.Nearest,
 				SamplerFilter.Linear => TextureMinFilter.Linear,
-				_ => throw new ArgumentOutOfRangeException()
+				_ => throw new ArgumentOutOfRangeException(),
 			};
 
 
@@ -39,7 +39,7 @@ public static class TextureExtensions
 			{
 				SamplerFilter.Nearest => TextureMagFilter.Nearest,
 				SamplerFilter.Linear => TextureMagFilter.Linear,
-				_ => throw new ArgumentOutOfRangeException()
+				_ => throw new ArgumentOutOfRangeException(),
 			};
 	}
 }

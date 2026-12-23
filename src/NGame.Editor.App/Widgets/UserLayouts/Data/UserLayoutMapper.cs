@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using NGame.Editor.App.Widgets.UserLayouts.EditorTabViews;
 using NGame.Editor.App.Widgets.UserLayouts.UserLayoutViews;
 
@@ -29,7 +27,7 @@ public class UserLayoutMapper(IWidgetStore widgetStore) : IUserLayoutMapper
 				.Select(jsonModel =>
 					new DivisionViewModel(MapContentJsonModel(jsonModel))
 					{
-						Size = jsonModel.Size
+						Size = jsonModel.Size,
 					}
 				);
 
@@ -42,7 +40,7 @@ public class UserLayoutMapper(IWidgetStore widgetStore) : IUserLayoutMapper
 		{
 			{ Type: ContentType.TabView } => MapToTabControl(contentJsonModel),
 			{ Type: ContentType.DivisionView } => MapToViewModel(contentJsonModel),
-			_ => throw new IndexOutOfRangeException($"{contentJsonModel.Type}")
+			_ => throw new IndexOutOfRangeException($"{contentJsonModel.Type}"),
 		};
 
 
@@ -78,7 +76,7 @@ public class UserLayoutMapper(IWidgetStore widgetStore) : IUserLayoutMapper
 				divisionListViewModel
 					.Items
 					.Select(x => MapContent(x.Content, x.Size))
-					.ToList()
+					.ToList(),
 		};
 
 
@@ -89,7 +87,7 @@ public class UserLayoutMapper(IWidgetStore widgetStore) : IUserLayoutMapper
 			EditorTabControlViewModel tabControl => MapTabViewModel(tabControl, size),
 			_ => throw new IndexOutOfRangeException(
 				$"Unknown DivisionViewContentBase {divisionViewContent.GetType()}"
-			)
+			),
 		};
 
 
@@ -104,7 +102,7 @@ public class UserLayoutMapper(IWidgetStore widgetStore) : IUserLayoutMapper
 					.Select(x =>
 						new WidgetJsonModel { WidgetId = x.WidgetId }
 					)
-					.ToList()
+					.ToList(),
 		};
 
 	#endregion

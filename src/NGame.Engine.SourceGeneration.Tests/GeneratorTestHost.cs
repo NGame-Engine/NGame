@@ -1,34 +1,25 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.IO;
-using System.Linq;
 using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using NGame.Assets;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace NGame.Engine.SourceGeneration.Tests;
 
 
 
-internal sealed class GeneratorRun
+internal sealed class GeneratorRun(
+	string generatedSource,
+	ImmutableArray<Diagnostic> diagnostics,
+	ImmutableArray<Diagnostic> compilationErrors
+)
 {
-	public GeneratorRun(
-		string generatedSource,
-		ImmutableArray<Diagnostic> diagnostics,
-		ImmutableArray<Diagnostic> compilationErrors
-	)
-	{
-		GeneratedSource = generatedSource;
-		Diagnostics = diagnostics;
-		CompilationErrors = compilationErrors;
-	}
-
-
-	public string GeneratedSource { get; }
-	public ImmutableArray<Diagnostic> Diagnostics { get; }
-	public ImmutableArray<Diagnostic> CompilationErrors { get; }
+	public string GeneratedSource { get; } = generatedSource;
+	public ImmutableArray<Diagnostic> Diagnostics { get; } = diagnostics;
+	public ImmutableArray<Diagnostic> CompilationErrors { get; } = compilationErrors;
 
 
 	public bool HasDiagnostic(string id) =>
@@ -120,14 +111,14 @@ internal static class GeneratorTestHost
 
 		Assembly[] assemblies =
 		[
-			typeof(NGame.Engine.NGameInstaller).Assembly,
+			typeof(NGameInstaller).Assembly,
 			typeof(Asset).Assembly,
-			typeof(Microsoft.Extensions.Hosting.IHost).Assembly,
-			typeof(Microsoft.Extensions.DependencyInjection.IServiceCollection).Assembly,
-			typeof(Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions)
+			typeof(IHost).Assembly,
+			typeof(IServiceCollection).Assembly,
+			typeof(ServiceProviderServiceExtensions)
 				.Assembly,
-			typeof(System.Text.Json.JsonSerializer).Assembly,
-			typeof(System.Text.Json.Serialization.JsonSerializerContext).Assembly
+			typeof(JsonSerializer).Assembly,
+			typeof(JsonSerializerContext).Assembly,
 		];
 
 		foreach (var assembly in assemblies)
@@ -136,7 +127,7 @@ internal static class GeneratorTestHost
 		}
 
 		return paths
-			.Select(path => (MetadataReference)MetadataReference.CreateFromFile(path))
+			.Select(MetadataReference (path) => MetadataReference.CreateFromFile(path))
 			.ToImmutableArray();
 	}
 }

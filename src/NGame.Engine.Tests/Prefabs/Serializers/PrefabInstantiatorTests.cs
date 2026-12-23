@@ -2,7 +2,6 @@ using System.Numerics;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
 using NGame.Ecs;
-using NGame.Engine;
 using NGame.Prefabs.Serializers;
 using NSubstitute;
 
@@ -34,7 +33,7 @@ public class PrefabInstantiatorTests
 		{
 			Id = prefabId,
 			Name = "CachedPrefab",
-			Components = [42, "comp"]
+			Components = [42, "comp"],
 		};
 		var expectedEntity = Guid.NewGuid();
 
@@ -54,8 +53,8 @@ public class PrefabInstantiatorTests
 		// Assert
 		result.Should().Be(expectedEntity);
 		prefabCache.Received(1).GetPrefab(prefabId);
-		_ = prefabJsonProvider.DidNotReceiveWithAnyArgs().GetMergedNode(default);
-		prefabCache.DidNotReceiveWithAnyArgs().AddPrefab(default, null!);
+		_ = prefabJsonProvider.DidNotReceiveWithAnyArgs().GetMergedNode(Guid.Empty);
+		prefabCache.DidNotReceiveWithAnyArgs().AddPrefab(Guid.Empty, null!);
 		prefabSerializer.Received(1).Deserialize(cachedJsonNode);
 		ecs.Received(1).AddEntity(prefab.Name);
 		entityBuilder.Received(1).WithComponents(prefab.Components);
@@ -84,7 +83,7 @@ public class PrefabInstantiatorTests
 		{
 			Id = prefabId,
 			Name = "MergedPrefab",
-			Components = ["test"]
+			Components = ["test"],
 		};
 		var expectedEntity = Guid.NewGuid();
 
@@ -137,27 +136,27 @@ public class PrefabInstantiatorTests
 		{
 			Id = grandChildId,
 			Name = "GrandChild",
-			Components = ["grandChildComp"]
+			Components = ["grandChildComp"],
 		};
 		var child1 = new Prefab
 		{
 			Id = child1Id,
 			Name = "Child1",
 			Components = ["child1Comp"],
-			Children = [grandChild]
+			Children = [grandChild],
 		};
 		var child2 = new Prefab
 		{
 			Id = child2Id,
 			Name = "Child2",
-			Components = ["child2Comp"]
+			Components = ["child2Comp"],
 		};
 		var rootPrefab = new Prefab
 		{
 			Id = rootId,
 			Name = "Root",
 			Components = ["rootComp"],
-			Children = [child1, child2]
+			Children = [child1, child2],
 		};
 
 		var rootEntity = Guid.NewGuid();
@@ -227,21 +226,21 @@ public class PrefabInstantiatorTests
 		var grandChildPrefab = new Prefab
 		{
 			Name = "GrandChild",
-			Components = [new Transform { Position = Vector3.UnitY }]
+			Components = [new Transform { Position = Vector3.UnitY }],
 		};
 
 		var childPrefab = new Prefab
 		{
 			Name = "Child",
 			Components = [new Transform { Position = Vector3.UnitX }],
-			Children = [grandChildPrefab]
+			Children = [grandChildPrefab],
 		};
 
 		var rootPrefab = new Prefab
 		{
 			Name = "Root",
 			Components = [new Transform()],
-			Children = [childPrefab]
+			Children = [childPrefab],
 		};
 
 		var rootEntityId = Guid.NewGuid();

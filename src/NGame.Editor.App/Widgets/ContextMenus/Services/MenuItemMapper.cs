@@ -1,4 +1,3 @@
-using System.Linq;
 using Avalonia.Controls;
 using NGame.Editor.App.Widgets.ContextMenus.Views;
 
@@ -16,6 +15,6 @@ public static class MenuItemMapper
 			ItemsSource =
 				menuEntryViewModel
 					.Children
-					.Select(Map)
+					.Select(Map),
 		};
 }

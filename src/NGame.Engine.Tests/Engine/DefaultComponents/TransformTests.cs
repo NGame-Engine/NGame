@@ -1,6 +1,5 @@
 using System.Numerics;
 using AwesomeAssertions;
-using NGame.Engine;
 
 namespace NGame.Engine.Tests.Engine.DefaultComponents;
 
@@ -14,7 +13,7 @@ public class TransformTests
 		var transform = new Transform
 		{
 			Position = new Vector3(1, 2, 3),
-			Scale = new Vector3(2)
+			Scale = new Vector3(2),
 		};
 
 		var transformed = Vector3.Transform(Vector3.UnitX, transform.LocalMatrix);

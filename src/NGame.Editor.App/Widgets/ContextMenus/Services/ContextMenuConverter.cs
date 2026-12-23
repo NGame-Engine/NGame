@@ -1,6 +1,4 @@
-using System;
 using System.Globalization;
-using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
@@ -20,7 +18,7 @@ public class ContextMenuConverter : IValueConverter
 	)
 	{
 		if (value is not ContextMenuViewModel contextMenuViewModel ||
-			targetType.IsAssignableTo(typeof(ContextMenu)) == false)
+			!targetType.IsAssignableTo(typeof(ContextMenu)))
 		{
 			return new BindingNotification(new InvalidCastException(), BindingErrorType.Error);
 		}
@@ -32,7 +30,7 @@ public class ContextMenuConverter : IValueConverter
 				ItemsSource =
 					contextMenuViewModel
 						.Children
-						.Select(MenuItemMapper.Map)
+						.Select(MenuItemMapper.Map),
 			};
 	}
 

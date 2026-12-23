@@ -2,7 +2,6 @@ using System.Text;
 using AwesomeAssertions;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
-using NGame.Assets;
 using NGame.Assets.FileStorages;
 
 namespace NGame.Engine.Tests.Assets.FileStorages;
@@ -99,7 +98,7 @@ public class FileAssetStorageTests
 			var reader = new PackDirectoryReader(hostEnvironment);
 
 			// Act
-			var readTableOfContents = () => reader.ReadTableOfContents();
+			var readTableOfContents = reader.ReadTableOfContents;
 
 			// Assert
 			var exception = readTableOfContents
@@ -131,7 +130,7 @@ public class FileAssetStorageTests
 			var reader = new PackDirectoryReader(hostEnvironment);
 
 			// Act
-			var readTableOfContents = () => reader.ReadTableOfContents();
+			var readTableOfContents = reader.ReadTableOfContents;
 
 			// Assert
 			readTableOfContents
@@ -166,7 +165,7 @@ public class FileAssetStorageTests
 			var reader = new PackDirectoryReader(hostEnvironment);
 
 			// Act
-			var readTableOfContents = () => reader.ReadTableOfContents();
+			var readTableOfContents = reader.ReadTableOfContents;
 
 			// Assert
 			readTableOfContents

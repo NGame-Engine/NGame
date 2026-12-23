@@ -81,7 +81,7 @@ internal class SpriteSystem(
 		{
 			TextureId = textureId,
 			RectangleId = rectangleId,
-			Offset = component.Offset
+			Offset = component.Offset,
 		};
 	}
 
@@ -102,7 +102,7 @@ internal class SpriteSystem(
 			Left = centerX - halfX,
 			Right = centerX + halfX,
 			Bottom = centerY - halfY,
-			Top = centerY + halfY
+			Top = centerY + halfY,
 		};
 	}
 

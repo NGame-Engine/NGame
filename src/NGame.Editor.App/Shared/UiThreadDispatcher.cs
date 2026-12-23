@@ -1,4 +1,3 @@
-using System;
 using Avalonia.Threading;
 
 namespace NGame.Editor.App.Shared;

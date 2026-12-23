@@ -28,7 +28,7 @@ public static class PrefabInstallationExtensions
 						ComponentAttribute.GetDiscriminator(typeof(TComponent)),
 						ComponentAttribute.GetName(typeof(TComponent)),
 						ComponentArrayFactory.For<TComponent>()
-					)
+					),
 				}
 			);
 

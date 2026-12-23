@@ -1,5 +1,3 @@
-using System;
-
 namespace NGame.Editor.App.Windows.About.AboutWindows;
 
 

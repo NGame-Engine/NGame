@@ -1,6 +1,6 @@
-using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using NGame.Engine;
 using NGame.Serialization;
 
 namespace NGame.Editor.Core.Tests;
@@ -36,7 +36,7 @@ internal static class TestEngine
 
 
 	private static IEnumerable<INGameSerializationContribution> FindContributions() =>
-		typeof(NGame.Engine.NGameInstaller).Assembly
+		typeof(NGameInstaller).Assembly
 			.GetTypes()
 			.Where(type =>
 				!type.IsAbstract &&

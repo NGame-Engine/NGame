@@ -3,7 +3,7 @@ namespace NGame.Engine;
 
 
 /// <summary>
-/// The names a <see cref="Transform"/> uses in an asset file, and the key that
+/// The names a Transform uses in an asset file, and the key that
 /// identifies the component itself.
 /// </summary>
 public static class TransformConventions

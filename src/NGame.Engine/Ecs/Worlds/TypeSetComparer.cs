@@ -13,23 +13,15 @@ internal sealed class TypeSetComparer : ITypeSetComparer
 		if (ReferenceEquals(x, y)) return true;
 		if (x is null || y is null || x.Length != y.Length) return false;
 
-		for (var i = 0; i < x.Length; i++)
-		{
-			if (x[i] != y[i]) return false;
-		}
-
-		return true;
+		return
+			Enumerable
+				.Range(0, x.Length)
+				.All(i => x[i] == y[i]);
 	}
 
 
-	public int GetHashCode(Type[] obj)
-	{
-		var hash = 0;
-		foreach (var type in obj)
-		{
-			hash = HashCode.Combine(hash, type.GetHashCode());
-		}
-
-		return hash;
-	}
+	public int GetHashCode(Type[] obj) =>
+		obj.Aggregate(0, (current, type) =>
+			HashCode.Combine(current, type.GetHashCode())
+		);
 }

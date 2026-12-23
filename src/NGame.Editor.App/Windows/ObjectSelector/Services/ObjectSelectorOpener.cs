@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Windows.ObjectSelector.State;
@@ -64,7 +62,7 @@ public class ObjectSelectorOpener(
 					Discriminator = assetReferenceInfo.Discriminator,
 					TypeName = assetReferenceInfo.TypeName,
 					Id = assetFile.Id,
-					FilePath = assetFile.FilePath
+					FilePath = assetFile.FilePath,
 				});
 
 				objectSelectorWindow.Hide();
@@ -73,6 +71,6 @@ public class ObjectSelectorOpener(
 		{
 			Name = assetFile.Name,
 			KindName = assetReferenceInfo.TypeName,
-			Path = assetFile.FilePath
+			Path = assetFile.FilePath,
 		};
 }

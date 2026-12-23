@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using NGame.Editor.App.Widgets.UserLayouts.UserLayoutViews;
 
 namespace NGame.Editor.App.Widgets.UserLayouts.Data;
@@ -28,7 +27,7 @@ public class ContentJsonModel
 public enum ContentType
 {
 	DivisionView,
-	TabView
+	TabView,
 }
 
 

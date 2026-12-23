@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Reactive.Linq;
 using Microsoft.Extensions.Logging;
 using NGame.Editor.App.NGameAvalonia;
@@ -10,7 +6,6 @@ using NGame.Editor.App.Widgets.FileBrowsers.Views;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Windows.Launcher.Data;
 using NGame.Editor.Core.Assets;
-using NGame.Editor.Core.Projects;
 using Singulink.IO;
 
 namespace NGame.Editor.App.Widgets.FileBrowsers.Services;
@@ -90,7 +85,7 @@ public sealed class FileBrowserService(
 				NotifyFilters.DirectoryName |
 				NotifyFilters.FileName |
 				NotifyFilters.LastWrite |
-				NotifyFilters.Size
+				NotifyFilters.Size,
 		};
 
 		watcher.Error += (_, e) => logger.LogError(e.GetException(), "File watcher error");
@@ -168,7 +163,7 @@ public sealed class FileBrowserService(
 		var renamed = Observable
 			.FromEventPattern<RenamedEventHandler, RenamedEventArgs>(
 				h => watcher.Renamed += h, h => watcher.Renamed -= h)
-			.Select(x => (FileSystemEventArgs)x.EventArgs);
+			.Select(FileSystemEventArgs (x) => x.EventArgs);
 
 		return changed.Merge(created).Merge(deleted).Merge(renamed);
 	}
@@ -179,16 +174,16 @@ public sealed class FileBrowserService(
 		switch (e.ChangeType)
 		{
 			case WatcherChangeTypes.Created:
-				directoryOverviewPresenter.AddPath(this, e);
+				directoryOverviewPresenter.AddPath(e);
 				break;
 			case WatcherChangeTypes.Deleted:
-				directoryOverviewPresenter.RemovePath(this, e);
+				directoryOverviewPresenter.RemovePath(e);
 				break;
 			case WatcherChangeTypes.Changed:
-				directoryOverviewPresenter.ChangeAtPath(this, e);
+				directoryOverviewPresenter.ChangeAtPath(e);
 				break;
 			case WatcherChangeTypes.Renamed:
-				directoryOverviewPresenter.RenamePath(this, (RenamedEventArgs)e);
+				directoryOverviewPresenter.RenamePath((RenamedEventArgs)e);
 				break;
 		}
 	}

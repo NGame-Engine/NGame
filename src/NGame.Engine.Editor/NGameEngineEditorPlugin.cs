@@ -1,6 +1,5 @@
 using System.Numerics;
 using NGame.Editor;
-using NGame.Engine;
 
 namespace NGame.Engine.Editor;
 

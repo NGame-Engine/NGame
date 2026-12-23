@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using DynamicData;
 using ReactiveUI;
@@ -12,14 +11,12 @@ public class SolutionHistoryViewModel : ReactiveObject
 	public ObservableCollection<HistoryEntryViewModel> SolutionUsages { get; } = [];
 
 
-	private HistoryEntryViewModel? _selectedEntry;
-
 	public HistoryEntryViewModel? SelectedEntry
 	{
-		get => _selectedEntry;
+		get;
 		set
 		{
-			this.RaiseAndSetIfChanged(ref _selectedEntry, value);
+			this.RaiseAndSetIfChanged(ref field, value);
 			value?.OpenSolution();
 		}
 	}

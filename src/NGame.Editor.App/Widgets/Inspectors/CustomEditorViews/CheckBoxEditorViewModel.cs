@@ -8,7 +8,7 @@ public class CheckBoxEditorViewModel(bool isChecked, string label) : CustomEdito
 {
 	public bool IsChecked
 	{
-		get => isChecked;
-		set => this.RaiseAndSetIfChanged(ref isChecked, value);
-	}
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
+	} = isChecked;
 }

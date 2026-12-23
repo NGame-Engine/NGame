@@ -29,7 +29,7 @@ internal sealed class VectorEditorView : UserControl, IDisposable
 		_fields = new TextBox[componentCount];
 		_writeTimer = new DispatcherTimer
 		{
-			Interval = TimeSpan.FromMilliseconds(100)
+			Interval = TimeSpan.FromMilliseconds(100),
 		};
 		_writeTimer.Tick += OnWriteTimerTick;
 

@@ -21,7 +21,7 @@ public class AssetSidecarGeneratorTests
 		var requests = new[]
 		{
 			new AssetSidecarRequest("a.png.ng.json", "NGame.Engine.Texture"),
-			new AssetSidecarRequest("nested/b.png.ng.json", "NGame.Engine.Texture")
+			new AssetSidecarRequest("nested/b.png.ng.json", "NGame.Engine.Texture"),
 		};
 
 		try
@@ -167,7 +167,7 @@ public class AssetSidecarGeneratorTests
 				path,
 				[
 					"a.png.ng.json|NGame.Engine.Texture",
-					"nested/b.wav.ng.json|NGame.Engine.AudioClip"
+					"nested/b.wav.ng.json|NGame.Engine.AudioClip",
 				]
 			);
 

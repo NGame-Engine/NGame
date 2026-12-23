@@ -67,9 +67,9 @@ public class TestEntityAdder(IPrefabLoader prefabLoader, IEcs ecs)
 				{
 					GuiDefinition = new GameGui
 					{
-						Id = Guid.Parse("6103f620-0ef5-4a7c-b0bb-a2087ab55b19")
-					}
-				}
+						Id = Guid.Parse("6103f620-0ef5-4a7c-b0bb-a2087ab55b19"),
+					},
+				},
 			]);
 
 		ecs
@@ -79,10 +79,10 @@ public class TestEntityAdder(IPrefabLoader prefabLoader, IEcs ecs)
 				{
 					Font = new Font
 					{
-						Id = Guid.Parse("2e0b178a-03b2-4f9c-8c20-09ebbc9134e7")
+						Id = Guid.Parse("2e0b178a-03b2-4f9c-8c20-09ebbc9134e7"),
 					},
-					Size = 54
-				}
+					Size = 54,
+				},
 			]);
 	}
 
@@ -100,7 +100,7 @@ public class TestEntityAdder(IPrefabLoader prefabLoader, IEcs ecs)
 			.WithComponents([
 				new Transform
 				{
-					Position = position
+					Position = position,
 				},
 				new SpriteRenderer
 				{
@@ -109,14 +109,14 @@ public class TestEntityAdder(IPrefabLoader prefabLoader, IEcs ecs)
 						Id = Guid.NewGuid(),
 						Texture = new Texture
 						{
-							Id = textureId
+							Id = textureId,
 						},
 						Sprites =
-							[new Sprite("all", new IntVector4(IntVector2.Zero, textureSize))]
+							[new Sprite("all", new IntVector4(IntVector2.Zero, textureSize))],
 					},
 					SpriteName = "all",
-					Color = color ?? new IntVector4(255)
-				}
+					Color = color ?? new IntVector4(255),
+				},
 			]);
 	}
 }

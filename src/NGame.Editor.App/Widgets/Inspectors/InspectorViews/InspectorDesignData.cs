@@ -16,7 +16,7 @@ public static class InspectorDesignData
 				CustomEditorsDesignData.CheckBoxExample,
 				CustomEditorsDesignData.TextEditorExample,
 				CustomEditorsDesignData.UnrecognizedExample,
-				CustomEditorsDesignData.StackPanelExample
-			}
+				CustomEditorsDesignData.StackPanelExample,
+			},
 		};
 }

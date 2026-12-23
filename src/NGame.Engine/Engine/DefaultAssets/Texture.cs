@@ -23,7 +23,7 @@ public enum WrapMode
 	Repeat,
 	ClampToBorder,
 	ClampToEdge,
-	MirroredRepeat
+	MirroredRepeat,
 }
 
 
@@ -31,7 +31,7 @@ public enum WrapMode
 public enum SamplerFilter
 {
 	Nearest,
-	Linear
+	Linear,
 }
 
 
@@ -39,5 +39,5 @@ public enum SamplerFilter
 public enum MipmapMode
 {
 	Nearest,
-	Linear
+	Linear,
 }

@@ -25,6 +25,6 @@ public struct QuadVertex
 					src.Color.B / 255f,
 					src.Color.A / 255f
 				),
-			TexCoord = src.TextureCoordinate
+			TexCoord = src.TextureCoordinate,
 		};
 }

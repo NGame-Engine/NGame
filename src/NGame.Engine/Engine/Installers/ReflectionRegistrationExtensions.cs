@@ -48,7 +48,7 @@ public static class ReflectionRegistrationExtensions
 								AssetAttribute.GetDiscriminator(type),
 								AssetAttribute.GetName(type)
 							)
-						)
+						),
 				]
 			);
 

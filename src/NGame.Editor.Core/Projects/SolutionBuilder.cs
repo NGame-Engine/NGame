@@ -82,7 +82,7 @@ internal sealed class SolutionBuilder : ISolutionBuilder
 				"msbuild", projectFilePath,
 				"-getProperty:TargetPath",
 				$"-p:Configuration={Configuration}",
-				"-nologo"
+				"-nologo",
 			],
 			projectDirectory,
 			_ => { },

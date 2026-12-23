@@ -11,7 +11,7 @@ namespace NGame.Engine.Tests.DefaultComponents.NGameEngine;
 
 
 
-public class SpriteRendererSerializationTests
+public class SpriteRendererSerializationTests : IDisposable
 {
 	public SpriteRendererSerializationTests()
 	{
@@ -36,7 +36,7 @@ public class SpriteRendererSerializationTests
 					typeof(Texture),
 					AssetAttribute.GetDiscriminator(typeof(Texture)),
 					AssetAttribute.GetName(typeof(Texture))
-				)
+				),
 			}
 		);
 	}
@@ -56,7 +56,7 @@ public class SpriteRendererSerializationTests
 		{
 			Color = new IntVector4(220, 20, 60, 255),
 			Offset = new Vector2(0.25f, 0.75f),
-			SpriteName = "topleft"
+			SpriteName = "topleft",
 		};
 
 		var typeInfo = _jsonOptions.GetComponentTypeInfo<SpriteRenderer>();
@@ -82,7 +82,8 @@ public class SpriteRendererSerializationTests
 			  """
 		)!;
 
-		var result = json.Deserialize(_jsonOptions.GetComponentTypeInfo<SpriteRenderer>());
+		var result =
+			json.Deserialize(_jsonOptions.GetComponentTypeInfo<SpriteRenderer>());
 
 		result.Color.Should().Be(new IntVector4(255));
 		result.Offset.Should().Be(new Vector2(0.5f, 0.5f));
@@ -107,5 +108,11 @@ public class SpriteRendererSerializationTests
 		initialized.Color.Should().Be(new IntVector4(255));
 		initialized.Offset.Should().Be(new Vector2(0.5f, 0.5f));
 		initialized.SpriteName.Should().Be("");
+	}
+
+
+	public void Dispose()
+	{
+		_host.Dispose();
 	}
 }

@@ -102,11 +102,10 @@ internal class ChangeBuffer(
 				world.DestroyComponent(entityId, type);
 			}
 
-			if (changeSet.DestroyEntity)
-			{
-				world.DestroyEntity(entityId);
-				entityNameRegistry.Remove(entityId);
-			}
+			if (!changeSet.DestroyEntity) continue;
+
+			world.DestroyEntity(entityId);
+			entityNameRegistry.Remove(entityId);
 		}
 	}
 

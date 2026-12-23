@@ -1,4 +1,3 @@
-using System;
 using System.Collections.ObjectModel;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
@@ -17,7 +16,7 @@ public class LogListViewModel : ReactiveObject, IEditorView
 		new ReadOnlyObservableCollection<LogListEntryViewModel>([
 			LogListEntryViewModel.Example,
 			LogListEntryViewModel.Example,
-			LogListEntryViewModel.Example
+			LogListEntryViewModel.Example,
 		]),
 		new BehaviorSubject<string>("Selected Description")
 	);
@@ -77,7 +76,7 @@ public class LogListViewModelFactory(
 			SelectThis =
 				ReactiveCommand.Create(() =>
 					logMessageStore.SelectEntry(logMessage)
-				)
+				),
 		};
 
 

@@ -35,7 +35,7 @@ public class GlobalDataBuffer(GlBuffer glBuffer)
 
 	internal void UpdateData(Matrix4x4 cameraMatrix, ScreenRectangle cameraAabb)
 	{
-		_sceneBufferObject.cameraTransform = cameraMatrix;
+		_sceneBufferObject.CameraTransform = cameraMatrix;
 		CameraAabb = cameraAabb;
 
 		glBuffer.UpdateData([_sceneBufferObject]);

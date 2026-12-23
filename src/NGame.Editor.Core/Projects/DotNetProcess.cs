@@ -29,7 +29,7 @@ internal static class DotNetProcess
 			CreateNoWindow = true,
 			UseShellExecute = false,
 			RedirectStandardOutput = true,
-			RedirectStandardError = true
+			RedirectStandardError = true,
 		};
 
 		foreach (var argument in arguments)

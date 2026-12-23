@@ -31,26 +31,29 @@ public static class UserLayoutInstaller
 	}
 
 
-	public static IAvaloniaApp UseUserLayouts(this IAvaloniaApp app)
+	extension(IAvaloniaApp app)
 	{
-		var window = app.Services.GetRequiredService<IProjectEditorWindow>();
-		var layoutProvider = app.Services.GetRequiredService<IUserLayoutProvider>();
-		window.Closing += () => layoutProvider.SaveUserLayout(
-			window.ViewModel!.UserLayout!,
-			window.SolutionId!
-		);
+		public IAvaloniaApp UseUserLayouts()
+		{
+			var window = app.Services.GetRequiredService<IProjectEditorWindow>();
+			var layoutProvider = app.Services.GetRequiredService<IUserLayoutProvider>();
+			window.Closing += () => layoutProvider.SaveUserLayout(
+				window.ViewModel!.UserLayout!,
+				window.SolutionId!
+			);
 
-		return app;
-	}
+			return app;
+		}
 
 
-	public static IAvaloniaApp RegisterWidget<T>(this IAvaloniaApp app)
-		where T : class, IEditorView
-	{
-		var content = app.Services.GetRequiredService<T>();
-		var store = app.Services.GetRequiredService<IWidgetStore>();
-		store.RegisterWidget(WidgetId.For<T>(), content);
+		public IAvaloniaApp RegisterWidget<T>()
+			where T : class, IEditorView
+		{
+			var content = app.Services.GetRequiredService<T>();
+			var store = app.Services.GetRequiredService<IWidgetStore>();
+			store.RegisterWidget(WidgetId.For<T>(), content);
 
-		return app;
+			return app;
+		}
 	}
 }

@@ -44,7 +44,7 @@ public class WorldTests
 		var components = new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
-			{ typeof(string), "Test" }
+			{ typeof(string), "Test" },
 		};
 
 		// Act
@@ -72,7 +72,7 @@ public class WorldTests
 		var entity = Guid.NewGuid();
 		var components = new Dictionary<Type, object>
 		{
-			{ typeof(int), 42 }
+			{ typeof(int), 42 },
 		};
 		world.AddNewEntity(entity, components);
 
@@ -101,7 +101,7 @@ public class WorldTests
 		var entity = Guid.NewGuid();
 		var components = new Dictionary<Type, object>
 		{
-			{ typeof(int), 42 }
+			{ typeof(int), 42 },
 		};
 		world.AddNewEntity(entity, components);
 
@@ -125,7 +125,7 @@ public class WorldTests
 		var components = new Dictionary<Type, object>
 		{
 			{ typeof(int), 42 },
-			{ typeof(string), "Test" }
+			{ typeof(string), "Test" },
 		};
 		world.AddNewEntity(entity, components);
 
@@ -155,7 +155,7 @@ public class WorldTests
 			new Dictionary<Type, object>
 			{
 				{ typeof(int), 42 },
-				{ typeof(string), "Test" }
+				{ typeof(string), "Test" },
 			}
 		);
 
@@ -164,7 +164,7 @@ public class WorldTests
 			entity2,
 			new Dictionary<Type, object>
 			{
-				{ typeof(int), 42 }
+				{ typeof(int), 42 },
 			}
 		);
 

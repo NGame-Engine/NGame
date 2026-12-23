@@ -7,14 +7,12 @@ namespace NGame.Editor.App.Widgets.FileBrowsers.Views;
 
 public class DirectoryOverviewViewModel : ReactiveObject
 {
-	private DirectoryViewModel? _rootDirectory;
-
 	public DirectoryViewModel? RootDirectory
 	{
-		get => _rootDirectory;
+		get;
 		set
 		{
-			this.RaiseAndSetIfChanged(ref _rootDirectory, value);
+			this.RaiseAndSetIfChanged(ref field, value);
 
 			RootDirectories.Clear();
 			if (value != null) RootDirectories.Add(value);

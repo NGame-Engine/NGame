@@ -33,28 +33,30 @@ public static class FileBrowserSetup
 	}
 
 
-	public static IAvaloniaApp UseAssetFileOpener<TOpener>(
-		this IAvaloniaApp app,
-		string discriminator
-	)
-		where TOpener : IAssetFileOpener
+	extension(IAvaloniaApp app)
 	{
-		var fileBrowserService = app.Services.GetRequiredService<IFileBrowserService>();
-		var assetFileOpener = app.Services.GetRequiredService<TOpener>();
-		fileBrowserService.AddAssetFileOpener(discriminator, assetFileOpener);
-		return app;
-	}
+		public IAvaloniaApp UseAssetFileOpener<TOpener>(
+			string discriminator
+		)
+			where TOpener : IAssetFileOpener
+		{
+			var fileBrowserService = app.Services.GetRequiredService<IFileBrowserService>();
+			var assetFileOpener = app.Services.GetRequiredService<TOpener>();
+			fileBrowserService.AddAssetFileOpener(discriminator, assetFileOpener);
+			return app;
+		}
 
 
-	public static IAvaloniaApp UseFileBrowser(this IAvaloniaApp app)
-	{
-		app.RegisterWidget<FileBrowserViewModel>();
+		public IAvaloniaApp UseFileBrowser()
+		{
+			app.RegisterWidget<FileBrowserViewModel>();
 
-		app
-			.SetUpService<IFileBrowserService>()
-			.WhenProjectOpened(x => x.ShowSolution);
+			app
+				.SetUpService<IFileBrowserService>()
+				.WhenProjectOpened(x => x.ShowSolution);
 
-		app.Services.GetRequiredService<DirectoryContentInitializer>().Create();
-		return app;
+			app.Services.GetRequiredService<DirectoryContentInitializer>().Create();
+			return app;
+		}
 	}
 }

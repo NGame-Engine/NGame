@@ -1,6 +1,5 @@
 using System.Numerics;
 using AwesomeAssertions;
-using NGame.Editor;
 using NGame.Editor.Core.Plugins;
 
 namespace NGame.Editor.Core.Tests.Plugins;

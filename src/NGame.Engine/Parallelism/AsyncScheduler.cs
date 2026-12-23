@@ -23,7 +23,7 @@ internal class AsyncScheduler(
 
 
 	public ThreadAwaitable<T> RunOnThread<T>(Func<T> work) =>
-		new(continuationQueue, _ => work(), default);
+		new(continuationQueue, _ => work(), CancellationToken.None);
 
 
 	public ThreadAwaitable<T> RunOnThread<T>(
@@ -34,7 +34,7 @@ internal class AsyncScheduler(
 
 
 	public ThreadAwaitable<T> RunOnThread<T>(Func<Task<T>> work) =>
-		new(continuationQueue, _ => work(), default);
+		new(continuationQueue, _ => work(), CancellationToken.None);
 
 
 	public ThreadAwaitable<T> RunOnThread<T>(
@@ -45,7 +45,7 @@ internal class AsyncScheduler(
 
 
 	public ThreadAwaitable RunOnThread(Func<Task> work) =>
-		new(continuationQueue, _ => work(), default);
+		new(continuationQueue, _ => work(), CancellationToken.None);
 
 
 	public ThreadAwaitable RunOnThread(

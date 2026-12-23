@@ -49,16 +49,12 @@ internal sealed class NGameJsonSerializerOptions(
 	AssetJsonConverter assetJsonConverter
 ) : INGameJsonSerializerOptions
 {
-	private JsonSerializerOptions? _assetOptions;
-	private JsonSerializerOptions? _componentOptions;
-
-
 	public JsonSerializerOptions AssetOptions =>
-		_assetOptions ??= Create(includeAssetReferences: false);
+		field ??= Create(includeAssetReferences: false);
 
 
 	public JsonSerializerOptions ComponentOptions =>
-		_componentOptions ??= Create(includeAssetReferences: true);
+		field ??= Create(includeAssetReferences: true);
 
 
 	public JsonTypeInfo<T> GetAssetTypeInfo<T>() =>

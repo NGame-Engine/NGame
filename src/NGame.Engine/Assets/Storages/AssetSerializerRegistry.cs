@@ -49,7 +49,8 @@ internal class AssetSerializerRegistry : IAssetSerializerRegistry
 			return assetType.Serializer;
 		}
 
-		var registered = string.Join(", ", _byDiscriminator.Keys.OrderBy(x => x));
+		var keys = _byDiscriminator.Keys.OrderBy(x => x, StringComparer.Ordinal);
+		var registered = string.Join(", ", keys);
 
 		throw new InvalidOperationException(
 			$"No asset serializer is registered for discriminator '{discriminator}'. " +

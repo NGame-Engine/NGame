@@ -1,4 +1,3 @@
-using System;
 using Avalonia;
 using NGame.Editor.App.NGameAvalonia;
 using NGame.Editor.App.Shared;

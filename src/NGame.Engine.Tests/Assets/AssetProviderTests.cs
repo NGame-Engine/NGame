@@ -290,7 +290,7 @@ public class AssetProviderTests
 		{
 			[outerId] = outerJson,
 			[firstId] = firstJson,
-			[secondId] = secondJson
+			[secondId] = secondJson,
 		};
 
 		var assetStorage = Substitute.For<IAssetStorage>();

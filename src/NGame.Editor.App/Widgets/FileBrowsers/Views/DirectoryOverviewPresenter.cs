@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using Microsoft.Extensions.Logging;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.ContextMenus.Views;
@@ -15,10 +11,10 @@ namespace NGame.Editor.App.Widgets.FileBrowsers.Views;
 public interface IDirectoryOverviewPresenter
 {
 	void ChangeRootDirectory(IAbsoluteDirectoryPath projectDirectory);
-	void AddPath(object sender, FileSystemEventArgs e);
-	void ChangeAtPath(object sender, FileSystemEventArgs e);
-	void RemovePath(object sender, FileSystemEventArgs e);
-	void RenamePath(object sender, RenamedEventArgs e);
+	void AddPath(FileSystemEventArgs e);
+	void ChangeAtPath(FileSystemEventArgs e);
+	void RemovePath(FileSystemEventArgs e);
+	void RenamePath(RenamedEventArgs e);
 }
 
 
@@ -40,7 +36,7 @@ public class DirectoryOverviewPresenter(
 	}
 
 
-	public void AddPath(object sender, FileSystemEventArgs e)
+	public void AddPath(FileSystemEventArgs e)
 	{
 		var rootViewModel = directoryOverviewViewModel.RootDirectory;
 		if (rootViewModel == null) return;
@@ -63,20 +59,20 @@ public class DirectoryOverviewPresenter(
 		if (!File.Exists(e.FullPath)) return;
 
 		var filePath = FilePath.ParseAbsolute(e.FullPath);
-		var fileParent = FindDirectory(rootViewModel, filePath.ParentDirectory!);
+		var fileParent = FindDirectory(rootViewModel, filePath.ParentDirectory);
 		if (fileParent == null || fileParent.Files.Any(x => x.AbsoluteFilePath == filePath)) return;
 
 		fileParent.Files.Add(CreateFileViewModel(filePath));
 	}
 
 
-	public void ChangeAtPath(object sender, FileSystemEventArgs e)
+	public void ChangeAtPath(FileSystemEventArgs e)
 	{
 		logger.LogDebug("File {Path} changed", e.FullPath);
 	}
 
 
-	public void RemovePath(object sender, FileSystemEventArgs e)
+	public void RemovePath(FileSystemEventArgs e)
 	{
 		var rootViewModel = directoryOverviewViewModel.RootDirectory;
 		if (rootViewModel == null) return;
@@ -85,13 +81,13 @@ public class DirectoryOverviewPresenter(
 	}
 
 
-	public void RenamePath(object sender, RenamedEventArgs e)
+	public void RenamePath(RenamedEventArgs e)
 	{
 		var rootViewModel = directoryOverviewViewModel.RootDirectory;
 		if (rootViewModel == null) return;
 
 		RemovePath(rootViewModel, e.OldFullPath);
-		AddPath(sender, new FileSystemEventArgs(WatcherChangeTypes.Created, e.FullPath, e.Name));
+		AddPath(new FileSystemEventArgs(WatcherChangeTypes.Created, e.FullPath, e.Name));
 	}
 
 

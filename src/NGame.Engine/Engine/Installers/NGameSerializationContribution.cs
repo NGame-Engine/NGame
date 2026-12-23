@@ -17,7 +17,7 @@ internal sealed class NGameSerializationContribution : INGameSerializationContri
 	public IEnumerable<IJsonTypeInfoResolver> Resolvers =>
 	[
 		DefaultAssetContext.Default,
-		DefaultComponentContext.Default
+		DefaultComponentContext.Default,
 	];
 
 

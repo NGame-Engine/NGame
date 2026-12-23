@@ -14,7 +14,6 @@ public class ListEditorViewModel : CustomEditorViewModel
 	private readonly IEditorLogger _editorLogger;
 
 	private string _sizeText;
-	private bool _isExpanded = true;
 
 
 	public ListEditorViewModel(
@@ -47,13 +46,13 @@ public class ListEditorViewModel : CustomEditorViewModel
 
 	public bool IsExpanded
 	{
-		get => _isExpanded;
+		get;
 		set
 		{
-			this.RaiseAndSetIfChanged(ref _isExpanded, value);
+			this.RaiseAndSetIfChanged(ref field, value);
 			this.RaisePropertyChanged(nameof(ExpandGlyph));
 		}
-	}
+	} = true;
 
 
 	public string ExpandGlyph => IsExpanded ? "▾" : "▸";

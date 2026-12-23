@@ -34,14 +34,12 @@ public static class AssetInstallExtensions
 		[RequiresDynamicCode(Messages.Trimming)]
 		public IHost UseAsset<TAsset>() where TAsset : Asset =>
 			app.UseAssetSerializers(
-				[
-					new(
-						AssetSerializer.FromType(typeof(TAsset)),
-						typeof(TAsset),
-						AssetAttribute.GetDiscriminator(typeof(TAsset)),
-						AssetAttribute.GetName(typeof(TAsset))
-					)
-				]
+				new AssetTypeDescriptor(
+					AssetSerializer.FromType(typeof(TAsset)),
+					typeof(TAsset),
+					AssetAttribute.GetDiscriminator(typeof(TAsset)),
+					AssetAttribute.GetName(typeof(TAsset))
+				)
 			);
 
 

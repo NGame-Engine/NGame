@@ -1,9 +1,7 @@
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using NGame.Assets;
 using NGame.Assets.Storages;
-using NGame.Engine;
 using NGame.Prefabs.Serializers;
 
 namespace NGame.Engine.Tests.Engine;
@@ -117,7 +115,7 @@ public class ReflectionRegistrationExtensionsTests
 
 
 
-[Asset(Discriminator = ScanAsset.Discriminator)]
+[Asset(Discriminator = Discriminator)]
 internal class ScanAsset : Asset
 {
 	public const string Discriminator = "ReflectionRegistration.ScanAsset";
@@ -125,7 +123,7 @@ internal class ScanAsset : Asset
 
 
 
-[Component(Discriminator = ScanComponent.Discriminator)]
+[Component(Discriminator = Discriminator)]
 internal struct ScanComponent
 {
 	public const string Discriminator = "ReflectionRegistration.ScanComponent";

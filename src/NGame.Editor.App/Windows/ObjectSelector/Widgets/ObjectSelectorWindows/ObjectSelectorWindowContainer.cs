@@ -14,7 +14,7 @@ public class ObjectSelectorWindowContainer(
 
 	public void Open()
 	{
-		if (projectEditorWindow.IsActive == false) return;
+		if (!projectEditorWindow.IsActive) return;
 
 
 		if (ObjectSelectorWindow == null)

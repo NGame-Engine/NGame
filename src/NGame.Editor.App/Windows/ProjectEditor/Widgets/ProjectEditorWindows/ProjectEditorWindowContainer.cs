@@ -1,4 +1,3 @@
-using System;
 using System.Reactive.Linq;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.SceneHierarchies.Services;
@@ -94,11 +93,8 @@ public class ProjectEditorWindowContainer(
 
 	private void UpdateTitle()
 	{
-		if (ProjectEditorWindow == null) return;
-
-		ProjectEditorWindow.Title =
-			string.IsNullOrEmpty(SceneFileName)
-				? SolutionName
-				: $"{SolutionName} - {SceneFileName}";
+		ProjectEditorWindow?.Title = string.IsNullOrEmpty(SceneFileName)
+			? SolutionName
+			: $"{SolutionName} - {SceneFileName}";
 	}
 }

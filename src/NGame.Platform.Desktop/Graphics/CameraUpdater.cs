@@ -68,7 +68,7 @@ internal class CameraUpdater(
 						0.1f,
 						200.0f
 					) * ZFlipMatrix,
-				_ => throw new IndexOutOfRangeException(nameof(Camera.ViewType))
+				_ => throw new IndexOutOfRangeException(nameof(Camera.ViewType)),
 			};
 	}
 
@@ -116,7 +116,7 @@ internal class CameraUpdater(
 			Bottom = float.MaxValue,
 			Left = float.MaxValue,
 			Top = float.MinValue,
-			Right = float.MinValue
+			Right = float.MinValue,
 		};
 
 		foreach (var normalizedCorner in normalizedCorners)

@@ -1,6 +1,6 @@
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Numerics;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using NGame.Editor.App.Widgets.SceneRenderers.Services;
@@ -39,7 +39,7 @@ public partial class SceneRenderView : UserControl
 	}
 
 
-	protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
 	{
 		base.OnDetachedFromVisualTree(e);
 		_sceneRenderViewModel.PropertyChanged -= OnViewModelChanged;

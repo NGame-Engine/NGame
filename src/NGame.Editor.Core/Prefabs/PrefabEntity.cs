@@ -7,7 +7,6 @@ namespace NGame.Editor.Core.Prefabs;
 
 public sealed class PrefabEntity
 {
-	private readonly JsonObject _node;
 	private readonly JsonArray _owningChildren;
 	private readonly PrefabDocument _document;
 
@@ -18,22 +17,22 @@ public sealed class PrefabEntity
 		PrefabDocument document
 	)
 	{
-		_node = node;
+		Node = node;
 		_owningChildren = owningChildren;
 		_document = document;
 	}
 
 
-	public JsonObject Node => _node;
+	public JsonObject Node { get; }
 
-	public Guid Id => PrefabDocument.ReadId(_node);
+	public Guid Id => PrefabDocument.ReadId(Node);
 
 	public string Name
 	{
-		get => _node[PrefabConventions.Name]?.GetValue<string>() ?? "";
+		get => Node[PrefabConventions.Name]?.GetValue<string>() ?? "";
 		set
 		{
-			_node[PrefabConventions.Name] = value;
+			Node[PrefabConventions.Name] = value;
 			_document.MarkChanged();
 		}
 	}
@@ -44,12 +43,12 @@ public sealed class PrefabEntity
 
 
 	public IReadOnlyList<PrefabComponent> Components =>
-		PrefabDocument.ReadComponents(_node, _document);
+		PrefabDocument.ReadComponents(Node, _document);
 
 
 	public PrefabEntity AddChild(string name)
 	{
-		var children = PrefabDocument.GetOrAddArray(_node, PrefabConventions.Children);
+		var children = PrefabDocument.GetOrAddArray(Node, PrefabConventions.Children);
 		var child = _document.CreateEntityNode(name);
 		children.Add(child);
 		_document.MarkStructureChanged();
@@ -60,7 +59,7 @@ public sealed class PrefabEntity
 
 	public void Remove()
 	{
-		_owningChildren.Remove(_node);
+		_owningChildren.Remove(Node);
 		_document.MarkStructureChanged();
 	}
 
@@ -68,7 +67,7 @@ public sealed class PrefabEntity
 	public PrefabComponent AddComponent(string discriminator)
 	{
 		var component = _document.CreateComponentNode(discriminator);
-		PrefabDocument.GetOrAddArray(_node, PrefabConventions.Components).Add(component);
+		PrefabDocument.GetOrAddArray(Node, PrefabConventions.Components).Add(component);
 		_document.MarkStructureChanged();
 
 		return new PrefabComponent(
@@ -81,10 +80,10 @@ public sealed class PrefabEntity
 
 	public void RemoveComponent(PrefabComponent component)
 	{
-		(_node[PrefabConventions.Components] as JsonArray)?.Remove(component.Node);
+		(Node[PrefabConventions.Components] as JsonArray)?.Remove(component.Node);
 		_document.MarkStructureChanged();
 	}
 
 
-	private JsonArray ChildrenArray => _node[PrefabConventions.Children] as JsonArray ?? [];
+	private JsonArray ChildrenArray => Node[PrefabConventions.Children] as JsonArray ?? [];
 }

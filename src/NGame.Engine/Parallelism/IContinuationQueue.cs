@@ -1,4 +1,4 @@
-namespace NGame.Engine;
+namespace NGame.Parallelism;
 
 
 

@@ -4,7 +4,6 @@ using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Assets;
-using NGame.Engine;
 
 namespace NGame.Engine.Tests.Assets.Json;
 
@@ -35,7 +34,7 @@ public class NGameJsonSerializerOptionsTests
 					typeof(ProfileAsset),
 					AssetAttribute.GetDiscriminator(typeof(ProfileAsset)),
 					AssetAttribute.GetName(typeof(ProfileAsset))
-				)
+				),
 			}
 		);
 

@@ -27,10 +27,12 @@ internal class QueryExecutor(World world)
 	}
 
 
+
 	private static class ComponentTypes<TComponent1>
 	{
 		public static readonly Type[] Types = [typeof(TComponent1)];
 	}
+
 
 
 	public void Execute<TQuery, TComponent1, TComponent2>(ref TQuery query)
@@ -54,11 +56,13 @@ internal class QueryExecutor(World world)
 	}
 
 
+
 	private static class ComponentTypes<TComponent1, TComponent2>
 	{
 		public static readonly Type[] Types =
 			[typeof(TComponent1), typeof(TComponent2)];
 	}
+
 
 
 	public void Execute<TQuery, TComponent1, TComponent2, TComponent3>(ref TQuery query)
@@ -85,11 +89,13 @@ internal class QueryExecutor(World world)
 	}
 
 
+
 	private static class ComponentTypes<TComponent1, TComponent2, TComponent3>
 	{
 		public static readonly Type[] Types =
 			[typeof(TComponent1), typeof(TComponent2), typeof(TComponent3)];
 	}
+
 
 
 	public void Execute<TQuery, TComponent1, TComponent2, TComponent3, TComponent4>(
@@ -121,6 +127,7 @@ internal class QueryExecutor(World world)
 	}
 
 
+
 	private static class
 		ComponentTypes<TComponent1, TComponent2, TComponent3, TComponent4>
 	{
@@ -129,9 +136,10 @@ internal class QueryExecutor(World world)
 			typeof(TComponent1),
 			typeof(TComponent2),
 			typeof(TComponent3),
-			typeof(TComponent4)
+			typeof(TComponent4),
 		];
 	}
+
 
 
 	public void Execute<
@@ -179,6 +187,7 @@ internal class QueryExecutor(World world)
 	}
 
 
+
 	private static class
 		ComponentTypes<TComponent1, TComponent2, TComponent3, TComponent4, TComponent5>
 	{
@@ -188,9 +197,10 @@ internal class QueryExecutor(World world)
 			typeof(TComponent2),
 			typeof(TComponent3),
 			typeof(TComponent4),
-			typeof(TComponent5)
+			typeof(TComponent5),
 		];
 	}
+
 
 
 	public void Execute<
@@ -243,6 +253,7 @@ internal class QueryExecutor(World world)
 	}
 
 
+
 	private static class
 		ComponentTypes<
 			TComponent1,
@@ -259,9 +270,10 @@ internal class QueryExecutor(World world)
 			typeof(TComponent3),
 			typeof(TComponent4),
 			typeof(TComponent5),
-			typeof(TComponent6)
+			typeof(TComponent6),
 		];
 	}
+
 
 
 	public void Execute<
@@ -319,6 +331,7 @@ internal class QueryExecutor(World world)
 	}
 
 
+
 	private static class
 		ComponentTypes<
 			TComponent1,
@@ -337,9 +350,10 @@ internal class QueryExecutor(World world)
 			typeof(TComponent4),
 			typeof(TComponent5),
 			typeof(TComponent6),
-			typeof(TComponent7)
+			typeof(TComponent7),
 		];
 	}
+
 
 
 	public void Execute<
@@ -402,6 +416,7 @@ internal class QueryExecutor(World world)
 	}
 
 
+
 	private static class
 		ComponentTypes<
 			TComponent1,
@@ -422,9 +437,10 @@ internal class QueryExecutor(World world)
 			typeof(TComponent5),
 			typeof(TComponent6),
 			typeof(TComponent7),
-			typeof(TComponent8)
+			typeof(TComponent8),
 		];
 	}
+
 
 
 	public void Execute<
@@ -492,6 +508,7 @@ internal class QueryExecutor(World world)
 	}
 
 
+
 	private static class
 		ComponentTypes<
 			TComponent1,
@@ -514,9 +531,10 @@ internal class QueryExecutor(World world)
 			typeof(TComponent6),
 			typeof(TComponent7),
 			typeof(TComponent8),
-			typeof(TComponent9)
+			typeof(TComponent9),
 		];
 	}
+
 
 
 	private List<ChunkList> GetChunkLists(Type[] componentTypes)
@@ -527,15 +545,15 @@ internal class QueryExecutor(World world)
 			_cachedQueries.Add(componentTypes, cachedQuery);
 		}
 
-		if (cachedQuery.Version != world.ArchetypeVersion)
-		{
-			cachedQuery.ChunkLists.Clear();
-			world.AddFittingChunkLists(componentTypes, cachedQuery.ChunkLists);
-			cachedQuery.Version = world.ArchetypeVersion;
-		}
+		if (cachedQuery.Version == world.ArchetypeVersion) return cachedQuery.ChunkLists;
+
+		cachedQuery.ChunkLists.Clear();
+		world.AddFittingChunkLists(componentTypes, cachedQuery.ChunkLists);
+		cachedQuery.Version = world.ArchetypeVersion;
 
 		return cachedQuery.ChunkLists;
 	}
+
 
 
 	private sealed class CachedQuery

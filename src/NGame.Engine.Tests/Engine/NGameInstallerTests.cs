@@ -22,7 +22,7 @@ public class NGameInstallerTests
 				new ServiceProviderOptions
 				{
 					ValidateOnBuild = true,
-					ValidateScopes = true
+					ValidateScopes = true,
 				}
 			);
 

@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using NGame.Editor.App.Shared;
 using NGame.Editor.App.Windows.Launcher.Data;
 using ReactiveUI;
@@ -44,15 +43,15 @@ public class ProjectOperationsInitializer(
 						new FileType
 						{
 							Name = "NGame Solution",
-							Patterns = ["*.slnx", "*.sln"]
+							Patterns = ["*.slnx", "*.sln"],
 						},
 						new FileType
 						{
 							Name = "NGame Project",
-							Patterns = ["*.csproj"]
-						}
+							Patterns = ["*.csproj"],
+						},
 					],
-					SuggestedStartLocation = null
+					SuggestedStartLocation = null,
 				}
 			);
 

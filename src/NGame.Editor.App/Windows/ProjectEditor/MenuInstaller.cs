@@ -58,7 +58,7 @@ public static class MenuInstaller
 					new ProcessStartInfo
 					{
 						FileName = "https://codeberg.org/NGame/NGame.Engine",
-						UseShellExecute = true
+						UseShellExecute = true,
 					}
 				)
 			);

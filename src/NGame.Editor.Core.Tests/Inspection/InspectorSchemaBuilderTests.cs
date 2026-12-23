@@ -1,7 +1,7 @@
 using System.Numerics;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
-using NGame.Editor;
 using NGame.Editor.Core.Assets;
 using NGame.Editor.Core.Inspection;
 using NGame.Editor.Core.Plugins;
@@ -29,7 +29,7 @@ public class InspectorSchemaBuilderTests
 
 		element.Kind.Should().Be(EditorElementKind.Group);
 		element.Children.Select(x => x.Label).Should()
-			.BeEquivalentTo(["Position", "Enabled", "Asset", "Numbers"]);
+			.BeEquivalentTo("Position", "Enabled", "Asset", "Numbers");
 	}
 
 
@@ -139,7 +139,7 @@ public class InspectorSchemaBuilderTests
 		entry.Kind.Should().Be(EditorElementKind.Group);
 		entry.Label.Should().Be("SampleEntry");
 		entry.Children.Select(x => x.Label).Should()
-			.BeEquivalentTo(["Position", "Enabled", "Asset"]);
+			.BeEquivalentTo("Position", "Enabled", "Asset");
 
 		var position = entry.Children.Single(x => x.Label == "Position");
 		position.Kind.Should().Be(EditorElementKind.Text);
@@ -194,10 +194,10 @@ public class InspectorSchemaBuilderTests
 		var reference = new AssetReferenceInfo
 		{
 			Discriminator = "Test.SampleAsset",
-			Id = AssetId
+			Id = AssetId,
 		};
 
-		asset.Updater!.SetValue(System.Text.Json.JsonSerializer.Serialize(reference))
+		asset.Updater!.SetValue(JsonSerializer.Serialize(reference))
 			.IsError.Should().BeFalse();
 
 		component.Node["Asset"]!["$asset"]!.GetValue<string>().Should().Be("Test.SampleAsset");
@@ -222,7 +222,7 @@ public class InspectorSchemaBuilderTests
 	public void BuildsEditorsForAnAssetFile()
 	{
 		using var project = new TempProject();
-		var path = project.Write(
+		project.Write(
 			"Sample.ng.json",
 			$$"""
 			{
@@ -243,7 +243,7 @@ public class InspectorSchemaBuilderTests
 		var document = AssetDocument.Open(file).Value;
 		var element = builder.BuildAsset(document);
 
-		element.Children.Select(x => x.Label).Should().BeEquivalentTo(["Name", "Count"]);
+		element.Children.Select(x => x.Label).Should().BeEquivalentTo("Name", "Count");
 
 		var count = element.Children.Single(x => x.Label == "Count");
 		count.Updater!.SetValue("7").IsError.Should().BeFalse();
@@ -280,7 +280,7 @@ public class InspectorSchemaBuilderTests
 		var element = builder.BuildComponent(component, () => { });
 
 		element.Children.Select(x => x.Label).Should()
-			.BeEquivalentTo(["Position", "EulerAngles", "Scale"]);
+			.BeEquivalentTo("Position", "EulerAngles", "Scale");
 	}
 
 

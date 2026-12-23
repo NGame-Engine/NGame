@@ -183,12 +183,11 @@ public class TransformSystem(IEcs ecs) : ISystem<Transform>
 						state.TreeNeedsRebuild = true;
 					}
 
-					if (transform.TransformChanged)
-					{
-						node.Transform = transform;
-						node.IsDirty = true;
-						state.AnyDirty = true;
-					}
+					if (!transform.TransformChanged) continue;
+
+					node.Transform = transform;
+					node.IsDirty = true;
+					state.AnyDirty = true;
 				}
 				else
 				{

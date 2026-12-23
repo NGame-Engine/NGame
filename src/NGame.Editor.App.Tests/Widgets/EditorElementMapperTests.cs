@@ -1,9 +1,9 @@
 using System.Numerics;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Avalonia.Controls;
 using AwesomeAssertions;
 using ErrorOr;
-using NGame.Editor;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.Inspectors.Services;
@@ -120,7 +120,7 @@ public class EditorElementMapperTests
 		var entries = new[]
 		{
 			new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "1", [], null),
-			new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "2", [], null)
+			new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "2", [], null),
 		};
 		var element = new EditorElement(
 			Guid.NewGuid(), EditorElementKind.List, "Numbers", "2", entries, null, operations
@@ -148,11 +148,11 @@ public class EditorElementMapperTests
 
 		var initialEntries = new[]
 		{
-			new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "1", [], null)
+			new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "1", [], null),
 		};
 		operations.BuildEntries().Returns([
 			new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "1", [], null),
-			new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "2", [], null)
+			new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "2", [], null),
 		]);
 
 		var element = new EditorElement(
@@ -182,11 +182,11 @@ public class EditorElementMapperTests
 		var initialEntries = new[]
 		{
 			new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "1", [], null),
-			new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "2", [], null)
+			new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "2", [], null),
 		};
 		operations.BuildEntries().Returns([
 			new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "2", [], null),
-			new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "1", [], null)
+			new EditorElement(Guid.NewGuid(), EditorElementKind.Text, "", "1", [], null),
 		]);
 
 		var element = new EditorElement(
@@ -209,14 +209,14 @@ public class EditorElementMapperTests
 		{
 			Discriminator = "NGame.Engine.Texture",
 			TypeName = "Texture",
-			FilePath = Path.Combine(Path.GetTempPath(), "project", "sheet.png.ng.json")
+			FilePath = Path.Combine(Path.GetTempPath(), "project", "sheet.png.ng.json"),
 		};
 
 		var element = new EditorElement(
 			Guid.NewGuid(),
 			EditorElementKind.AssetReference,
 			"Texture",
-			System.Text.Json.JsonSerializer.Serialize(info),
+			JsonSerializer.Serialize(info),
 			[],
 			null
 		);

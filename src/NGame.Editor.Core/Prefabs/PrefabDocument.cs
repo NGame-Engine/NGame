@@ -11,25 +11,17 @@ namespace NGame.Editor.Core.Prefabs;
 
 
 
-public sealed class PrefabDocument
+public sealed class PrefabDocument(
+	AssetDocument document,
+	ProjectTypes types,
+	JsonSerializerOptions jsonOptions
+)
 {
-	public AssetDocument Document { get; }
-	public ProjectTypes Types { get; }
-	public JsonSerializerOptions JsonOptions { get; }
+	public AssetDocument Document { get; } = document;
+	public ProjectTypes Types { get; } = types;
+	public JsonSerializerOptions JsonOptions { get; } = jsonOptions;
 
 	public event Action? StructureChanged;
-
-
-	public PrefabDocument(
-		AssetDocument document,
-		ProjectTypes types,
-		JsonSerializerOptions jsonOptions
-	)
-	{
-		Document = document;
-		Types = types;
-		JsonOptions = jsonOptions;
-	}
 
 
 	public Guid Id => ReadId(Document.Root);
@@ -176,7 +168,7 @@ public sealed class PrefabDocument
 			[AssetConventions.IdPropertyName] = Guid.NewGuid().ToString(),
 			[PrefabConventions.Name] = name,
 			[PrefabConventions.Components] = new JsonArray(),
-			[PrefabConventions.Children] = new JsonArray()
+			[PrefabConventions.Children] = new JsonArray(),
 		};
 
 		node[PrefabConventions.Components]!.AsArray()

@@ -1,4 +1,3 @@
-using System;
 using ReactiveUI;
 
 namespace NGame.Editor.App.Windows.Launcher.Widgets.SolutionHistoryViews;
@@ -31,7 +30,7 @@ public static class SolutionHistoryDesignData
 					"/a third path/ThirdProject.sln",
 					DateTime.UnixEpoch,
 					ReactiveCommand.Create(() => { })
-				)
-			}
+				),
+			},
 		};
 }

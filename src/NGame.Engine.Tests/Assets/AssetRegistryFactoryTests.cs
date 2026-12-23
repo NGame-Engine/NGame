@@ -44,8 +44,7 @@ public class AssetRegistryFactoryTests
 		var factory = new AssetRegistryFactory([firstStorage, secondStorage]);
 
 		// Act
-		var createRegistry = () =>
-			factory.Create();
+		var createRegistry = factory.Create;
 
 
 		// Assert

@@ -35,7 +35,7 @@ internal sealed class InspectorSchemaBuilder(
 	// converters accept on read.
 	private JsonSerializerOptions ReadOptions { get; } = new(jsonOptions)
 	{
-		NumberHandling = JsonNumberHandling.AllowReadingFromString
+		NumberHandling = JsonNumberHandling.AllowReadingFromString,
 	};
 
 
@@ -354,32 +354,36 @@ internal sealed class InspectorSchemaBuilder(
 				);
 			}
 
-			if (CanBuildObject(elementType))
+			if (!CanBuildObject(elementType))
 			{
-				var node = item as JsonObject ?? SerializeDefault(elementType) ?? new JsonObject();
-				var entryAttached = ReferenceEquals(item, node);
-
-				void OnEntryChanged()
-				{
-					if (!entryAttached)
-					{
-						array[index] = node;
-						entryAttached = true;
-					}
-
-					Commit();
-				}
-
-				return BuildObject(node, elementType, elementType.Name, OnEntryChanged);
+				return BuildValue(
+					elementType,
+					"",
+					item,
+					value => array[index] = value,
+					Commit
+				);
 			}
 
-			return BuildValue(
-				elementType,
-				"",
-				item,
-				value => array[index] = value,
-				Commit
-			);
+			var node =
+				item as JsonObject
+				?? SerializeDefault(elementType)
+				?? [];
+
+			var entryAttached = ReferenceEquals(item, node);
+
+			void OnEntryChanged()
+			{
+				if (!entryAttached)
+				{
+					array[index] = node;
+					entryAttached = true;
+				}
+
+				Commit();
+			}
+
+			return BuildObject(node, elementType, elementType.Name, OnEntryChanged);
 		}
 
 		var operations = new ListEditorOperations(
@@ -418,7 +422,7 @@ internal sealed class InspectorSchemaBuilder(
 			Discriminator = discriminator,
 			TypeName = typeName,
 			Id = id,
-			FilePath = id == null ? null : assets.TryGetById(id.Value)?.FilePath
+			FilePath = id == null ? null : assets.TryGetById(id.Value)?.FilePath,
 		};
 	}
 
@@ -453,7 +457,7 @@ internal sealed class InspectorSchemaBuilder(
 		assign(new JsonObject
 		{
 			["$asset"] = info.Discriminator,
-			["Id"] = info.Id.Value.ToString()
+			["Id"] = info.Id.Value.ToString(),
 		});
 
 		return Result.Success;
@@ -481,13 +485,14 @@ internal sealed class InspectorSchemaBuilder(
 				return Error.Failure($"'{text}' is not a value of {underlyingType.Name}");
 			}
 
-			assign(JsonSerializer.SerializeToNode(enumValue, underlyingType, jsonOptions));
+			assign(JsonSerializer.SerializeToNode(enumValue, underlyingType,
+				jsonOptions));
 			return Result.Success;
 		}
 
 		try
 		{
-			var value = JsonSerializer.Deserialize(JsonValue.Create(text), propertyType,
+			var value = JsonValue.Create(text).Deserialize(propertyType,
 				ReadOptions);
 			assign(JsonSerializer.SerializeToNode(value, propertyType, jsonOptions));
 			return Result.Success;
@@ -610,14 +615,14 @@ internal sealed class InspectorSchemaBuilder(
 		if (typeof(IDictionary).IsAssignableFrom(type)) return false;
 
 		var candidates = type.IsGenericType
-			? type.GetInterfaces().Prepend(type)
+			? type.GetInterfaces().Prepend(type).ToArray()
 			: type.GetInterfaces();
 
 		if (candidates.Any(x =>
-			x.IsGenericType &&
-			(x.GetGenericTypeDefinition() == typeof(IDictionary<,>) ||
-			 x.GetGenericTypeDefinition() == typeof(IReadOnlyDictionary<,>))
-		))
+				x.IsGenericType &&
+				(x.GetGenericTypeDefinition() == typeof(IDictionary<,>) ||
+				 x.GetGenericTypeDefinition() == typeof(IReadOnlyDictionary<,>))
+			))
 		{
 			return false;
 		}
@@ -636,18 +641,20 @@ internal sealed class InspectorSchemaBuilder(
 	{
 		var underlyingType = Nullable.GetUnderlyingType(propertyType) ?? propertyType;
 
-		if (underlyingType.IsEnum && node is JsonValue value)
+		if (!underlyingType.IsEnum || node is not JsonValue value)
 		{
-			if (value.TryGetValue<int>(out var number))
-			{
-				return Enum.ToObject(underlyingType, number).ToString();
-			}
+			return FormatScalar(node);
+		}
 
-			if (value.TryGetValue<string>(out var text) &&
-				long.TryParse(text, out var parsed))
-			{
-				return Enum.ToObject(underlyingType, parsed).ToString();
-			}
+		if (value.TryGetValue<int>(out var number))
+		{
+			return Enum.ToObject(underlyingType, number).ToString();
+		}
+
+		if (value.TryGetValue<string>(out var text) &&
+			long.TryParse(text, out var parsed))
+		{
+			return Enum.ToObject(underlyingType, parsed).ToString();
 		}
 
 		return FormatScalar(node);
@@ -658,6 +665,7 @@ internal sealed class InspectorSchemaBuilder(
 		node is JsonValue value && value.TryGetValue<string>(out var text)
 			? text
 			: node?.ToJsonString();
+
 
 
 	private sealed class ListEditorOperations(
@@ -716,8 +724,9 @@ internal sealed class InspectorSchemaBuilder(
 	}
 
 
+
 	private static readonly JsonSerializerOptions JsonWriteOptions = new()
 	{
-		WriteIndented = true
+		WriteIndented = true,
 	};
 }

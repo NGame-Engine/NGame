@@ -39,18 +39,18 @@ public static class UserLayoutDefault
 										Type = ContentType.TabView,
 										Tabs =
 										[
-											GetContentTab<HierarchyViewModel>()
-										]
+											GetContentTab<HierarchyViewModel>(),
+										],
 									},
 									new ContentJsonModel
 									{
 										Type = ContentType.TabView,
 										Tabs =
 										[
-											GetContentTab<SceneRenderViewModel>()
-										]
-									}
-								]
+											GetContentTab<SceneRenderViewModel>(),
+										],
+									},
+								],
 							},
 							new ContentJsonModel
 							{
@@ -59,20 +59,20 @@ public static class UserLayoutDefault
 								[
 									GetContentTab<FileBrowserViewModel>(),
 									GetContentTab<LogListViewModel>(),
-								]
-							}
-						]
+								],
+							},
+						],
 					},
 					new ContentJsonModel
 					{
 						Type = ContentType.TabView,
 						Tabs =
 						[
-							GetContentTab<InspectorViewModel>()
-						]
-					}
-				]
-			}
+							GetContentTab<InspectorViewModel>(),
+						],
+					},
+				],
+			},
 		};
 
 

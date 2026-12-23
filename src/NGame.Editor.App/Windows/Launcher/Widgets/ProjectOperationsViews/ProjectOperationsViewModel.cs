@@ -7,20 +7,16 @@ namespace NGame.Editor.App.Windows.Launcher.Widgets.ProjectOperationsViews;
 
 public class ProjectOperationsViewModel : ReactiveObject
 {
-	private ICommand? _createNewProject;
-
 	public ICommand? CreateNewProject
 	{
-		get => _createNewProject;
-		set => this.RaiseAndSetIfChanged(ref _createNewProject, value);
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
 	}
 
 
-	private ICommand? _openExistingProject;
-
 	public ICommand? OpenExistingProject
 	{
-		get => _openExistingProject;
-		set => this.RaiseAndSetIfChanged(ref _openExistingProject, value);
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
 	}
 }

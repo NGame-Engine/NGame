@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using Avalonia.Threading;
 using ErrorOr;
 using Microsoft.Extensions.Logging;
@@ -18,35 +16,38 @@ public interface IEditorLogger
 
 public static class EditorLoggerExtensions
 {
-	public static void LogInfo(this IEditorLogger editorLogger, string title) =>
-		editorLogger.Log(LogLevel.Information, title, "");
-
-
-	public static void LogInfo(this IEditorLogger editorLogger, string title, string description) =>
-		editorLogger.Log(LogLevel.Information, title, description);
-
-
-	public static void LogWarning(this IEditorLogger editorLogger, string title) =>
-		editorLogger.Log(LogLevel.Warning, title, "");
-
-
-	public static void LogWarning(this IEditorLogger editorLogger, string title, string description) =>
-		editorLogger.Log(LogLevel.Warning, title, description);
-
-
-	public static void LogError(this IEditorLogger editorLogger, string title) =>
-		editorLogger.Log(LogLevel.Error, title, "");
-
-
-	public static void LogError(this IEditorLogger editorLogger, string title, string description) =>
-		editorLogger.Log(LogLevel.Error, title, description);
-
-
-	public static void Log(this IEditorLogger editorLogger, IEnumerable<Error> errors)
+	extension(IEditorLogger editorLogger)
 	{
-		foreach (var error in errors)
+		public void LogInfo(string title) =>
+			editorLogger.Log(LogLevel.Information, title, "");
+
+
+		public void LogInfo(string title, string description) =>
+			editorLogger.Log(LogLevel.Information, title, description);
+
+
+		public void LogWarning(string title) =>
+			editorLogger.Log(LogLevel.Warning, title, "");
+
+
+		public void LogWarning(string title, string description) =>
+			editorLogger.Log(LogLevel.Warning, title, description);
+
+
+		public void LogError(string title) =>
+			editorLogger.Log(LogLevel.Error, title, "");
+
+
+		public void LogError(string title, string description) =>
+			editorLogger.Log(LogLevel.Error, title, description);
+
+
+		public void Log(IEnumerable<Error> errors)
 		{
-			editorLogger.LogError(error.Code, error.Description);
+			foreach (var error in errors)
+			{
+				editorLogger.LogError(error.Code, error.Description);
+			}
 		}
 	}
 }

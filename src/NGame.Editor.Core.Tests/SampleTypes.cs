@@ -25,6 +25,8 @@ public class SampleComponent
 
 
 
+// Resolved by discriminator string in test JSON, never referenced by type in code.
+// ReSharper disable once UnusedType.Global
 [Component(Discriminator = "Test.VectorComponent")]
 public class VectorComponent
 {
@@ -38,6 +40,8 @@ public class VectorComponent
 
 
 
+// Resolved by discriminator string in test JSON, never referenced by type in code.
+// ReSharper disable once UnusedType.Global
 [Component(Discriminator = "Test.ListComponent")]
 public class ListComponent
 {
@@ -48,6 +52,8 @@ public class ListComponent
 
 
 
+// Only reached as the element type of ListComponent.Entries.
+// ReSharper disable once UnusedType.Global
 public struct SampleEntry
 {
 	public Vector3 Position { get; set; }
@@ -57,6 +63,8 @@ public struct SampleEntry
 
 
 
+// Resolved by discriminator string in test JSON, never referenced by type in code.
+// ReSharper disable once UnusedType.Global
 [Component(Discriminator = "Test.EnumComponent")]
 public class EnumComponent
 {

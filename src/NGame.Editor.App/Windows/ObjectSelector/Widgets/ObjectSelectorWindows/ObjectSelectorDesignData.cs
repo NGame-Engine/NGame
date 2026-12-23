@@ -1,4 +1,3 @@
-using System;
 using NGame.Editor.App.Windows.ObjectSelector.Widgets.ObjectViews;
 using NGame.Editor.App.Windows.ObjectSelector.Widgets.SelectedObjectViews;
 using ReactiveUI;
@@ -22,7 +21,7 @@ public static class ObjectSelectorDesignData
 		{
 			Name = "Full Name",
 			KindName = "NGame.Assets.Example Asset",
-			Path = "Examples/Assets/FullName.ngasset"
+			Path = "Examples/Assets/FullName.ngasset",
 		};
 
 
@@ -35,7 +34,7 @@ public static class ObjectSelectorDesignData
 				ObjectExample,
 				ObjectExample,
 				ObjectExample,
-				ObjectExample
-			}
+				ObjectExample,
+			},
 		};
 }

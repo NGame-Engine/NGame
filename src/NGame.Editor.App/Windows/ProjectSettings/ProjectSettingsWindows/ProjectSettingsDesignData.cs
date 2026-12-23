@@ -1,4 +1,3 @@
-using System.IO;
 using NGame.Editor.Core.Projects;
 
 namespace NGame.Editor.App.Windows.ProjectSettings.ProjectSettingsWindows;
@@ -20,7 +19,7 @@ public static class ProjectSettingsDesignData
 					Project("MyGame.Act1", producesExecutable: false),
 					Project("MyGame.Act2", producesExecutable: false),
 					Project("MyGame", producesExecutable: false),
-					Project("MyGame.Desktop", producesExecutable: true)
+					Project("MyGame.Desktop", producesExecutable: true),
 				]
 			),
 			Path.Combine("MyGame.Desktop", "MyGame.Desktop.csproj"),

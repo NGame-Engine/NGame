@@ -14,7 +14,7 @@ public static class AssetSidecarGenerator
 	public static IReadOnlyList<string> CreateMissing(
 		string rootDirectory,
 		string packName,
-		IReadOnlyList<AssetSidecarRequest> requests,
+		IEnumerable<AssetSidecarRequest> requests,
 		Func<AssetSidecarRequest, Guid>? createId = null
 	)
 	{

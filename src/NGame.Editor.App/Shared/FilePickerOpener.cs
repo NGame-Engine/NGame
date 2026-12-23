@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
 using NGame.Editor.App.Windows.Launcher;
 using Singulink.IO;
@@ -44,7 +40,7 @@ public class FilePickerOpener : IFilePickerOpener
 					SuggestedStartLocation =
 						openFileOptions.SuggestedStartLocation == null
 							? null
-							: await storageProvider.TryGetFolderFromPathAsync(openFileOptions.SuggestedStartLocation)
+							: await storageProvider.TryGetFolderFromPathAsync(openFileOptions.SuggestedStartLocation),
 				}
 			)
 			.ContinueWith(x =>
@@ -68,7 +64,7 @@ public class FilePickerOpener : IFilePickerOpener
 					SuggestedStartLocation =
 						openFolderOptions.SuggestedStartLocation == null
 							? null
-							: await storageProvider.TryGetFolderFromPathAsync(openFolderOptions.SuggestedStartLocation)
+							: await storageProvider.TryGetFolderFromPathAsync(openFolderOptions.SuggestedStartLocation),
 				}
 			)
 			.ContinueWith(x =>

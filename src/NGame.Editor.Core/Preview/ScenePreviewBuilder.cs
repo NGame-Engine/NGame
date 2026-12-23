@@ -182,8 +182,8 @@ public sealed class ScenePreviewBuilder(
 		var file = assets.TryGetById(id.Value);
 		if (file == null) return null;
 
-		var root = JsonNode.Parse(File.ReadAllText(file.FilePath)) as JsonObject;
-		if (root == null) return null;
+		var json = File.ReadAllText(file.FilePath);
+		if (JsonNode.Parse(json) is not JsonObject root) return null;
 
 		var textureFilePath = ResolveTexture(root["Texture"]);
 		if (textureFilePath == null) return null;
@@ -211,9 +211,7 @@ public sealed class ScenePreviewBuilder(
 	private string? ResolveTexture(JsonNode? reference)
 	{
 		var id = ReadReferenceId(reference);
-		if (id == null) return null;
-
-		return assets.TryGetById(id.Value)?.DataFilePath;
+		return id == null ? null : assets.TryGetById(id.Value)?.DataFilePath;
 	}
 
 

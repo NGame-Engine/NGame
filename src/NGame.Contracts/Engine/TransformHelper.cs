@@ -5,7 +5,7 @@ namespace NGame.Engine;
 
 
 /// <summary>
-/// How the fields of a <see cref="Transform"/> compose into a matrix. Tools that
+/// How the fields of a Transform compose into a matrix. Tools that
 /// place entities without running the engine use this, so what they show matches
 /// what the engine renders.
 /// </summary>

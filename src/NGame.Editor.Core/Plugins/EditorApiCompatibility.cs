@@ -1,6 +1,5 @@
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
-using NGame.Editor;
 
 namespace NGame.Editor.Core.Plugins;
 

@@ -22,7 +22,7 @@ public class Vector2JsonConverterTests
 		// Arrange
 		var jsonSerializerOptions = new JsonSerializerOptions
 		{
-			Converters = { new Vector2JsonConverter() }
+			Converters = { new Vector2JsonConverter() },
 		};
 
 		var json = """{"Position":null}""";
@@ -44,7 +44,7 @@ public class Vector2JsonConverterTests
 		var testObject = new TestObject { Position = new Vector2(1.0f, 2.0f) };
 		var jsonSerializerOptions = new JsonSerializerOptions
 		{
-			Converters = { new Vector2JsonConverter() }
+			Converters = { new Vector2JsonConverter() },
 		};
 
 

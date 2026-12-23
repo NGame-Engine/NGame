@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;

@@ -1,4 +1,3 @@
-using System.IO;
 using System.Text.Json;
 using NGame.Editor.App.Shared;
 using NGame.Editor.App.Windows.Launcher.Data;
@@ -29,7 +28,7 @@ public class UserLayoutRepository(
 		new()
 		{
 			WriteIndented = true,
-			Converters = { new WidgetIdConverter() }
+			Converters = { new WidgetIdConverter() },
 		};
 
 

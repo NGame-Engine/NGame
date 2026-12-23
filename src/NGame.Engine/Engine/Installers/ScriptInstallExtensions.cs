@@ -20,7 +20,7 @@ public static class ScriptInstallExtensions
 		[RequiresDynamicCode(Messages.Trimming)]
 		public IHost UseScripts<TScript>() where TScript : Script =>
 			app.UseScripts<TScript>(
-				new(
+				new ComponentTypeDescriptor(
 					ComponentSerializer.FromType(typeof(TScript)),
 					typeof(TScript),
 					ComponentAttribute.GetDiscriminator(typeof(TScript)),
