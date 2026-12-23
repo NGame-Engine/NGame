@@ -14,10 +14,9 @@ public enum DropSide
 
 public static class DropSideExtensions
 {
-	public static bool IsHorizontal(this DropSide side) =>
-			side is DropSide.Left or DropSide.Right;
-
-
-	public static bool IsLeading(this DropSide side) =>
-			side is DropSide.Left or DropSide.Top;
+	extension(DropSide side)
+	{
+		public bool IsHorizontal() => side is DropSide.Left or DropSide.Right;
+		public bool IsLeading() => side is DropSide.Left or DropSide.Top;
+	}
 }

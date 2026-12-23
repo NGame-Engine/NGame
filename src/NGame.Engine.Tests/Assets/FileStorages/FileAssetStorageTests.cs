@@ -98,7 +98,7 @@ public class FileAssetStorageTests
 			var reader = new PackDirectoryReader(hostEnvironment);
 
 			// Act
-			var readTableOfContents = () => reader.ReadTableOfContents();
+			var readTableOfContents = reader.ReadTableOfContents;
 
 			// Assert
 			var exception = readTableOfContents
@@ -130,7 +130,7 @@ public class FileAssetStorageTests
 			var reader = new PackDirectoryReader(hostEnvironment);
 
 			// Act
-			var readTableOfContents = () => reader.ReadTableOfContents();
+			var readTableOfContents = reader.ReadTableOfContents;
 
 			// Assert
 			readTableOfContents
@@ -165,7 +165,7 @@ public class FileAssetStorageTests
 			var reader = new PackDirectoryReader(hostEnvironment);
 
 			// Act
-			var readTableOfContents = () => reader.ReadTableOfContents();
+			var readTableOfContents = reader.ReadTableOfContents;
 
 			// Assert
 			readTableOfContents

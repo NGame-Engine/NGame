@@ -93,11 +93,8 @@ public class ProjectEditorWindowContainer(
 
 	private void UpdateTitle()
 	{
-		if (ProjectEditorWindow == null) return;
-
-		ProjectEditorWindow.Title =
-			string.IsNullOrEmpty(SceneFileName)
-				? SolutionName
-				: $"{SolutionName} - {SceneFileName}";
+		ProjectEditorWindow?.Title = string.IsNullOrEmpty(SceneFileName)
+			? SolutionName
+			: $"{SolutionName} - {SceneFileName}";
 	}
 }

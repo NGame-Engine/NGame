@@ -182,8 +182,8 @@ public sealed class ScenePreviewBuilder(
 		var file = assets.TryGetById(id.Value);
 		if (file == null) return null;
 
-		var root = JsonNode.Parse(File.ReadAllText(file.FilePath)) as JsonObject;
-		if (root == null) return null;
+		var json = File.ReadAllText(file.FilePath);
+		if (JsonNode.Parse(json) is not JsonObject root) return null;
 
 		var textureFilePath = ResolveTexture(root["Texture"]);
 		if (textureFilePath == null) return null;

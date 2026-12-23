@@ -195,8 +195,8 @@ internal sealed class InspectorSchemaBuilder(
 	)
 	{
 		var value = current is JsonValue jsonValue &&
-					jsonValue.TryGetValue<bool>(out var parsed) &&
-					parsed;
+		            jsonValue.TryGetValue<bool>(out var parsed) &&
+		            parsed;
 
 		return new EditorElement(
 			Guid.NewGuid(),
@@ -354,32 +354,36 @@ internal sealed class InspectorSchemaBuilder(
 				);
 			}
 
-			if (CanBuildObject(elementType))
+			if (!CanBuildObject(elementType))
 			{
-				var node = item as JsonObject ?? SerializeDefault(elementType) ?? new JsonObject();
-				var entryAttached = ReferenceEquals(item, node);
-
-				void OnEntryChanged()
-				{
-					if (!entryAttached)
-					{
-						array[index] = node;
-						entryAttached = true;
-					}
-
-					Commit();
-				}
-
-				return BuildObject(node, elementType, elementType.Name, OnEntryChanged);
+				return BuildValue(
+					elementType,
+					"",
+					item,
+					value => array[index] = value,
+					Commit
+				);
 			}
 
-			return BuildValue(
-				elementType,
-				"",
-				item,
-				value => array[index] = value,
-				Commit
-			);
+			var node =
+				item as JsonObject
+				?? SerializeDefault(elementType)
+				?? [];
+
+			var entryAttached = ReferenceEquals(item, node);
+
+			void OnEntryChanged()
+			{
+				if (!entryAttached)
+				{
+					array[index] = node;
+					entryAttached = true;
+				}
+
+				Commit();
+			}
+
+			return BuildObject(node, elementType, elementType.Name, OnEntryChanged);
 		}
 
 		var operations = new ListEditorOperations(
@@ -407,9 +411,9 @@ internal sealed class InspectorSchemaBuilder(
 		var typeName = AssetAttribute.GetName(propertyType);
 
 		var id = current is JsonObject reference &&
-				 reference["Id"] is JsonValue idValue &&
-				 idValue.TryGetValue<string>(out var idString) &&
-				 Guid.TryParse(idString, out var parsedId)
+		         reference["Id"] is JsonValue idValue &&
+		         idValue.TryGetValue<string>(out var idString) &&
+		         Guid.TryParse(idString, out var parsedId)
 			? parsedId
 			: (Guid?)null;
 
@@ -481,7 +485,8 @@ internal sealed class InspectorSchemaBuilder(
 				return Error.Failure($"'{text}' is not a value of {underlyingType.Name}");
 			}
 
-			assign(JsonSerializer.SerializeToNode(enumValue, underlyingType, jsonOptions));
+			assign(JsonSerializer.SerializeToNode(enumValue, underlyingType,
+				jsonOptions));
 			return Result.Success;
 		}
 
@@ -493,7 +498,7 @@ internal sealed class InspectorSchemaBuilder(
 			return Result.Success;
 		}
 		catch (Exception e) when (e is JsonException or FormatException
-									  or NotSupportedException)
+			                          or NotSupportedException)
 		{
 			return Error.Failure($"Unable to parse '{text}' as {propertyType.Name}",
 				e.Message);
@@ -515,7 +520,7 @@ internal sealed class InspectorSchemaBuilder(
 			return JsonSerializer.SerializeToNode(instance, type, jsonOptions);
 		}
 		catch (Exception e) when (e is JsonException or NotSupportedException
-									  or MissingMethodException)
+			                          or MissingMethodException)
 		{
 			return null;
 		}
@@ -550,8 +555,8 @@ internal sealed class InspectorSchemaBuilder(
 		var underlyingType = Nullable.GetUnderlyingType(type) ?? type;
 
 		if (underlyingType == typeof(string) ||
-			underlyingType.IsPrimitive ||
-			underlyingType.IsEnum)
+		    underlyingType.IsPrimitive ||
+		    underlyingType.IsEnum)
 		{
 			return true;
 		}
@@ -567,7 +572,7 @@ internal sealed class InspectorSchemaBuilder(
 			) is JsonValue;
 		}
 		catch (Exception e) when (e is JsonException or NotSupportedException
-									  or MissingMethodException)
+			                          or MissingMethodException)
 		{
 			return false;
 		}
@@ -582,8 +587,8 @@ internal sealed class InspectorSchemaBuilder(
 		var underlyingType = Nullable.GetUnderlyingType(type) ?? type;
 
 		if (typeof(Asset).IsAssignableFrom(underlyingType) ||
-			IsScalar(underlyingType) ||
-			TryGetListElementType(underlyingType, out _))
+		    IsScalar(underlyingType) ||
+		    TryGetListElementType(underlyingType, out _))
 		{
 			return false;
 		}
@@ -614,10 +619,10 @@ internal sealed class InspectorSchemaBuilder(
 			: type.GetInterfaces();
 
 		if (candidates.Any(x =>
-			x.IsGenericType &&
-			(x.GetGenericTypeDefinition() == typeof(IDictionary<,>) ||
-			 x.GetGenericTypeDefinition() == typeof(IReadOnlyDictionary<,>))
-		))
+			    x.IsGenericType &&
+			    (x.GetGenericTypeDefinition() == typeof(IDictionary<,>) ||
+			     x.GetGenericTypeDefinition() == typeof(IReadOnlyDictionary<,>))
+		    ))
 		{
 			return false;
 		}
@@ -636,18 +641,20 @@ internal sealed class InspectorSchemaBuilder(
 	{
 		var underlyingType = Nullable.GetUnderlyingType(propertyType) ?? propertyType;
 
-		if (underlyingType.IsEnum && node is JsonValue value)
+		if (!underlyingType.IsEnum || node is not JsonValue value)
 		{
-			if (value.TryGetValue<int>(out var number))
-			{
-				return Enum.ToObject(underlyingType, number).ToString();
-			}
+			return FormatScalar(node);
+		}
 
-			if (value.TryGetValue<string>(out var text) &&
-				long.TryParse(text, out var parsed))
-			{
-				return Enum.ToObject(underlyingType, parsed).ToString();
-			}
+		if (value.TryGetValue<int>(out var number))
+		{
+			return Enum.ToObject(underlyingType, number).ToString();
+		}
+
+		if (value.TryGetValue<string>(out var text) &&
+		    long.TryParse(text, out var parsed))
+		{
+			return Enum.ToObject(underlyingType, parsed).ToString();
 		}
 
 		return FormatScalar(node);
@@ -658,6 +665,7 @@ internal sealed class InspectorSchemaBuilder(
 		node is JsonValue value && value.TryGetValue<string>(out var text)
 			? text
 			: node?.ToJsonString();
+
 
 
 	private sealed class ListEditorOperations(
@@ -714,6 +722,7 @@ internal sealed class InspectorSchemaBuilder(
 			return Result.Success;
 		}
 	}
+
 
 
 	private static readonly JsonSerializerOptions JsonWriteOptions = new()

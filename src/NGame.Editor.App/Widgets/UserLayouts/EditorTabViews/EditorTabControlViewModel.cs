@@ -28,11 +28,13 @@ public class EditorTabControlViewModel : DivisionViewContentBase
 
 
 	public IReadOnlyList<WidgetChoice> AvailableWidgets =>
-			[.. _widgetStore
-						.Widgets
-						.Where(entry => Tabs.All(tab => tab.WidgetId != entry.Id))
-						.OrderBy(entry => entry.View.DisplayName, StringComparer.Ordinal)
-						.Select(entry => new WidgetChoice(entry.Id, entry.View.DisplayName))];
+	[
+		.. _widgetStore
+			.Widgets
+			.Where(entry => Tabs.All(tab => tab.WidgetId != entry.Id))
+			.OrderBy(entry => entry.View.DisplayName, StringComparer.Ordinal)
+			.Select(entry => new WidgetChoice(entry.Id, entry.View.DisplayName))
+	];
 
 
 	public bool HasAvailableWidgets => Tabs.Count < _widgetStore.Widgets.Count;
@@ -89,29 +91,27 @@ public class EditorTabControlViewModel : DivisionViewContentBase
 	public void SplitWith(EditorTabViewModel tab, DropSide side)
 	{
 		if (tab.Section == this) return;
-		if (Container?.Owner is null) return;
+		if (Container?.Owner is not { } owner) return;
 
 		tab.Section?.RemoveTab(tab);
 
-		if (Container is not { } division || division.Owner is not { } owner) return;
-
-		var size = division.Size;
+		var size = Container.Size;
 		var newSection = new EditorTabControlViewModel(_widgetStore);
 		newSection.Append(tab);
 
 		var newDivision = new DivisionViewModel(newSection) { Size = size / 2 };
-		division.Size = size / 2;
+		Container.Size = size / 2;
 
 		var list = new DivisionListViewModel(
-				side.IsHorizontal()
-						? DivisionOrientation.Horizontal
-						: DivisionOrientation.Vertical,
-				side.IsLeading()
-						? [newDivision, division]
-						: [division, newDivision]
+			side.IsHorizontal()
+				? DivisionOrientation.Horizontal
+				: DivisionOrientation.Vertical,
+			side.IsLeading()
+				? [newDivision, Container]
+				: [Container, newDivision]
 		);
 
-		owner.Replace(division, new DivisionViewModel(list) { Size = size });
+		owner.Replace(Container, new DivisionViewModel(list) { Size = size });
 	}
 
 
@@ -163,7 +163,8 @@ public class EditorTabControlViewModel : DivisionViewContentBase
 
 		list.Remove(division);
 
-		while (list.Items.Count == 1 && list.Container is { } container && container.Owner is { } parent)
+		while (list.Items.Count == 1 && list.Container is { } container &&
+		       container.Owner is { } parent)
 		{
 			var remaining = list.Items[0];
 			remaining.Size = container.Size;

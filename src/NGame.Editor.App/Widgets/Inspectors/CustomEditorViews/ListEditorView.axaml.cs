@@ -163,9 +163,7 @@ public partial class ListEditorView : UserControl
 	{
 		entry = null!;
 
-		if (dataTransfer == null) return false;
-
-		var dragged = dataTransfer.TryGetValue(EntryFormat);
+		var dragged = dataTransfer?.TryGetValue(EntryFormat);
 		if (dragged == null) return false;
 
 		entry = dragged;

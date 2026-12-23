@@ -40,7 +40,7 @@ public class ProjectSettingsViewModel : ReactiveObject
 		set
 		{
 			this.RaiseAndSetIfChanged(ref _mainProject, value);
-			_mainProjectChanged(value is null ? null : value.StoredPath);
+			_mainProjectChanged(value?.StoredPath);
 		}
 	}
 }

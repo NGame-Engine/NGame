@@ -244,9 +244,7 @@ public partial class EditorTabControl : UserControl
 	{
 		tab = null!;
 
-		if (dataTransfer == null) return false;
-
-		var dragged = dataTransfer.TryGetValue(TabFormat);
+		var dragged = dataTransfer?.TryGetValue(TabFormat);
 		if (dragged == null) return false;
 
 		tab = dragged;
