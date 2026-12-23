@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>NGame.Engine.Editor</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NGame.Editor\NGame.Editor.csproj" />
+    <ProjectReference Include="..\NGame.Engine\NGame.Engine.csproj" />
+  </ItemGroup>
+
+</Project>

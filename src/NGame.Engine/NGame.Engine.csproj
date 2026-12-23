@@ -14,6 +14,7 @@
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageIcon>nuget-logo.png</PackageIcon>
         <NgPackToolConfiguration Condition="'$(NgPackToolConfiguration)' == ''">$(Configuration)NgTool</NgPackToolConfiguration>
+        <NoWarn>$(NoWarn);NU5100</NoWarn>
     </PropertyGroup>
     
     <ItemGroup>
@@ -69,6 +70,20 @@
             <None Include="..\NGame.Engine.SourceGeneration\bin\$(Configuration)\netstandard2.0\NGame.Engine.SourceGeneration.dll"
                   Pack="true"
                   PackagePath="analyzers/dotnet/cs"
+                  Visible="false"/>
+        </ItemGroup>
+    </Target>
+
+    <Target Name="NgAddEditorPluginToPackage" BeforeTargets="_GetPackageFiles">
+        <MSBuild Projects="..\NGame.Engine.Editor\NGame.Engine.Editor.csproj"
+                 Targets="Build"
+                 Properties="Configuration=$(Configuration);BuildProjectReferences=true"
+                 RemoveProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained;OutputPath;OutDir;BuildingSolutionFile;CurrentSolutionConfigurationContents"/>
+
+        <ItemGroup>
+            <None Include="..\NGame.Engine.Editor\bin\$(Configuration)\net10.0\NGame.Engine.Editor.dll"
+                  Pack="true"
+                  PackagePath="editor/net10.0"
                   Visible="false"/>
         </ItemGroup>
     </Target>

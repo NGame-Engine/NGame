@@ -16,6 +16,11 @@ internal sealed class ProjectAssemblyContext(IReadOnlyList<string> assemblyPaths
 			.Select(x => new AssemblyDependencyResolver(x))
 			.ToArray();
 
+	private readonly List<string> _probeDirectories = [];
+
+
+	public void AddProbeDirectory(string directory) => _probeDirectories.Add(directory);
+
 
 	protected override Assembly? Load(AssemblyName assemblyName)
 	{
@@ -36,6 +41,12 @@ internal sealed class ProjectAssemblyContext(IReadOnlyList<string> assemblyPaths
 			if (path == null) continue;
 
 			return LoadFromAssemblyPath(path);
+		}
+
+		foreach (var directory in _probeDirectories)
+		{
+			var candidate = Path.Combine(directory, $"{assemblyName.Name}.dll");
+			if (File.Exists(candidate)) return LoadFromAssemblyPath(candidate);
 		}
 
 		return null;

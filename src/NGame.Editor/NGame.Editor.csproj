@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>NGame.Editor</RootNamespace>
+    <PackageId>NGame.Editor</PackageId>
+    <VersionPrefix>0.0.1</VersionPrefix>
+    <Description>The contracts an editor plugin uses to extend the NGame editor</Description>
+  </PropertyGroup>
+
+</Project>

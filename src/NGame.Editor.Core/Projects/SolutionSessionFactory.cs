@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using ErrorOr;
 using NGame.Editor.Core.Assets;
+using NGame.Editor.Core.Plugins;
 using NGame.Serialization;
 
 namespace NGame.Editor.Core.Projects;
@@ -107,6 +108,8 @@ internal sealed class SolutionSessionFactory(
 			var assets = new AssetFileIndex(layout.Directory);
 			assets.Start();
 
+			var plugins = EditorPluginLoader.Load(context, assemblyPaths, log);
+
 			return new SolutionSession(
 				layout,
 				mainProject,
@@ -114,7 +117,8 @@ internal sealed class SolutionSessionFactory(
 				ProjectTypeScanner.Scan(assemblies),
 				assets,
 				context,
-				CreateJsonOptions(assemblies)
+				CreateJsonOptions(assemblies),
+				plugins
 			);
 		}
 		catch

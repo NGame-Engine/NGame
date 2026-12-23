@@ -1,6 +1,49 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 
+    <PropertyGroup>
+        <_NgEditorPluginSourceProjectCandidate>$(MSBuildThisFileDirectory)../../NGame.Engine.Editor/NGame.Engine.Editor.csproj</_NgEditorPluginSourceProjectCandidate>
+        <NgEditorPluginSourceProject Condition="'$(NgEditorPluginSourceProject)' == '' and Exists('$(_NgEditorPluginSourceProjectCandidate)')">$(_NgEditorPluginSourceProjectCandidate)</NgEditorPluginSourceProject>
+        <NgEditorPluginDll Condition="'$(NgEditorPluginDll)' == '' and '$(NgEditorPluginSourceProject)' != ''">$(MSBuildThisFileDirectory)../../NGame.Engine.Editor/bin/$(Configuration)/net10.0/NGame.Engine.Editor.dll</NgEditorPluginDll>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(NgEditorPluginSourceProject)' != ''">
+        <_NgEditorPluginSource
+            Include="$(NgEditorPluginSourceProject);
+                     $(MSBuildThisFileDirectory)../../NGame.Engine.Editor/**/*.cs;
+                     $(MSBuildThisFileDirectory)../../NGame.Engine.Editor/NGame.Engine.Editor.csproj;
+                     $(MSBuildThisFileDirectory)../../../Directory.Packages.props;
+                     $(MSBuildThisFileDirectory)../../../global.json"
+            Exclude="$(MSBuildThisFileDirectory)../../NGame.Engine.Editor/bin/**;
+                     $(MSBuildThisFileDirectory)../../NGame.Engine.Editor/obj/**"/>
+    </ItemGroup>
+
+    <Target Name="NgBuildEditorPlugin"
+            Condition="'$(NgEditorPluginSourceProject)' != ''"
+            Inputs="@(_NgEditorPluginSource)"
+            Outputs="$(NgEditorPluginDll)">
+        <Message Text="Building editor plugin '$(NgEditorPluginSourceProject)'..."/>
+        <MSBuild Projects="$(NgEditorPluginSourceProject)"
+                 Targets="Build"
+                 Properties="Configuration=$(Configuration);BuildProjectReferences=true"
+                 RemoveProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained;OutputPath;OutDir;BuildingSolutionFile;CurrentSolutionConfigurationContents"/>
+    </Target>
+
+    <Target Name="NgCopyEditorPluginToOutput"
+            AfterTargets="Build"
+            DependsOnTargets="NgBuildEditorPlugin">
+        <ItemGroup>
+            <_NgEditorPluginFile Include="$(NgEditorPluginDll)"
+                                 Condition="'$(NgEditorPluginDll)' != '' and Exists('$(NgEditorPluginDll)')"/>
+            <_NgEditorPluginFile Include="$(MSBuildThisFileDirectory)../editor/net10.0/*.dll"
+                                 Condition="'$(NgEditorPluginSourceProject)' == '' and Exists('$(MSBuildThisFileDirectory)../editor/net10.0')"/>
+        </ItemGroup>
+        <Copy SourceFiles="@(_NgEditorPluginFile)"
+              DestinationFolder="$(TargetDir)ngame-editor-plugins"
+              SkipUnchangedFiles="true"
+              Condition="'@(_NgEditorPluginFile)' != ''"/>
+    </Target>
+
 
     <Target Name="NgGetAssetPack" Returns="$(NgAssetPackPathFull)">
         <PropertyGroup>

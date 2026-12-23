@@ -1,10 +1,17 @@
+using System.Numerics;
+using System.Text.Json.Nodes;
+using Avalonia.Controls;
 using AwesomeAssertions;
 using ErrorOr;
+using NGame.Editor;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.Inspectors.Services;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Windows.ObjectSelector.Services;
 using NGame.Editor.Core.Inspection;
+using NGame.Editor.Core.Plugins;
+using NGame.Editor.Core.Projects;
 using NSubstitute;
 
 namespace NGame.Editor.App.Tests.Widgets;
@@ -15,7 +22,8 @@ public class EditorElementMapperTests
 {
 	private readonly EditorElementMapper _mapper = new(
 		Substitute.For<IObjectSelectorOpener>(),
-		Substitute.For<IEditorLogger>()
+		Substitute.For<IEditorLogger>(),
+		Substitute.For<ISolutionSessionProvider>()
 	);
 
 
@@ -62,50 +70,46 @@ public class EditorElementMapperTests
 
 
 	[Fact]
-	public void MapsAVector2ToTwoComponentInputs()
+	public void MapsAPluginElementToThePluginView()
 	{
+		var updater = Substitute.For<IValueUpdater>();
+		updater.SetValue(Arg.Any<string?>()).Returns(Result.Success);
+		var view = new Border();
+		var host = Substitute.For<IEditorPluginHost>();
+		var session = Substitute.For<ISolutionSession>();
+		session.Plugins.Returns(host);
+		var sessionProvider = Substitute.For<ISolutionSessionProvider>();
+		sessionProvider.Current.Returns(session);
+		TypeEditorContext? capturedContext = null;
+		host.CreateView(Arg.Any<Type>(), Arg.Do<TypeEditorContext>(x => capturedContext = x))
+			.Returns(view);
+
+		var mapper = new EditorElementMapper(
+			Substitute.For<IObjectSelectorOpener>(),
+			Substitute.For<IEditorLogger>(),
+			sessionProvider
+		);
 		var element = new EditorElement(
-			Guid.NewGuid(), EditorElementKind.Vector2, "Offset", "5;-3", [], null
+			Guid.NewGuid(),
+			EditorElementKind.Plugin,
+			"Position",
+			JsonValue.Create("5;-3;0").ToJsonString(),
+			[],
+			updater,
+			valueType: typeof(Vector3)
 		);
 
-		var viewModel = _mapper.Map(element).Should().BeOfType<Vector2EditorViewModel>().Subject;
+		var viewModel = mapper.Map(element).Should().BeOfType<PluginEditorViewModel>().Subject;
 
-		viewModel.Label.Should().Be("Offset");
-		viewModel.X.Should().Be("5");
-		viewModel.Y.Should().Be("-3");
-	}
+		viewModel.View.Should().BeSameAs(view);
+		capturedContext.Should().NotBeNull();
+		capturedContext!.ValueType.Should().Be(typeof(Vector3));
+		capturedContext.Label.Should().Be("Position");
+		capturedContext.Value.Read()!.GetValue<string>().Should().Be("5;-3;0");
 
+		capturedContext.Value.Write(JsonValue.Create("1;2;3"));
 
-	[Fact]
-	public void MapsAVector3ToThreeComponentInputs()
-	{
-		var element = new EditorElement(
-			Guid.NewGuid(), EditorElementKind.Vector3, "Position", "5;-3;0", [], null
-		);
-
-		var viewModel = _mapper.Map(element).Should().BeOfType<Vector3EditorViewModel>().Subject;
-
-		viewModel.Label.Should().Be("Position");
-		viewModel.X.Should().Be("5");
-		viewModel.Y.Should().Be("-3");
-		viewModel.Z.Should().Be("0");
-	}
-
-
-	[Fact]
-	public void MapsAVector4ToFourComponentInputs()
-	{
-		var element = new EditorElement(
-			Guid.NewGuid(), EditorElementKind.Vector4, "Color", "5;-3;0;1", [], null
-		);
-
-		var viewModel = _mapper.Map(element).Should().BeOfType<Vector4EditorViewModel>().Subject;
-
-		viewModel.Label.Should().Be("Color");
-		viewModel.X.Should().Be("5");
-		viewModel.Y.Should().Be("-3");
-		viewModel.Z.Should().Be("0");
-		viewModel.W.Should().Be("1");
+		updater.Received().SetValue(JsonValue.Create("1;2;3").ToJsonString());
 	}
 
 

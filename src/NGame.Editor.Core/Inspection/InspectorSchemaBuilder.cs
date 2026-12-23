@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -7,6 +6,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using ErrorOr;
 using NGame.Editor.Core.Assets;
+using NGame.Editor.Core.Plugins;
 using NGame.Editor.Core.Prefabs;
 using NGame.Editor.Core.Projects;
 using NGame.Engine;
@@ -27,7 +27,8 @@ public interface IInspectorSchemaBuilder
 internal sealed class InspectorSchemaBuilder(
 	ProjectTypes types,
 	IAssetFileIndex assets,
-	JsonSerializerOptions jsonOptions
+	JsonSerializerOptions jsonOptions,
+	IEditorPluginHost? plugins = null
 ) : IInspectorSchemaBuilder
 {
 	// A number a file carries can be a string, which the game's own
@@ -131,6 +132,13 @@ internal sealed class InspectorSchemaBuilder(
 		Action onChanged
 	)
 	{
+		var underlyingType = Nullable.GetUnderlyingType(valueType) ?? valueType;
+
+		if (IsCustomized(underlyingType))
+		{
+			return BuildPlugin(underlyingType, label, current, assign, onChanged);
+		}
+
 		if (typeof(Asset).IsAssignableFrom(valueType))
 		{
 			return BuildAssetReference(valueType, label, current, assign, onChanged);
@@ -139,27 +147,6 @@ internal sealed class InspectorSchemaBuilder(
 		if (valueType == typeof(bool) || valueType == typeof(bool?))
 		{
 			return BuildBool(label, current, assign, onChanged);
-		}
-
-		var underlyingType = Nullable.GetUnderlyingType(valueType) ?? valueType;
-
-		// Editor.Core only references Contracts, so engine types are matched by name.
-		if (underlyingType == typeof(Vector2) || underlyingType.FullName == "NGame.Engine.IntVector2")
-		{
-			return BuildVector(valueType, label, current, assign, onChanged,
-				EditorElementKind.Vector2, "0;0");
-		}
-
-		if (underlyingType == typeof(Vector3) || underlyingType.FullName == "NGame.Engine.IntVector3")
-		{
-			return BuildVector(valueType, label, current, assign, onChanged,
-				EditorElementKind.Vector3, "0;0;0");
-		}
-
-		if (underlyingType == typeof(Vector4) || underlyingType.FullName == "NGame.Engine.IntVector4")
-		{
-			return BuildVector(valueType, label, current, assign, onChanged,
-				EditorElementKind.Vector4, "0;0;0;0");
 		}
 
 		if (TryGetListElementType(underlyingType, out var elementType))
@@ -252,25 +239,43 @@ internal sealed class InspectorSchemaBuilder(
 		);
 
 
-	private EditorElement BuildVector(
+	private EditorElement BuildPlugin(
 		Type valueType,
 		string label,
 		JsonNode? current,
 		Action<JsonNode?> assign,
-		Action onChanged,
-		EditorElementKind kind,
-		string defaultValue
+		Action onChanged
 	) =>
 		new(
 			Guid.NewGuid(),
-			kind,
+			EditorElementKind.Plugin,
 			label,
-			FormatScalar(current) ?? defaultValue,
+			current?.ToJsonString(),
 			[],
 			new ValueUpdater(text =>
-				WriteScalar(valueType, text, assign)
-					.ThenDo(_ => onChanged())
-			)
+			{
+				if (string.IsNullOrWhiteSpace(text))
+				{
+					assign(null);
+					onChanged();
+					return Result.Success;
+				}
+
+				JsonNode? parsed;
+				try
+				{
+					parsed = JsonNode.Parse(text);
+				}
+				catch (JsonException e)
+				{
+					return Error.Failure($"Invalid JSON for '{label}'", e.Message);
+				}
+
+				assign(parsed);
+				onChanged();
+				return Result.Success;
+			}),
+			valueType: valueType
 		);
 
 
@@ -337,6 +342,17 @@ internal sealed class InspectorSchemaBuilder(
 		EditorElement BuildEntry(int index)
 		{
 			var item = array[index];
+
+			if (IsCustomized(elementType))
+			{
+				return BuildPlugin(
+					elementType,
+					"",
+					item,
+					value => array[index] = value,
+					Commit
+				);
+			}
 
 			if (CanBuildObject(elementType))
 			{
@@ -556,6 +572,9 @@ internal sealed class InspectorSchemaBuilder(
 			return false;
 		}
 	}
+
+
+	private bool IsCustomized(Type type) => plugins?.IsCustomized(type) == true;
 
 
 	private bool CanBuildObject(Type type)

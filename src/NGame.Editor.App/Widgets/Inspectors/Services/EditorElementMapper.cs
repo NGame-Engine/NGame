@@ -1,7 +1,11 @@
 using System.Reactive.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Avalonia.Controls;
 using ErrorOr;
+using NGame.Editor;
 using NGame.Editor.App.NGameAvalonia;
+using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Windows.ObjectSelector.Services;
@@ -21,7 +25,8 @@ public interface IEditorElementMapper
 
 public class EditorElementMapper(
 	IObjectSelectorOpener objectSelectorOpener,
-	IEditorLogger editorLogger
+	IEditorLogger editorLogger,
+	ISolutionSessionProvider sessionProvider
 ) : IEditorElementMapper
 {
 	public CustomEditorViewModel Map(EditorElement element, Action? remove = null)
@@ -35,11 +40,9 @@ public class EditorElementMapper(
 			),
 			EditorElementKind.Bool => CreateCheckBoxEditorViewModel(element),
 			EditorElementKind.Text or EditorElementKind.Json => CreateTextEditorViewModel(element),
-			EditorElementKind.Vector2 => CreateVector2EditorViewModel(element),
-			EditorElementKind.Vector3 => CreateVector3EditorViewModel(element),
-			EditorElementKind.Vector4 => CreateVector4EditorViewModel(element),
 			EditorElementKind.List => CreateListEditorViewModel(element),
 			EditorElementKind.AssetReference => CreateSelectableObjectEditorViewModel(element),
+			EditorElementKind.Plugin => CreatePluginEditorViewModel(element),
 			_ => new UnrecognizedCustomEditorViewModel(element.Label)
 		};
 	}
@@ -80,75 +83,6 @@ public class EditorElementMapper(
 	}
 
 
-	private Vector2EditorViewModel CreateVector2EditorViewModel(EditorElement element)
-	{
-		var parts = (element.Value ?? "").Split(';');
-		var viewModel = new Vector2EditorViewModel(
-			parts.ElementAtOrDefault(0) ?? "0",
-			parts.ElementAtOrDefault(1) ?? "0",
-			element.Label
-		);
-
-		viewModel.Disposables.Add(
-			viewModel
-				.WhenAnyValue(x => x.X, x => x.Y, (x, y) => $"{x};{y}")
-				.Throttle(TimeSpan.FromMilliseconds(100))
-				.ObserveOn(UiThreadScheduler.Capture())
-				.Select(x => Update(element, x))
-				.Subscribe()
-		);
-
-		return viewModel;
-	}
-
-
-	private Vector3EditorViewModel CreateVector3EditorViewModel(EditorElement element)
-	{
-		var parts = (element.Value ?? "").Split(';');
-		var viewModel = new Vector3EditorViewModel(
-			parts.ElementAtOrDefault(0) ?? "0",
-			parts.ElementAtOrDefault(1) ?? "0",
-			parts.ElementAtOrDefault(2) ?? "0",
-			element.Label
-		);
-
-		viewModel.Disposables.Add(
-			viewModel
-				.WhenAnyValue(x => x.X, x => x.Y, x => x.Z, (x, y, z) => $"{x};{y};{z}")
-				.Throttle(TimeSpan.FromMilliseconds(100))
-				.ObserveOn(UiThreadScheduler.Capture())
-				.Select(x => Update(element, x))
-				.Subscribe()
-		);
-
-		return viewModel;
-	}
-
-
-	private Vector4EditorViewModel CreateVector4EditorViewModel(EditorElement element)
-	{
-		var parts = (element.Value ?? "").Split(';');
-		var viewModel = new Vector4EditorViewModel(
-			parts.ElementAtOrDefault(0) ?? "0",
-			parts.ElementAtOrDefault(1) ?? "0",
-			parts.ElementAtOrDefault(2) ?? "0",
-			parts.ElementAtOrDefault(3) ?? "0",
-			element.Label
-		);
-
-		viewModel.Disposables.Add(
-			viewModel
-				.WhenAnyValue(x => x.X, x => x.Y, x => x.Z, x => x.W, (x, y, z, w) => $"{x};{y};{z};{w}")
-				.Throttle(TimeSpan.FromMilliseconds(100))
-				.ObserveOn(UiThreadScheduler.Capture())
-				.Select(x => Update(element, x))
-				.Subscribe()
-		);
-
-		return viewModel;
-	}
-
-
 	private ListEditorViewModel CreateListEditorViewModel(EditorElement element) =>
 		new(
 			element.Label,
@@ -158,6 +92,59 @@ public class EditorElementMapper(
 			entry => Map(entry),
 			editorLogger
 		);
+
+
+	private CustomEditorViewModel CreatePluginEditorViewModel(EditorElement element)
+	{
+		var host = sessionProvider.Current?.Plugins;
+		var valueType = element.ValueType;
+
+		if (host == null || valueType == null)
+		{
+			return UnavailablePluginEditor(element, valueType);
+		}
+
+		try
+		{
+			var context = new TypeEditorContext(
+				valueType,
+				element.Label,
+				new JsonValueSite(
+					element.Value,
+					value => Update(element, value)
+				)
+			);
+
+			var view = host.CreateView(valueType, context);
+
+			return view is Control control
+				? new PluginEditorViewModel(control, element.Label)
+				: UnavailablePluginEditor(element, valueType);
+		}
+		catch (Exception e)
+		{
+			editorLogger.LogError(
+				"Editor plugin failed",
+				$"{valueType.Name}: {e.Message}"
+			);
+
+			return new UnrecognizedCustomEditorViewModel(element.Label);
+		}
+	}
+
+
+	private CustomEditorViewModel UnavailablePluginEditor(
+		EditorElement element,
+		Type? valueType
+	)
+	{
+		editorLogger.LogError(
+			"Editor plugin unavailable",
+			$"No editor plugin view for '{valueType?.Name ?? element.Label}'"
+		);
+
+		return new UnrecognizedCustomEditorViewModel(element.Label);
+	}
 
 
 	private SelectableObjectEditorViewModel CreateSelectableObjectEditorViewModel(EditorElement element)
@@ -197,4 +184,27 @@ public class EditorElementMapper(
 		info.FilePath == null
 			? "(Nothing)"
 			: Path.GetFileName(info.FilePath);
+
+
+
+	private sealed class JsonValueSite(string? serializedValue, Action<string?> write)
+		: IEditorValueSite
+	{
+		public JsonNode? Read()
+		{
+			if (string.IsNullOrWhiteSpace(serializedValue)) return null;
+
+			try
+			{
+				return JsonNode.Parse(serializedValue);
+			}
+			catch (JsonException)
+			{
+				return null;
+			}
+		}
+
+
+		public void Write(JsonNode? value) => write(value?.ToJsonString());
+	}
 }

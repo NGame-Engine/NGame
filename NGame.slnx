@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="src/NGame.Templates/NGame.Templates.csproj" />
   <Folder Name="/Editor/">
+    <Project Path="src/NGame.Editor/NGame.Editor.csproj" />
     <Project Path="src/NGame.Editor.App.Tests/NGame.Editor.App.Tests.csproj" />
     <Project Path="src/NGame.Editor.App/NGame.Editor.App.csproj" />
     <Project Path="src/NGame.Editor.Core.Tests/NGame.Editor.Core.Tests.csproj" />
@@ -12,6 +13,7 @@
     <Project Path="src/NGame.Engine.AotTest/NGame.Engine.AotTest.csproj" />
     <Project Path="src/NGame.Engine.SourceGeneration.Tests/NGame.Engine.SourceGeneration.Tests.csproj" />
     <Project Path="src/NGame.Engine.SourceGeneration/NGame.Engine.SourceGeneration.csproj" />
+    <Project Path="src/NGame.Engine.Editor/NGame.Engine.Editor.csproj" />
     <Project Path="src/NGame.Engine.Tests/NGame.Engine.Tests.csproj" />
     <Project Path="src/NGame.Engine/NGame.Engine.csproj" />
   </Folder>

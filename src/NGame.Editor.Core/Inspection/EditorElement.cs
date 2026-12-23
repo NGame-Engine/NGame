@@ -9,12 +9,10 @@ public enum EditorElementKind
 	Group,
 	Bool,
 	Text,
-	Vector2,
-	Vector3,
-	Vector4,
 	List,
 	Json,
 	AssetReference,
+	Plugin,
 	Unsupported
 }
 
@@ -47,7 +45,8 @@ public sealed class EditorElement(
 	string? value,
 	EditorElement[] children,
 	IValueUpdater? updater,
-	IListEditorOperations? listEditor = null
+	IListEditorOperations? listEditor = null,
+	Type? valueType = null
 )
 {
 	public Guid Id { get; } = id;
@@ -57,6 +56,7 @@ public sealed class EditorElement(
 	public EditorElement[] Children { get; } = children;
 	public IValueUpdater? Updater { get; } = updater;
 	public IListEditorOperations? ListEditor { get; } = listEditor;
+	public Type? ValueType { get; } = valueType;
 
 
 	public static EditorElement Group(string label, params EditorElement[] children) =>
