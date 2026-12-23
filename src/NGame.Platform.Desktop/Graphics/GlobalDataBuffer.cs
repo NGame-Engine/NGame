@@ -30,13 +30,19 @@ public class GlobalDataBuffer(GlBuffer glBuffer)
 {
 	private SceneBufferObject _sceneBufferObject;
 
-	internal ScreenRectangle CameraAabb { get; private set; }
+	internal Matrix4x4 CameraView { get; private set; }
+	internal Frustum CameraFrustum { get; private set; }
 
 
-	internal void UpdateData(Matrix4x4 cameraMatrix, ScreenRectangle cameraAabb)
+	internal void UpdateData(
+		Matrix4x4 viewMatrix,
+		Matrix4x4 viewProjection,
+		Frustum cameraFrustum
+	)
 	{
-		_sceneBufferObject.CameraTransform = cameraMatrix;
-		CameraAabb = cameraAabb;
+		_sceneBufferObject.CameraTransform = viewProjection;
+		CameraView = viewMatrix;
+		CameraFrustum = cameraFrustum;
 
 		glBuffer.UpdateData([_sceneBufferObject]);
 		glBuffer.BindBufferBase(0u);

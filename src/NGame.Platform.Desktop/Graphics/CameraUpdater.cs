@@ -93,39 +93,8 @@ internal class CameraUpdater(
 		Matrix4x4.Invert(cameraWorld, out var viewMatrix);
 
 		var viewProjection = viewMatrix * Projection;
+		var frustum = Frustum.FromViewProjection(viewProjection);
 
-		var cameraAabb = GetCameraAabb(viewProjection);
-
-		globalDataBuffer.UpdateData(viewProjection, cameraAabb);
-	}
-
-
-	private static ScreenRectangle GetCameraAabb(Matrix4x4 viewProjection)
-	{
-		if (!Matrix4x4.Invert(viewProjection, out Matrix4x4 normalizedToWorld))
-		{
-			throw new InvalidOperationException(
-				$"Failed to invert matrix {viewProjection}");
-		}
-
-		Span<Vector2> normalizedCorners =
-			[new(-1f, -1f), new(1f, -1f), new(1f, 1f), new(-1f, 1f)];
-
-		var aabb = new ScreenRectangle
-		{
-			Bottom = float.MaxValue,
-			Left = float.MaxValue,
-			Top = float.MinValue,
-			Right = float.MinValue,
-		};
-
-		foreach (var normalizedCorner in normalizedCorners)
-		{
-			var normalizedCorner3 = new Vector3(normalizedCorner, 0f);
-			var world = Vector3.Transform(normalizedCorner3, normalizedToWorld);
-			aabb.GrowToInclude(world.X, world.Y);
-		}
-
-		return aabb;
+		globalDataBuffer.UpdateData(viewMatrix, viewProjection, frustum);
 	}
 }

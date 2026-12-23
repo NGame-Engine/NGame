@@ -13,5 +13,5 @@ public struct SpriteRenderer()
 
 	public IntVector4 Color { get; set; } = new(255);
 
-	public Vector2 Offset { get; set; } = new(0.5f, 0.5f);
+	public Vector2 Pivot { get; set; } = new(0.5f, 0.5f);
 }

@@ -93,10 +93,10 @@ public sealed class ScenePreviewBuilder(
 			? sprite
 			: IntBox.Empty;
 
-		var offset = Read(component["Offset"], new Vector2(0.5f, 0.5f));
+		var pivot = Read(component["Pivot"], new Vector2(0.5f, 0.5f));
 		var color = ReadColor(component["Color"]);
 
-		var (left, bottom, right, top) = GetWorldBounds(world, offset);
+		var (left, bottom, right, top) = GetWorldBounds(world, pivot);
 
 		sprites.Add(new PreviewSprite(
 			atlas.TextureFilePath,
@@ -296,11 +296,11 @@ public sealed class ScenePreviewBuilder(
 
 	private static (float Left, float Bottom, float Right, float Top) GetWorldBounds(
 		Matrix4x4 m,
-		Vector2 offset
+		Vector2 pivot
 	)
 	{
-		var cx = 0.5f - offset.X;
-		var cy = 0.5f - offset.Y;
+		var cx = 0.5f - pivot.X;
+		var cy = 0.5f - pivot.Y;
 
 		var centerX = (cx * m.M11) + (cy * m.M21) + m.M41;
 		var centerY = (cx * m.M12) + (cy * m.M22) + m.M42;

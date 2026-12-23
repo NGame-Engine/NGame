@@ -38,31 +38,48 @@ internal class SpriteSystemFactory(
 			(uint)Marshal.OffsetOf<GpuSprite>(nameof(GpuSprite.Color))
 		);
 
-		SetupInstanceAttribute(
-			1u,
-			(uint)Marshal.OffsetOf<GpuSprite>(nameof(GpuSprite.MatrixPart1))
+		var transformOffset = (uint)Marshal.OffsetOf<GpuSprite>(
+			nameof(GpuSprite.Transform)
 		);
-
-		SetupInstanceAttribute(
-			2u,
-			(uint)Marshal.OffsetOf<GpuSprite>(nameof(GpuSprite.Position))
-		);
+		for (var row = 0; row < 4; row++)
+		{
+			SetupInstanceAttribute(
+				(uint)(1 + row),
+				transformOffset + (uint)(row * sizeof(float) * 4)
+			);
+		}
 
 		gl.VertexAttribIFormat(
-			3u,
+			5u,
 			4,
 			VertexAttribIType.Int,
 			(uint)Marshal.OffsetOf<GpuSprite>(nameof(GpuSprite.RectangleId))
 		);
-		gl.VertexAttribBinding(3u, bindingIndex);
-		gl.EnableVertexAttribArray(3u);
+		gl.VertexAttribBinding(5u, bindingIndex);
+		gl.EnableVertexAttribArray(5u);
+
+		SetupFloatAttribute(
+			6u,
+			2,
+			(uint)Marshal.OffsetOf<GpuSprite>(nameof(GpuSprite.Pivot))
+		);
 
 
 		void SetupInstanceAttribute(uint attributeIndex, uint relativeOffset)
 		{
+			SetupFloatAttribute(attributeIndex, 4, relativeOffset);
+		}
+
+
+		void SetupFloatAttribute(
+			uint attributeIndex,
+			int componentCount,
+			uint relativeOffset
+		)
+		{
 			gl.VertexAttribFormat(
 				attributeIndex,
-				4,
+				componentCount,
 				VertexAttribType.Float,
 				false,
 				relativeOffset
