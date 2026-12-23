@@ -10,7 +10,7 @@ public struct GpuSprite
 {
 	public Vector4 Color;
 	public Matrix4x4 Transform;
-	public Vector2 Offset;
+	public Vector2 Pivot;
 	public int RectangleId;
 	public float BytePadding;
 }

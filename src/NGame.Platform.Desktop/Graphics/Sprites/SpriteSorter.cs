@@ -39,7 +39,7 @@ internal class SpriteSorter
 		ref var sprite = ref _gpuSprites[VisibleCount];
 		sprite.Color = (Vector4)renderer.Color / 255f;
 		sprite.RectangleId = material.RectangleId;
-		sprite.Offset = material.Offset;
+		sprite.Pivot = material.Pivot;
 		sprite.Transform = matrix;
 
 		_sortKeys[VisibleCount] =

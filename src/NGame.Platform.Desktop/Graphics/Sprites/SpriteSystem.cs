@@ -84,7 +84,7 @@ internal class SpriteSystem(
 		{
 			TextureId = textureId,
 			RectangleId = rectangleId,
-			Offset = component.Offset,
+			Pivot = component.Pivot,
 		};
 	}
 
@@ -156,8 +156,8 @@ internal class SpriteSystem(
 				if (!_frustum.Intersects(worldCorners)) continue;
 
 				var localCenter = new Vector3(
-					0.5f - material.Offset.X,
-					0.5f - material.Offset.Y,
+					0.5f - material.Pivot.X,
+					0.5f - material.Pivot.Y,
 					0f
 				);
 				var worldCenter = Vector3.Transform(localCenter, matrix);

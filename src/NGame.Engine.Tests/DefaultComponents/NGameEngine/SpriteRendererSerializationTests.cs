@@ -55,7 +55,7 @@ public class SpriteRendererSerializationTests : IDisposable
 		var spriteRenderer = new SpriteRenderer
 		{
 			Color = new IntVector4(220, 20, 60, 255),
-			Offset = new Vector2(0.25f, 0.75f),
+			Pivot = new Vector2(0.25f, 0.75f),
 			SpriteName = "topleft",
 		};
 
@@ -65,7 +65,7 @@ public class SpriteRendererSerializationTests : IDisposable
 		var result = JsonNode.Parse(json)!.Deserialize(typeInfo);
 
 		result.Color.Should().Be(spriteRenderer.Color);
-		result.Offset.Should().Be(spriteRenderer.Offset);
+		result.Pivot.Should().Be(spriteRenderer.Pivot);
 		result.SpriteName.Should().Be(spriteRenderer.SpriteName);
 		result.TextureAtlas.Should().BeNull();
 	}
@@ -86,7 +86,7 @@ public class SpriteRendererSerializationTests : IDisposable
 			json.Deserialize(_jsonOptions.GetComponentTypeInfo<SpriteRenderer>());
 
 		result.Color.Should().Be(new IntVector4(255));
-		result.Offset.Should().Be(new Vector2(0.5f, 0.5f));
+		result.Pivot.Should().Be(new Vector2(0.5f, 0.5f));
 		result.SpriteName.Should().Be("");
 		result.TextureAtlas.Should().BeNull();
 	}
@@ -102,11 +102,11 @@ public class SpriteRendererSerializationTests : IDisposable
 		var initialized = new SpriteRenderer();
 
 		defaulted.Color.Should().NotBe(new IntVector4(255));
-		defaulted.Offset.Should().Be(Vector2.Zero);
+		defaulted.Pivot.Should().Be(Vector2.Zero);
 		defaulted.SpriteName.Should().BeNull();
 
 		initialized.Color.Should().Be(new IntVector4(255));
-		initialized.Offset.Should().Be(new Vector2(0.5f, 0.5f));
+		initialized.Pivot.Should().Be(new Vector2(0.5f, 0.5f));
 		initialized.SpriteName.Should().Be("");
 	}
 

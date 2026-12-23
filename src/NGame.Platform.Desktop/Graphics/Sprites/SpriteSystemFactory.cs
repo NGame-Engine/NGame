@@ -61,7 +61,7 @@ internal class SpriteSystemFactory(
 		SetupFloatAttribute(
 			6u,
 			2,
-			(uint)Marshal.OffsetOf<GpuSprite>(nameof(GpuSprite.Offset))
+			(uint)Marshal.OffsetOf<GpuSprite>(nameof(GpuSprite.Pivot))
 		);
 
 
