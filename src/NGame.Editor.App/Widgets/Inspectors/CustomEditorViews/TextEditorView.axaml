@@ -10,7 +10,7 @@
 
 	<DockPanel>
 		<Label DockPanel.Dock="Left" Width="120" Content="{Binding Label}" IsVisible="{Binding HasLabel}" />
-		<TextBox Text="{Binding Text}" />
+		<TextBox Text="{Binding Text}" IsReadOnly="{Binding IsReadOnly}" />
 	</DockPanel>
 
 </UserControl>

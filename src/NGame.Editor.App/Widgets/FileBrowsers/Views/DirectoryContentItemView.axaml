@@ -14,12 +14,11 @@
 		</Style>
 	</UserControl.Styles>
 
-	<Button>
+	<Border Background="Transparent">
 		<StackPanel>
 			<Label x:Name="Icon" Content="{Binding Icon}" />
 			<Label x:Name="Text" Content="{Binding DisplayName}" />
-			<Button x:Name="DoubleClick" IsVisible="False" Command="{Binding Open}" />
 		</StackPanel>
-	</Button>
+	</Border>
 	
 </UserControl>
