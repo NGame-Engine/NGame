@@ -13,13 +13,18 @@ namespace NGame.Engine.Editor;
 internal sealed class ColorEditorView : UserControl, IDisposable
 {
 	private readonly TypeEditorContext _context;
+	private readonly IColorPicker? _colorPicker;
 	private readonly Border _swatch;
 	private Color32 _color;
 
 
-	public ColorEditorView(TypeEditorContext context)
+	public ColorEditorView(
+		TypeEditorContext context,
+		IColorPicker? colorPicker
+	)
 	{
 		_context = context;
+		_colorPicker = colorPicker;
 		_color = ReadColor();
 
 		_swatch = new Border
@@ -79,27 +84,18 @@ internal sealed class ColorEditorView : UserControl, IDisposable
 	)
 	{
 		if (!e.GetCurrentPoint(_swatch).Properties.IsLeftButtonPressed) return;
+		if (_colorPicker == null) return;
+
 		e.Handled = true;
 
-		var dialog = new ColorPickerDialog(_color);
-		var owner = TopLevel.GetTopLevel(this) as Window;
+		var result = await _colorPicker.PickColorAsync(
+			new EditorColor(_color.R, _color.G, _color.B, _color.A),
+			this
+		);
+		if (result is not { } picked) return;
 
-		if (owner != null)
-		{
-			await dialog.ShowDialog(owner);
-			ApplyResult(dialog.Result);
-		}
-		else
-		{
-			dialog.Closed += (_, _) => ApplyResult(dialog.Result);
-			dialog.Show();
-		}
-	}
-
-
-	private void ApplyResult(Color32? result)
-	{
-		if (result is not { } color || color == _color) return;
+		var color = new Color32(picked.R, picked.G, picked.B, picked.A);
+		if (color == _color) return;
 
 		_color = color;
 		UpdateSwatch();

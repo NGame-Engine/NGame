@@ -2,9 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
-using NGame.Engine;
+using NGame.Editor;
 
-namespace NGame.Engine.Editor;
+namespace NGame.Editor.App.Widgets.Inspectors.ColorPicker;
 
 
 

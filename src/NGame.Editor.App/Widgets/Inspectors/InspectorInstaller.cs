@@ -1,7 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NGame.Editor;
 using NGame.Editor.App.NGameAvalonia;
 using NGame.Editor.App.Widgets.FileBrowsers.Services;
+using NGame.Editor.App.Widgets.Inspectors.ColorPicker;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.Inspectors.InspectorViews;
 using NGame.Editor.App.Widgets.Inspectors.Services;
@@ -21,6 +23,7 @@ public static class InspectorInstaller
 		builder.Services.AddTransient<IEditorElementMapper, EditorElementMapper>();
 		builder.Services.AddTransient<IInspectorComponentViewModelMapper, InspectorComponentViewModelMapper>();
 		builder.Services.AddTransient<IAssetInspectorMapper, AssetInspectorMapper>();
+		builder.Services.AddSingleton<IColorPicker, ColorPickerService>();
 
 
 		builder.AddView<CheckBoxEditorView, CheckBoxEditorViewModel>();

@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using ErrorOr;
 using NGame.Editor.Core.Assets;
+using NGame.Editor.Core.Palettes;
 using NGame.Editor.Core.Plugins;
 using NGame.Serialization;
 
@@ -24,7 +25,8 @@ public interface ISolutionSessionFactory
 
 internal sealed class SolutionSessionFactory(
 	ISolutionLayoutReader layoutReader,
-	ISolutionBuilder solutionBuilder
+	ISolutionBuilder solutionBuilder,
+	IServiceProvider services
 ) : ISolutionSessionFactory
 {
 	public async Task<ErrorOr<ISolutionSession>> Create(
@@ -50,7 +52,7 @@ internal sealed class SolutionSessionFactory(
 
 		var assemblyPaths = buildResult.Value;
 
-		return Load(layout, mainProject, assemblyPaths, log);
+		return Load(layout, mainProject, assemblyPaths, log, services);
 	}
 
 
@@ -82,7 +84,8 @@ internal sealed class SolutionSessionFactory(
 		SolutionLayout layout,
 		SolutionProject? mainProject,
 		IReadOnlyList<string> assemblyPaths,
-		Action<string> log
+		Action<string> log,
+		IServiceProvider services
 	)
 	{
 		var context = new ProjectAssemblyContext(assemblyPaths);
@@ -108,16 +111,25 @@ internal sealed class SolutionSessionFactory(
 			var assets = new AssetFileIndex(layout.Directory);
 			assets.Start();
 
-			var plugins = EditorPluginLoader.Load(context, assemblyPaths, log);
+			var types = ProjectTypeScanner.Scan(assemblies);
+			var jsonOptions = CreateJsonOptions(assemblies);
+			var palettes = new PaletteIndex(assets, types, jsonOptions);
+			var plugins = EditorPluginLoader.Load(
+				context,
+				assemblyPaths,
+				log,
+				services
+			);
 
 			return new SolutionSession(
 				layout,
 				mainProject,
 				assemblyPaths,
-				ProjectTypeScanner.Scan(assemblies),
+				types,
 				assets,
+				palettes,
 				context,
-				CreateJsonOptions(assemblies),
+				jsonOptions,
 				plugins
 			);
 		}

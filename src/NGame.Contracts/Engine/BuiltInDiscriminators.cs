@@ -15,4 +15,5 @@ public static class BuiltInDiscriminators
 
 	public const string Texture = "NGame.Engine.Texture";
 	public const string TextureAtlas = "NGame.Engine.TextureAtlas";
+	public const string Palette = "NGame.Engine.Palette";
 }

@@ -2,11 +2,13 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using NGame.Engine;
+using NGame.Editor;
+using NGame.Editor.Core.Palettes;
 
-namespace NGame.Engine.Editor;
+namespace NGame.Editor.App.Widgets.Inspectors.ColorPicker;
 
 
 
@@ -24,22 +26,25 @@ internal sealed class ColorPickerDialog : Window
 	private readonly TextBox[] _hslaBoxes = new TextBox[4];
 	private readonly StackPanel _rgbaPanel;
 	private readonly StackPanel _hslaPanel;
-	private Color32 _color;
+	private EditorColor _color;
 	private double _hue;
 	private bool _updating;
 
 
-	public Color32? Result { get; private set; }
+	public EditorColor? Result { get; private set; }
 
 
-	public ColorPickerDialog(Color32 initial)
+	public ColorPickerDialog(
+		EditorColor initial,
+		IReadOnlyList<EditorPalette> palettes
+	)
 	{
 		_color = initial;
 		var initialHsv = ColorMath.RgbToHsv(initial);
 		_hue = initialHsv.S > 0 ? initialHsv.H : 0;
 
 		Title = "Choose Color";
-		Width = 380;
+		Width = 400;
 		SizeToContent = SizeToContent.Height;
 		WindowStartupLocation = WindowStartupLocation.CenterOwner;
 		CanResize = false;
@@ -71,8 +76,18 @@ internal sealed class ColorPickerDialog : Window
 		previewRow.Children.Add(_preview);
 		previewRow.Children.Add(_hexBox);
 
-		_rgbaPanel = CreatePanel(RgbaLabels, [255, 255, 255, 255], _rgbaSliders, _rgbaBoxes);
-		_hslaPanel = CreatePanel(HslaLabels, [360, 100, 100, 100], _hslaSliders, _hslaBoxes);
+		_rgbaPanel = CreatePanel(
+			RgbaLabels,
+			[255, 255, 255, 255],
+			_rgbaSliders,
+			_rgbaBoxes
+		);
+		_hslaPanel = CreatePanel(
+			HslaLabels,
+			[360, 100, 100, 100],
+			_hslaSliders,
+			_hslaBoxes
+		);
 		_hslaPanel.IsVisible = false;
 		AttachChannelEvents();
 
@@ -132,6 +147,10 @@ internal sealed class ColorPickerDialog : Window
 		};
 		root.Children.Add(_gradient);
 		root.Children.Add(previewRow);
+
+		var paletteSection = CreatePaletteSection(palettes);
+		if (paletteSection != null) root.Children.Add(paletteSection);
+
 		root.Children.Add(modeRow);
 		root.Children.Add(_rgbaPanel);
 		root.Children.Add(_hslaPanel);
@@ -139,6 +158,72 @@ internal sealed class ColorPickerDialog : Window
 
 		Content = root;
 		SyncControls();
+	}
+
+
+	private Control? CreatePaletteSection(IReadOnlyList<EditorPalette> palettes)
+	{
+		var nonEmpty = palettes
+			.Where(x => x.Colors.Count > 0)
+			.ToList();
+
+		if (nonEmpty.Count == 0) return null;
+
+		var panel = new StackPanel { Spacing = 4 };
+
+		foreach (var palette in nonEmpty)
+		{
+			panel.Children.Add(
+				new Label
+				{
+					Content = palette.Name,
+					Padding = new Thickness(0),
+				}
+			);
+
+			var swatches = new WrapPanel
+			{
+				Orientation = Orientation.Horizontal,
+			};
+
+			foreach (var color in palette.Colors)
+			{
+				var swatch = new Border
+				{
+					Width = 20,
+					Height = 20,
+					Margin = new Thickness(0, 0, 4, 4),
+					BorderBrush = Brushes.Gray,
+					BorderThickness = new Thickness(1),
+					CornerRadius = new CornerRadius(2),
+					Background = ToBrush(color),
+					Cursor = new Cursor(StandardCursorType.Hand),
+				};
+				ToolTip.SetTip(swatch, color.ToHexString());
+
+				var pickedColor = color;
+				swatch.PointerPressed += (_, e) =>
+				{
+					if (!e.GetCurrentPoint(swatch).Properties.IsLeftButtonPressed)
+					{
+						return;
+					}
+
+					e.Handled = true;
+					SetColor(pickedColor, updateHue: true);
+				};
+
+				swatches.Children.Add(swatch);
+			}
+
+			panel.Children.Add(swatches);
+		}
+
+		return new ScrollViewer
+		{
+			MaxHeight = 120,
+			Content = panel,
+		};
 	}
 
 
@@ -258,9 +343,7 @@ internal sealed class ColorPickerDialog : Window
 				_hexBox.Text = _color.ToHexString();
 			}
 
-			_preview.Background = new SolidColorBrush(
-				Color.FromArgb(_color.A, _color.R, _color.G, _color.B)
-			);
+			_preview.Background = ToBrush(_color);
 		}
 		finally
 		{
@@ -294,7 +377,7 @@ internal sealed class ColorPickerDialog : Window
 
 
 	private void SetColor(
-		Color32 color,
+		EditorColor color,
 		bool updateHue,
 		bool updateHex = true,
 		TextBox? skipBox = null
@@ -324,7 +407,7 @@ internal sealed class ColorPickerDialog : Window
 	private void OnHexTextChanged(object? sender, TextChangedEventArgs e)
 	{
 		if (_updating) return;
-		if (!Color32.TryParse(_hexBox.Text, out var color)) return;
+		if (!EditorColor.TryParse(_hexBox.Text, out var color)) return;
 
 		SetColor(color, updateHue: true, updateHex: false, skipBox: _hexBox);
 	}
@@ -466,7 +549,7 @@ internal sealed class ColorPickerDialog : Window
 					255
 				);
 				SetColor(
-					new Color32(_color.R, _color.G, _color.B, alphaByte),
+					new EditorColor(_color.R, _color.G, _color.B, alphaByte),
 					updateHue: false,
 					skipBox: skipBox
 				);
@@ -482,16 +565,20 @@ internal sealed class ColorPickerDialog : Window
 	}
 
 
-	private static Color32 WithRgbaChannel(
-		Color32 color,
+	private static EditorColor WithRgbaChannel(
+		EditorColor color,
 		int index,
 		byte value
 	) =>
 		index switch
 		{
-			0 => new Color32(value, color.G, color.B, color.A),
-			1 => new Color32(color.R, value, color.B, color.A),
-			2 => new Color32(color.R, color.G, value, color.A),
-			_ => new Color32(color.R, color.G, color.B, value),
+			0 => new EditorColor(value, color.G, color.B, color.A),
+			1 => new EditorColor(color.R, value, color.B, color.A),
+			2 => new EditorColor(color.R, color.G, value, color.A),
+			_ => new EditorColor(color.R, color.G, color.B, value),
 		};
+
+
+	private static SolidColorBrush ToBrush(EditorColor color) =>
+		new(Color.FromArgb(color.A, color.R, color.G, color.B));
 }

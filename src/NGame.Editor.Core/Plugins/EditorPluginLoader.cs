@@ -13,10 +13,11 @@ internal static class EditorPluginLoader
 	public static EditorPluginSession Load(
 		ProjectAssemblyContext context,
 		IReadOnlyList<string> assemblyPaths,
-		Action<string> log
+		Action<string> log,
+		IServiceProvider? services = null
 	)
 	{
-		var session = new EditorPluginSession();
+		var session = new EditorPluginSession(services);
 
 		var pluginDirectories = assemblyPaths
 			.Select(Path.GetDirectoryName)
@@ -40,7 +41,7 @@ internal static class EditorPluginLoader
 
 		foreach (var pluginPath in pluginPaths)
 		{
-			LoadPlugin(pluginPath, context, session, loadedAssemblyNames, log);
+			LoadPlugin(pluginPath, context, session, loadedAssemblyNames, log, services);
 		}
 
 		return session;
@@ -52,7 +53,8 @@ internal static class EditorPluginLoader
 		ProjectAssemblyContext context,
 		EditorPluginSession session,
 		HashSet<string> loadedAssemblyNames,
-		Action<string> log
+		Action<string> log,
+		IServiceProvider? services
 	)
 	{
 		var fileName = Path.GetFileName(pluginPath);
@@ -114,7 +116,7 @@ internal static class EditorPluginLoader
 
 		foreach (var pluginType in pluginTypes)
 		{
-			ConfigurePlugin(assemblyName, pluginType, session, log);
+			ConfigurePlugin(assemblyName, pluginType, session, log, services);
 		}
 	}
 
@@ -123,10 +125,11 @@ internal static class EditorPluginLoader
 		string assemblyName,
 		Type pluginType,
 		EditorPluginSession session,
-		Action<string> log
+		Action<string> log,
+		IServiceProvider? services
 	)
 	{
-		var registry = new StagingRegistry();
+		var registry = new StagingRegistry(services);
 
 		try
 		{
@@ -164,7 +167,8 @@ internal static class EditorPluginLoader
 		$"{version.Major}.{version.Minor}.{Math.Max(version.Build, 0)}";
 
 
-	private sealed class StagingRegistry : IEditorPluginRegistry
+	private sealed class StagingRegistry(IServiceProvider? services)
+		: IEditorPluginRegistry
 	{
 		public Dictionary<Type, Func<TypeEditorContext, object>> Registrations { get; } = [];
 
@@ -181,5 +185,9 @@ internal static class EditorPluginLoader
 				);
 			}
 		}
+
+
+		public T? GetService<T>() where T : class =>
+			services?.GetService(typeof(T)) as T;
 	}
 }

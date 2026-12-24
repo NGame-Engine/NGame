@@ -28,6 +28,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="NGame.Editor.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\NGame.Editor.Core\NGame.Editor.Core.csproj" />
   </ItemGroup>
 
