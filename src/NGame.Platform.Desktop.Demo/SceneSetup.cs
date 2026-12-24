@@ -4,9 +4,11 @@ using Microsoft.Extensions.Hosting;
 using NGame.Engine;
 using NGame.Platform.Desktop.Demo.Gui;
 using NGame.Plugin.Font;
+using NGame.Plugin.ImGui.NET;
 using NGame.Plugin.MyraUI;
 using NGame.Prefabs;
 using NGame.Rendering;
+using ImGuiApi = ImGuiNET.ImGui;
 
 namespace NGame.Platform.Desktop.Demo;
 
@@ -35,11 +37,25 @@ public static class SceneSetup
 
 
 
-public class TestEntityAdder(IPrefabLoader prefabLoader, IEcs ecs)
+public class TestEntityAdder(
+	IPrefabLoader prefabLoader,
+	IEcs ecs,
+	ImGuiUI imguiUi
+)
 {
 	public void AddTestEntities()
 	{
 		prefabLoader.LoadStartSceneFromConfiguration();
+
+		imguiUi.Draw += () =>
+		{
+			ImGuiApi.SetNextWindowPos(new Vector2(260, 20));
+			ImGuiApi.SetNextWindowSize(new Vector2(260, 110));
+			ImGuiApi.Begin("ImGui.NET Demo");
+			ImGuiApi.Text("Hello from ImGui plugin!");
+			ImGuiApi.Button("Click me");
+			ImGuiApi.End();
+		};
 
 		AddSprite(
 			"Right",
@@ -101,6 +117,17 @@ public class TestEntityAdder(IPrefabLoader prefabLoader, IEcs ecs)
 					Text = "Hello from Font plugin!",
 					Color = new IntVector4(220, 20, 60, 255),
 				},
+			]);
+
+		ecs
+			.AddEntity("TheImGui")
+			.WithComponents([
+				new Transform(),
+				new RenderLayer
+				{
+					Layer = 101,
+				},
+				new ImGuiRenderer(),
 			]);
 
 		ecs

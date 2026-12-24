@@ -14,6 +14,7 @@
       <ProjectReference Include="..\NGame.Platform.Desktop\NGame.Platform.Desktop.csproj" />
       <ProjectReference Include="..\NGame.Plugin.MyraUI\NGame.Plugin.MyraUI.csproj" />
       <ProjectReference Include="..\NGame.Plugin.Font\NGame.Plugin.Font.csproj" />
+      <ProjectReference Include="..\NGame.Plugin.ImGui.NET\NGame.Plugin.ImGui.NET.csproj" />
       <ProjectReference Include="..\NGame.Engine.SourceGeneration\NGame.Engine.SourceGeneration.csproj"
                         OutputItemType="Analyzer"
                         ReferenceOutputAssembly="false" />

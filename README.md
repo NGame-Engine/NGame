@@ -56,3 +56,4 @@ The NGame.Plugin.\* packages provide optional features on top of the engine cont
 
 - `NGame.Plugin.MyraUI` adds the Myra user interface toolkit with the `GuiRenderer` component and the `.xmmp` XML asset format. Add it with `AddMyraUI()` and `UseMyraUI()`.
 - `NGame.Plugin.Font` adds text rendering with the `FontRenderer` component and `Font` asset. Add it with `AddFontPlugin()` and `UseFontPlugin()`.
+- `NGame.Plugin.ImGui.NET` adds ImGui.NET with the `ImGuiRenderer` component and `ImGuiUI.Draw` callback. Add it with `AddImGuiNET()` and `UseImGuiNET()`.
