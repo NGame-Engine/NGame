@@ -295,17 +295,13 @@ internal class LowLevelCalls(GL gl)
 	public unsafe void DrawTriangles(uint count) => DrawTriangles(count, 0);
 
 
-	public unsafe void DrawTriangles(uint count, nint indexOffset)
-	{
-		var elementSize = sizeof(uint);
-		var start = indexOffset / elementSize;
+	public unsafe void DrawTriangles(uint count, nint indexOffset) =>
 		gl.DrawElements(
 			PrimitiveType.Triangles,
 			count,
 			DrawElementsType.UnsignedInt,
-			(byte*)start
+			(void*)indexOffset
 		);
-	}
 
 
 	public void DrawTrianglesInstanced(int first, uint count, uint instanceCount) =>

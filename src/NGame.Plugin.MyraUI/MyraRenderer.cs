@@ -121,8 +121,8 @@ internal sealed class MyraRenderer(ITexture2DManager textureManager) : IMyraRend
 		_indices.Add((uint)vertexStart);
 		_indices.Add((uint)(vertexStart + 1));
 		_indices.Add((uint)(vertexStart + 2));
-		_indices.Add((uint)vertexStart);
 		_indices.Add((uint)(vertexStart + 2));
+		_indices.Add((uint)(vertexStart + 1));
 		_indices.Add((uint)(vertexStart + 3));
 	}
 

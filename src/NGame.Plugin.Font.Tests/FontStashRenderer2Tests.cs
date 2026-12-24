@@ -39,7 +39,7 @@ public class FontStashRenderer2Tests
 		draw.Space.Should().Be(RenderSpace.World);
 		draw.Transform.Should().Be(transform);
 		draw.Vertices.Length.Should().Be(4);
-		draw.Indices.ToArray().Should().Equal(0u, 1u, 2u, 0u, 2u, 3u);
+		draw.Indices.ToArray().Should().Equal(0u, 1u, 2u, 2u, 1u, 3u);
 		draw.Vertices.Span[1].TextureCoordinate.Should().Be(new Vector2(1, 0));
 	}
 

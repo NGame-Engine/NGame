@@ -91,8 +91,8 @@ internal sealed class FontStashRenderer2(ITexture2DManager textureManager) : IFo
 		_indices.Add((uint)vertexStart);
 		_indices.Add((uint)(vertexStart + 1));
 		_indices.Add((uint)(vertexStart + 2));
-		_indices.Add((uint)vertexStart);
 		_indices.Add((uint)(vertexStart + 2));
+		_indices.Add((uint)(vertexStart + 1));
 		_indices.Add((uint)(vertexStart + 3));
 	}
 

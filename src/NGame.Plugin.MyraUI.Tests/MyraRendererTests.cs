@@ -45,7 +45,7 @@ public class MyraRendererTests
 		draw.Transform.Should().Be(transform);
 		draw.Scissor.Should().Be(new ScissorRect(5, 6, 100, 50));
 		draw.Vertices.Length.Should().Be(4);
-		draw.Indices.ToArray().Should().Equal(0u, 1u, 2u, 0u, 2u, 3u);
+		draw.Indices.ToArray().Should().Equal(0u, 1u, 2u, 2u, 1u, 3u);
 		draw.Vertices.Span[0].Color.Should().Be(
 				new Vector4(1f, 128 / 255f, 64 / 255f, 1f)
 		);

@@ -64,6 +64,11 @@ internal sealed class FontRendererSystem(
 			var transformMatrix = ecs.HasComponent<Transform>(entityId)
 					? ecs.GetOptionalComponent<Transform>(entityId).WorldMatrix
 					: Matrix4x4.Identity;
+			if (instance.Space == RenderSpace.World)
+			{
+				transformMatrix = Matrix4x4.CreateScale(1, -1, 1) * transformMatrix;
+			}
+
 			var layer = ecs.GetOptionalComponent<RenderLayer>(entityId).Layer;
 
 			renderer.SetContext(
