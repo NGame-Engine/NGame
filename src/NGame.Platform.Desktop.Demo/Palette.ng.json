@@ -1,0 +1,13 @@
+{
+  "$schema": "https://ngame-engine.net/schemas/asset/v1/schema.json",
+  "$asset": "NGame.Engine.Palette",
+  "Id": "8C20F6A4-1E8D-4C7B-9A51-2F0D7E6B4A10",
+  "Colors": [
+    "#E63946FF",
+    "#F1FA8CFF",
+    "#457B9DFF",
+    "#1D3557FF",
+    "#FFFFFFFF",
+    "#000000FF"
+  ]
+}

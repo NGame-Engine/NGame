@@ -17,4 +17,10 @@ public interface IEditorPluginRegistry
 	/// reads and writes the value through <see cref="TypeEditorContext.Value"/>.
 	/// </param>
 	void RegisterTypeEditor(Type type, Func<TypeEditorContext, object> createView);
+
+	/// <summary>
+	/// Gets a service the editor provides to plugins, or <c>null</c> when the
+	/// editor does not provide it.
+	/// </summary>
+	T? GetService<T>() where T : class;
 }

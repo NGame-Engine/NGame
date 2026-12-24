@@ -2,7 +2,8 @@ namespace NGame.Editor.Core.Plugins;
 
 
 
-internal sealed class EditorPluginSession : IEditorPluginRegistry, IEditorPluginHost, IDisposable
+internal sealed class EditorPluginSession(IServiceProvider? services = null)
+	: IEditorPluginRegistry, IEditorPluginHost, IDisposable
 {
 	private readonly Dictionary<Type, Func<TypeEditorContext, object>> _views = [];
 
@@ -23,6 +24,10 @@ internal sealed class EditorPluginSession : IEditorPluginRegistry, IEditorPlugin
 			);
 		}
 	}
+
+
+	public T? GetService<T>() where T : class =>
+		services?.GetService(typeof(T)) as T;
 
 
 	public void Dispose() => _views.Clear();

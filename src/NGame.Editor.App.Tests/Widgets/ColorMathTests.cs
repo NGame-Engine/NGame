@@ -1,8 +1,8 @@
 using AwesomeAssertions;
-using NGame.Engine;
-using NGame.Engine.Editor;
+using NGame.Editor;
+using NGame.Editor.App.Widgets.Inspectors.ColorPicker;
 
-namespace NGame.Editor.Core.Tests.Plugins;
+namespace NGame.Editor.App.Tests.Widgets;
 
 
 
@@ -17,7 +17,7 @@ public class ColorMathTests
 	[InlineData(12, 200, 175, 42)]
 	public void Hsv_RoundTripsRgb(byte r, byte g, byte b, byte a)
 	{
-		var color = new Color32(r, g, b, a);
+		var color = new EditorColor(r, g, b, a);
 
 		var hsv = ColorMath.RgbToHsv(color);
 
@@ -34,7 +34,7 @@ public class ColorMathTests
 	[InlineData(12, 200, 175, 42)]
 	public void Hsl_RoundTripsRgb(byte r, byte g, byte b, byte a)
 	{
-		var color = new Color32(r, g, b, a);
+		var color = new EditorColor(r, g, b, a);
 
 		var hsl = ColorMath.RgbToHsl(color);
 
@@ -45,7 +45,7 @@ public class ColorMathTests
 	[Fact]
 	public void Hsv_MatchesKnownColor()
 	{
-		var hsv = ColorMath.RgbToHsv(new Color32(255, 0, 0, 255));
+		var hsv = ColorMath.RgbToHsv(new EditorColor(255, 0, 0, 255));
 
 		hsv.H.Should().BeApproximately(0, 0.0001);
 		hsv.S.Should().BeApproximately(1, 0.0001);
@@ -56,7 +56,7 @@ public class ColorMathTests
 	[Fact]
 	public void Hsl_MatchesKnownColor()
 	{
-		var hsl = ColorMath.RgbToHsl(new Color32(255, 0, 0, 255));
+		var hsl = ColorMath.RgbToHsl(new EditorColor(255, 0, 0, 255));
 
 		hsl.H.Should().BeApproximately(0, 0.0001);
 		hsl.S.Should().BeApproximately(1, 0.0001);

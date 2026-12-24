@@ -1,6 +1,6 @@
-using NGame.Engine;
+using NGame.Editor;
 
-namespace NGame.Engine.Editor;
+namespace NGame.Editor.App.Widgets.Inspectors.ColorPicker;
 
 
 
@@ -12,7 +12,7 @@ internal readonly record struct HslColor(double H, double S, double L);
 
 internal static class ColorMath
 {
-	public static HsvColor RgbToHsv(Color32 color)
+	public static HsvColor RgbToHsv(EditorColor color)
 	{
 		var r = color.R / 255.0;
 		var g = color.G / 255.0;
@@ -22,16 +22,14 @@ internal static class ColorMath
 		var min = Math.Min(r, Math.Min(g, b));
 		var delta = max - min;
 
-		var hue = delta <= double.Epsilon
-			? 0
-			: Hue(r, g, b, max, delta);
+		var hue = delta <= double.Epsilon ? 0 : Hue(r, g, b, max, delta);
 		var saturation = max <= 0 ? 0 : delta / max;
 
 		return new HsvColor(hue, saturation, max);
 	}
 
 
-	public static Color32 HsvToRgb(
+	public static EditorColor HsvToRgb(
 		double hue,
 		double saturation,
 		double value,
@@ -47,11 +45,11 @@ internal static class ColorMath
 		var m = v - chroma;
 
 		var (r, g, b) = ChromaComponents(h, chroma, x);
-		return ToColor32(r + m, g + m, b + m, alpha);
+		return ToColor(r + m, g + m, b + m, alpha);
 	}
 
 
-	public static HslColor RgbToHsl(Color32 color)
+	public static HslColor RgbToHsl(EditorColor color)
 	{
 		var r = color.R / 255.0;
 		var g = color.G / 255.0;
@@ -62,9 +60,7 @@ internal static class ColorMath
 		var delta = max - min;
 		var lightness = (max + min) / 2;
 
-		var hue = delta <= double.Epsilon
-			? 0
-			: Hue(r, g, b, max, delta);
+		var hue = delta <= double.Epsilon ? 0 : Hue(r, g, b, max, delta);
 		var denominator = 1 - Math.Abs((2 * lightness) - 1);
 		var saturation = delta <= double.Epsilon || denominator <= 0
 			? 0
@@ -74,7 +70,7 @@ internal static class ColorMath
 	}
 
 
-	public static Color32 HslToRgb(
+	public static EditorColor HslToRgb(
 		double hue,
 		double saturation,
 		double lightness,
@@ -90,7 +86,7 @@ internal static class ColorMath
 		var m = l - (chroma / 2);
 
 		var (r, g, b) = ChromaComponents(h, chroma, x);
-		return ToColor32(r + m, g + m, b + m, alpha);
+		return ToColor(r + m, g + m, b + m, alpha);
 	}
 
 
@@ -146,7 +142,7 @@ internal static class ColorMath
 	}
 
 
-	private static Color32 ToColor32(
+	private static EditorColor ToColor(
 		double r,
 		double g,
 		double b,

@@ -1,6 +1,8 @@
 using System.Numerics;
 using AwesomeAssertions;
+using NGame.Editor;
 using NGame.Editor.Core.Plugins;
+using NSubstitute;
 
 namespace NGame.Editor.Core.Tests.Plugins;
 
@@ -28,6 +30,19 @@ public class EditorPluginSessionTests
 
 		var context = new TypeEditorContext(typeof(Vector3), "Position", null!);
 		session.CreateView(typeof(Vector3), context).Should().BeSameAs(expectedView);
+	}
+
+
+	[Fact]
+	public void ResolvesServicesFromTheEditor()
+	{
+		var colorPicker = Substitute.For<IColorPicker>();
+		var services = Substitute.For<IServiceProvider>();
+		services.GetService(typeof(IColorPicker)).Returns(colorPicker);
+		using var session = new EditorPluginSession(services);
+
+		session.GetService<IColorPicker>().Should().BeSameAs(colorPicker);
+		session.GetService<TypeEditorContext>().Should().BeNull();
 	}
 
 
