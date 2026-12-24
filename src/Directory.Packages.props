@@ -34,6 +34,7 @@
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101" />
     <PackageVersion Include="FontStashSharp.PlatformAgnostic" Version="1.6.1" />
+    <PackageVersion Include="ImGui.NET" Version="1.91.6.1" />
     <PackageVersion Include="Myra.PlatformAgnostic" Version="1.6.8" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="NSubstitute.Analyzers.CSharp" Version="1.0.17" />

@@ -20,6 +20,8 @@
   <Folder Name="/Plugins/">
     <Project Path="src/NGame.Plugin.Font/NGame.Plugin.Font.csproj" />
     <Project Path="src/NGame.Plugin.Font.Tests/NGame.Plugin.Font.Tests.csproj" />
+    <Project Path="src/NGame.Plugin.ImGui.NET/NGame.Plugin.ImGui.NET.csproj" />
+    <Project Path="src/NGame.Plugin.ImGui.NET.Tests/NGame.Plugin.ImGui.NET.Tests.csproj" />
     <Project Path="src/NGame.Plugin.MyraUI/NGame.Plugin.MyraUI.csproj" />
     <Project Path="src/NGame.Plugin.MyraUI.Tests/NGame.Plugin.MyraUI.Tests.csproj" />
   </Folder>
