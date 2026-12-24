@@ -62,7 +62,7 @@ public class TestEntityAdder(
 			new Vector3(2, 0, 0),
 			Guid.Parse("d3ac74d1-ceaf-4347-bf5b-72a6699eb244"),
 			new IntVector2(128, 128),
-			new IntVector4(220, 20, 60, 255)
+			new Color32(220, 20, 60, 255)
 		);
 
 		AddSprite(
@@ -115,7 +115,7 @@ public class TestEntityAdder(
 					},
 					Size = 54,
 					Text = "Hello from Font plugin!",
-					Color = new IntVector4(220, 20, 60, 255),
+					Color = new Color32(220, 20, 60, 255),
 				},
 			]);
 
@@ -150,7 +150,7 @@ public class TestEntityAdder(
 					},
 					Size = 54,
 					Text = "World text",
-					Color = new IntVector4(255, 255, 255, 255),
+					Color = Color32.White,
 					Space = RenderSpace.World,
 				},
 			]);
@@ -162,7 +162,7 @@ public class TestEntityAdder(
 		Vector3 position,
 		Guid textureId,
 		IntVector2 textureSize,
-		IntVector4? color = null
+		Color32? color = null
 	)
 	{
 		ecs
@@ -185,7 +185,7 @@ public class TestEntityAdder(
 							[new Sprite("all", new IntVector4(IntVector2.Zero, textureSize))],
 					},
 					SpriteName = "all",
-					Color = color ?? new IntVector4(255),
+					Color = color ?? Color32.White,
 				},
 			]);
 	}

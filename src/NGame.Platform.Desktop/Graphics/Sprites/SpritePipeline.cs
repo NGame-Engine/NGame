@@ -153,7 +153,7 @@ internal class SpritePipeline(
 
 		var sprite = new GpuSprite
 		{
-			Color = (Vector4)renderer.Color / 255f,
+			Color = renderer.Color,
 			RectangleId = material.RectangleId,
 			Pivot = material.Pivot,
 			Transform = matrix,

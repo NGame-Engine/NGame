@@ -219,20 +219,37 @@ public sealed class ScenePreviewBuilder(
 	{
 		if (node == null) return PreviewColor.Opaque;
 
-		var color = ReadIntVector(
-			node,
-			ComponentPropertyType(BuiltInDiscriminators.SpriteRenderer, "Color"),
-			4
+		var colorType = ComponentPropertyType(
+			BuiltInDiscriminators.SpriteRenderer,
+			"Color"
 		);
+		if (colorType == null) return PreviewColor.Opaque;
 
-		return color[3] == 0 && color[0] == 0 && color[1] == 0 && color[2] == 0
-			? PreviewColor.Opaque
-			: new PreviewColor(
-				(byte)color[0],
-				(byte)color[1],
-				(byte)color[2],
-				(byte)color[3]
+		try
+		{
+			var value = node.Deserialize(colorType, jsonOptions);
+			if (value == null) return PreviewColor.Opaque;
+
+			byte ReadChannel(string name)
+			{
+				var component =
+					colorType.GetField(name)?.GetValue(value) ??
+					colorType.GetProperty(name)?.GetValue(value);
+				return component is byte channel ? channel : (byte)0;
+			}
+
+			return new PreviewColor(
+				ReadChannel("R"),
+				ReadChannel("G"),
+				ReadChannel("B"),
+				ReadChannel("A")
 			);
+		}
+		catch (Exception e) when (e is JsonException or NotSupportedException)
+		{
+			// An unreadable value leaves the default, which shows as "no sprite".
+			return PreviewColor.Opaque;
+		}
 	}
 
 

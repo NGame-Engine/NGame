@@ -11,7 +11,7 @@ public struct SpriteRenderer()
 
 	public string SpriteName { get; set; } = "";
 
-	public IntVector4 Color { get; set; } = new(255);
+	public Color32 Color { get; set; } = Color32.White;
 
 	public Vector2 Pivot { get; set; } = new(0.5f, 0.5f);
 }

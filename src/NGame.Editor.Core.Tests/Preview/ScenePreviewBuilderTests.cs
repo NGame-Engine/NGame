@@ -56,6 +56,25 @@ public class ScenePreviewBuilderTests
 
 
 	[Fact]
+	public void UsesTheSpriteColor()
+	{
+		using var project = new TempProject();
+		var document = CreateScene(project);
+		var sprite = document.Entities
+			.Single(x => x.Name == "Sprite")
+			.Components
+			.Single(x => x.Discriminator == "NGame.Engine.SpriteRenderer");
+		sprite.Node["Color"] = "#11223344";
+		var builder = CreateBuilder(project);
+
+		var preview = builder.Build(document);
+
+		preview.Sprites.Should().ContainSingle().Subject.Color
+			.Should().Be(new PreviewColor(0x11, 0x22, 0x33, 0x44));
+	}
+
+
+	[Fact]
 	public void InheritsTheParentTransform()
 	{
 		using var project = new TempProject();
