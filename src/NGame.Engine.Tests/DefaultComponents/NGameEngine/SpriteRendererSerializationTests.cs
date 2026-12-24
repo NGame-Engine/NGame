@@ -54,7 +54,7 @@ public class SpriteRendererSerializationTests : IDisposable
 		// storage. That plumbing is unrelated to SpriteRenderer's layout.
 		var spriteRenderer = new SpriteRenderer
 		{
-			Color = new IntVector4(220, 20, 60, 255),
+			Color = new Color32(220, 20, 60, 255),
 			Pivot = new Vector2(0.25f, 0.75f),
 			SpriteName = "topleft",
 		};
@@ -85,7 +85,7 @@ public class SpriteRendererSerializationTests : IDisposable
 		var result =
 			json.Deserialize(_jsonOptions.GetComponentTypeInfo<SpriteRenderer>());
 
-		result.Color.Should().Be(new IntVector4(255));
+		result.Color.Should().Be(Color32.White);
 		result.Pivot.Should().Be(new Vector2(0.5f, 0.5f));
 		result.SpriteName.Should().Be("");
 		result.TextureAtlas.Should().BeNull();
@@ -101,11 +101,11 @@ public class SpriteRendererSerializationTests : IDisposable
 		var defaulted = default(SpriteRenderer);
 		var initialized = new SpriteRenderer();
 
-		defaulted.Color.Should().NotBe(new IntVector4(255));
+		defaulted.Color.Should().NotBe(Color32.White);
 		defaulted.Pivot.Should().Be(Vector2.Zero);
 		defaulted.SpriteName.Should().BeNull();
 
-		initialized.Color.Should().Be(new IntVector4(255));
+		initialized.Color.Should().Be(Color32.White);
 		initialized.Pivot.Should().Be(new Vector2(0.5f, 0.5f));
 		initialized.SpriteName.Should().Be("");
 	}

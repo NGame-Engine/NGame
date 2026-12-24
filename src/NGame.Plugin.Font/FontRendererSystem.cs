@@ -36,10 +36,10 @@ internal sealed class FontRendererSystem(
 				spriteFont,
 				component.Text,
 				new FSColor(
-						(byte)component.Color.X,
-						(byte)component.Color.Y,
-						(byte)component.Color.Z,
-						(byte)component.Color.W
+						component.Color.R,
+						component.Color.G,
+						component.Color.B,
+						component.Color.A
 				),
 				component.Space
 		);

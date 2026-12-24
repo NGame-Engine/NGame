@@ -15,6 +15,7 @@ public sealed class NGameEngineEditorPlugin : IEditorPlugin
 		registry.RegisterTypeEditor(typeof(IntVector2), context => CreateView(context, 2, true));
 		registry.RegisterTypeEditor(typeof(IntVector3), context => CreateView(context, 3, true));
 		registry.RegisterTypeEditor(typeof(IntVector4), context => CreateView(context, 4, true));
+		registry.RegisterTypeEditor(typeof(Color32), context => new ColorEditorView(context));
 	}
 
 

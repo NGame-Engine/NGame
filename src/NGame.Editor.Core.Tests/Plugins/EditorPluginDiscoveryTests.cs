@@ -49,6 +49,7 @@ public class EditorPluginDiscoveryTests
 				session.IsCustomized(typeof(IntVector2)).Should().BeTrue();
 				session.IsCustomized(typeof(IntVector3)).Should().BeTrue();
 				session.IsCustomized(typeof(IntVector4)).Should().BeTrue();
+				session.IsCustomized(typeof(Color32)).Should().BeTrue();
 			}
 			finally
 			{

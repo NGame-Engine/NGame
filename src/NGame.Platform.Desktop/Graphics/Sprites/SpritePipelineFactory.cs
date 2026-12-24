@@ -32,7 +32,7 @@ internal class SpritePipelineFactory(
 			bindingIndex
 		);
 
-		SetupInstanceAttribute(
+		SetupColorAttribute(
 			0u,
 			(uint)Marshal.OffsetOf<GpuSprite>(nameof(GpuSprite.Color))
 		);
@@ -42,8 +42,9 @@ internal class SpritePipelineFactory(
 		);
 		for (var row = 0; row < 4; row++)
 		{
-			SetupInstanceAttribute(
+			SetupFloatAttribute(
 				(uint)(1 + row),
+				4,
 				transformOffset + (uint)(row * sizeof(float) * 4)
 			);
 		}
@@ -64,9 +65,17 @@ internal class SpritePipelineFactory(
 		);
 
 
-		void SetupInstanceAttribute(uint attributeIndex, uint relativeOffset)
+		void SetupColorAttribute(uint attributeIndex, uint relativeOffset)
 		{
-			SetupFloatAttribute(attributeIndex, 4, relativeOffset);
+			gl.VertexAttribFormat(
+				attributeIndex,
+				4,
+				VertexAttribType.UnsignedByte,
+				true,
+				relativeOffset
+			);
+			gl.VertexAttribBinding(attributeIndex, bindingIndex);
+			gl.EnableVertexAttribArray(attributeIndex);
 		}
 
 

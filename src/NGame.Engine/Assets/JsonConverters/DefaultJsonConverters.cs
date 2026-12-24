@@ -22,5 +22,7 @@ public static class DefaultJsonConverters
 		new IntVector2JsonConverter(),
 		new IntVector3JsonConverter(),
 		new IntVector4JsonConverter(),
+
+		new Color32JsonConverter(),
 	];
 }
