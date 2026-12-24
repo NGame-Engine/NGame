@@ -61,10 +61,13 @@ internal sealed class GuiRendererSystem(
 			}
 
 			var layer = ecs.GetOptionalComponent<RenderLayer>(entityId).Layer;
+			var depth = instance.Space == RenderSpace.World
+					? frame.GetDepth(transformMatrix.Translation)
+					: 0f;
 
 			renderer.SetContext(
 					layer,
-					0f,
+					depth,
 					instance.Space,
 					transformMatrix
 			);

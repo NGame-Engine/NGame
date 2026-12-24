@@ -105,6 +105,7 @@ public class FontStashRenderer2Tests
 	private sealed class RecordingFrame : IRenderFrame
 	{
 		public Vector2 ViewportSize { get; init; } = new(800, 600);
+		public Matrix4x4 CameraView { get; init; } = Matrix4x4.Identity;
 		public List<TriangleDraw> Draws { get; } = [];
 
 

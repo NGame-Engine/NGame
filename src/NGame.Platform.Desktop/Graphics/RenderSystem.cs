@@ -11,6 +11,7 @@ namespace NGame.Platform.Desktop.Graphics;
 internal class RenderSystem(
 		LowLevelCalls lowLevelCalls,
 		CameraUpdater cameraUpdater,
+		GlobalDataBuffer globalDataBuffer,
 		TileMapPipeline tileMapPipeline,
 		SpritePipeline spritePipeline,
 		TrianglePipeline trianglePipeline,
@@ -40,7 +41,8 @@ internal class RenderSystem(
 		var renderFrame = new RenderFrame(
 				_renderList,
 				trianglePipeline,
-				lowLevelCalls.ViewportSize
+				lowLevelCalls.ViewportSize,
+				globalDataBuffer.CameraView
 		);
 		foreach (var renderPass in _renderPasses)
 		{

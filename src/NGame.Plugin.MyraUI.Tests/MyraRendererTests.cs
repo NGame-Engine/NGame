@@ -84,6 +84,18 @@ public class MyraRendererTests
 
 
 	[Fact]
+	public void CameraView_GetDepthReturnsViewSpaceZ()
+	{
+		IRenderFrame frame = new RecordingFrame
+		{
+			CameraView = Matrix4x4.CreateTranslation(0, 0, -5),
+		};
+
+		frame.GetDepth(new Vector3(0, 0, 3)).Should().Be(-2f);
+	}
+
+
+	[Fact]
 	public void SetMouseCursorType_RequestsEngineCursor()
 	{
 		var input = Substitute.For<IInput>();
@@ -130,6 +142,7 @@ public class MyraRendererTests
 	private sealed class RecordingFrame : IRenderFrame
 	{
 		public Vector2 ViewportSize { get; init; } = new(800, 600);
+		public Matrix4x4 CameraView { get; init; } = Matrix4x4.Identity;
 		public List<TriangleDraw> Draws { get; } = [];
 
 
