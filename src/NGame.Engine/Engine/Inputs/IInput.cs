@@ -26,6 +26,9 @@ public interface IInput
 	/// <summary>Raised when the platform opens or closes its text input.</summary>
 	event Action<bool>? TextInputVisibilityChanged;
 
+	/// <summary>Raised when code requests a different pointer cursor shape.</summary>
+	event Action<CursorStyle>? CursorRequested;
+
 	/// <summary>
 	/// Raised when code asks the platform to show or hide its text input; the
 	/// platform handles the request.
@@ -46,6 +49,9 @@ public interface IInput
 
 	/// <summary>True while a text input, for example a virtual keyboard, is open.</summary>
 	bool IsTextInputVisible { get; }
+
+	/// <summary>The cursor shape last requested through <see cref="SetCursor"/>.</summary>
+	CursorStyle Cursor { get; }
 
 
 	/// <summary>True when any connected device is holding the slot down.</summary>
@@ -85,4 +91,11 @@ public interface IInput
 	/// virtual keyboard). Fires <see cref="TextInputVisibilityRequested"/>.
 	/// </summary>
 	void SetTextInputVisible(bool visible);
+
+
+	/// <summary>
+	/// Asks the platform to show the given pointer cursor shape. Fires
+	/// <see cref="CursorRequested"/>.
+	/// </summary>
+	void SetCursor(CursorStyle cursor);
 }

@@ -2,7 +2,7 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public class TextureRegistry(LowLevelCalls lowLevelCalls)
+internal class TextureRegistry(LowLevelCalls lowLevelCalls)
 {
 	private readonly List<TextureKey> _textureKeys = [];
 
@@ -11,10 +11,7 @@ public class TextureRegistry(LowLevelCalls lowLevelCalls)
 
 	public void UnloadTexture(TextureKey textureKey)
 	{
-		if (!_textureKeys.Remove(textureKey))
-		{
-			throw new InvalidOperationException($"Texture {textureKey} not found");
-		}
+		if (!_textureKeys.Remove(textureKey)) return;
 
 		lowLevelCalls.DeleteTextures([textureKey.Handle]);
 	}

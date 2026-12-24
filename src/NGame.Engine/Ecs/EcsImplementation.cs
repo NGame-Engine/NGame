@@ -39,6 +39,23 @@ internal class EcsImplementation(
 	}
 
 
+	public bool HasComponent<TComponent>(Guid entityId)
+	{
+		if (changeBuffer.TryGetComponent<TComponent>(entityId, out _))
+		{
+			return true;
+		}
+
+		if (!world.HasEntity(entityId))
+		{
+			throw new InvalidOperationException(
+				$"Entity with ID {entityId} does not exist");
+		}
+
+		return world.TryGetComponent<TComponent>(entityId, out _);
+	}
+
+
 	void IEcs.UpdateExistingComponent<TComponent>(
 		Guid entityId,
 		TComponent component

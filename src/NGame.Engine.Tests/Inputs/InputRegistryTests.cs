@@ -319,4 +319,17 @@ public class InputRegistryTests
 
 		keyPressedOnKeyboard.Should().BeTrue();
 	}
+
+
+	[Fact]
+	public void SetCursor_UpdatesCursorAndRaisesRequest()
+	{
+		CursorStyle? requested = null;
+		Input.CursorRequested += cursor => requested = cursor;
+
+		Input.SetCursor(CursorStyle.Hand);
+
+		Input.Cursor.Should().Be(CursorStyle.Hand);
+		requested.Should().Be(CursorStyle.Hand);
+	}
 }

@@ -50,3 +50,9 @@ NGame.Engine is the minimum baseline to even be considered part of the framework
 
 ## NGame.Platform.\*
 The NGame.Platform.\* packages are default implementations that allows running on the respective platform. These usually focus on access to hardware, like input and rendering, as these tend to be platform specific.
+
+## NGame.Plugin.\*
+The NGame.Plugin.\* packages provide optional features on top of the engine contracts. They do not depend on a platform, so the same plugin runs on every platform that implements the contracts.
+
+- `NGame.Plugin.MyraUI` adds the Myra user interface toolkit with the `GuiRenderer` component and the `.xmmp` XML asset format. Add it with `AddMyraUI()` and `UseMyraUI()`.
+- `NGame.Plugin.Font` adds text rendering with the `FontRenderer` component and `Font` asset. Add it with `AddFontPlugin()` and `UseFontPlugin()`.

@@ -19,6 +19,8 @@ internal class ViewEventConnector(
 {
 	public void ConnectViewEvents()
 	{
+		lowLevelCalls.SetViewPort(view.FramebufferSize.ToIntVector2());
+
 		view.Resize += vector2D => lowLevelCalls.SetViewPort(vector2D.ToIntVector2());
 
 		view.Resize += cameraUpdater.SetScreenSize;

@@ -8,6 +8,7 @@ namespace NGame.Platform.Desktop.Inputs;
 
 internal class DesktopInputSourceFactory(
 	IInputRegistry inputRegistry,
+	IInput input,
 	InputContextWrapper inputContextWrapper,
 	IView view
 ) : IFactory<DesktopInputSource>
@@ -15,7 +16,7 @@ internal class DesktopInputSourceFactory(
 	public DesktopInputSource Create()
 	{
 		var source =
-			new DesktopInputSource(inputRegistry, inputContextWrapper, view);
+			new DesktopInputSource(inputRegistry, input, inputContextWrapper, view);
 
 		source.Initialize();
 

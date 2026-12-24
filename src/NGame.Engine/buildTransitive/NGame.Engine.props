@@ -42,9 +42,6 @@
         <NgAssetData Include="**/*.wav" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)">
             <Discriminator>NGame.Engine.AudioClip</Discriminator>
         </NgAssetData>
-        <NgAssetData Include="**/*.otf;**/*.ttf" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)">
-            <Discriminator>NGame.Graphics.Font</Discriminator>
-        </NgAssetData>
         <NgAssetData Include="**/*.png" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)">
             <Discriminator>NGame.Engine.Texture</Discriminator>
         </NgAssetData>

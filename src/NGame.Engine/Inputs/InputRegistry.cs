@@ -23,12 +23,14 @@ internal sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 	public event Action<string, int>? TextComposition;
 	public event Action<bool>? TextInputVisibilityChanged;
 	public event Action<bool>? TextInputVisibilityRequested;
+	public event Action<CursorStyle>? CursorRequested;
 
 
 	public IReadOnlyList<InputDevice> Devices => _deviceList;
 	public IReadOnlyList<PointerState> Pointers => _pointerList;
 	public Vector2 SurfaceSize { get; private set; }
 	public bool IsTextInputVisible { get; private set; }
+	public CursorStyle Cursor { get; private set; } = CursorStyle.Arrow;
 
 
 	public IInputDeviceToken AddDevice(Guid id, DeviceInfo info)
@@ -100,6 +102,13 @@ internal sealed class InputRegistry : IInputRegistry, IInput, IUpdateable
 
 	public void SetTextInputVisible(bool visible) =>
 		TextInputVisibilityRequested?.Invoke(visible);
+
+
+	public void SetCursor(CursorStyle cursor)
+	{
+		Cursor = cursor;
+		CursorRequested?.Invoke(cursor);
+	}
 
 
 	public void Update()

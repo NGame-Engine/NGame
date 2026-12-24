@@ -4,7 +4,7 @@ namespace NGame.Platform.Desktop.Graphics.Apis;
 
 
 
-public class ShaderApi(LowLevelCalls lowLevelCalls)
+internal class ShaderApi(LowLevelCalls lowLevelCalls)
 {
 	public uint CompileShader(string vertexSource, string fragmentSource)
 	{

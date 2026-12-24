@@ -13,6 +13,7 @@ public static class DesktopInputInstaller
 	)
 	{
 		builder.Services.AddSingleton<InputContextWrapper>();
+		builder.Services.AddSingleton<IClipboard, DesktopClipboard>();
 		builder.Services.AddFactory<DesktopInputSource, DesktopInputSourceFactory>();
 
 		return builder;

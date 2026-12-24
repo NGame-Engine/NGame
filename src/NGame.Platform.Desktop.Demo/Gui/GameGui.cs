@@ -1,5 +1,5 @@
 using Myra.Graphics2D.UI;
-using NGame.Engine;
+using NGame.Plugin.MyraUI;
 
 namespace NGame.Platform.Desktop.Demo.Gui;
 

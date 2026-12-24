@@ -5,7 +5,7 @@ namespace NGame.Platform.Desktop.Graphics;
 
 
 
-public class Resource(Type locatorType, string fileName)
+internal class Resource(Type locatorType, string fileName)
 {
 	public Stream OpenStream() =>
 		Assembly

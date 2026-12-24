@@ -1,5 +1,5 @@
 {
   "$schema": "https://ngame-engine.net/schemas/asset/v1/schema.json",
-  "$asset": "NGame.Engine.UserInterface",
+  "$asset": "NGame.Plugin.MyraUI.GuiDefinition",
   "Id": "6103f620-0ef5-4a7c-b0bb-a2087ab55b19"
 }

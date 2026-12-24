@@ -16,6 +16,10 @@ public interface IEcs
 	TComponent? GetOptionalComponent<TComponent>(Guid entityId);
 
 
+	/// <summary>True when the entity currently has a component of that type.</summary>
+	bool HasComponent<TComponent>(Guid entityId);
+
+
 	void UpdateExistingComponent<TComponent>(Guid entityId, TComponent component)
 		where TComponent : notnull;
 

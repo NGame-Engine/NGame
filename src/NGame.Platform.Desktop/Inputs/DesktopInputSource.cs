@@ -11,6 +11,7 @@ namespace NGame.Platform.Desktop.Inputs;
 
 internal sealed class DesktopInputSource(
 	IInputRegistry registry,
+	IInput input,
 	InputContextWrapper inputContextWrapper,
 	IView view
 )
@@ -59,6 +60,44 @@ internal sealed class DesktopInputSource(
 
 		registry.SetSurfaceSize(ToVector(view.FramebufferSize));
 		view.FramebufferResize += size => registry.SetSurfaceSize(ToVector(size));
+
+		input.CursorRequested += SetCursor;
+		SetCursor(input.Cursor);
+	}
+
+
+	private void SetCursor(CursorStyle cursorStyle)
+	{
+		var mouse = inputContextWrapper.InputContext.Mice.FirstOrDefault();
+		if (mouse == null) return;
+
+		if (cursorStyle == CursorStyle.None)
+		{
+			mouse.Cursor.CursorMode = CursorMode.Hidden;
+			return;
+		}
+
+		mouse.Cursor.CursorMode = CursorMode.Normal;
+		mouse.Cursor.StandardCursor = cursorStyle switch
+		{
+			CursorStyle.Arrow => StandardCursor.Arrow,
+			CursorStyle.IBeam => StandardCursor.IBeam,
+			CursorStyle.Wait => StandardCursor.Wait,
+			CursorStyle.Crosshair => StandardCursor.Crosshair,
+			CursorStyle.WaitArrow => StandardCursor.WaitArrow,
+			CursorStyle.ResizeNWSE => StandardCursor.NwseResize,
+			CursorStyle.ResizeNESW => StandardCursor.NeswResize,
+			CursorStyle.ResizeEW => StandardCursor.HResize,
+			CursorStyle.ResizeNS => StandardCursor.VResize,
+			CursorStyle.Move => StandardCursor.ResizeAll,
+			CursorStyle.NotAllowed => StandardCursor.NotAllowed,
+			CursorStyle.Hand => StandardCursor.Hand,
+			_ => throw new ArgumentOutOfRangeException(
+				nameof(cursorStyle),
+				cursorStyle,
+				null
+			),
+		};
 	}
 
 
