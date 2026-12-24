@@ -266,7 +266,41 @@ public class InspectorSchemaBuilderTests
 		mode.Value.Should().Be("Orthographic");
 
 		mode.Updater!.SetValue("Perspective").IsError.Should().BeFalse();
-		component.Node["Mode"]!.GetValue<int>().Should().Be(0);
+		component.Node["Mode"].Should().BeNull();
+	}
+
+
+	[Fact]
+	public void OmitsPropertiesThatDeserializeToTheSavedValue()
+	{
+		using var project = new TempProject();
+		var (builder, document) = CreateBuilder(project);
+
+		var component = document.Entities[0].AddComponent("Test.SampleComponent");
+		component.Node["Position"] = "1;2;3";
+		var element = builder.BuildComponent(component, () => { });
+		var position = element.Children.Single(x => x.Label == "Position");
+
+		position.Updater!.SetValue("0;0;0").IsError.Should().BeFalse();
+		component.Node["Position"].Should().BeNull();
+
+		position.Updater.SetValue("1;2;3").IsError.Should().BeFalse();
+		component.Node["Position"]!.GetValue<string>().Should().Be("1;2;3");
+	}
+
+
+	[Fact]
+	public void KeepsPropertiesRequiredByTheirType()
+	{
+		using var project = new TempProject();
+		var (builder, document) = CreateBuilder(project);
+
+		var component = document.Entities[0].AddComponent("Test.RequiredComponent");
+		var element = builder.BuildComponent(component, () => { });
+		var count = element.Children.Single(x => x.Label == "Count");
+
+		count.Updater!.SetValue("5").IsError.Should().BeFalse();
+		component.Node["Count"]!.GetValue<int>().Should().Be(5);
 	}
 
 

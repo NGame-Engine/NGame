@@ -98,7 +98,7 @@ internal sealed class InspectorSchemaBuilder(
 
 		var children = GetEditableProperties(type)
 			.Where(x => x.Name != skipPropertyName)
-			.Select(property => BuildProperty(node, property, defaults, onChanged))
+			.Select(property => BuildProperty(node, type, property, defaults, onChanged))
 			.ToArray();
 
 		return EditorElement.Group(label, children);
@@ -107,6 +107,7 @@ internal sealed class InspectorSchemaBuilder(
 
 	private EditorElement BuildProperty(
 		JsonObject node,
+		Type ownerType,
 		PropertyInfo property,
 		JsonObject? defaults,
 		Action onChanged
@@ -118,9 +119,63 @@ internal sealed class InspectorSchemaBuilder(
 			property.PropertyType,
 			property.Name,
 			current,
-			value => node[property.Name] = value,
+			value => AssignProperty(node, ownerType, property, value),
 			onChanged
 		);
+	}
+
+
+	private void AssignProperty(
+		JsonObject node,
+		Type ownerType,
+		PropertyInfo property,
+		JsonNode? value
+	)
+	{
+		if (IsOmittedValue(node, ownerType, property, value))
+		{
+			node.Remove(property.Name);
+			return;
+		}
+
+		node[property.Name] = value;
+	}
+
+
+	private bool IsOmittedValue(
+		JsonObject node,
+		Type ownerType,
+		PropertyInfo property,
+		JsonNode? value
+	)
+	{
+		try
+		{
+			var candidate = node.DeepClone().AsObject();
+			candidate.Remove(property.Name);
+
+			var instance = candidate.Deserialize(ownerType, jsonOptions);
+			if (instance == null) return false;
+
+			var omitted = JsonSerializer.SerializeToNode(
+				property.GetValue(instance),
+				property.PropertyType,
+				jsonOptions
+			);
+
+			var intendedInstance = value?.Deserialize(property.PropertyType, ReadOptions);
+			var intended = JsonSerializer.SerializeToNode(
+				intendedInstance,
+				property.PropertyType,
+				jsonOptions
+			);
+
+			return JsonNode.DeepEquals(omitted, intended);
+		}
+		catch (Exception)
+		{
+			return false;
+		}
 	}
 
 
