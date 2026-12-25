@@ -138,7 +138,7 @@ public class DirectoryContentInitializer(
 	{
 		FileBrowserViewMode.BigIcons => 48,
 		FileBrowserViewMode.List => 16,
-		_ => 24,
+		_ => 48,
 	};
 
 

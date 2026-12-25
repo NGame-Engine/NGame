@@ -17,9 +17,6 @@ public class FileBrowserViewModel : ReactiveObject, IEditorView
 		SetBigIconsView = ReactiveCommand.Create(
 			() => SetViewMode(FileBrowserViewMode.BigIcons)
 		);
-		SetSmallIconsView = ReactiveCommand.Create(
-			() => SetViewMode(FileBrowserViewMode.SmallIcons)
-		);
 		SetListView = ReactiveCommand.Create(
 			() => SetViewMode(FileBrowserViewMode.List)
 		);
@@ -50,17 +47,14 @@ public class FileBrowserViewModel : ReactiveObject, IEditorView
 			if (field == value) return;
 			this.RaiseAndSetIfChanged(ref field, value);
 			this.RaisePropertyChanged(nameof(IsBigIconsView));
-			this.RaisePropertyChanged(nameof(IsSmallIconsView));
 			this.RaisePropertyChanged(nameof(IsListView));
 		}
-	} = FileBrowserViewMode.SmallIcons;
+	} = FileBrowserViewMode.BigIcons;
 
 	public bool IsBigIconsView => ViewMode == FileBrowserViewMode.BigIcons;
-	public bool IsSmallIconsView => ViewMode == FileBrowserViewMode.SmallIcons;
 	public bool IsListView => ViewMode == FileBrowserViewMode.List;
 
 	public ICommand SetBigIconsView { get; }
-	public ICommand SetSmallIconsView { get; }
 	public ICommand SetListView { get; }
 
 
@@ -68,7 +62,6 @@ public class FileBrowserViewModel : ReactiveObject, IEditorView
 	{
 		ViewMode = mode;
 		this.RaisePropertyChanged(nameof(IsBigIconsView));
-		this.RaisePropertyChanged(nameof(IsSmallIconsView));
 		this.RaisePropertyChanged(nameof(IsListView));
 	}
 }

@@ -21,11 +21,6 @@
 					IsChecked="{Binding IsBigIconsView, Mode=OneWay}"
 					Command="{Binding SetBigIconsView}" />
 				<ToggleButton
-					Content="▪"
-					ToolTip.Tip="Small icons (24px)"
-					IsChecked="{Binding IsSmallIconsView, Mode=OneWay}"
-					Command="{Binding SetSmallIconsView}" />
-				<ToggleButton
 					Content="☰"
 					ToolTip.Tip="List (16px)"
 					IsChecked="{Binding IsListView, Mode=OneWay}"

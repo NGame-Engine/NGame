@@ -100,13 +100,13 @@ public class DirectoryContentInitializerTests : IDisposable
 				x.ImageSize == 16 && x.ItemOrientation == Orientation.Horizontal
 			);
 
-		browser.ViewMode = FileBrowserViewMode.SmallIcons;
+		browser.ViewMode = FileBrowserViewMode.BigIcons;
 
 		content.IsListView.Should().BeFalse();
 		content
 			.Items.Should()
 			.OnlyContain(x =>
-				x.ImageSize == 24 && x.ItemOrientation == Orientation.Vertical
+				x.ImageSize == 48 && x.ItemOrientation == Orientation.Vertical
 			);
 	}
 
