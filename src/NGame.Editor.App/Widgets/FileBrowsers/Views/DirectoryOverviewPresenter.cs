@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using NGame.Editor.App.EditorIcons;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.ContextMenus.Views;
 using NGame.Editor.Core.Assets;
@@ -22,7 +23,8 @@ public interface IDirectoryOverviewPresenter
 public class DirectoryOverviewPresenter(
 	ILogger<DirectoryOverviewPresenter> logger,
 	DirectoryOverviewViewModel directoryOverviewViewModel,
-	ISolutionSessionProvider sessionProvider
+	ISolutionSessionProvider sessionProvider,
+	IEditorIconImages editorIconImages
 ) : IDirectoryOverviewPresenter
 {
 	public void ChangeRootDirectory(IAbsoluteDirectoryPath projectDirectory)
@@ -30,7 +32,7 @@ public class DirectoryOverviewPresenter(
 		directoryOverviewViewModel.SelectedDirectories.Clear();
 
 		directoryOverviewViewModel.RootDirectory =
-			new DirectoryViewModel(projectDirectory, new ContextMenuViewModel([]));
+			CreateDirectoryViewModel(projectDirectory);
 
 		AddDirectoryRecursively(directoryOverviewViewModel.RootDirectory, projectDirectory);
 	}
@@ -50,7 +52,7 @@ public class DirectoryOverviewPresenter(
 				return;
 			}
 
-			var viewModel = new DirectoryViewModel(directoryPath, new ContextMenuViewModel([]));
+			var viewModel = CreateDirectoryViewModel(directoryPath);
 			parent.Directories.Add(viewModel);
 			AddDirectoryRecursively(viewModel, directoryPath);
 			return;
@@ -60,9 +62,9 @@ public class DirectoryOverviewPresenter(
 
 		var filePath = FilePath.ParseAbsolute(e.FullPath);
 		var fileParent = FindDirectory(rootViewModel, filePath.ParentDirectory);
-		if (fileParent == null || fileParent.Files.Any(x => x.AbsoluteFilePath == filePath)) return;
+		if (fileParent == null) return;
 
-		fileParent.Files.Add(CreateFileViewModel(filePath));
+		AddFile(fileParent, filePath);
 	}
 
 
@@ -98,7 +100,7 @@ public class DirectoryOverviewPresenter(
 	{
 		foreach (var absoluteFilePath in directoryPath.GetChildFiles())
 		{
-			parentDirectory.Files.Add(CreateFileViewModel(absoluteFilePath));
+			AddFile(parentDirectory, absoluteFilePath);
 		}
 
 		foreach (var absoluteDirectoryPath in directoryPath.GetChildDirectories())
@@ -106,12 +108,46 @@ public class DirectoryOverviewPresenter(
 			var name = absoluteDirectoryPath.Name;
 			if (AssetFileConventions.IgnoredFolders.Contains(name)) continue;
 
-			var viewModel =
-				new DirectoryViewModel(absoluteDirectoryPath, new ContextMenuViewModel([]));
+			var viewModel = CreateDirectoryViewModel(absoluteDirectoryPath);
 			parentDirectory.Directories.Add(viewModel);
 			AddDirectoryRecursively(viewModel, absoluteDirectoryPath);
 		}
 	}
+
+
+	private void AddFile(DirectoryViewModel directory, IAbsoluteFilePath filePath)
+	{
+		var path = filePath.PathExport;
+		var isSidecar = path.EndsWith(AssetFileConventions.SidecarSuffix, StringComparison.Ordinal);
+
+		if (isSidecar)
+		{
+			var dataPath = path[..^AssetFileConventions.SidecarSuffix.Length];
+			var dataFile = directory.Files
+				.FirstOrDefault(x => x.AbsoluteFilePath.PathExport == dataPath);
+			if (dataFile != null) directory.Files.Remove(dataFile);
+		}
+		else
+		{
+			var sidecarPath = path + AssetFileConventions.SidecarSuffix;
+			if (directory.Files.Any(x => x.AbsoluteFilePath.PathExport == sidecarPath)) return;
+			if (File.Exists(sidecarPath)) return;
+		}
+
+		if (directory.Files.Any(x => x.AbsoluteFilePath.PathExport == path)) return;
+
+		directory.Files.Add(CreateFileViewModel(filePath));
+	}
+
+
+	private DirectoryViewModel CreateDirectoryViewModel(
+		IAbsoluteDirectoryPath directoryPath
+	) =>
+		new(
+			directoryPath,
+			new ContextMenuViewModel([]),
+			editorIconImages.Directory
+		);
 
 
 	private FileViewModel CreateFileViewModel(IAbsoluteFilePath filePath)
@@ -119,7 +155,11 @@ public class DirectoryOverviewPresenter(
 		var assetFile = sessionProvider.Current?.Assets.Files
 			.FirstOrDefault(x => x.FilePath == filePath.PathExport);
 
-		return new FileViewModel(filePath, assetFile?.Discriminator);
+		return new FileViewModel(
+			filePath,
+			assetFile?.Discriminator,
+			assetFile?.DataFilePath
+		);
 	}
 
 
@@ -136,12 +176,22 @@ public class DirectoryOverviewPresenter(
 	}
 
 
-	private static void RemovePath(DirectoryViewModel root, string fullPath)
+	private void RemovePath(DirectoryViewModel root, string fullPath)
 	{
 		var file = root.Files.FirstOrDefault(x => x.AbsoluteFilePath.PathExport == fullPath);
 		if (file != null)
 		{
 			root.Files.Remove(file);
+
+			if (fullPath.EndsWith(AssetFileConventions.SidecarSuffix, StringComparison.Ordinal))
+			{
+				var dataPath = fullPath[..^AssetFileConventions.SidecarSuffix.Length];
+				if (File.Exists(dataPath))
+				{
+					AddFile(root, FilePath.ParseAbsolute(dataPath));
+				}
+			}
+
 			return;
 		}
 

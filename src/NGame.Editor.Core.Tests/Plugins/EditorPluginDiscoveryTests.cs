@@ -1,9 +1,11 @@
 using System.Numerics;
 using AwesomeAssertions;
+using NGame.Editor.Core.Icons;
 using NGame.Editor.Core.Plugins;
 using NGame.Editor.Core.Projects;
 using NGame.Engine;
 using NGame.Engine.Editor;
+using NSubstitute;
 
 namespace NGame.Editor.Core.Tests.Plugins;
 
@@ -34,13 +36,17 @@ public class EditorPluginDiscoveryTests
 		{
 			var context = new ProjectAssemblyContext([gameAssemblyPath]);
 			var log = new List<string>();
+			var icons = new EditorIconLibrary();
+			var services = Substitute.For<IServiceProvider>();
+			services.GetService(typeof(IEditorIconLibrary)).Returns(icons);
 
 			try
 			{
 				using var session = EditorPluginLoader.Load(
 					context,
 					[gameAssemblyPath],
-					log.Add
+					log.Add,
+					services
 				);
 
 				session.IsCustomized(typeof(Vector2)).Should().BeTrue();
@@ -50,6 +56,16 @@ public class EditorPluginDiscoveryTests
 				session.IsCustomized(typeof(IntVector3)).Should().BeTrue();
 				session.IsCustomized(typeof(IntVector4)).Should().BeTrue();
 				session.IsCustomized(typeof(Color32)).Should().BeTrue();
+
+				icons.Find(EditorIconKind.Asset, "NGame.Engine.AudioClip")
+					.Should()
+					.NotBeNull();
+				icons.Find(EditorIconKind.Component, BuiltInDiscriminators.Camera)
+					.Should()
+					.NotBeNull();
+				icons.Find(EditorIconKind.File, ".CS").Should().NotBeNull();
+				session.FindFilePreviewProvider(".png").Should().NotBeNull();
+				log.Should().BeEmpty();
 			}
 			finally
 			{

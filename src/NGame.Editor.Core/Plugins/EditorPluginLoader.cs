@@ -1,4 +1,6 @@
 using System.Reflection;
+using NGame.Editor;
+using NGame.Editor.Core.Icons;
 using NGame.Editor.Core.Projects;
 
 namespace NGame.Editor.Core.Plugins;
@@ -17,7 +19,10 @@ internal static class EditorPluginLoader
 		IServiceProvider? services = null
 	)
 	{
-		var session = new EditorPluginSession(services);
+		var icons =
+			services?.GetService(typeof(IEditorIconLibrary)) as IEditorIconLibrary
+			?? new EditorIconLibrary();
+		var session = new EditorPluginSession(services, icons);
 
 		var pluginDirectories = assemblyPaths
 			.Select(Path.GetDirectoryName)
@@ -160,6 +165,51 @@ internal static class EditorPluginLoader
 				log(e.Message);
 			}
 		}
+
+		CommitIcons(
+			assemblyName,
+			pluginType.Assembly,
+			session,
+			registry.Icons,
+			log
+		);
+
+		foreach (var (discriminator, provider) in registry.AssetPreviewProviders)
+		{
+			session.RegisterAssetPreviewProvider(discriminator, provider);
+		}
+
+		foreach (var (extension, provider) in registry.FilePreviewProviders)
+		{
+			session.RegisterFilePreviewProvider(extension, provider);
+		}
+	}
+
+
+	private static void CommitIcons(
+		string assemblyName,
+		Assembly pluginAssembly,
+		EditorPluginSession session,
+		IEnumerable<StagedIcon> icons,
+		Action<string> log
+	)
+	{
+		foreach (var icon in icons)
+		{
+			using var stream = pluginAssembly.GetManifestResourceStream(icon.ResourceName);
+			if (stream == null)
+			{
+				log(
+					$"Editor plugin '{assemblyName}': icon resource " +
+					$"'{icon.ResourceName}' was not found"
+				);
+				continue;
+			}
+
+			using var memory = new MemoryStream();
+			stream.CopyTo(memory);
+			session.RegisterIcon(icon.Kind, icon.Key, memory.ToArray());
+		}
 	}
 
 
@@ -167,10 +217,20 @@ internal static class EditorPluginLoader
 		$"{version.Major}.{version.Minor}.{Math.Max(version.Build, 0)}";
 
 
+	private sealed record StagedIcon(
+		EditorIconKind Kind,
+		string Key,
+		string ResourceName
+	);
+
+
 	private sealed class StagingRegistry(IServiceProvider? services)
 		: IEditorPluginRegistry
 	{
 		public Dictionary<Type, Func<TypeEditorContext, object>> Registrations { get; } = [];
+		public List<StagedIcon> Icons { get; } = [];
+		public List<(string Discriminator, EditorPreviewProvider Provider)> AssetPreviewProviders { get; } = [];
+		public List<(string Extension, EditorPreviewProvider Provider)> FilePreviewProviders { get; } = [];
 
 
 		public void RegisterTypeEditor(
@@ -185,6 +245,46 @@ internal static class EditorPluginLoader
 				);
 			}
 		}
+
+
+		public void RegisterAssetIcon(string discriminator, string resourceName) =>
+			Icons.Add(new StagedIcon(
+				EditorIconKind.Asset,
+				discriminator,
+				resourceName
+			));
+
+
+		public void RegisterComponentIcon(string discriminator, string resourceName) =>
+			Icons.Add(new StagedIcon(
+				EditorIconKind.Component,
+				discriminator,
+				resourceName
+			));
+
+
+		public void RegisterFileIcon(string extension, string resourceName) =>
+			Icons.Add(new StagedIcon(
+				EditorIconKind.File,
+				EditorIconLibrary.NormalizeExtension(extension),
+				resourceName
+			));
+
+
+		public void RegisterAssetPreviewProvider(
+			string discriminator,
+			EditorPreviewProvider provider
+		) =>
+			AssetPreviewProviders.Add((discriminator, provider));
+
+
+		public void RegisterFilePreviewProvider(
+			string extension,
+			EditorPreviewProvider provider
+		) =>
+			FilePreviewProviders.Add(
+				(EditorIconLibrary.NormalizeExtension(extension), provider)
+			);
 
 
 		public T? GetService<T>() where T : class =>

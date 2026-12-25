@@ -3,26 +3,29 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:views="clr-namespace:NGame.Editor.App.Widgets.FileBrowsers.Views"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="NGame.Editor.App.Widgets.FileBrowsers.Views.DirectoryOverviewView"
              x:DataType="views:DirectoryOverviewViewModel"
-             d:DataContext="{x:Static views:FileBrowserDesignData.DirectoryOverviewExample}">
+             d:DataContext="{x:Static views:FileBrowserDesignData.DirectoryOverviewExample}"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 
 	<StackPanel>
-		
+
 		<TreeView
 			ItemsSource="{Binding RootDirectories}"
 			SelectedItems="{Binding SelectedDirectories}">
 			<TreeView.ItemTemplate>
 				<TreeDataTemplate ItemsSource="{Binding Directories}">
-					<TextBlock
-						Text="{Binding DisplayName}"
-						ContextMenu="{Binding ContextMenu, Converter={StaticResource ContextMenuConverter}}" />
+					<StackPanel
+						Orientation="Horizontal"
+						Spacing="4"
+						ContextMenu="{Binding ContextMenu, Converter={StaticResource ContextMenuConverter}}">
+						<Image Width="16" Height="16" Source="{Binding Image}" Stretch="Uniform" />
+						<TextBlock VerticalAlignment="Center" Text="{Binding DisplayName}" />
+					</StackPanel>
 				</TreeDataTemplate>
 			</TreeView.ItemTemplate>
 		</TreeView>
 
 	</StackPanel>
-	
-</UserControl>
 
+</UserControl>

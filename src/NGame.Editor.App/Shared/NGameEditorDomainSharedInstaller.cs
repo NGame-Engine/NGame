@@ -1,6 +1,7 @@
 using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NGame.Editor.App.EditorIcons;
 using NGame.Editor.App.NGameAvalonia;
 using NGame.Editor.App.Windows.Launcher;
 using NGame.Editor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
@@ -21,6 +22,9 @@ public static class NGameEditorDomainSharedInstaller
 		builder.Services.AddSingleton<IAppWindowSwitcher, AppWindowSwitcher>();
 
 		builder.Services.AddTransient<IFilePickerOpener, FilePickerOpener>();
+
+		builder.Services.AddSingleton<IEditorIconImages, EditorIconImages>();
+		builder.Services.AddSingleton<IEditorPreviewImages, EditorPreviewImages>();
 
 		return builder;
 	}

@@ -8,17 +8,16 @@
              d:DataContext="{x:Static views:FileBrowserDesignData.DirectoryContentItemExample}"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 
-	<UserControl.Styles>
-		<Style Selector="Label#Icon">
-			<Setter Property="FontSize" Value="24" />
-		</Style>
-	</UserControl.Styles>
-
 	<Border Background="Transparent">
 		<StackPanel>
-			<Label x:Name="Icon" Content="{Binding Icon}" />
+			<Image
+				x:Name="Icon"
+				Width="{Binding ImageSize}"
+				Height="{Binding ImageSize}"
+				Source="{Binding Image}"
+				Stretch="Uniform" />
 			<Label x:Name="Text" Content="{Binding DisplayName}" />
 		</StackPanel>
 	</Border>
-	
+
 </UserControl>
