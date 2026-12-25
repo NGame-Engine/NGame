@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NGame.Editor.Core.Icons;
 using NGame.Editor.Core.Projects;
 
 namespace NGame.Editor.Core;
@@ -15,6 +16,7 @@ public static class EditorCoreInstaller
 			builder.Services.AddSingleton<ISolutionLayoutReader, SolutionLayoutReader>();
 			builder.Services.AddSingleton<ISolutionBuilder, SolutionBuilder>();
 			builder.Services.AddSingleton<ISolutionSessionFactory, SolutionSessionFactory>();
+			builder.Services.AddSingleton<IEditorIconLibrary, EditorIconLibrary>();
 
 			return builder;
 		}

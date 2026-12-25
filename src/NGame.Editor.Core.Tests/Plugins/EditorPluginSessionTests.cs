@@ -1,6 +1,7 @@
 using System.Numerics;
 using AwesomeAssertions;
 using NGame.Editor;
+using NGame.Editor.Core.Icons;
 using NGame.Editor.Core.Plugins;
 using NSubstitute;
 
@@ -56,6 +57,40 @@ public class EditorPluginSessionTests
 			session.RegisterTypeEditor(typeof(Vector3), _ => new object());
 
 		register.Should().Throw<InvalidOperationException>();
+	}
+
+
+	[Fact]
+	public void LetsLaterIconRegistrationsOverwriteEarlierOnes()
+	{
+		var icons = new EditorIconLibrary();
+		using var session = new EditorPluginSession(icons: icons);
+		var first = new byte[] { 1 };
+		var second = new byte[] { 2 };
+
+		session.RegisterIcon(EditorIconKind.Asset, "Game.Asset", first);
+		session.RegisterIcon(EditorIconKind.Asset, "Game.Asset", second);
+
+		icons.Find(EditorIconKind.Asset, "Game.Asset").Should().BeSameAs(second);
+	}
+
+
+	[Fact]
+	public void MatchesFileIconsAndPreviewsCaseInsensitively()
+	{
+		var icons = new EditorIconLibrary();
+		using var session = new EditorPluginSession(icons: icons);
+		var bytes = new byte[] { 1 };
+		EditorPreviewProvider first = _ => Task.FromResult<byte[]?>(null);
+		EditorPreviewProvider second = _ => Task.FromResult<byte[]?>(null);
+
+		session.RegisterIcon(EditorIconKind.File, ".cs", bytes);
+		session.RegisterFilePreviewProvider("PNG", first);
+		session.RegisterFilePreviewProvider(".png", second);
+
+		icons.Find(EditorIconKind.File, ".CS").Should().BeSameAs(bytes);
+		session.FindFilePreviewProvider("png").Should().BeSameAs(second);
+		session.FindAssetPreviewProvider(".png").Should().BeNull();
 	}
 
 

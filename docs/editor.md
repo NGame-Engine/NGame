@@ -97,13 +97,24 @@ registers an Avalonia control factory per type. The factory receives the JSON
 value site, so plugin edits write into the document and mark it changed like
 built-in editors do.
 
+A plugin can also register icons and preview providers. Icons match an asset
+`$asset` discriminator, a component `$type` discriminator, or a file extension
+and are manifest resource names of square PNGs embedded in the plugin assembly;
+128 by 128 pixels is the standard size. Preview providers match an asset
+discriminator or file extension and return PNG bytes; the editor calls them off
+the UI thread and caches the decoded preview. Icons are copied into the editor
+while the plugin loads, so they stay available across reloads until a later load
+overwrites them. A duplicate icon or preview registration from a later plugin
+replaces the earlier one.
+
 The editor package target copies editor plugin assemblies into
 `ngame-editor-plugins` beside the game output, and the editor scans those
 folders after building the game. `NGame.Engine` ships its editor part this way;
-it provides the vector field editors for `Vector2/3/4` and `IntVector2/3/4`.
-Editor plugins are loaded into the game's collectible assembly context and
-unloaded with it on Reload. The plugin's `NGame.Editor` major version must
-match the editor's and its minor version may not be newer.
+it provides the vector field editors for `Vector2/3/4` and `IntVector2/3/4`, the
+icons for audio clips, cameras and C# files, and the PNG preview. Editor plugins
+are loaded into the game's collectible assembly context and unloaded with it on
+Reload. The plugin's `NGame.Editor` major version must match the editor's and
+its minor version may not be newer.
 
 ## Window layout
 

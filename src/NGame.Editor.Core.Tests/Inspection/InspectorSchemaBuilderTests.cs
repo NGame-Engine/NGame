@@ -361,5 +361,13 @@ public class InspectorSchemaBuilderTests
 
 
 		public object? CreateView(Type type, TypeEditorContext context) => null;
+
+
+		public EditorPreviewProvider? FindAssetPreviewProvider(string discriminator) =>
+			null;
+
+
+		public EditorPreviewProvider? FindFilePreviewProvider(string extension) =>
+			null;
 	}
 }

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using NGame.Editor.App.EditorIcons;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.ContextMenus.Views;
 using NGame.Editor.Core.Assets;
@@ -22,7 +23,8 @@ public interface IDirectoryOverviewPresenter
 public class DirectoryOverviewPresenter(
 	ILogger<DirectoryOverviewPresenter> logger,
 	DirectoryOverviewViewModel directoryOverviewViewModel,
-	ISolutionSessionProvider sessionProvider
+	ISolutionSessionProvider sessionProvider,
+	IEditorIconImages editorIconImages
 ) : IDirectoryOverviewPresenter
 {
 	public void ChangeRootDirectory(IAbsoluteDirectoryPath projectDirectory)
@@ -30,7 +32,7 @@ public class DirectoryOverviewPresenter(
 		directoryOverviewViewModel.SelectedDirectories.Clear();
 
 		directoryOverviewViewModel.RootDirectory =
-			new DirectoryViewModel(projectDirectory, new ContextMenuViewModel([]));
+			CreateDirectoryViewModel(projectDirectory);
 
 		AddDirectoryRecursively(directoryOverviewViewModel.RootDirectory, projectDirectory);
 	}
@@ -50,7 +52,7 @@ public class DirectoryOverviewPresenter(
 				return;
 			}
 
-			var viewModel = new DirectoryViewModel(directoryPath, new ContextMenuViewModel([]));
+			var viewModel = CreateDirectoryViewModel(directoryPath);
 			parent.Directories.Add(viewModel);
 			AddDirectoryRecursively(viewModel, directoryPath);
 			return;
@@ -106,8 +108,7 @@ public class DirectoryOverviewPresenter(
 			var name = absoluteDirectoryPath.Name;
 			if (AssetFileConventions.IgnoredFolders.Contains(name)) continue;
 
-			var viewModel =
-				new DirectoryViewModel(absoluteDirectoryPath, new ContextMenuViewModel([]));
+			var viewModel = CreateDirectoryViewModel(absoluteDirectoryPath);
 			parentDirectory.Directories.Add(viewModel);
 			AddDirectoryRecursively(viewModel, absoluteDirectoryPath);
 		}
@@ -139,12 +140,26 @@ public class DirectoryOverviewPresenter(
 	}
 
 
+	private DirectoryViewModel CreateDirectoryViewModel(
+		IAbsoluteDirectoryPath directoryPath
+	) =>
+		new(
+			directoryPath,
+			new ContextMenuViewModel([]),
+			editorIconImages.Directory
+		);
+
+
 	private FileViewModel CreateFileViewModel(IAbsoluteFilePath filePath)
 	{
 		var assetFile = sessionProvider.Current?.Assets.Files
 			.FirstOrDefault(x => x.FilePath == filePath.PathExport);
 
-		return new FileViewModel(filePath, assetFile?.Discriminator);
+		return new FileViewModel(
+			filePath,
+			assetFile?.Discriminator,
+			assetFile?.DataFilePath
+		);
 	}
 
 

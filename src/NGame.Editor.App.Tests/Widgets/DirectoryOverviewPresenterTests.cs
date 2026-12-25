@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
+using NGame.Editor.App.EditorIcons;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.FileBrowsers.Views;
 using NGame.Editor.Core.Projects;
@@ -53,6 +54,9 @@ public class DirectoryOverviewPresenterTests : IDisposable
 		assetEntry
 			.AbsoluteFilePath.PathExport.Should()
 			.Be(Path.Combine(_root, "abc.png.ng.json"));
+		assetEntry
+			.ContentFilePath.Should()
+			.Be(Path.Combine(_root, "abc.png"));
 	}
 
 
@@ -89,7 +93,8 @@ public class DirectoryOverviewPresenterTests : IDisposable
 		return new DirectoryOverviewPresenter(
 			NullLogger<DirectoryOverviewPresenter>.Instance,
 			overview,
-			sessionProvider
+			sessionProvider,
+			Substitute.For<IEditorIconImages>()
 		);
 	}
 
