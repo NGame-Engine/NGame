@@ -8,16 +8,16 @@
              d:DataContext="{x:Static views:FileBrowserDesignData.DirectoryOverviewExample}"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 
-	<StackPanel>
-
+	<ScrollViewer VerticalScrollBarVisibility="Auto">
 		<TreeView
-			ItemsSource="{Binding RootDirectories}"
+			ItemsSource="{Binding VisibleRootDirectories}"
 			SelectedItems="{Binding SelectedDirectories}">
 			<TreeView.ItemTemplate>
-				<TreeDataTemplate ItemsSource="{Binding Directories}">
+				<TreeDataTemplate ItemsSource="{Binding VisibleDirectories}">
 					<StackPanel
 						Orientation="Horizontal"
 						Spacing="4"
+						ToolTip.Tip="{Binding DisplayName}"
 						ContextMenu="{Binding ContextMenu, Converter={StaticResource ContextMenuConverter}}">
 						<Image Width="16" Height="16" Source="{Binding Image}" Stretch="Uniform" />
 						<TextBlock VerticalAlignment="Center" Text="{Binding DisplayName}" />
@@ -25,7 +25,6 @@
 				</TreeDataTemplate>
 			</TreeView.ItemTemplate>
 		</TreeView>
-
-	</StackPanel>
+	</ScrollViewer>
 
 </UserControl>

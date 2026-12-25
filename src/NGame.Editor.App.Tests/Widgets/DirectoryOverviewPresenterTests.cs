@@ -85,6 +85,38 @@ public class DirectoryOverviewPresenterTests : IDisposable
 	}
 
 
+	[Fact]
+	public void FilteringShowsOnlyDirectoriesContainingMatchingFiles()
+	{
+		WriteFile("folder-a/alpha.txt", "");
+		WriteFile("folder-b/sub/beta.png", "");
+		WriteFile("folder-c/gamma.txt", "");
+
+		var overview = new DirectoryOverviewViewModel();
+		var presenter = CreatePresenter(overview);
+		presenter.ChangeRootDirectory(DirectoryPath.ParseAbsolute(_root));
+
+		overview.SearchFilter = "beta";
+
+		var root = overview.VisibleRootDirectories.Should().ContainSingle().Subject;
+		root
+			.VisibleDirectories.Select(x => x.Name)
+			.Should()
+			.Equal(["folder-b"]);
+		root.VisibleDirectories[0]
+			.VisibleDirectories.Select(x => x.Name)
+			.Should()
+			.Equal(["sub"]);
+
+		overview.SearchFilter = "";
+
+		root
+			.VisibleDirectories.Select(x => x.Name)
+			.Should()
+			.BeEquivalentTo(["folder-a", "folder-b", "folder-c"]);
+	}
+
+
 	private DirectoryOverviewPresenter CreatePresenter(DirectoryOverviewViewModel overview)
 	{
 		var sessionProvider = Substitute.For<ISolutionSessionProvider>();
@@ -99,6 +131,12 @@ public class DirectoryOverviewPresenterTests : IDisposable
 	}
 
 
-	private void WriteFile(string name, string content) =>
-		File.WriteAllText(Path.Combine(_root, name), content);
+	private void WriteFile(string name, string content)
+	{
+		var path = Path.Combine(_root, name);
+		var directory = Path.GetDirectoryName(path);
+		if (directory != null) Directory.CreateDirectory(directory);
+
+		File.WriteAllText(path, content);
+	}
 }

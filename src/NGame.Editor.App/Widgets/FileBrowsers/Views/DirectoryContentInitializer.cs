@@ -1,4 +1,5 @@
 using System.Reactive.Linq;
+using Avalonia.Layout;
 using Avalonia.Media.Imaging;
 using DynamicData;
 using DynamicData.Binding;
@@ -21,11 +22,12 @@ public class DirectoryContentInitializer(
 	IEditorIconImages editorIconImages,
 	IEditorPreviewImages editorPreviewImages,
 	ISolutionSessionProvider sessionProvider,
-	IUiThreadDispatcher uiThreadDispatcher
+	IUiThreadDispatcher uiThreadDispatcher,
+	FileBrowserViewModel fileBrowserViewModel
 )
 {
-	private const double DefaultImageSize = 24;
 	private const int PreviewSize = 128;
+	private const double ListItemWidth = 160;
 
 
 	public void Create()
@@ -50,24 +52,38 @@ public class DirectoryContentInitializer(
 		selectedDirectoriesChangeSet
 			.TransformMany(x => x.Directories)
 			.Transform(Map)
-			.Bind(directoryContentViewModel.Items)
+			.Bind(directoryContentViewModel.AllDirectories)
 			.Subscribe();
 
 		selectedDirectoriesChangeSet
 			.TransformMany(x => x.Files)
 			.Transform(Map)
-			.Bind(directoryContentViewModel.Items)
+			.Bind(directoryContentViewModel.AllFiles)
 			.Subscribe();
+
+		fileBrowserViewModel
+			.WhenAnyValue(x => x.SearchFilter)
+			.Subscribe(filter => directoryContentViewModel.SearchFilter = filter);
+
+		fileBrowserViewModel
+			.WhenAnyValue(x => x.ViewMode)
+			.Subscribe(ApplyViewMode);
 	}
 
 
-	private DirectoryContentItemViewModel Map(DirectoryViewModel directoryViewModel) =>
-		new()
+	private DirectoryContentItemViewModel Map(DirectoryViewModel directoryViewModel)
+	{
+		var mode = fileBrowserViewModel.ViewMode;
+
+		return new DirectoryContentItemViewModel
 		{
 			Name = directoryViewModel.Name,
 			IsFolder = true,
 			Image = editorIconImages.Directory,
-			ImageSize = DefaultImageSize,
+			ImageSize = GetImageSize(mode),
+			ItemOrientation = GetItemOrientation(mode),
+			ItemWidth = GetItemWidth(mode),
+			TruncateName = true,
 			Open = ReactiveCommand.Create(() =>
 			{
 				var selectedDirectories = directoryOverviewViewModel.SelectedDirectories;
@@ -76,17 +92,22 @@ public class DirectoryContentInitializer(
 				selectedDirectories.Add(directoryViewModel);
 			}),
 		};
+	}
 
 
 	private DirectoryContentItemViewModel Map(FileViewModel fileViewModel)
 	{
+		var mode = fileBrowserViewModel.ViewMode;
 		var item = new DirectoryContentItemViewModel
 		{
 			Name = fileViewModel.DisplayName,
 			FullPath = fileViewModel.AbsoluteFilePath.PathExport,
 			IsFolder = false,
 			Image = FindIcon(fileViewModel),
-			ImageSize = DefaultImageSize,
+			ImageSize = GetImageSize(mode),
+			ItemOrientation = GetItemOrientation(mode),
+			ItemWidth = GetItemWidth(mode),
+			TruncateName = true,
 			Open = ReactiveCommand.Create(() =>
 				fileBrowserService.OpenFile(fileViewModel.AbsoluteFilePath)
 			),
@@ -95,6 +116,42 @@ public class DirectoryContentInitializer(
 		StartPreview(item, fileViewModel);
 		return item;
 	}
+
+
+	private void ApplyViewMode(FileBrowserViewMode mode)
+	{
+		var imageSize = GetImageSize(mode);
+		var orientation = GetItemOrientation(mode);
+		var itemWidth = GetItemWidth(mode);
+
+		foreach (var item in directoryContentViewModel.AllDirectories.Concat(
+			directoryContentViewModel.AllFiles
+		))
+		{
+			item.ImageSize = imageSize;
+			item.ItemOrientation = orientation;
+			item.ItemWidth = itemWidth;
+			item.TruncateName = true;
+		}
+	}
+
+
+	private static double GetImageSize(FileBrowserViewMode mode) => mode switch
+	{
+		FileBrowserViewMode.BigIcons => 48,
+		FileBrowserViewMode.List => 16,
+		_ => 48,
+	};
+
+
+	private static double GetItemWidth(FileBrowserViewMode mode) =>
+		mode == FileBrowserViewMode.List ? ListItemWidth : double.NaN;
+
+
+	private static Orientation GetItemOrientation(FileBrowserViewMode mode) =>
+		mode == FileBrowserViewMode.List
+			? Orientation.Horizontal
+			: Orientation.Vertical;
 
 
 	private Bitmap FindIcon(FileViewModel fileViewModel)

@@ -35,10 +35,18 @@ public class DirectoryOverviewPresenter(
 			CreateDirectoryViewModel(projectDirectory);
 
 		AddDirectoryRecursively(directoryOverviewViewModel.RootDirectory, projectDirectory);
+		directoryOverviewViewModel.RefreshFilter();
 	}
 
 
 	public void AddPath(FileSystemEventArgs e)
+	{
+		AddPathCore(e);
+		directoryOverviewViewModel.RefreshFilter();
+	}
+
+
+	private void AddPathCore(FileSystemEventArgs e)
 	{
 		var rootViewModel = directoryOverviewViewModel.RootDirectory;
 		if (rootViewModel == null) return;
@@ -80,6 +88,7 @@ public class DirectoryOverviewPresenter(
 		if (rootViewModel == null) return;
 
 		RemovePath(rootViewModel, e.FullPath);
+		directoryOverviewViewModel.RefreshFilter();
 	}
 
 

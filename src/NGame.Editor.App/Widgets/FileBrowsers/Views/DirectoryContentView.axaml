@@ -10,15 +10,20 @@
 
 	<DockPanel>
 		<Label DockPanel.Dock="Top" Content="{Binding DirectoryName}" />
-		<ListBox
-			ItemsSource="{Binding Items}"
-			SelectedItems="{Binding SelectedItems}">
-			<ListBox.ItemsPanel>
-				<ItemsPanelTemplate>
-					<WrapPanel />
-				</ItemsPanelTemplate>
-			</ListBox.ItemsPanel>
-		</ListBox>
+		<ScrollViewer
+			VerticalScrollBarVisibility="Auto"
+			HorizontalScrollBarVisibility="Disabled">
+			<ListBox
+				x:Name="ItemsList"
+				ItemsSource="{Binding Items}"
+				SelectedItems="{Binding SelectedItems}">
+				<ListBox.ItemsPanel>
+					<ItemsPanelTemplate>
+						<WrapPanel />
+					</ItemsPanelTemplate>
+				</ListBox.ItemsPanel>
+			</ListBox>
+		</ScrollViewer>
 	</DockPanel>
 
 </UserControl>
