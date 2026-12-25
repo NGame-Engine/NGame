@@ -9,6 +9,7 @@ public enum EditorElementKind
 	Group,
 	Bool,
 	Text,
+	Enum,
 	List,
 	Json,
 	AssetReference,
@@ -46,7 +47,8 @@ public sealed class EditorElement(
 	EditorElement[] children,
 	IValueUpdater? updater,
 	IListEditorOperations? listEditor = null,
-	Type? valueType = null
+	Type? valueType = null,
+	string[]? options = null
 )
 {
 	public Guid Id { get; } = id;
@@ -57,6 +59,7 @@ public sealed class EditorElement(
 	public IValueUpdater? Updater { get; } = updater;
 	public IListEditorOperations? ListEditor { get; } = listEditor;
 	public Type? ValueType { get; } = valueType;
+	public string[] Options { get; } = options ?? [];
 
 
 	public static EditorElement Group(string label, params EditorElement[] children) =>

@@ -6,6 +6,7 @@ using NGame.Editor.App.Widgets.FileBrowsers.Services;
 using NGame.Editor.App.Widgets.FileBrowsers.Views;
 using NGame.Editor.App.Widgets.Inspectors.Services;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
+using NGame.Editor.App.Widgets.SceneHierarchies.Views;
 
 namespace NGame.Editor.App.Widgets.Inspectors.InspectorViews;
 
@@ -14,27 +15,28 @@ namespace NGame.Editor.App.Widgets.Inspectors.InspectorViews;
 public class InspectorViewModelInitializer(
 	InspectorViewModel inspectorViewModel,
 	SelectedEntitiesState selectedEntitiesState,
+	HierarchyViewModel hierarchyViewModel,
 	IInspectorComponentViewModelMapper inspectorComponentViewModelMapper,
 	DirectoryContentViewModel directoryContentViewModel,
 	IAssetInspectorMapper assetInspectorMapper
 )
 {
+	private bool _isChangingSelection;
+
+
 	public void Initialize()
 	{
 		selectedEntitiesState
 			.SelectedEntities
 			.ToObservableChangeSet()
 			.ToCollection()
-			.Do(SetEntity)
-			.Subscribe();
+			.Subscribe(SetEntity);
 
 		directoryContentViewModel
 			.SelectedItems
 			.ToObservableChangeSet()
 			.ToCollection()
-			.Where(x => x.Any(i => !i.IsFolder))
-			.Do(SetDirectoryContentItem)
-			.Subscribe();
+			.Subscribe(SetDirectoryContentItems);
 
 
 		inspectorViewModel
@@ -55,6 +57,50 @@ public class InspectorViewModelInitializer(
 
 
 	private void SetEntity(IReadOnlyCollection<EntityState> selectedEntities)
+	{
+		if (_isChangingSelection) return;
+
+		_isChangingSelection = true;
+		try
+		{
+			if (selectedEntities.Count > 0)
+			{
+				directoryContentViewModel.SelectedItems.Clear();
+			}
+
+			ShowEntity(selectedEntities);
+		}
+		finally
+		{
+			_isChangingSelection = false;
+		}
+	}
+
+
+	private void SetDirectoryContentItems(
+		IReadOnlyCollection<DirectoryContentItemViewModel> selectedContentItems
+	)
+	{
+		if (_isChangingSelection) return;
+
+		var files = selectedContentItems.Where(x => !x.IsFolder).ToArray();
+		if (files.Length == 0) return;
+
+		_isChangingSelection = true;
+		try
+		{
+			hierarchyViewModel.SelectedEntities.Clear();
+
+			ShowDirectoryContentItem(files);
+		}
+		finally
+		{
+			_isChangingSelection = false;
+		}
+	}
+
+
+	private void ShowEntity(IReadOnlyCollection<EntityState> selectedEntities)
 	{
 		inspectorViewModel.Icon = "♟️";
 
@@ -83,8 +129,8 @@ public class InspectorViewModelInitializer(
 	}
 
 
-	private void SetDirectoryContentItem(
-		IReadOnlyCollection<DirectoryContentItemViewModel> selectedContentItems
+	private void ShowDirectoryContentItem(
+		IReadOnlyCollection<DirectoryContentItemViewModel> selectedFiles
 	)
 	{
 		inspectorViewModel.Icon = "📄";
@@ -92,20 +138,14 @@ public class InspectorViewModelInitializer(
 		inspectorViewModel.UpdateTitle = null;
 		ClearCustomEditors();
 
-		if (selectedContentItems.Count == 0)
-		{
-			inspectorViewModel.Title = "No file selected";
-			return;
-		}
-
-		if (selectedContentItems.Count > 1)
+		if (selectedFiles.Count > 1)
 		{
 			inspectorViewModel.Title = "Multiple files selected";
 			return;
 		}
 
 
-		var file = selectedContentItems.First();
+		var file = selectedFiles.First();
 
 		inspectorViewModel.Title = file.DisplayName;
 		inspectorViewModel.CustomEditors.AddRange(assetInspectorMapper.Map(file));

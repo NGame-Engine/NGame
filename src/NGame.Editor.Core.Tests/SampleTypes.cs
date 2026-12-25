@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
 using NGame.Engine;
 
 namespace NGame.Editor.Core.Tests;
@@ -69,6 +70,17 @@ public struct SampleEntry
 public class EnumComponent
 {
 	public ViewType Mode { get; set; }
+}
+
+
+
+// Resolved by discriminator string in test JSON, never referenced by type in code.
+// ReSharper disable once UnusedType.Global
+[Component(Discriminator = "Test.RequiredComponent")]
+public class RequiredComponent
+{
+	[JsonRequired]
+	public int Count { get; set; } = 5;
 }
 
 

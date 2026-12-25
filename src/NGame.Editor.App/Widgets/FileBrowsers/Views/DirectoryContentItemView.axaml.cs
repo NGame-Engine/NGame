@@ -8,7 +8,8 @@ public partial class DirectoryContentItemView : UserControl
 {
 	public DirectoryContentItemView()
 	{
-		this.DoubleTapped += (_, _) => DoubleClick.Command?.Execute(null);
 		InitializeComponent();
+		DoubleTapped += (_, _) =>
+			(DataContext as DirectoryContentItemViewModel)?.Open?.Execute(null);
 	}
 }
