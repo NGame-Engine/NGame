@@ -93,16 +93,16 @@ public class DirectoryContentInitializerTests : IDisposable
 
 		browser.ViewMode = FileBrowserViewMode.List;
 
-		content.IsListView.Should().BeTrue();
 		content
 			.Items.Should()
 			.OnlyContain(x =>
-				x.ImageSize == 16 && x.ItemOrientation == Orientation.Horizontal
+				x.ImageSize == 16 &&
+				x.ItemOrientation == Orientation.Horizontal &&
+				x.ItemWidth == 160
 			);
 
 		browser.ViewMode = FileBrowserViewMode.BigIcons;
 
-		content.IsListView.Should().BeFalse();
 		content
 			.Items.Should()
 			.OnlyContain(x =>

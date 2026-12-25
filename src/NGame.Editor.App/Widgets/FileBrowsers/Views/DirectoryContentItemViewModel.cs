@@ -47,6 +47,12 @@ public class DirectoryContentItemViewModel : ReactiveObject
 		set => this.RaiseAndSetIfChanged(ref field, value);
 	} = Orientation.Vertical;
 
+	public double ItemWidth
+	{
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
+	} = double.NaN;
+
 	public Bitmap? Image
 	{
 		get;

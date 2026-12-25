@@ -27,6 +27,7 @@ public class DirectoryContentInitializer(
 )
 {
 	private const int PreviewSize = 128;
+	private const double ListItemWidth = 160;
 
 
 	public void Create()
@@ -81,7 +82,8 @@ public class DirectoryContentInitializer(
 			Image = editorIconImages.Directory,
 			ImageSize = GetImageSize(mode),
 			ItemOrientation = GetItemOrientation(mode),
-			TruncateName = mode == FileBrowserViewMode.BigIcons,
+			ItemWidth = GetItemWidth(mode),
+			TruncateName = true,
 			Open = ReactiveCommand.Create(() =>
 			{
 				var selectedDirectories = directoryOverviewViewModel.SelectedDirectories;
@@ -104,7 +106,8 @@ public class DirectoryContentInitializer(
 			Image = FindIcon(fileViewModel),
 			ImageSize = GetImageSize(mode),
 			ItemOrientation = GetItemOrientation(mode),
-			TruncateName = mode == FileBrowserViewMode.BigIcons,
+			ItemWidth = GetItemWidth(mode),
+			TruncateName = true,
 			Open = ReactiveCommand.Create(() =>
 				fileBrowserService.OpenFile(fileViewModel.AbsoluteFilePath)
 			),
@@ -119,9 +122,7 @@ public class DirectoryContentInitializer(
 	{
 		var imageSize = GetImageSize(mode);
 		var orientation = GetItemOrientation(mode);
-		var truncateName = mode == FileBrowserViewMode.BigIcons;
-
-		directoryContentViewModel.IsListView = mode == FileBrowserViewMode.List;
+		var itemWidth = GetItemWidth(mode);
 
 		foreach (var item in directoryContentViewModel.AllDirectories.Concat(
 			directoryContentViewModel.AllFiles
@@ -129,7 +130,8 @@ public class DirectoryContentInitializer(
 		{
 			item.ImageSize = imageSize;
 			item.ItemOrientation = orientation;
-			item.TruncateName = truncateName;
+			item.ItemWidth = itemWidth;
+			item.TruncateName = true;
 		}
 	}
 
@@ -140,6 +142,10 @@ public class DirectoryContentInitializer(
 		FileBrowserViewMode.List => 16,
 		_ => 48,
 	};
+
+
+	private static double GetItemWidth(FileBrowserViewMode mode) =>
+		mode == FileBrowserViewMode.List ? ListItemWidth : double.NaN;
 
 
 	private static Orientation GetItemOrientation(FileBrowserViewMode mode) =>
