@@ -70,6 +70,42 @@ public class EditorElementMapperTests
 
 
 	[Fact]
+	public void MapsAnEnumToAnEnumEditor()
+	{
+		var element = new EditorElement(
+			Guid.NewGuid(),
+			EditorElementKind.Enum,
+			"Mode",
+			"Orthographic",
+			[],
+			null,
+			options: ["Perspective", "Orthographic"]
+		);
+
+		var viewModel = _mapper.Map(element).Should().BeOfType<EnumEditorViewModel>().Subject;
+
+		viewModel.Label.Should().Be("Mode");
+		viewModel.Text.Should().Be("Orthographic");
+		viewModel.Options.Should().Equal("Perspective", "Orthographic");
+		viewModel.FilteredOptions.Should().Equal("Orthographic");
+		viewModel.FindOption("orthographic").Should().Be("Orthographic");
+
+		viewModel.Text = "e";
+		viewModel.FilteredOptions.Should().Equal("Perspective");
+
+		viewModel.Text = "i";
+		viewModel.FilteredOptions.Should().Equal("Perspective", "Orthographic");
+
+		viewModel.Text = "";
+		viewModel.FilteredOptions.Should().Equal("Perspective", "Orthographic");
+
+		viewModel.SelectedOption = "Perspective";
+		viewModel.Text.Should().Be("Perspective");
+		viewModel.FilteredOptions.Should().Equal("Perspective");
+	}
+
+
+	[Fact]
 	public void MapsAPluginElementToThePluginView()
 	{
 		var updater = Substitute.For<IValueUpdater>();

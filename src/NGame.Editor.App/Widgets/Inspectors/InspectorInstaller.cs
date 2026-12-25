@@ -27,6 +27,7 @@ public static class InspectorInstaller
 
 
 		builder.AddView<CheckBoxEditorView, CheckBoxEditorViewModel>();
+		builder.AddView<EnumEditorView, EnumEditorViewModel>();
 		builder.AddView<ListEditorView, ListEditorViewModel>();
 		builder.AddView<PluginEditorView, PluginEditorViewModel>();
 		builder.AddView<SelectableObjectEditorView, SelectableObjectEditorViewModel>();

@@ -263,10 +263,15 @@ public class InspectorSchemaBuilderTests
 		var element = builder.BuildComponent(component, () => { });
 		var mode = element.Children.Single(x => x.Label == "Mode");
 
+		mode.Kind.Should().Be(EditorElementKind.Enum);
+		mode.Options.Should().Equal("Perspective", "Orthographic");
 		mode.Value.Should().Be("Orthographic");
 
 		mode.Updater!.SetValue("Perspective").IsError.Should().BeFalse();
 		component.Node["Mode"].Should().BeNull();
+
+		mode.Updater.SetValue("Orthographic").IsError.Should().BeFalse();
+		component.Node["Mode"]!.GetValue<int>().Should().Be(1);
 	}
 
 

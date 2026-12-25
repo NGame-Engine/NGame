@@ -38,6 +38,7 @@ public class EditorElementMapper(
 				remove == null ? null : ReactiveCommand.Create(remove)
 			),
 			EditorElementKind.Bool => CreateCheckBoxEditorViewModel(element),
+			EditorElementKind.Enum => CreateEnumEditorViewModel(element),
 			EditorElementKind.Text or EditorElementKind.Json => CreateTextEditorViewModel(
 				element),
 			EditorElementKind.List => CreateListEditorViewModel(element),
@@ -77,6 +78,30 @@ public class EditorElementMapper(
 				.Throttle(TimeSpan.FromMilliseconds(100))
 				.ObserveOn(UiThreadScheduler.Capture())
 				.Select(x => Update(element, x))
+				.Subscribe()
+		);
+
+		return viewModel;
+	}
+
+
+	private EnumEditorViewModel CreateEnumEditorViewModel(EditorElement element)
+	{
+		var viewModel = new EnumEditorViewModel(element.Value, element.Options, element.Label);
+		var lastOption = viewModel.FindOption(element.Value);
+
+		viewModel.Disposables.Add(
+			viewModel
+				.WhenAnyValue(x => x.SelectedOption)
+				.Skip(1)
+				.Throttle(TimeSpan.FromMilliseconds(100))
+				.ObserveOn(UiThreadScheduler.Capture())
+				.Where(option =>
+					option != null &&
+					!string.Equals(option, lastOption, StringComparison.Ordinal)
+				)
+				.Do(option => lastOption = option)
+				.Select(option => Update(element, option))
 				.Subscribe()
 		);
 

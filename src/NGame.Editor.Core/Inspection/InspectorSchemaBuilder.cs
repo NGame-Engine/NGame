@@ -204,6 +204,11 @@ internal sealed class InspectorSchemaBuilder(
 			return BuildBool(label, current, assign, onChanged);
 		}
 
+		if (underlyingType.IsEnum)
+		{
+			return BuildEnum(valueType, label, current, assign, onChanged);
+		}
+
 		if (TryGetListElementType(underlyingType, out var elementType))
 		{
 			return BuildList(label, elementType, current, assign, onChanged);
@@ -270,6 +275,36 @@ internal sealed class InspectorSchemaBuilder(
 				onChanged();
 				return Result.Success;
 			})
+		);
+	}
+
+
+	private EditorElement BuildEnum(
+		Type valueType,
+		string label,
+		JsonNode? current,
+		Action<JsonNode?> assign,
+		Action onChanged
+	)
+	{
+		var underlyingType = Nullable.GetUnderlyingType(valueType) ?? valueType;
+		var options = Enum.GetValues(underlyingType)
+			.Cast<object>()
+			.Select(x => x.ToString()!)
+			.Distinct()
+			.ToArray();
+
+		return new EditorElement(
+			Guid.NewGuid(),
+			EditorElementKind.Enum,
+			label,
+			FormatValue(current, valueType),
+			[],
+			new ValueUpdater(text =>
+				WriteScalar(valueType, text, assign)
+					.ThenDo(_ => onChanged())
+			),
+			options: options
 		);
 	}
 
