@@ -8,7 +8,7 @@
              d:DataContext="{x:Static views:FileBrowserDesignData.DirectoryContentItemExample}"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 
-	<Border Background="Transparent">
+	<Border Background="Transparent" ToolTip.Tip="{Binding FullDisplayName}">
 		<StackPanel Orientation="{Binding ItemOrientation}" Spacing="4">
 			<Image
 				x:Name="Icon"

@@ -10,9 +10,30 @@ namespace NGame.Editor.App.Widgets.FileBrowsers.Views;
 public class DirectoryContentItemViewModel : ReactiveObject
 {
 	public string Name { get; set; } = "";
-	public string DisplayName => Path.GetFileName(Name);
+	public string FullDisplayName => Path.GetFileName(Name);
+
+	public string DisplayName
+	{
+		get
+		{
+			var name = FullDisplayName;
+			return TruncateName && name.Length > 11 ? $"{name[..10]}..." : name;
+		}
+	}
+
 	public string? FullPath { get; set; }
 	public bool IsFolder { get; set; }
+
+	public bool TruncateName
+	{
+		get;
+		set
+		{
+			if (field == value) return;
+			this.RaiseAndSetIfChanged(ref field, value);
+			this.RaisePropertyChanged(nameof(DisplayName));
+		}
+	}
 
 	public double ImageSize
 	{

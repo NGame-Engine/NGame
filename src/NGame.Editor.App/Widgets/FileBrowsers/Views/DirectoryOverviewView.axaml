@@ -17,6 +17,7 @@
 					<StackPanel
 						Orientation="Horizontal"
 						Spacing="4"
+						ToolTip.Tip="{Binding DisplayName}"
 						ContextMenu="{Binding ContextMenu, Converter={StaticResource ContextMenuConverter}}">
 						<Image Width="16" Height="16" Source="{Binding Image}" Stretch="Uniform" />
 						<TextBlock VerticalAlignment="Center" Text="{Binding DisplayName}" />

@@ -81,6 +81,7 @@ public class DirectoryContentInitializer(
 			Image = editorIconImages.Directory,
 			ImageSize = GetImageSize(mode),
 			ItemOrientation = GetItemOrientation(mode),
+			TruncateName = mode == FileBrowserViewMode.BigIcons,
 			Open = ReactiveCommand.Create(() =>
 			{
 				var selectedDirectories = directoryOverviewViewModel.SelectedDirectories;
@@ -103,6 +104,7 @@ public class DirectoryContentInitializer(
 			Image = FindIcon(fileViewModel),
 			ImageSize = GetImageSize(mode),
 			ItemOrientation = GetItemOrientation(mode),
+			TruncateName = mode == FileBrowserViewMode.BigIcons,
 			Open = ReactiveCommand.Create(() =>
 				fileBrowserService.OpenFile(fileViewModel.AbsoluteFilePath)
 			),
@@ -117,6 +119,7 @@ public class DirectoryContentInitializer(
 	{
 		var imageSize = GetImageSize(mode);
 		var orientation = GetItemOrientation(mode);
+		var truncateName = mode == FileBrowserViewMode.BigIcons;
 
 		directoryContentViewModel.IsListView = mode == FileBrowserViewMode.List;
 
@@ -126,6 +129,7 @@ public class DirectoryContentInitializer(
 		{
 			item.ImageSize = imageSize;
 			item.ItemOrientation = orientation;
+			item.TruncateName = truncateName;
 		}
 	}
 

@@ -111,6 +111,25 @@ public class DirectoryContentInitializerTests : IDisposable
 	}
 
 
+	[Fact]
+	public void TruncatesLongNamesOnlyWhenRequested()
+	{
+		var item = new DirectoryContentItemViewModel
+		{
+			Name = "abcdefghijk.txt",
+		};
+
+		item.DisplayName.Should().Be("abcdefghijk.txt");
+		item.FullDisplayName.Should().Be("abcdefghijk.txt");
+
+		item.TruncateName = true;
+		item.DisplayName.Should().Be("abcdefghij...");
+
+		item.TruncateName = false;
+		item.DisplayName.Should().Be("abcdefghijk.txt");
+	}
+
+
 	private void WriteFile(string name, string content)
 	{
 		var path = Path.Combine(_root, name);
