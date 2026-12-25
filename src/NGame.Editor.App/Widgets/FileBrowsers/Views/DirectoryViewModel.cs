@@ -20,7 +20,28 @@ public class DirectoryViewModel(
 	public Bitmap? Image { get; } = image;
 
 	public ObservableCollectionExtended<DirectoryViewModel> Directories { get; } = [];
+	public ObservableCollectionExtended<DirectoryViewModel> VisibleDirectories { get; } = [];
 	public ObservableCollectionExtended<FileViewModel> Files { get; } = [];
 
 	public ContextMenuViewModel ContextMenu { get; } = contextMenu;
+
+
+	public bool ApplyFilter(string filter)
+	{
+		VisibleDirectories.Clear();
+
+		var matches =
+			string.IsNullOrWhiteSpace(filter) ||
+			Files.Any(file => file.DisplayName.Contains(
+				filter,
+				StringComparison.OrdinalIgnoreCase
+			));
+
+		foreach (var child in Directories)
+		{
+			if (child.ApplyFilter(filter)) VisibleDirectories.Add(child);
+		}
+
+		return matches || VisibleDirectories.Count > 0;
+	}
 }

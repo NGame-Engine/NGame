@@ -1,0 +1,122 @@
+using Avalonia.Layout;
+using AwesomeAssertions;
+using Microsoft.Extensions.Logging.Abstractions;
+using NGame.Editor.App.EditorIcons;
+using NGame.Editor.App.Shared;
+using NGame.Editor.App.Solutions;
+using NGame.Editor.App.Widgets.FileBrowsers.Services;
+using NGame.Editor.App.Widgets.FileBrowsers.Views;
+using NGame.Editor.Core.Projects;
+using NSubstitute;
+using Singulink.IO;
+
+namespace NGame.Editor.App.Tests.Widgets;
+
+
+
+public class DirectoryContentInitializerTests : IDisposable
+{
+	private readonly string _root = Path.Combine(
+		Path.GetTempPath(),
+		$"ngame-file-content-{Guid.NewGuid():N}"
+	);
+
+
+	public DirectoryContentInitializerTests()
+	{
+		Directory.CreateDirectory(_root);
+	}
+
+
+	public void Dispose()
+	{
+		if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
+	}
+
+
+	[Fact]
+	public void FiltersFilesAndAppliesSelectedViewMode()
+	{
+		WriteFile("alpha.txt", "");
+		WriteFile("gamma.txt", "");
+		WriteFile("sub/beta.txt", "");
+
+		var overview = new DirectoryOverviewViewModel();
+		var content = new DirectoryContentViewModel();
+		var browser = new FileBrowserViewModel(overview, content);
+		var sessionProvider = Substitute.For<ISolutionSessionProvider>();
+		sessionProvider.Current.Returns((ISolutionSession?)null);
+
+		var presenter = new DirectoryOverviewPresenter(
+			NullLogger<DirectoryOverviewPresenter>.Instance,
+			overview,
+			sessionProvider,
+			Substitute.For<IEditorIconImages>()
+		);
+		presenter.ChangeRootDirectory(DirectoryPath.ParseAbsolute(_root));
+
+		var initializer = new DirectoryContentInitializer(
+			content,
+			overview,
+			Substitute.For<IFileBrowserService>(),
+			Substitute.For<IEditorIconImages>(),
+			Substitute.For<IEditorPreviewImages>(),
+			sessionProvider,
+			Substitute.For<IUiThreadDispatcher>(),
+			browser
+		);
+		initializer.Create();
+
+		overview.SelectedDirectories.Add(overview.RootDirectory!);
+
+		content.Items
+			.Select(x => x.DisplayName)
+			.Should()
+			.BeEquivalentTo(["alpha.txt", "gamma.txt", "sub"]);
+
+		browser.SearchFilter = "ALPHA";
+
+		content
+			.Items.Select(x => x.DisplayName)
+			.Should()
+			.Equal(["alpha.txt"]);
+
+		browser.SearchFilter = "";
+
+		browser.ViewMode = FileBrowserViewMode.BigIcons;
+
+		content
+			.Items.Should()
+			.OnlyContain(x =>
+				x.ImageSize == 48 && x.ItemOrientation == Orientation.Vertical
+			);
+
+		browser.ViewMode = FileBrowserViewMode.List;
+
+		content.IsListView.Should().BeTrue();
+		content
+			.Items.Should()
+			.OnlyContain(x =>
+				x.ImageSize == 16 && x.ItemOrientation == Orientation.Horizontal
+			);
+
+		browser.ViewMode = FileBrowserViewMode.SmallIcons;
+
+		content.IsListView.Should().BeFalse();
+		content
+			.Items.Should()
+			.OnlyContain(x =>
+				x.ImageSize == 24 && x.ItemOrientation == Orientation.Vertical
+			);
+	}
+
+
+	private void WriteFile(string name, string content)
+	{
+		var path = Path.Combine(_root, name);
+		var directory = Path.GetDirectoryName(path);
+		if (directory != null) Directory.CreateDirectory(directory);
+
+		File.WriteAllText(path, content);
+	}
+}

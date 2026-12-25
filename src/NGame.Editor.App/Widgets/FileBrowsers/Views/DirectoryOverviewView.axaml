@@ -11,10 +11,10 @@
 	<StackPanel>
 
 		<TreeView
-			ItemsSource="{Binding RootDirectories}"
+			ItemsSource="{Binding VisibleRootDirectories}"
 			SelectedItems="{Binding SelectedDirectories}">
 			<TreeView.ItemTemplate>
-				<TreeDataTemplate ItemsSource="{Binding Directories}">
+				<TreeDataTemplate ItemsSource="{Binding VisibleDirectories}">
 					<StackPanel
 						Orientation="Horizontal"
 						Spacing="4"

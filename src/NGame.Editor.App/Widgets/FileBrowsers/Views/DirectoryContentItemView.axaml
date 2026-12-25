@@ -9,14 +9,17 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 
 	<Border Background="Transparent">
-		<StackPanel>
+		<StackPanel Orientation="{Binding ItemOrientation}" Spacing="4">
 			<Image
 				x:Name="Icon"
 				Width="{Binding ImageSize}"
 				Height="{Binding ImageSize}"
 				Source="{Binding Image}"
 				Stretch="Uniform" />
-			<Label x:Name="Text" Content="{Binding DisplayName}" />
+			<Label
+				x:Name="Text"
+				VerticalAlignment="Center"
+				Content="{Binding DisplayName}" />
 		</StackPanel>
 	</Border>
 

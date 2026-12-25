@@ -10,6 +10,31 @@
 
 	<StackPanel>
 		<Label>File Browser</Label>
+		<DockPanel>
+			<StackPanel
+				DockPanel.Dock="Right"
+				Orientation="Horizontal"
+				Spacing="4">
+				<ToggleButton
+					Content="▣"
+					ToolTip.Tip="Big icons (48px)"
+					IsChecked="{Binding IsBigIconsView, Mode=OneWay}"
+					Command="{Binding SetBigIconsView}" />
+				<ToggleButton
+					Content="▪"
+					ToolTip.Tip="Small icons (24px)"
+					IsChecked="{Binding IsSmallIconsView, Mode=OneWay}"
+					Command="{Binding SetSmallIconsView}" />
+				<ToggleButton
+					Content="☰"
+					ToolTip.Tip="List (16px)"
+					IsChecked="{Binding IsListView, Mode=OneWay}"
+					Command="{Binding SetListView}" />
+			</StackPanel>
+			<TextBox
+				PlaceholderText="Search files..."
+				Text="{Binding SearchFilter}" />
+		</DockPanel>
 		<DockPanel Dock="Left">
 			<ContentControl Content="{Binding DirectoryOverviewViewModel}" />
 			<ContentControl Content="{Binding DirectoryContentViewModel}" />

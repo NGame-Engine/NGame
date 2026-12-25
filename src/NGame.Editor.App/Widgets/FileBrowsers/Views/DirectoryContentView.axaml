@@ -11,6 +11,7 @@
 	<DockPanel>
 		<Label DockPanel.Dock="Top" Content="{Binding DirectoryName}" />
 		<ListBox
+			x:Name="ItemsList"
 			ItemsSource="{Binding Items}"
 			SelectedItems="{Binding SelectedItems}">
 			<ListBox.ItemsPanel>
