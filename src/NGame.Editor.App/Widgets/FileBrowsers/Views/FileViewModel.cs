@@ -1,3 +1,4 @@
+using NGame.Editor.Core.Assets;
 using ReactiveUI;
 using Singulink.IO;
 
@@ -12,5 +13,11 @@ public class FileViewModel(
 {
 	public IAbsoluteFilePath AbsoluteFilePath { get; } = absoluteFilePath;
 	public string Name => AbsoluteFilePath.Name;
+
+	public string DisplayName =>
+		Name.EndsWith(AssetFileConventions.SidecarSuffix, StringComparison.Ordinal)
+			? Name[..^AssetFileConventions.SidecarSuffix.Length]
+			: Name;
+
 	public string? AssetTypeIdentifier { get; } = assetTypeIdentifier;
 }

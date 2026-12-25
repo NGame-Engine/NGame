@@ -70,7 +70,7 @@ public class DirectoryContentInitializer(
 	private DirectoryContentItemViewModel Map(FileViewModel fileViewModel) =>
 		new()
 		{
-			Name = fileViewModel.Name,
+			Name = fileViewModel.DisplayName,
 			FullPath = fileViewModel.AbsoluteFilePath.PathExport,
 			IsFolder = false,
 			Icon = fileViewModel.AssetTypeIdentifier == PrefabDiscriminator ? "🏞️" : "❔",
