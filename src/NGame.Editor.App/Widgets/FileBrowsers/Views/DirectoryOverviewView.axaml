@@ -8,8 +8,7 @@
              d:DataContext="{x:Static views:FileBrowserDesignData.DirectoryOverviewExample}"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 
-	<StackPanel>
-
+	<ScrollViewer VerticalScrollBarVisibility="Auto">
 		<TreeView
 			ItemsSource="{Binding VisibleRootDirectories}"
 			SelectedItems="{Binding SelectedDirectories}">
@@ -25,7 +24,6 @@
 				</TreeDataTemplate>
 			</TreeView.ItemTemplate>
 		</TreeView>
-
-	</StackPanel>
+	</ScrollViewer>
 
 </UserControl>

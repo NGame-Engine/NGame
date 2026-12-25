@@ -8,9 +8,9 @@
              d:DataContext="{x:Static views:FileBrowserDesignData.FileBrowserExample}"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 
-	<StackPanel>
-		<Label>File Browser</Label>
-		<DockPanel>
+	<Grid RowDefinitions="Auto,Auto,*">
+		<Label Grid.Row="0">File Browser</Label>
+		<DockPanel Grid.Row="1">
 			<StackPanel
 				DockPanel.Dock="Right"
 				Orientation="Horizontal"
@@ -35,10 +35,14 @@
 				PlaceholderText="Search files..."
 				Text="{Binding SearchFilter}" />
 		</DockPanel>
-		<DockPanel Dock="Left">
-			<ContentControl Content="{Binding DirectoryOverviewViewModel}" />
-			<ContentControl Content="{Binding DirectoryContentViewModel}" />
-		</DockPanel>
-	</StackPanel>
+		<Grid Grid.Row="2" ColumnDefinitions="Auto,*">
+			<ContentControl
+				Grid.Column="0"
+				Content="{Binding DirectoryOverviewViewModel}" />
+			<ContentControl
+				Grid.Column="1"
+				Content="{Binding DirectoryContentViewModel}" />
+		</Grid>
+	</Grid>
 
 </UserControl>
