@@ -50,6 +50,17 @@ public class DirectoryContentInitializer(
 			.BindTo(directoryContentViewModel, x => x.DirectoryName);
 
 		selectedDirectoriesChangeSet
+			.ToCollection()
+			.Select(x =>
+				x.FirstOrDefault() is { } directory
+					? Path.TrimEndingDirectorySeparator(
+						directory.AbsoluteDirectoryPath.PathExport
+					)
+					: null
+			)
+			.BindTo(directoryContentViewModel, x => x.CurrentDirectoryPath);
+
+		selectedDirectoriesChangeSet
 			.TransformMany(x => x.Directories)
 			.Transform(Map)
 			.Bind(directoryContentViewModel.AllDirectories)
@@ -78,6 +89,9 @@ public class DirectoryContentInitializer(
 		return new DirectoryContentItemViewModel
 		{
 			Name = directoryViewModel.Name,
+			FullPath = Path.TrimEndingDirectorySeparator(
+				directoryViewModel.AbsoluteDirectoryPath.PathExport
+			),
 			IsFolder = true,
 			Image = editorIconImages.Directory,
 			ImageSize = GetImageSize(mode),

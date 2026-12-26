@@ -8,22 +8,30 @@
              d:DataContext="{x:Static views:FileBrowserDesignData.DirectoryContentExample}"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 
-	<DockPanel>
-		<Label DockPanel.Dock="Top" Content="{Binding DirectoryName}" />
-		<ScrollViewer
-			VerticalScrollBarVisibility="Auto"
-			HorizontalScrollBarVisibility="Disabled">
-			<ListBox
-				x:Name="ItemsList"
-				ItemsSource="{Binding Items}"
-				SelectedItems="{Binding SelectedItems}">
-				<ListBox.ItemsPanel>
-					<ItemsPanelTemplate>
-						<WrapPanel />
-					</ItemsPanelTemplate>
-				</ListBox.ItemsPanel>
-			</ListBox>
-		</ScrollViewer>
-	</DockPanel>
+	<Border Background="Transparent">
+		<Grid>
+			<Border
+				Background="#5599ccff"
+				IsHitTestVisible="False"
+				IsVisible="{Binding IsDropTarget}" />
+			<DockPanel>
+				<Label DockPanel.Dock="Top" Content="{Binding DirectoryName}" />
+				<ScrollViewer
+					VerticalScrollBarVisibility="Auto"
+					HorizontalScrollBarVisibility="Disabled">
+					<ListBox
+						x:Name="ItemsList"
+						ItemsSource="{Binding Items}"
+						SelectedItems="{Binding SelectedItems}">
+						<ListBox.ItemsPanel>
+							<ItemsPanelTemplate>
+								<WrapPanel />
+							</ItemsPanelTemplate>
+						</ListBox.ItemsPanel>
+					</ListBox>
+				</ScrollViewer>
+			</DockPanel>
+		</Grid>
+	</Border>
 
 </UserControl>

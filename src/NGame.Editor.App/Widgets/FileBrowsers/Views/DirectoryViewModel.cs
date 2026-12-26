@@ -25,6 +25,12 @@ public class DirectoryViewModel(
 
 	public ContextMenuViewModel ContextMenu { get; } = contextMenu;
 
+	public bool IsDropTarget
+	{
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
+	}
+
 
 	public bool ApplyFilter(string filter)
 	{
