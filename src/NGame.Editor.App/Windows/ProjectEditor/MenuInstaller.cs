@@ -68,7 +68,7 @@ public static class MenuInstaller
 				Process.Start(
 					new ProcessStartInfo
 					{
-						FileName = "https://codeberg.org/NGame/NGame.Engine",
+						FileName = "https://github.com/NGame-Engine/NGame/tree/main/docs",
 						UseShellExecute = true,
 					}
 				)

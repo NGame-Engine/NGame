@@ -22,11 +22,11 @@
 			<MenuItem Header="Reload" Command="{Binding ReloadProject}" />
 			<MenuItem Header="Settings" Command="{Binding OpenProjectSettings}" />
 		</MenuItem>
-		<MenuItem Header="Scenes">
+		<MenuItem Header="Prefabs">
 			<MenuItem Header="Save" Command="{Binding SaveScene}" />
 		</MenuItem>
 		<MenuItem Header="Help">
-			<MenuItem Header="Wiki" Command="{Binding OpenDocumentation}" />
+			<MenuItem Header="Open Online Docs" Command="{Binding OpenDocumentation}" />
 			<MenuItem Header="About" Command="{Binding OpenAboutWindow}" />
 		</MenuItem>
 	</Menu>
