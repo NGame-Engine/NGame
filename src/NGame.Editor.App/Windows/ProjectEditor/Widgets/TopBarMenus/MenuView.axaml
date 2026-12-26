@@ -9,15 +9,24 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 
 	<Menu Name="Menu">
+		<MenuItem Header="Environment">
+			<MenuItem Header="Open Game" SubmenuOpened="OnOpenGameSubmenuOpened">
+				<MenuItem Header="Open..." Command="{Binding OpenGame}" />
+				<Separator />
+			</MenuItem>
+			<MenuItem Header="Close Game" Command="{Binding CloseGame}" />
+			<MenuItem Header="Preferences..." Command="{Binding OpenPreferences}" />
+			<MenuItem Header="Exit" Command="{Binding Exit}" />
+		</MenuItem>
 		<MenuItem Header="Project">
 			<MenuItem Header="Reload" Command="{Binding ReloadProject}" />
 			<MenuItem Header="Settings" Command="{Binding OpenProjectSettings}" />
 		</MenuItem>
-		<MenuItem Header="Scenes">
+		<MenuItem Header="Prefabs">
 			<MenuItem Header="Save" Command="{Binding SaveScene}" />
 		</MenuItem>
 		<MenuItem Header="Help">
-			<MenuItem Header="Wiki" Command="{Binding OpenDocumentation}" />
+			<MenuItem Header="Open Online Docs" Command="{Binding OpenDocumentation}" />
 			<MenuItem Header="About" Command="{Binding OpenAboutWindow}" />
 		</MenuItem>
 	</Menu>

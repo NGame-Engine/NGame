@@ -1,4 +1,5 @@
 using System.Reactive.Linq;
+using Avalonia.Controls;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.SceneHierarchies.Services;
 using NGame.Editor.App.Widgets.UserLayouts.Services;
@@ -18,6 +19,7 @@ public interface IProjectEditorWindow
 	bool IsActive { get; }
 	SolutionId? SolutionId { get; }
 	ProjectEditorViewModel? ViewModel { get; }
+	Window? Window { get; }
 
 	void Open(SolutionId solutionId);
 	void SetSceneName(string name);
@@ -41,6 +43,7 @@ public class ProjectEditorWindowContainer(
 	public bool IsActive => ProjectEditorWindow?.IsActive == true;
 	public SolutionId? SolutionId { get; private set; }
 	public ProjectEditorViewModel? ViewModel { get; private set; }
+	public Window? Window => ProjectEditorWindow;
 
 	private ProjectEditorWindow? ProjectEditorWindow { get; set; }
 	private string SolutionName { get; set; } = "";
@@ -88,6 +91,11 @@ public class ProjectEditorWindowContainer(
 
 		Closing?.Invoke();
 		window.Close();
+
+		SolutionId = null;
+		ViewModel = null;
+		SolutionName = "";
+		SceneFileName = "";
 	}
 
 

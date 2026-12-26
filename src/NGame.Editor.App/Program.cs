@@ -12,6 +12,7 @@ using NGame.Editor.App.Widgets.SceneRenderers;
 using NGame.Editor.App.Windows.About;
 using NGame.Editor.App.Windows.Launcher;
 using NGame.Editor.App.Windows.ObjectSelector;
+using NGame.Editor.App.Windows.Preferences;
 using NGame.Editor.App.Windows.ProjectEditor;
 
 namespace NGame.Editor.App;
@@ -43,6 +44,7 @@ static class Program
 
 
 		builder.AddAboutWindow();
+		builder.AddPreferencesWindow();
 
 
 		using var app = builder.BuildAvaloniaApp(args, BuildAvaloniaApp);

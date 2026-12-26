@@ -33,27 +33,7 @@ public class ProjectOperationsInitializer(
 	private async Task ShowOpenSolutionDialog()
 	{
 		var filePaths =
-			await launcherWindow.AskUserToPickFile(
-				new OpenFileOptions
-				{
-					Title = "Select solution or project to open",
-					AllowMultiple = false,
-					FileTypeFilter =
-					[
-						new FileType
-						{
-							Name = "NGame Solution",
-							Patterns = ["*.slnx", "*.sln"],
-						},
-						new FileType
-						{
-							Name = "NGame Project",
-							Patterns = ["*.csproj"],
-						},
-					],
-					SuggestedStartLocation = null,
-				}
-			);
+			await launcherWindow.AskUserToPickFile(SolutionFilePicker.CreateOptions());
 
 		if (filePaths.Count == 0) return;
 
