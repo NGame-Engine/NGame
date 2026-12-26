@@ -15,6 +15,7 @@
 				Text="Editor plugins that provide icons. Plugins lower in the list override icons from plugins above them." />
 		</StackPanel>
 		<ListBox
+			x:Name="IconSetsList"
 			Grid.Row="1"
 			Margin="0,8,0,8"
 			ItemsSource="{Binding IconSets}"

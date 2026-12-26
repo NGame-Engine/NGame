@@ -71,9 +71,7 @@ public sealed class IconSetsPreferencesViewModel : PreferencesCategoryViewModel
 		if (SelectedIconSet == null) return;
 
 		var index = IconSets.IndexOf(SelectedIconSet);
-		if (index <= 0) return;
-
-		IconSets.Move(index, index - 1);
+		MoveIconSet(index, index - 1);
 	}
 
 
@@ -82,9 +80,18 @@ public sealed class IconSetsPreferencesViewModel : PreferencesCategoryViewModel
 		if (SelectedIconSet == null) return;
 
 		var index = IconSets.IndexOf(SelectedIconSet);
-		if (index < 0 || index >= IconSets.Count - 1) return;
+		MoveIconSet(index, index + 1);
+	}
 
-		IconSets.Move(index, index + 1);
+
+	public void MoveIconSet(int fromIndex, int toIndex)
+	{
+		if (fromIndex < 0 || fromIndex >= IconSets.Count) return;
+		if (toIndex < 0 || toIndex >= IconSets.Count) return;
+		if (fromIndex == toIndex) return;
+
+		IconSets.Move(fromIndex, toIndex);
+		SelectedIconSet = IconSets[toIndex];
 	}
 
 
