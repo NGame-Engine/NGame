@@ -7,6 +7,7 @@ using NGame.Editor.App.Widgets.UserLayouts;
 using NGame.Editor.App.Windows.Launcher.Data;
 using NGame.Editor.App.Windows.Launcher.Services;
 using NGame.Editor.App.Windows.Launcher.Widgets.ProjectOperationsViews;
+using NGame.Editor.App.Windows.ProjectEditor.Services;
 using NGame.Editor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
 using NGame.Editor.App.Windows.ProjectSettings.ProjectSettingsWindows;
 
@@ -36,6 +37,7 @@ public static class ProjectsInstaller
 		builder.Services.AddTransient<ISolutionUsageRepository, SolutionUsageRepository>();
 		builder.Services.AddTransient<IProjectCreator, ProjectCreator>();
 		builder.Services.AddTransient<ISceneSaver, SceneSaver>();
+		builder.Services.AddTransient<IEditorExitService, EditorExitService>();
 
 		return builder;
 	}

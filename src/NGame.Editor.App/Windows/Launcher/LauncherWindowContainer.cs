@@ -79,7 +79,7 @@ public class LauncherWindowContainer(
 
 	public void Close()
 	{
-		if (LauncherWindow == null) throw new InvalidOperationException();
+		if (LauncherWindow == null) return;
 
 		LauncherWindow.Close();
 		LauncherWindow = null;

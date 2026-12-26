@@ -3,9 +3,15 @@ using System.Reactive.Linq;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Editor.App.NGameAvalonia;
+using NGame.Editor.App.Shared;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.SceneHierarchies.Services;
 using NGame.Editor.App.Windows.About.AboutWindows;
+using NGame.Editor.App.Windows.Launcher;
+using NGame.Editor.App.Windows.Launcher.Data;
+using NGame.Editor.App.Windows.Launcher.Services;
+using NGame.Editor.App.Windows.Preferences.PreferencesWindows;
+using NGame.Editor.App.Windows.ProjectEditor.Services;
 using NGame.Editor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
 using NGame.Editor.App.Windows.ProjectEditor.Widgets.TopBarMenus;
 using NGame.Editor.App.Windows.ProjectSettings.ProjectSettingsWindows;
@@ -40,9 +46,14 @@ public static class MenuInstaller
 		MenuViewModel menuViewModel,
 		IAboutWindow aboutWindow,
 		IProjectSettingsWindow projectSettingsWindow,
+		IPreferencesWindow preferencesWindow,
 		ISceneSaver sceneSaver,
 		ISolutionSessionProvider sessionProvider,
-		IProjectEditorWindow projectEditorWindow
+		ISolutionUsageRepository usageRepository,
+		IProjectEditorWindow projectEditorWindow,
+		ILauncherWindowOpener launcherWindowOpener,
+		IFilePickerOpener filePickerOpener,
+		IEditorExitService editorExitService
 	)
 	{
 		public void Initialize()
@@ -62,6 +73,50 @@ public static class MenuInstaller
 					}
 				)
 			);
+			menuViewModel.OpenGame = ReactiveCommand.CreateFromTask(OpenGame);
+			menuViewModel.CloseGame = ReactiveCommand.Create(launcherWindowOpener.Open);
+			menuViewModel.OpenPreferences = ReactiveCommand.Create(preferencesWindow.Open);
+			menuViewModel.Exit = ReactiveCommand.CreateFromTask(editorExitService.Exit);
+
+			projectEditorWindow.Opened += _ => RefreshRecentGames();
+			RefreshRecentGames();
+		}
+
+
+		private void RefreshRecentGames()
+		{
+			var recentGames = usageRepository
+				.GetAll()
+				.OrderByDescending(usage => usage.LastUsed)
+				.Select(usage =>
+				{
+					var solutionId = usage.SolutionId;
+
+					return new RecentGameViewModel(
+						solutionId.SolutionFilePath.Name,
+						solutionId.SolutionFilePath.PathDisplay,
+						ReactiveCommand.Create(() => launcherWindowOpener.OpenSolution(solutionId))
+					);
+				})
+				.ToList();
+
+			menuViewModel.SetRecentGames(recentGames);
+		}
+
+
+		private async Task OpenGame()
+		{
+			var storageProvider = projectEditorWindow.Window?.StorageProvider;
+			if (storageProvider == null) return;
+
+			var filePaths = await filePickerOpener.OpenFilePicker(
+				storageProvider,
+				SolutionFilePicker.CreateOptions()
+			);
+
+			if (filePaths.Count == 0) return;
+
+			launcherWindowOpener.OpenSolution(new SolutionId(filePaths[0]));
 		}
 
 

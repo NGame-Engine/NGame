@@ -60,6 +60,7 @@ public class AppWindowSwitcher : IAppWindowSwitcher
 			throw new InvalidOperationException("No LauncherWindow");
 		}
 
+		ProjectEditorWindow.Close();
 		ProjectEditorWindow.Open(solutionId);
 		LauncherWindow.Close();
 	}

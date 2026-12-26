@@ -17,6 +17,7 @@ namespace NGame.Editor.App.Windows.Launcher;
 public interface ILauncherWindowOpener
 {
 	void Open();
+	void OpenSolution(SolutionId solutionId);
 }
 
 
@@ -67,11 +68,19 @@ public class LauncherWindowOpener(
 	}
 
 
-	private void OpenSolution(SolutionUsage solutionUsage)
+	public void OpenSolution(SolutionId solutionId)
 	{
-		appWindowSwitcher.OpenSolution(solutionUsage.SolutionId);
+		appWindowSwitcher.OpenSolution(solutionId);
+
+		var solutionUsage = usageRepository.Get(solutionId);
+		if (solutionUsage == null) return;
+
 		OpenLastScene(solutionUsage);
 	}
+
+
+	private void OpenSolution(SolutionUsage solutionUsage) =>
+		OpenSolution(solutionUsage.SolutionId);
 
 
 	private void OpenLastScene(SolutionUsage solutionUsage)

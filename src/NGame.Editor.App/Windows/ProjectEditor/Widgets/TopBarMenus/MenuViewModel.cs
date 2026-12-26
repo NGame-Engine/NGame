@@ -12,4 +12,18 @@ public class MenuViewModel : ReactiveObject
 	public ICommand? OpenProjectSettings { get; set; }
 	public ICommand? OpenAboutWindow { get; set; }
 	public ICommand? OpenDocumentation { get; set; }
+	public ICommand? OpenGame { get; set; }
+	public ICommand? CloseGame { get; set; }
+	public ICommand? OpenPreferences { get; set; }
+	public ICommand? Exit { get; set; }
+
+	public IReadOnlyList<RecentGameViewModel> RecentGames
+	{
+		get;
+		private set => this.RaiseAndSetIfChanged(ref field, value);
+	} = [];
+
+
+	public void SetRecentGames(IEnumerable<RecentGameViewModel> recentGames) =>
+		RecentGames = recentGames.ToList();
 }

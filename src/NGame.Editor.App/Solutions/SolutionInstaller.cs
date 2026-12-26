@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Editor.App.NGameAvalonia;
 using NGame.Editor.App.Windows.ProjectEditor;
+using NGame.Editor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
 using NGame.Editor.Core;
 
 namespace NGame.Editor.App.Solutions;
@@ -24,6 +25,10 @@ public static class SolutionInstaller
 		app
 			.SetUpService<ISolutionSessionProvider>()
 			.WhenProjectOpened(x => solutionId => _ = x.Load(solutionId));
+
+		var sessionProvider = app.Services.GetRequiredService<ISolutionSessionProvider>();
+		var projectEditorWindow = app.Services.GetRequiredService<IProjectEditorWindow>();
+		projectEditorWindow.Closing += sessionProvider.Close;
 
 		return app;
 	}
