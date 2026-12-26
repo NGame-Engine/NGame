@@ -104,8 +104,11 @@ and are manifest resource names of square PNGs embedded in the plugin assembly;
 discriminator or file extension and return PNG bytes; the editor calls them off
 the UI thread and caches the decoded preview. Icons are copied into the editor
 while the plugin loads, so they stay available across reloads until a later load
-overwrites them. A duplicate icon or preview registration from a later plugin
-replaces the earlier one.
+overwrites them. A duplicate preview registration from a later plugin replaces
+the earlier one. Icons from plugins that provide several icon sets are resolved
+in the order set under Environment > Preferences > Icon Sets; later entries
+override earlier ones. That order is stored as `icon-sets.json` in the user's
+application data.
 
 The editor package target copies editor plugin assemblies into
 `ngame-editor-plugins` beside the game output, and the editor scans those

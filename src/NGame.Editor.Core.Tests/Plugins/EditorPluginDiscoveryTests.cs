@@ -64,6 +64,10 @@ public class EditorPluginDiscoveryTests
 					.Should()
 					.NotBeNull();
 				icons.Find(EditorIconKind.File, ".CS").Should().NotBeNull();
+				icons
+					.GetIconSources()
+					.Should()
+					.Equal(["NGame.Engine.Editor"]);
 				session.FindFilePreviewProvider(".png").Should().NotBeNull();
 				log.Should().BeEmpty();
 			}
