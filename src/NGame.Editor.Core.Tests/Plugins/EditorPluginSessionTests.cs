@@ -87,10 +87,12 @@ public class EditorPluginSessionTests
 		session.RegisterIcon(EditorIconKind.File, ".cs", bytes);
 		session.RegisterFilePreviewProvider("PNG", first);
 		session.RegisterFilePreviewProvider(".png", second);
+		session.RegisterAssetFileExtension("PNG", "Game.Texture");
 
 		icons.Find(EditorIconKind.File, ".CS").Should().BeSameAs(bytes);
 		session.FindFilePreviewProvider("png").Should().BeSameAs(second);
 		session.FindAssetPreviewProvider(".png").Should().BeNull();
+		session.FindAssetDiscriminatorForExtension(".png").Should().Be("Game.Texture");
 	}
 
 

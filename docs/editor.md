@@ -110,6 +110,12 @@ in the order set under Environment > Preferences > Icon Sets; later entries
 override earlier ones. That order is stored as `icon-sets.json` in the user's
 application data.
 
+A plugin can also declare which data file extensions belong to an asset
+discriminator. When a file of such an extension is dropped into the file
+browser, the editor generates its `.ng.json` sidecar with NGame.Tooling, using
+the same deterministic id as the game's build. `NGame.Engine.Editor` declares
+`.png` as a texture and `.wav` as an audio clip.
+
 The editor package target copies editor plugin assemblies into
 `ngame-editor-plugins` beside the game output, and the editor scans those
 folders after building the game. `NGame.Engine` ships its editor part this way;

@@ -84,6 +84,18 @@ public interface IEditorPluginRegistry
 	);
 
 	/// <summary>
+	/// Declares that data files with <paramref name="extension"/> are assets
+	/// with <paramref name="discriminator"/>, so the editor can create their
+	/// sidecar when such a file is added to the project.
+	/// </summary>
+	/// <param name="extension">
+	/// File extension to match, with or without a leading dot.
+	/// Matching is case-insensitive.
+	/// </param>
+	/// <param name="discriminator">The asset discriminator for the files.</param>
+	void RegisterAssetFileExtension(string extension, string discriminator);
+
+	/// <summary>
 	/// Gets a service the editor provides to plugins, or <c>null</c> when the
 	/// editor does not provide it.
 	/// </summary>
