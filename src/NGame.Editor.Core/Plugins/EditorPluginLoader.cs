@@ -208,7 +208,12 @@ internal static class EditorPluginLoader
 
 			using var memory = new MemoryStream();
 			stream.CopyTo(memory);
-			session.RegisterIcon(icon.Kind, icon.Key, memory.ToArray());
+			session.RegisterIcon(
+				icon.Kind,
+				icon.Key,
+				memory.ToArray(),
+				assemblyName
+			);
 		}
 	}
 

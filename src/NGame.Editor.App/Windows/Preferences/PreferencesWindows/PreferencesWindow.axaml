@@ -2,15 +2,52 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:preferencesWindows="clr-namespace:NGame.Editor.App.Windows.Preferences.PreferencesWindows"
         x:Class="NGame.Editor.App.Windows.Preferences.PreferencesWindows.PreferencesWindow"
+        x:DataType="preferencesWindows:PreferencesWindowViewModel"
         Icon="/EditorApplicationAssets/app-icon.ico"
         Title="Preferences"
-        Width="480"
-        Height="320"
+        Width="640"
+        Height="420"
+        MinWidth="480"
+        MinHeight="320"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
-        mc:Ignorable="d" d:DesignWidth="480" d:DesignHeight="320">
+        mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="420">
 
-	<Grid />
+	<Grid RowDefinitions="*,Auto">
+		<Grid Grid.Row="0" ColumnDefinitions="160,*">
+			<Border
+				Grid.Column="0"
+				BorderBrush="Gray"
+				BorderThickness="0,0,1,0">
+				<ListBox
+					ItemsSource="{Binding Categories}"
+					SelectedItem="{Binding SelectedCategory, Mode=TwoWay}">
+					<ListBox.ItemTemplate>
+						<DataTemplate x:DataType="preferencesWindows:PreferencesCategoryViewModel">
+							<TextBlock Text="{Binding Name}" />
+						</DataTemplate>
+					</ListBox.ItemTemplate>
+				</ListBox>
+			</Border>
+			<ContentControl
+				Grid.Column="1"
+				Content="{Binding SelectedCategory}" />
+		</Grid>
+		<Border
+			Grid.Row="1"
+			BorderBrush="Gray"
+			BorderThickness="0,1,0,0">
+			<StackPanel
+				Margin="16,12"
+				Orientation="Horizontal"
+				Spacing="8"
+				HorizontalAlignment="Right">
+				<Button Content="Cancel" Command="{Binding CancelCommand}" />
+				<Button Content="Save" Command="{Binding SaveCommand}" />
+			</StackPanel>
+		</Border>
+	</Grid>
 
 </Window>

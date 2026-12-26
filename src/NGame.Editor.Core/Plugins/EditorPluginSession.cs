@@ -48,6 +48,15 @@ internal sealed class EditorPluginSession(
 		_icons.Register(kind, key, pngBytes);
 
 
+	public void RegisterIcon(
+		EditorIconKind kind,
+		string key,
+		byte[] pngBytes,
+		string source
+	) =>
+		_icons.Register(kind, key, pngBytes, source);
+
+
 	public void RegisterAssetPreviewProvider(
 		string discriminator,
 		EditorPreviewProvider provider
