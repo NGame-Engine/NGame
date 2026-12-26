@@ -2,7 +2,7 @@ namespace NGame.Engine;
 
 
 
-[Component(Discriminator = "NGame.Engine.AudioSource")]
+[Component(Discriminator = "NGame/Engine/AudioSource")]
 public struct AudioSource()
 {
 	public AudioClip? AudioClip { get; set; }

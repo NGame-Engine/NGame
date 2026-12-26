@@ -63,7 +63,7 @@ public class ScenePreviewBuilderTests
 		var sprite = document.Entities
 			.Single(x => x.Name == "Sprite")
 			.Components
-			.Single(x => x.Discriminator == "NGame.Engine.SpriteRenderer");
+			.Single(x => x.Discriminator == "NGame/Engine/SpriteRenderer");
 		sprite.Node["Color"] = "#11223344";
 		var builder = CreateBuilder(project);
 
@@ -86,14 +86,14 @@ public class ScenePreviewBuilderTests
 
 		var child = parent.AddChild("Child");
 		TransformOf(child).Node["Position"] = "1;2;0";
-		child.AddComponent("NGame.Engine.SpriteRenderer")
+		child.AddComponent("NGame/Engine/SpriteRenderer")
 			.Node["TextureAtlas"] = new JsonObject
 			{
 				["$asset"] = "NGame.Engine.TextureAtlas",
 				["Id"] = AtlasId.ToString(),
 			};
 		child.Components
-			.Single(x => x.Discriminator == "NGame.Engine.SpriteRenderer")
+			.Single(x => x.Discriminator == "NGame/Engine/SpriteRenderer")
 			.Node["SpriteName"] = "all";
 
 		var preview = builder.Build(document);
@@ -105,7 +105,7 @@ public class ScenePreviewBuilderTests
 
 
 	private static PrefabComponent TransformOf(PrefabEntity entity) =>
-		entity.Components.Single(x => x.Discriminator == "NGame.Engine.Transform");
+		entity.Components.Single(x => x.Discriminator == "NGame/Engine/Transform");
 
 
 	private static ScenePreviewBuilder CreateBuilder(TempProject project)
@@ -148,17 +148,17 @@ public class ScenePreviewBuilderTests
 			      "Id": "19EE72AC-68AD-491E-B40A-BDA3E2287168",
 			      "Name": "Camera",
 			      "Components": [
-			        { "$type": "NGame.Engine.Transform", "Position": "3;4;0" },
-			        { "$type": "NGame.Engine.Camera", "OrthographicSize": 20 }
+			        { "$type": "NGame/Engine/Transform", "Position": "3;4;0" },
+			        { "$type": "NGame/Engine/Camera", "OrthographicSize": 20 }
 			      ]
 			    },
 			    {
 			      "Id": "2B21BB47-C16A-4B4A-B125-C3DF7DC48CF0",
 			      "Name": "Sprite",
 			      "Components": [
-			        { "$type": "NGame.Engine.Transform", "Position": "1;2;0" },
+			        { "$type": "NGame/Engine/Transform", "Position": "1;2;0" },
 			        {
-			          "$type": "NGame.Engine.SpriteRenderer",
+			          "$type": "NGame/Engine/SpriteRenderer",
 			          "TextureAtlas": { "$asset": "NGame.Engine.TextureAtlas", "Id": "{{AtlasId}}" },
 			          "SpriteName": "all"
 			        }

@@ -136,7 +136,7 @@ internal sealed class TempProject : IDisposable
 			    {
 			      "Id": "19EE72AC-68AD-491E-B40A-BDA3E2287168",
 			      "Name": "Parent",
-			      "Components": [ { "$type": "NGame.Engine.Transform" } ],
+			      "Components": [ { "$type": "NGame/Engine/Transform" } ],
 			      "Children": [
 			        { "Id": "2B21BB47-C16A-4B4A-B125-C3DF7DC48CF0", "Name": "Child" }
 			      ]

@@ -88,9 +88,9 @@ public class PrefabDocumentTests
 		var child = entity.AddChild("New Child");
 
 		entity.Components.Should().ContainSingle()
-			.Which.Discriminator.Should().Be("NGame.Engine.Transform");
+			.Which.Discriminator.Should().Be("NGame/Engine/Transform");
 		child.Components.Should().ContainSingle()
-			.Which.Discriminator.Should().Be("NGame.Engine.Transform");
+			.Which.Discriminator.Should().Be("NGame/Engine/Transform");
 	}
 
 
