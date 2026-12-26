@@ -8,7 +8,7 @@ namespace NGame.Engine;
 /// </summary>
 public static class TransformConventions
 {
-	public const string Discriminator = "NGame.Engine.Transform";
+	public const string Discriminator = "NGame/Engine/Transform";
 
 	public const string Position = nameof(Position);
 	public const string EulerAngles = nameof(EulerAngles);
