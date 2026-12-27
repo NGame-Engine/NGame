@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+    <PropertyGroup>
+        <NgPackToolTargetFramework Condition="'$(NgPackToolTargetFramework)' == ''">net10.0</NgPackToolTargetFramework>
+        <NgPackToolConfiguration Condition="'$(NgPackToolConfiguration)' == ''">$(Configuration)NgTool</NgPackToolConfiguration>
+
+        <_NgPackToolSourceProjectCandidate>$(MSBuildThisFileDirectory)../../NGame.Tooling.Cli/NGame.Tooling.Cli.csproj</_NgPackToolSourceProjectCandidate>
+        <NgPackToolSourceProject Condition="'$(NgPackToolSourceProject)' == '' and Exists('$(_NgPackToolSourceProjectCandidate)')">$(_NgPackToolSourceProjectCandidate)</NgPackToolSourceProject>
+
+        <NgPackToolDll Condition="'$(NgPackToolDll)' == '' and '$(NgPackToolSourceProject)' != ''">$(MSBuildThisFileDirectory)../../NGame.Tooling.Cli/bin/$(NgPackToolConfiguration)/$(NgPackToolTargetFramework)/NGame.Tooling.Cli.dll</NgPackToolDll>
+        <NgPackToolDll Condition="'$(NgPackToolDll)' == ''">$(MSBuildThisFileDirectory)../tools/NGame.Tooling.Cli.dll</NgPackToolDll>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(NgPackToolSourceProject)' != ''">
+        <_NgAssetDataToolSource
+            Include="$(NgPackToolSourceProject);
+                     $(MSBuildThisFileDirectory)../../NGame.Tooling/NGame.Tooling.csproj;
+                     $(MSBuildThisFileDirectory)../../NGame.Tooling/**/*.cs;
+                     $(MSBuildThisFileDirectory)../../NGame.Contracts/NGame.Contracts.csproj;
+                     $(MSBuildThisFileDirectory)../../NGame.Contracts/**/*.cs;
+                     $(MSBuildThisFileDirectory)../../NGame.Tooling.Cli/**/*.cs;
+                     $(MSBuildThisFileDirectory)../../Directory.Packages.props;
+                     $(MSBuildThisFileDirectory)../../../global.json"
+            Exclude="$(MSBuildThisFileDirectory)../../NGame.Tooling/obj/**;
+                     $(MSBuildThisFileDirectory)../../NGame.Tooling/bin/**;
+                     $(MSBuildThisFileDirectory)../../NGame.Contracts/obj/**;
+                     $(MSBuildThisFileDirectory)../../NGame.Contracts/bin/**;
+                     $(MSBuildThisFileDirectory)../../NGame.Tooling.Cli/obj/**;
+                     $(MSBuildThisFileDirectory)../../NGame.Tooling.Cli/bin/**"/>
+    </ItemGroup>
+
+    <Target Name="NgEnsureAssetDataDiscoveryTool"
+            Condition="'$(NgPackToolSourceProject)' != ''"
+            Inputs="@(_NgAssetDataToolSource)"
+            Outputs="$(NgPackToolDll)">
+        <MSBuild Projects="$(NgPackToolSourceProject)"
+                 Targets="Build"
+                 Properties="Configuration=$(NgPackToolConfiguration);BuildProjectReferences=true"
+                 RemoveProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained;OutputPath;OutDir;BuildingSolutionFile;CurrentSolutionConfigurationContents"/>
+    </Target>
+
+
+    <Target Name="NgDiscoverLocalAssetDataExtensions"
+            DependsOnTargets="NgEnsureAssetDataDiscoveryTool"
+            Condition="'$(TargetFileName)' != ''"
+            Inputs="$(IntermediateOutputPath)$(TargetFileName);$(NgPackToolDll)"
+            Outputs="$(IntermediateOutputPath)_assetpacks/ng-asset-data-extensions.local.txt">
+        <MakeDir Directories="$(IntermediateOutputPath)_assetpacks"/>
+        <Exec Command="dotnet exec &quot;$(NgPackToolDll)&quot; discover-asset-extensions --assembly &quot;$(IntermediateOutputPath)$(TargetFileName)&quot; --output &quot;$(IntermediateOutputPath)_assetpacks/ng-asset-data-extensions.local.txt&quot;"/>
+    </Target>
+
+
+    <Target Name="NgPrepareAssetDataPackageReferences">
+        <ItemGroup>
+            <_NgAssetDataPackageReference Remove="@(_NgAssetDataPackageReference)"/>
+            <_NgAssetDataPackageReference
+                Include="@(ReferencePath)"
+                Condition="
+                    '%(ReferencePath.ReferenceSourceTarget)' != 'ProjectReference' and
+                    !$([System.String]::Copy('%(ReferencePath.NuGetPackageId)').StartsWith('Microsoft.NETCore.App.Ref')) and
+                    !$([System.String]::Copy('%(ReferencePath.NuGetPackageId)').StartsWith('Microsoft.Android')) and
+                    !$([System.String]::Copy('%(ReferencePath.NuGetPackageId)').StartsWith('Microsoft.AspNetCore.App.Ref')) and
+                    !$([System.String]::Copy('%(ReferencePath.NuGetPackageId)').StartsWith('Microsoft.WindowsDesktop.App.Ref'))"/>
+        </ItemGroup>
+        <WriteLinesToFile
+            File="$(IntermediateOutputPath)_assetpacks/ng-asset-data-references.txt"
+            Lines="@(_NgAssetDataPackageReference)"
+            Overwrite="true"
+            WriteOnlyWhenDifferent="true"
+            Condition="'@(_NgAssetDataPackageReference)' != ''"/>
+    </Target>
+
+
+    <Target Name="NgDiscoverPackageAssetDataExtensions"
+            DependsOnTargets="NgEnsureAssetDataDiscoveryTool;NgPrepareAssetDataPackageReferences"
+            Condition="'@(_NgAssetDataPackageReference)' != ''"
+            Inputs="$(IntermediateOutputPath)_assetpacks/ng-asset-data-references.txt;@(_NgAssetDataPackageReference);$(NgPackToolDll)"
+            Outputs="$(IntermediateOutputPath)_assetpacks/ng-asset-data-extensions.packages.txt">
+        <MakeDir Directories="$(IntermediateOutputPath)_assetpacks"/>
+        <Exec Command="dotnet exec &quot;$(NgPackToolDll)&quot; discover-asset-extensions --references &quot;$(IntermediateOutputPath)_assetpacks/ng-asset-data-references.txt&quot; --output &quot;$(IntermediateOutputPath)_assetpacks/ng-asset-data-extensions.packages.txt&quot;"/>
+    </Target>
+
+
+    <Target Name="NgReadProjectAssetDataExtensions"
+            Condition="'@(ProjectReference)' != ''">
+        <ItemGroup>
+            <_NgProjectAssetDataExtension Remove="@(_NgProjectAssetDataExtension)"/>
+        </ItemGroup>
+        <MSBuild
+            Projects="@(ProjectReference)"
+            Targets="NgGetAssetDataExtensions"
+            SkipNonexistentTargets="true"
+            Properties="Configuration=$(Configuration);Platform=$(Platform)"
+            Condition="'@(ProjectReference)' != ''">
+            <Output TaskParameter="TargetOutputs" ItemName="_NgProjectAssetDataExtension"/>
+        </MSBuild>
+        <WriteLinesToFile
+            File="$(IntermediateOutputPath)_assetpacks/ng-asset-data-extensions.projects.txt"
+            Lines="@(_NgProjectAssetDataExtension->'%(DataExtension)|%(Discriminator)|%(Owner)')"
+            Overwrite="true"
+            WriteOnlyWhenDifferent="true"
+            Condition="'@(_NgProjectAssetDataExtension)' != ''"/>
+    </Target>
+
+
+    <Target Name="NgCollectAssetDataExtensions"
+            AfterTargets="CoreCompile"
+            DependsOnTargets="NgEnsureAssetDataDiscoveryTool;NgDiscoverLocalAssetDataExtensions;NgPrepareAssetDataPackageReferences;NgDiscoverPackageAssetDataExtensions;NgReadProjectAssetDataExtensions"
+            Condition="'$(TargetFileName)' != ''">
+        <ItemGroup>
+            <_NgAssetDataExtensionInput Remove="@(_NgAssetDataExtensionInput)"/>
+            <_NgAssetDataExtensionInput
+                Include="$(IntermediateOutputPath)_assetpacks/ng-asset-data-extensions.local.txt"
+                Condition="Exists('$(IntermediateOutputPath)_assetpacks/ng-asset-data-extensions.local.txt')"/>
+            <_NgAssetDataExtensionInput
+                Include="$(IntermediateOutputPath)_assetpacks/ng-asset-data-extensions.projects.txt"
+                Condition="'@(_NgProjectAssetDataExtension)' != '' and Exists('$(IntermediateOutputPath)_assetpacks/ng-asset-data-extensions.projects.txt')"/>
+            <_NgAssetDataExtensionInput
+                Include="$(IntermediateOutputPath)_assetpacks/ng-asset-data-extensions.packages.txt"
+                Condition="'@(_NgAssetDataPackageReference)' != '' and Exists('$(IntermediateOutputPath)_assetpacks/ng-asset-data-extensions.packages.txt')"/>
+        </ItemGroup>
+
+        <MakeDir Directories="$(IntermediateOutputPath)_assetpacks"/>
+        <WriteLinesToFile
+            File="$(IntermediateOutputPath)_assetpacks/ng-asset-data-extension-inputs.txt"
+            Lines="@(_NgAssetDataExtensionInput)"
+            Overwrite="true"
+            WriteOnlyWhenDifferent="true"/>
+
+        <Exec Command="dotnet exec &quot;$(NgPackToolDll)&quot; merge-asset-extensions --inputs &quot;$(IntermediateOutputPath)_assetpacks/ng-asset-data-extension-inputs.txt&quot; --output &quot;$(IntermediateOutputPath)_assetpacks/ng-asset-data-extensions.txt&quot;"/>
+    </Target>
+
+
+    <Target Name="NgGetAssetDataExtensions"
+            Returns="@(NgAssetDataExtension)">
+        <ItemGroup>
+            <NgAssetDataExtension Remove="@(NgAssetDataExtension)"/>
+            <_NgAssetDataExtensionCacheLine Remove="@(_NgAssetDataExtensionCacheLine)"/>
+        </ItemGroup>
+
+        <ReadLinesFromFile
+            File="$(IntermediateOutputPath)_assetpacks/ng-asset-data-extensions.txt"
+            Condition="Exists('$(IntermediateOutputPath)_assetpacks/ng-asset-data-extensions.txt')">
+            <Output TaskParameter="Lines" ItemName="_NgAssetDataExtensionCacheLine"/>
+        </ReadLinesFromFile>
+
+        <ItemGroup>
+            <NgAssetDataExtension
+                Include="@(_NgAssetDataExtensionCacheLine)"
+                Condition="'%(Identity)' != ''">
+                <DataExtension>$([System.String]::Copy('%(Identity)').Split('|')[0])</DataExtension>
+                <Discriminator>$([System.String]::Copy('%(Identity)').Split('|')[1])</Discriminator>
+                <Owner>$([System.String]::Copy('%(Identity)').Split('|')[2])</Owner>
+            </NgAssetDataExtension>
+        </ItemGroup>
+    </Target>
+
+</Project>

@@ -36,4 +36,6 @@
     <ItemGroup>
       <ProjectReference Include="..\NGame.Engine\NGame.Engine.csproj" />
     </ItemGroup>
+
+    <Import Project="..\NGame.Engine\buildTransitive\NGame.AssetDataExtensions.targets" />
 </Project>

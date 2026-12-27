@@ -38,13 +38,13 @@ public class AssetDataExtensionDiscoveryTests : IDisposable
 
 		entries
 			.Should()
-			.Contain(new AssetDataExtensionEntry(".fixture", "Test.FixtureTexture"));
+			.Contain(x => x.Extension == ".fixture" && x.Discriminator == "Test.FixtureTexture");
 		entries
 			.Should()
-			.Contain(new AssetDataExtensionEntry(".fixture2", "Test.FixtureTexture"));
+			.Contain(x => x.Extension == ".fixture2" && x.Discriminator == "Test.FixtureTexture");
 		entries
 			.Should()
-			.Contain(new AssetDataExtensionEntry(".fixture-svg", "Test.FixtureTexture"));
+			.Contain(x => x.Extension == ".fixture-svg" && x.Discriminator == "Test.FixtureTexture");
 	}
 
 
@@ -58,10 +58,11 @@ public class AssetDataExtensionDiscoveryTests : IDisposable
 
 		entries
 			.Should()
-			.Contain(new AssetDataExtensionEntry(
-				".fixture-implicit",
+			.Contain(x =>
+				x.Extension == ".fixture-implicit" &&
+				x.Discriminator ==
 				"NGame.Tooling.Tests.Assets.AssetDataExtensionDiscoveryTests+FixtureImplicitAsset"
-			));
+			);
 	}
 
 
@@ -75,16 +76,19 @@ public class AssetDataExtensionDiscoveryTests : IDisposable
 
 		entries
 			.Should()
-			.Contain(new AssetDataExtensionEntry(
-				".png",
-				BuiltInDiscriminators.Texture
-			));
+			.Contain(x =>
+				x.Extension == ".png" &&
+				x.Discriminator == BuiltInDiscriminators.Texture
+			);
 		entries
 			.Should()
-			.Contain(new AssetDataExtensionEntry(".wav", "NGame.Engine.AudioClip"));
+			.Contain(x =>
+				x.Extension == ".wav" &&
+				x.Discriminator == "NGame.Engine.AudioClip"
+			);
 		entries
 			.Should()
-			.Contain(new AssetDataExtensionEntry(".fixture", "Test.FixtureTexture"));
+			.Contain(x => x.Extension == ".fixture" && x.Discriminator == "Test.FixtureTexture");
 	}
 
 
@@ -101,6 +105,64 @@ public class AssetDataExtensionDiscoveryTests : IDisposable
 		act.Should()
 			.Throw<InvalidOperationException>()
 			.WithMessage("*'.png'*type First.Asset*type Second.Asset*");
+	}
+
+
+	[Fact]
+	public void MergesSharedTransitiveDeclarationsWithoutError()
+	{
+		var firstPath = Path.Combine(_root, "first.txt");
+		var secondPath = Path.Combine(_root, "second.txt");
+		var shared = new AssetDataExtensionEntry(
+			".png",
+			BuiltInDiscriminators.Texture
+		)
+		{
+			Owner = "asset type 'NGame.Engine.Texture' in assembly 'NGame.Engine'",
+		};
+		var own = new AssetDataExtensionEntry(".font", "Test.Font")
+		{
+			Owner = "asset type 'Test.Font' in assembly 'Test'",
+		};
+
+		AssetDataExtensionList.WriteToFile(firstPath, [shared]);
+		AssetDataExtensionList.WriteToFile(secondPath, [shared, own]);
+
+		var merged = AssetDataExtensionList.MergeFromFiles([firstPath, secondPath]);
+
+		merged.Should().Equal([own, shared]);
+	}
+
+
+	[Fact]
+	public void RejectsConflictingTransitiveDeclarations()
+	{
+		var firstPath = Path.Combine(_root, "first.txt");
+		var secondPath = Path.Combine(_root, "second.txt");
+		AssetDataExtensionList.WriteToFile(
+			firstPath,
+			[
+				new AssetDataExtensionEntry(".png", "First.Texture")
+				{
+					Owner = "type 'First.Texture' in assembly 'First'",
+				},
+			]
+		);
+		AssetDataExtensionList.WriteToFile(
+			secondPath,
+			[
+				new AssetDataExtensionEntry(".png", "Second.Texture")
+				{
+					Owner = "type 'Second.Texture' in assembly 'Second'",
+				},
+			]
+		);
+
+		var act = () => AssetDataExtensionList.MergeFromFiles([firstPath, secondPath]);
+
+		act.Should()
+			.Throw<InvalidOperationException>()
+			.WithMessage("*'.png'*First.Texture*Second.Texture*");
 	}
 
 

@@ -56,9 +56,8 @@
                      $(MSBuildThisFileDirectory)../../NGame.Contracts/NGame.Contracts.csproj;
                      $(MSBuildThisFileDirectory)../../NGame.Contracts/**/*.cs;
                      $(MSBuildThisFileDirectory)../../NGame.Tooling.Cli/**/*.cs;
-                     $(MSBuildThisFileDirectory)../../../Directory.Packages.props;
-                     $(MSBuildThisFileDirectory)../../../global.json;
-                     $(MSBuildThisFileDirectory)../../../NuGet.Config"
+                     $(MSBuildThisFileDirectory)../../Directory.Packages.props;
+                     $(MSBuildThisFileDirectory)../../../global.json"
             Exclude="$(MSBuildThisFileDirectory)../../NGame.Tooling/obj/**;
                      $(MSBuildThisFileDirectory)../../NGame.Tooling/bin/**;
                      $(MSBuildThisFileDirectory)../../NGame.Contracts/obj/**;

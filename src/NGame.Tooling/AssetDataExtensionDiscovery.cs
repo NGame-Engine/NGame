@@ -8,7 +8,10 @@ namespace NGame.Tooling;
 
 
 
-public sealed record AssetDataExtensionEntry(string Extension, string Discriminator);
+public sealed record AssetDataExtensionEntry(string Extension, string Discriminator)
+{
+	public string Owner { get; init; } = "";
+}
 
 
 
@@ -25,14 +28,17 @@ public static class AssetDataExtensionDiscovery
 
 
 	public static IReadOnlyList<AssetDataExtensionEntry> Discover(
-		string assemblyPath,
+		string? assemblyPath,
 		IEnumerable<string> referenceAssemblyPaths
 	)
 	{
 		var assemblyPaths = new List<string>();
 		var seenPaths = new HashSet<string>(StringComparer.Ordinal);
 
-		AddAssemblyPath(assemblyPaths, seenPaths, assemblyPath);
+		if (!string.IsNullOrWhiteSpace(assemblyPath))
+		{
+			AddAssemblyPath(assemblyPaths, seenPaths, assemblyPath);
+		}
 
 		foreach (var referencePath in referenceAssemblyPaths
 					 .Where(x => !string.IsNullOrWhiteSpace(x))
@@ -48,8 +54,7 @@ public static class AssetDataExtensionDiscovery
 			ReadDeclarations(path, declarations);
 		}
 
-		return BuildMap(declarations)
-			.Select(x => new AssetDataExtensionEntry(x.Key, x.Value))
+		return BuildEntries(declarations)
 			.OrderBy(x => x.Extension, StringComparer.Ordinal)
 			.ToList();
 	}
@@ -57,10 +62,18 @@ public static class AssetDataExtensionDiscovery
 
 	internal static IReadOnlyDictionary<string, string> BuildMap(
 		IEnumerable<AssetDataExtensionDeclaration> declarations
+	) =>
+		BuildEntries(declarations)
+			.ToDictionary(x => x.Extension, x => x.Discriminator);
+
+
+	private static IReadOnlyList<AssetDataExtensionEntry> BuildEntries(
+		IEnumerable<AssetDataExtensionDeclaration> declarations
 	)
 	{
-		var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-		var owners = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+		var result = new Dictionary<string, AssetDataExtensionEntry>(
+			StringComparer.OrdinalIgnoreCase
+		);
 
 		foreach (var declaration in declarations)
 		{
@@ -80,19 +93,24 @@ public static class AssetDataExtensionDiscovery
 				);
 			}
 
-			if (result.ContainsKey(normalized))
+			if (result.TryGetValue(normalized, out var existing))
 			{
 				throw new InvalidOperationException(
 					$"Asset data file extension '{normalized}' is declared by both " +
-					$"{owners[normalized]} and {declaration.Owner}"
+					$"{existing.Owner} and {declaration.Owner}"
 				);
 			}
 
-			result[normalized] = declaration.Discriminator;
-			owners[normalized] = declaration.Owner;
+			result[normalized] = new AssetDataExtensionEntry(
+				normalized,
+				declaration.Discriminator
+			)
+			{
+				Owner = declaration.Owner,
+			};
 		}
 
-		return result;
+		return result.Values.ToList();
 	}
 
 
@@ -368,6 +386,62 @@ internal sealed record AssetDataExtensionDeclaration(
 
 public static class AssetDataExtensionList
 {
+	public static IReadOnlyList<AssetDataExtensionEntry> MergeFromFiles(
+		IEnumerable<string> paths
+	)
+	{
+		var result = new Dictionary<string, AssetDataExtensionEntry>(
+			StringComparer.OrdinalIgnoreCase
+		);
+
+		foreach (var path in paths)
+		{
+			foreach (var entry in ReadFromFile(path))
+			{
+				if (!AssetDataExtensions.TryNormalize(entry.Extension, out var normalized))
+				{
+					throw new InvalidOperationException(
+						$"'{path}' declares invalid asset data file " +
+						$"extension '{entry.Extension}'"
+					);
+				}
+
+				if (string.IsNullOrWhiteSpace(entry.Discriminator))
+				{
+					throw new InvalidOperationException(
+						$"'{path}' declares asset data file extension " +
+						$"'{normalized}' without a discriminator"
+					);
+				}
+
+				var merged = entry with { Extension = normalized };
+
+				if (!result.TryGetValue(normalized, out var existing))
+				{
+					result[normalized] = merged;
+					continue;
+				}
+
+				if (existing.Discriminator == merged.Discriminator &&
+					existing.Owner == merged.Owner)
+				{
+					continue;
+				}
+
+				throw new InvalidOperationException(
+					$"Asset data file extension '{normalized}' is declared by both " +
+					$"{existing.Owner} and {merged.Owner}"
+				);
+			}
+		}
+
+		return result
+			.Values
+			.OrderBy(x => x.Extension, StringComparer.Ordinal)
+			.ToList();
+	}
+
+
 	public static void WriteToFile(
 		string path,
 		IEnumerable<AssetDataExtensionEntry> entries
@@ -378,7 +452,11 @@ public static class AssetDataExtensionList
 
 		File.WriteAllLines(
 			path,
-			entries.Select(x => $"{x.Extension}|{x.Discriminator}")
+			entries.Select(x =>
+				string.IsNullOrEmpty(x.Owner)
+					? $"{x.Extension}|{x.Discriminator}"
+					: $"{x.Extension}|{x.Discriminator}|{x.Owner}"
+			)
 		);
 	}
 
@@ -393,21 +471,24 @@ public static class AssetDataExtensionList
 			lineNumber++;
 			if (string.IsNullOrWhiteSpace(line)) continue;
 
-			var separatorIndex = line.IndexOf('|');
+			var fields = line.Split('|');
 
-			if (separatorIndex <= 0 || separatorIndex == line.Length - 1)
+			if (fields.Length is < 2 or > 3 ||
+				fields[0].Length == 0 ||
+				fields[1].Length == 0)
 			{
 				throw new InvalidOperationException(
 					$"Asset data extension list '{path}' line {lineNumber} is invalid; " +
-					"expected extension|discriminator."
+					"expected extension|discriminator or " +
+					"extension|discriminator|owner."
 				);
 			}
 
 			entries.Add(
-				new AssetDataExtensionEntry(
-					line[..separatorIndex],
-					line[(separatorIndex + 1)..]
-				)
+				new AssetDataExtensionEntry(fields[0], fields[1])
+				{
+					Owner = fields.Length == 3 ? fields[2] : "",
+				}
 			);
 		}
 
