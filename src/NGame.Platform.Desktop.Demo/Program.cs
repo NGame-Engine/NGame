@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Hosting;
-using NGame.Assets;
 using NGame.Engine;
 using NGame.Platform.Desktop;
 using NGame.Platform.Desktop.Demo;
@@ -18,7 +17,6 @@ builder
 	.AddMyraUI()
 	.AddFontPlugin()
 	.AddImGuiNET()
-	.AddJsonContext(GameJsonContext.Default)
 	.AddTestEntities();
 
 
@@ -32,7 +30,7 @@ app
 	.UseMyraUI()
 	.UseFontPlugin()
 	.UseImGuiNET()
-	.UseAOTNGameTypesInThisAssembly()
+	.UseNGameTypesInThisAssembly()
 	.UseTestEntities();
 
 app.RunDesktopPlatform();

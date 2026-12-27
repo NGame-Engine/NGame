@@ -10,10 +10,10 @@ namespace NGame.Plugin.MyraUI;
 
 
 internal sealed class GuiRendererSystem(
-		IAssetProvider assetProvider,
-		IEcs ecs,
-		MyraRenderer renderer,
-		MyraTexture2DManager textureManager
+	IAssetProvider assetProvider,
+	IEcs ecs,
+	MyraRenderer renderer,
+	MyraTexture2DManager textureManager
 ) : IComponentChangeListener<GuiRenderer>, IRenderPass, IDisposable
 {
 	private readonly Dictionary<Guid, GuiInstance> _instances = [];
@@ -21,19 +21,25 @@ internal sealed class GuiRendererSystem(
 
 	public void Add(Guid entityId, GuiRenderer component)
 	{
-		var desktop = new Myra.Graphics2D.UI.Desktop();
+		var desktop = new Desktop();
 
-		if (component.GuiDefinition != null)
-		{
-			var project = LoadProject(component.GuiDefinition);
-			desktop.Root = project.Root;
-		}
+		var guiDefinition =
+			component.GuiDefinition ??
+			throw new InvalidOperationException(
+				$"GuiRenderer on Entity {entityId} has no GuiDefinition");
+
+		var bytes = assetProvider.GetData(guiDefinition.Id);
+		var xml = Encoding.UTF8.GetString(bytes);
+		var project = Project.LoadFromXml(xml);
+		component.Project = project;
+		desktop.Root = project.Root;
+
 
 		_instances[entityId] = new GuiInstance(
-				desktop,
-				component.Space is RenderSpace.World or RenderSpace.Screen
-						? component.Space
-						: RenderSpace.Screen
+			desktop,
+			component.Space is RenderSpace.World or RenderSpace.Screen
+				? component.Space
+				: RenderSpace.Screen
 		);
 	}
 
@@ -52,24 +58,24 @@ internal sealed class GuiRendererSystem(
 		foreach (var (entityId, instance) in _instances)
 		{
 			var transformMatrix = ecs.HasComponent<Transform>(entityId)
-					? ecs.GetOptionalComponent<Transform>(entityId).WorldMatrix
-					: System.Numerics.Matrix4x4.Identity;
+				? ecs.GetOptionalComponent<Transform>(entityId).WorldMatrix
+				: System.Numerics.Matrix4x4.Identity;
 			if (instance.Space == RenderSpace.World)
 			{
 				transformMatrix =
-						System.Numerics.Matrix4x4.CreateScale(1, -1, 1) * transformMatrix;
+					System.Numerics.Matrix4x4.CreateScale(1, -1, 1) * transformMatrix;
 			}
 
 			var layer = ecs.GetOptionalComponent<RenderLayer>(entityId).Layer;
 			var depth = instance.Space == RenderSpace.World
-					? frame.GetDepth(transformMatrix.Translation)
-					: 0f;
+				? frame.GetDepth(transformMatrix.Translation)
+				: 0f;
 
 			renderer.SetContext(
-					layer,
-					depth,
-					instance.Space,
-					transformMatrix
+				layer,
+				depth,
+				instance.Space,
+				transformMatrix
 			);
 			instance.Desktop.Render();
 		}
@@ -91,19 +97,12 @@ internal sealed class GuiRendererSystem(
 	}
 
 
-	private Project LoadProject(GuiDefinition guiDefinition)
-	{
-		var bytes = assetProvider.GetData(guiDefinition.Id);
-		var xml = Encoding.UTF8.GetString(bytes);
-		var project = Project.LoadFromXml(xml);
-		guiDefinition.Setup(project);
-		return project;
-	}
+
 
 
 
 	private sealed record GuiInstance(
-			Myra.Graphics2D.UI.Desktop Desktop,
-			RenderSpace Space
+		Desktop Desktop,
+		RenderSpace Space
 	);
 }

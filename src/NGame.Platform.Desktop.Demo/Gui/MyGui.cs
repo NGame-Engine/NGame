@@ -1,14 +1,18 @@
 using Myra.Graphics2D.UI;
+using NGame.Engine;
 using NGame.Plugin.MyraUI;
 
 namespace NGame.Platform.Desktop.Demo.Gui;
 
 
 
-public class GameGui : GuiDefinition
+[Component(Discriminator = "MyGui")]
+public class MyGui : Script
 {
-	public override void Setup(Project project)
+	public override void OnEnable()
 	{
+		var guiRenderer = Components.Get<GuiRenderer>();
+		var project = guiRenderer.Project!;
 		var rootWidget = project.Root;
 		var button = rootWidget.FindChildById<Button>("TheButton");
 		button.Click += (_, _) => Console.WriteLine("CLICK");

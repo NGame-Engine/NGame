@@ -52,7 +52,7 @@ public static class AssetInstallExtensions
 		/// type that must be registered outside of that.
 		/// </para>
 		/// </summary>
-		public IHost UseAssetSerializers(params AssetTypeDescriptor[] descriptors)
+		public IHost UseAssetSerializers(params IEnumerable<AssetTypeDescriptor> descriptors)
 		{
 			var assetTypeRegistry =
 				app.Services.GetRequiredService<IAssetSerializerRegistry>();

@@ -38,18 +38,16 @@ public static class ReflectionRegistrationExtensions
 			)!;
 
 			app.UseAssetSerializers(
-				[
-					.. types
-						.Where(IsAssetType)
-						.Select(type =>
-							new AssetTypeDescriptor(
-								AssetSerializer.FromType(type),
-								type,
-								AssetAttribute.GetDiscriminator(type),
-								AssetAttribute.GetName(type)
-							)
-						),
-				]
+				types
+					.Where(IsAssetType)
+					.Select(type =>
+						new AssetTypeDescriptor(
+							AssetSerializer.FromType(type),
+							type,
+							AssetAttribute.GetDiscriminator(type),
+							AssetAttribute.GetName(type)
+						)
+					)
 			);
 
 			app.UseComponentSerializers(
@@ -70,6 +68,7 @@ public static class ReflectionRegistrationExtensions
 	}
 
 
+
 	[RequiresUnreferencedCode(Messages.Trimming)]
 	[RequiresDynamicCode(Messages.Trimming)]
 	private static ComponentTypeDescriptor CreateComponentDescriptor(Type type) =>
@@ -80,6 +79,7 @@ public static class ReflectionRegistrationExtensions
 			ComponentAttribute.GetName(type),
 			ComponentArrayFactory.For(type)
 		);
+
 
 	private static bool IsAssetType(Type type) =>
 		type != typeof(Prefab) &&
