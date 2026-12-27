@@ -1,17 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <Import Project="../NGame.Engine/buildTransitive/NGame.Engine.props"/>
-    <Import Project="../NGame.Platform.Desktop/buildTransitive/NGame.Platform.Desktop.props"/>
     <Import Project="../NGame.Plugin.MyraUI/buildTransitive/NGame.Plugin.MyraUI.props"/>
     <Import Project="../NGame.Plugin.Font/buildTransitive/NGame.Plugin.Font.props"/>
 
-
     <PropertyGroup>
-        <OutputType>Exe</OutputType>
+        <RootNamespace>Demo.Core</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\NGame.Platform.Desktop\NGame.Platform.Desktop.csproj" />
+      <ProjectReference Include="..\NGame.Engine\NGame.Engine.csproj" />
       <ProjectReference Include="..\NGame.Plugin.MyraUI\NGame.Plugin.MyraUI.csproj" />
       <ProjectReference Include="..\NGame.Plugin.Font\NGame.Plugin.Font.csproj" />
       <ProjectReference Include="..\NGame.Plugin.ImGui.NET\NGame.Plugin.ImGui.NET.csproj" />
@@ -23,7 +21,6 @@
     <ItemGroup>
       <PackageReference Include="Microsoft.Extensions.Hosting" />
     </ItemGroup>
-
 
     <Import Project="../NGame.Engine/buildTransitive/NGame.Engine.targets"/>
 

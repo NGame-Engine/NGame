@@ -43,8 +43,8 @@ walks a game — a build, the asset pipeline, the editor — starts from the sol
 and follows project references.
 
 A single project stays valid and stays the smallest thing a user can write.
-`NGame.Platform.Desktop.Demo` is one project because it targets one platform.
-Never require the split, only support it.
+`Demo.Core` and `Demo.Desktop` show the split, with the platform head referencing
+the core project. Never require the split, only support it.
 
 
 ## Tech Stack
@@ -170,7 +170,7 @@ never become part of a game's output, so their own AOT compatibility does not
 matter and must not drive design decisions there.
 
 ### Do not optimize for the demo project
-There is a test project at `src/NGame.Platform.Desktop.Demo/`,
+There is a demo at `src/Demo.Core/` and `src/Demo.Desktop/`,
 but this is only for verifying if it works correctly.
 Do no optimize for how things are set up in this demo project,
 but for how users of the engine could use it for their projects.

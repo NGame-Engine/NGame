@@ -20,7 +20,6 @@ using Microsoft.Extensions.Hosting;
 using NGame.Engine;
 using NGame.Engine.Scripts;
 using NGame.Platform.Desktop;
-using NGame.Platform.Desktop.Demo;
 
 var builder = Host.CreateApplicationBuilder();
 

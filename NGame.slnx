@@ -28,8 +28,11 @@
   <Folder Name="/Platform.Android/">
     <Project Path="src/NGame.Platform.Android/NGame.Platform.Android.csproj" />
   </Folder>
+  <Folder Name="/Demo/">
+    <Project Path="src/Demo.Core/Demo.Core.csproj" />
+    <Project Path="src/Demo.Desktop/Demo.Desktop.csproj" />
+  </Folder>
   <Folder Name="/Platform.Desktop/">
-    <Project Path="src/NGame.Platform.Desktop.Demo/NGame.Platform.Desktop.Demo.csproj" />
     <Project Path="src/NGame.Platform.Desktop.Tests/NGame.Platform.Desktop.Tests.csproj" />
     <Project Path="src/NGame.Platform.Desktop/NGame.Platform.Desktop.csproj" />
   </Folder>

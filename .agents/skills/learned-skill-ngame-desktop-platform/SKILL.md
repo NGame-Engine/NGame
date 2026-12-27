@@ -63,7 +63,7 @@ Use this skill when working in `src/NGame.Platform.Desktop/` or when adding desk
 10. Verify:
    - Build the platform and solution; run `NGame.Platform.Desktop.Tests`.
    - Run `dotnet format --exclude-diagnostics IL2026 IL3050`.
-   - Exercise the change through `NGame.Platform.Desktop.Demo` (it calls `AddNGameDesktopPlatform()` then `UseDesktopInput()`, `UseNGame()`, `UseOpenGl2D()`, `UseAOTNGameTypesInThisAssembly()`).
+   - Exercise the change through `Demo.Desktop` (it calls `AddDemoCore()` then `AddNGameDesktopPlatform()`, `UseDesktopInput()`, `UseDemoCore()`, `UseOpenGl2D()`).
 
 ## Pitfalls
 
