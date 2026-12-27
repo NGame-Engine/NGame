@@ -43,8 +43,9 @@ walks a game — a build, the asset pipeline, the editor — starts from the sol
 and follows project references.
 
 A single project stays valid and stays the smallest thing a user can write.
-`Demo.Core` and `Demo.Desktop` show the split, with the platform head referencing
-the core project. Never require the split, only support it.
+`Demo.Core` and the `Demo.Desktop`/`Demo.Android` heads show the split, with each
+platform head referencing the core project. Never require the split, only support
+it.
 
 
 ## Tech Stack

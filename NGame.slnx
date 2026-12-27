@@ -29,6 +29,7 @@
     <Project Path="src/NGame.Platform.Android/NGame.Platform.Android.csproj" />
   </Folder>
   <Folder Name="/Demo/">
+    <Project Path="src/Demo.Android/Demo.Android.csproj" />
     <Project Path="src/Demo.Core/Demo.Core.csproj" />
     <Project Path="src/Demo.Desktop/Demo.Desktop.csproj" />
   </Folder>
