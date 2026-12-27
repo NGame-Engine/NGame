@@ -9,7 +9,8 @@ internal static class ProjectTypeScanner
 {
 	public static ProjectTypes Scan(IEnumerable<Assembly> assemblies)
 	{
-		var types = assemblies
+		var distinctAssemblies = assemblies.Distinct().ToList();
+		var types = distinctAssemblies
 			.SelectMany(GetLoadableTypes)
 			.Distinct()
 			.ToList();
@@ -19,7 +20,8 @@ internal static class ProjectTypeScanner
 			.Select(type => new AssetTypeInfo(
 				AssetAttribute.GetName(type),
 				AssetAttribute.GetDiscriminator(type),
-				type
+				type,
+				AssetAttribute.GetDataExtensions(type)
 			))
 			.OrderBy(x => x.Name, StringComparer.Ordinal)
 			.ToList();
@@ -34,7 +36,90 @@ internal static class ProjectTypeScanner
 			.OrderBy(x => x.Name, StringComparer.Ordinal)
 			.ToList();
 
-		return new ProjectTypes(assetTypes, componentTypes);
+		var assetDiscriminatorsByExtension = BuildAssetDataExtensionMap(
+			CollectAssetDataExtensionDeclarations(distinctAssemblies, assetTypes)
+		);
+
+		return new ProjectTypes(
+			assetTypes,
+			componentTypes,
+			assetDiscriminatorsByExtension
+		);
+	}
+
+
+	internal static IReadOnlyDictionary<string, string> BuildAssetDataExtensionMap(
+		IEnumerable<(string Extension, string Discriminator, string Owner)> declarations
+	)
+	{
+		var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+		var owners = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+		foreach (var (extension, discriminator, owner) in declarations)
+		{
+			if (!AssetDataExtensions.TryNormalize(extension, out var normalized))
+			{
+				throw new InvalidOperationException(
+					$"{owner} declares invalid asset data file extension '{extension}'"
+				);
+			}
+
+			if (string.IsNullOrWhiteSpace(discriminator))
+			{
+				throw new InvalidOperationException(
+					$"{owner} declares asset data file extension '{normalized}' " +
+					"without a discriminator"
+				);
+			}
+
+			if (result.ContainsKey(normalized))
+			{
+				throw new InvalidOperationException(
+					$"Asset data file extension '{normalized}' is declared by both " +
+					$"{owners[normalized]} and {owner}"
+				);
+			}
+
+			result[normalized] = discriminator;
+			owners[normalized] = owner;
+		}
+
+		return result;
+	}
+
+
+	private static IEnumerable<(string Extension, string Discriminator, string Owner)>
+		CollectAssetDataExtensionDeclarations(
+			IEnumerable<Assembly> assemblies,
+			IEnumerable<AssetTypeInfo> assetTypes
+		)
+	{
+		foreach (var assetType in assetTypes)
+		{
+			foreach (var extension in assetType.DataExtensions)
+			{
+				yield return (
+					extension,
+					assetType.Discriminator,
+					$"asset type '{assetType.Type.FullName}'"
+				);
+			}
+		}
+
+		foreach (var assembly in assemblies.OrderBy(
+			x => x.FullName,
+			StringComparer.Ordinal
+		))
+		{
+			foreach (var attribute in assembly.GetCustomAttributes<AssetDataExtensionAttribute>())
+			{
+				yield return (
+					attribute.Extension,
+					attribute.Discriminator,
+					$"assembly '{assembly.GetName().Name}'"
+				);
+			}
+		}
 	}
 
 

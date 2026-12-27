@@ -81,7 +81,7 @@ public sealed class FileBrowserDropService(
 		var extension = Path.GetExtension(destinationPath);
 		if (string.IsNullOrEmpty(extension)) return;
 
-		var discriminator = session.Plugins.FindAssetDiscriminatorForExtension(extension);
+		var discriminator = session.Types.FindAssetDiscriminatorForExtension(extension);
 		if (discriminator == null) return;
 
 		var project = FindProject(session.Layout, destinationDirectory);

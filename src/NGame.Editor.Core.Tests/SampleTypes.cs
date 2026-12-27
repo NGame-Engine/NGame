@@ -6,7 +6,11 @@ namespace NGame.Editor.Core.Tests;
 
 
 
-[Asset(Discriminator = "Test.SampleAsset", Name = "Sample Asset")]
+[Asset(
+	Discriminator = "Test.SampleAsset",
+	Name = "Sample Asset",
+	DataExtensions = [".sample"]
+)]
 public class SampleAsset : Asset
 {
 	public string Name { get; set; } = "";

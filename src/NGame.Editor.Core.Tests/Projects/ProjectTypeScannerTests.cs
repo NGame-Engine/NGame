@@ -2,6 +2,8 @@ using AwesomeAssertions;
 using NGame.Editor.Core.Projects;
 using NGame.Engine;
 
+[assembly: AssetDataExtension("EDTEST", "Test.SampleAsset")]
+
 namespace NGame.Editor.Core.Tests.Projects;
 
 
@@ -39,5 +41,62 @@ public class ProjectTypeScannerTests
 
 		types.ComponentTypes.Should().Contain(x => x.Type == typeof(Transform));
 		types.AssetTypes.Should().Contain(x => x.Type == typeof(Prefab));
+	}
+
+
+	[Fact]
+	public void CollectsAssetDataExtensionsFromTypesAndAssemblies()
+	{
+		var types = ProjectTypeScanner.Scan([typeof(SampleComponent).Assembly]);
+
+		types
+			.FindAssetType("Test.SampleAsset")!
+			.DataExtensions.Should()
+			.Equal([".sample"]);
+
+		types
+			.FindAssetDiscriminatorForExtension(".SAMPLE")
+			.Should()
+			.Be("Test.SampleAsset");
+
+		types
+			.FindAssetDiscriminatorForExtension(".edtest")
+			.Should()
+			.Be("Test.SampleAsset");
+
+		types.FindAssetDiscriminatorForExtension(".missing").Should().BeNull();
+	}
+
+
+	[Fact]
+	public void FindsDefaultAssetDataExtensionsFromTheEngine()
+	{
+		var types = ProjectTypeScanner.Scan([typeof(Transform).Assembly]);
+
+		types
+			.FindAssetDiscriminatorForExtension(".png")
+			.Should()
+			.Be(BuiltInDiscriminators.Texture);
+
+		types
+			.FindAssetDiscriminatorForExtension(".wav")
+			.Should()
+			.Be("NGame.Engine.AudioClip");
+	}
+
+
+	[Fact]
+	public void RejectsDuplicateAssetDataExtensionDeclarations()
+	{
+		var act = () => ProjectTypeScanner.BuildAssetDataExtensionMap(
+			[
+				(".png", "First.Asset", "asset type 'First.Asset'"),
+				("PNG", "Second.Asset", "asset type 'Second.Asset'"),
+			]
+		);
+
+		act.Should()
+			.Throw<InvalidOperationException>()
+			.WithMessage("*'.png'*First.Asset*Second.Asset*");
 	}
 }

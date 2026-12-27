@@ -110,10 +110,12 @@ in the order set under Environment > Preferences > Icon Sets; later entries
 override earlier ones. That order is stored as `icon-sets.json` in the user's
 application data.
 
-A plugin can also declare which data file extensions belong to an asset
-discriminator. When a file of such an extension is dropped into the file
-browser, the editor generates its `.ng.json` sidecar with NGame.Tooling, using
-the same deterministic id as the game's build. `NGame.Engine.Editor` declares
+Asset metadata declares which data file extensions belong to an asset
+discriminator: `AssetAttribute.DataExtensions` on the asset type, or
+`AssetDataExtensionAttribute` on an assembly to add a format to an asset type
+from another assembly. When a file of such an extension is dropped into the
+file browser, the editor generates its `.ng.json` sidecar with NGame.Tooling,
+using the same deterministic id as the game's build. `NGame.Engine` declares
 `.png` as a texture and `.wav` as an audio clip.
 
 The editor package target copies editor plugin assemblies into

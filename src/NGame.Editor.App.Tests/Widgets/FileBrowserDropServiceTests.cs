@@ -2,7 +2,6 @@ using AwesomeAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.FileBrowsers.Services;
-using NGame.Editor.Core.Plugins;
 using NGame.Editor.Core.Projects;
 using NGame.Engine;
 using NGame.Tooling;
@@ -77,13 +76,16 @@ public class FileBrowserDropServiceTests : IDisposable
 			Path.Combine(projectDirectory, "Game.slnx"),
 			[new SolutionProject(Path.Combine(projectDirectory, "Game.csproj"), true)]
 		);
-		var plugins = Substitute.For<IEditorPluginHost>();
-		plugins
-			.FindAssetDiscriminatorForExtension(".png")
-			.Returns(BuiltInDiscriminators.Texture);
 		var session = Substitute.For<ISolutionSession>();
 		session.Layout.Returns(layout);
-		session.Plugins.Returns(plugins);
+		session.Types.Returns(new ProjectTypes(
+			[],
+			[],
+			new Dictionary<string, string>
+			{
+				[".png"] = BuiltInDiscriminators.Texture,
+			}
+		));
 		var sessionProvider = Substitute.For<ISolutionSessionProvider>();
 		sessionProvider.Current.Returns(session);
 		var service = new FileBrowserDropService(
