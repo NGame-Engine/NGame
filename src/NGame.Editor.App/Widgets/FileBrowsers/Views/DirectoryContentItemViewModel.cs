@@ -59,5 +59,11 @@ public class DirectoryContentItemViewModel : ReactiveObject
 		set => this.RaiseAndSetIfChanged(ref field, value);
 	}
 
+	public bool IsDropTarget
+	{
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
+	}
+
 	public ICommand? Open { get; set; }
 }

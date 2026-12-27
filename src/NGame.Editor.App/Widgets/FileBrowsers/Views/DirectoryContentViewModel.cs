@@ -31,6 +31,18 @@ public class DirectoryContentViewModel : ReactiveObject
 		}
 	} = "";
 
+	public string? CurrentDirectoryPath
+	{
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
+	}
+
+	public bool IsDropTarget
+	{
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
+	}
+
 	public ObservableCollectionExtended<DirectoryContentItemViewModel> Items { get; } = [];
 	public ObservableCollectionExtended<DirectoryContentItemViewModel> SelectedItems { get; } = [];
 

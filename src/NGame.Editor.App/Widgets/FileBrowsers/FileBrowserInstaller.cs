@@ -26,6 +26,7 @@ public static class FileBrowserSetup
 		builder.AddView<DirectoryContentItemView, DirectoryContentItemViewModel>();
 
 		builder.Services.AddSingleton<IFileBrowserService, FileBrowserService>();
+		builder.Services.AddSingleton<IFileBrowserDropService, FileBrowserDropService>();
 
 		builder.Services.AddTransient<DirectoryContentInitializer>();
 

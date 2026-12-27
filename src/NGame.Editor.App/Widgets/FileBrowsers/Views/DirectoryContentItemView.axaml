@@ -12,18 +12,24 @@
 		Width="{Binding ItemWidth}"
 		Background="Transparent"
 		ToolTip.Tip="{Binding FullDisplayName}">
-		<StackPanel Orientation="{Binding ItemOrientation}" Spacing="4">
-			<Image
-				x:Name="Icon"
-				Width="{Binding ImageSize}"
-				Height="{Binding ImageSize}"
-				Source="{Binding Image}"
-				Stretch="Uniform" />
-			<Label
-				x:Name="Text"
-				VerticalAlignment="Center"
-				Content="{Binding DisplayName}" />
-		</StackPanel>
+		<Grid>
+			<Border
+				Background="#5599ccff"
+				IsHitTestVisible="False"
+				IsVisible="{Binding IsDropTarget}" />
+			<StackPanel Orientation="{Binding ItemOrientation}" Spacing="4">
+				<Image
+					x:Name="Icon"
+					Width="{Binding ImageSize}"
+					Height="{Binding ImageSize}"
+					Source="{Binding Image}"
+					Stretch="Uniform" />
+				<Label
+					x:Name="Text"
+					VerticalAlignment="Center"
+					Content="{Binding DisplayName}" />
+			</StackPanel>
+		</Grid>
 	</Border>
 
 </UserControl>

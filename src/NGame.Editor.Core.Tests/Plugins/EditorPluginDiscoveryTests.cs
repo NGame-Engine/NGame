@@ -69,6 +69,14 @@ public class EditorPluginDiscoveryTests
 					.Should()
 					.Equal(["NGame.Engine.Editor"]);
 				session.FindFilePreviewProvider(".png").Should().NotBeNull();
+				session
+					.FindAssetDiscriminatorForExtension(".png")
+					.Should()
+					.Be(BuiltInDiscriminators.Texture);
+				session
+					.FindAssetDiscriminatorForExtension(".wav")
+					.Should()
+					.Be("NGame.Engine.AudioClip");
 				log.Should().BeEmpty();
 			}
 			finally

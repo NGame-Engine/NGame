@@ -69,6 +69,12 @@ public class DirectoryContentInitializerTests : IDisposable
 
 		overview.SelectedDirectories.Add(overview.RootDirectory!);
 
+		content.CurrentDirectoryPath.Should().Be(_root);
+		content
+			.Items.Single(x => x.Name == "sub")
+			.FullPath.Should()
+			.Be(Path.Combine(_root, "sub"));
+
 		content.Items
 			.Select(x => x.DisplayName)
 			.Should()

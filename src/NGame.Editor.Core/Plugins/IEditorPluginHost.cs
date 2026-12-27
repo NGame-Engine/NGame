@@ -13,4 +13,6 @@ public interface IEditorPluginHost
 	EditorPreviewProvider? FindAssetPreviewProvider(string discriminator);
 
 	EditorPreviewProvider? FindFilePreviewProvider(string extension);
+
+	string? FindAssetDiscriminatorForExtension(string extension);
 }
