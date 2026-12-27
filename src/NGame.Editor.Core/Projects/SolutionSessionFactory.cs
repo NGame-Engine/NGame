@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using ErrorOr;
 using NGame.Editor.Core.Assets;
+using NGame.Editor.Core.History;
 using NGame.Editor.Core.Palettes;
 using NGame.Editor.Core.Plugins;
 using NGame.Serialization;
@@ -26,7 +27,9 @@ public interface ISolutionSessionFactory
 internal sealed class SolutionSessionFactory(
 	ISolutionLayoutReader layoutReader,
 	ISolutionBuilder solutionBuilder,
-	IServiceProvider services
+	IServiceProvider services,
+	IEditorHistory history,
+	IEditorMutations mutations
 ) : ISolutionSessionFactory
 {
 	public async Task<ErrorOr<ISolutionSession>> Create(
@@ -52,7 +55,7 @@ internal sealed class SolutionSessionFactory(
 
 		var assemblyPaths = buildResult.Value;
 
-		return Load(layout, mainProject, assemblyPaths, log, services);
+		return Load(layout, mainProject, assemblyPaths, log, services, history, mutations);
 	}
 
 
@@ -85,7 +88,9 @@ internal sealed class SolutionSessionFactory(
 		SolutionProject? mainProject,
 		IReadOnlyList<string> assemblyPaths,
 		Action<string> log,
-		IServiceProvider services
+		IServiceProvider services,
+		IEditorHistory history,
+		IEditorMutations mutations
 	)
 	{
 		var context = new ProjectAssemblyContext(assemblyPaths);
@@ -130,7 +135,9 @@ internal sealed class SolutionSessionFactory(
 				palettes,
 				context,
 				jsonOptions,
-				plugins
+				plugins,
+				history,
+				mutations
 			);
 		}
 		catch

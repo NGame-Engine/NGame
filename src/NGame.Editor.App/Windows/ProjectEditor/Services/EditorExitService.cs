@@ -4,6 +4,8 @@ using NGame.Editor.App.Widgets.SceneHierarchies.Services;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
 using NGame.Editor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
 using NGame.Editor.App.Windows.ProjectEditor.Widgets.UnsavedChangesDialogs;
+using NGame.Editor.Core.History;
+using NGame.Editor.Core.Persistence;
 
 namespace NGame.Editor.App.Windows.ProjectEditor.Services;
 
@@ -19,11 +21,16 @@ public interface IEditorExitService
 public class EditorExitService(
 	IProjectEditorWindow projectEditorWindow,
 	SceneState sceneState,
-	ISceneSaver sceneSaver
+	ISceneSaver sceneSaver,
+	IEditorHistory history,
+	IDocumentPersistence persistence
 ) : IEditorExitService
 {
 	public async Task Exit()
 	{
+		history.FlushPending();
+		await persistence.FlushAllAsync();
+
 		var document = sceneState.Document?.Document;
 
 		if (document is { IsDirty: true })
@@ -37,11 +44,11 @@ public class EditorExitService(
 					return;
 
 				case UnsavedChangesChoice.SaveWithoutClosing:
-					sceneSaver.SaveCurrentScene();
+					await sceneSaver.SaveCurrentSceneAsync();
 					return;
 
 				case UnsavedChangesChoice.SaveAndClose:
-					sceneSaver.SaveCurrentScene();
+					await sceneSaver.SaveCurrentSceneAsync();
 					if (document.IsDirty) return;
 					break;
 			}

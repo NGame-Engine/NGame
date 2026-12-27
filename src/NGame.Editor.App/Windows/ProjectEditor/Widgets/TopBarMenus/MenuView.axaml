@@ -9,6 +9,10 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 
 	<Menu Name="Menu">
+		<MenuItem Header="Edit">
+			<MenuItem Header="{Binding UndoHeader}" Command="{Binding Undo}" />
+			<MenuItem Header="{Binding RedoHeader}" Command="{Binding Redo}" />
+		</MenuItem>
 		<MenuItem Header="Environment">
 			<MenuItem Header="Open Game" SubmenuOpened="OnOpenGameSubmenuOpened">
 				<MenuItem Header="Open..." Command="{Binding OpenGame}" />

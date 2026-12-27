@@ -1,5 +1,7 @@
 using System.Text.Json;
 using NGame.Editor.Core.Assets;
+using NGame.Editor.Core.Documents;
+using NGame.Editor.Core.History;
 using NGame.Editor.Core.Inspection;
 using NGame.Editor.Core.Palettes;
 using NGame.Editor.Core.Plugins;
@@ -19,6 +21,7 @@ public interface ISolutionSession : IDisposable
 	ProjectTypes Types { get; }
 	IAssetFileIndex Assets { get; }
 	IPaletteIndex Palettes { get; }
+	IEditorDocumentStore Documents { get; }
 
 	JsonSerializerOptions JsonOptions { get; }
 
@@ -38,7 +41,9 @@ internal sealed class SolutionSession(
 	PaletteIndex palettes,
 	ProjectAssemblyContext context,
 	JsonSerializerOptions jsonOptions,
-	EditorPluginSession plugins
+	EditorPluginSession plugins,
+	IEditorHistory history,
+	IEditorMutations mutations
 ) : ISolutionSession
 {
 	public SolutionLayout Layout { get; } = layout;
@@ -48,15 +53,20 @@ internal sealed class SolutionSession(
 	public ProjectTypes Types { get; } = types;
 	public IAssetFileIndex Assets => assets;
 	public IPaletteIndex Palettes => palettes;
+	public IEditorDocumentStore Documents { get; } =
+		new EditorDocumentStore(types, jsonOptions);
 	public JsonSerializerOptions JsonOptions { get; } = jsonOptions;
 	public IEditorPluginHost Plugins => plugins;
 
 	public IInspectorSchemaBuilder Inspector { get; } =
-		new InspectorSchemaBuilder(types, assets, jsonOptions, plugins);
+		new InspectorSchemaBuilder(types, assets, jsonOptions, plugins, mutations);
 
 
 	public void Dispose()
 	{
+		history.FlushPending();
+		history.Clear();
+		Documents.Dispose();
 		palettes.Dispose();
 		assets.Dispose();
 		plugins.Dispose();

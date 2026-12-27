@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using ErrorOr;
 using NGame.Assets;
 using NGame.Editor.Core.Assets;
+using NGame.Editor.Core.Documents;
 using NGame.Editor.Core.Projects;
 using NGame.Engine;
 
@@ -133,6 +134,10 @@ public sealed class PrefabDocument(
 
 
 	public void MarkChanged() => Document.MarkChanged();
+
+
+	internal void MarkChanged(Guid? entityId) =>
+		Document.MarkChanged(DocumentChange.Value(entityId));
 
 
 	public void MarkStructureChanged()

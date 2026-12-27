@@ -43,9 +43,9 @@ public class AssetInspectorMapper(
 			return MapPrefab(assetFile, session);
 		}
 
-		return AssetDocument
-			.Open(assetFile)
-			.Then(x => session.Inspector.BuildAsset(x, () => Save(x)))
+		return session.Documents
+			.OpenAsset(assetFile)
+			.Then(x => session.Inspector.BuildAsset(x))
 			.Then(x =>
 				x.Children.Select(element => editorElementMapper.Map(element))
 			)
@@ -58,9 +58,8 @@ public class AssetInspectorMapper(
 		AssetFile assetFile,
 		ISolutionSession session
 	) =>
-		AssetDocument
-			.Open(assetFile)
-			.Then(x => new PrefabDocument(x, session.Types, session.JsonOptions))
+		session.Documents
+			.OpenPrefab(assetFile)
 			.Then(x => new CustomEditorViewModel[]
 			{
 				new TextEditorViewModel(x.Name, "Name", isReadOnly: true),
@@ -81,8 +80,4 @@ public class AssetInspectorMapper(
 
 	private static int CountEntities(IEnumerable<PrefabEntity> entities) =>
 		entities.Sum(entity => 1 + CountEntities(entity.Children));
-
-
-	private void Save(AssetDocument document) =>
-		document.Save().ElseDo(editorLogger.Log);
 }

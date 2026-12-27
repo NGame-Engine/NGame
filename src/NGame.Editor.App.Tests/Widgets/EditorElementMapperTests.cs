@@ -9,6 +9,7 @@ using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.Inspectors.Services;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Windows.ObjectSelector.Services;
+using NGame.Editor.Core.History;
 using NGame.Editor.Core.Inspection;
 using NGame.Editor.Core.Plugins;
 using NGame.Editor.Core.Projects;
@@ -23,7 +24,8 @@ public class EditorElementMapperTests
 	private readonly EditorElementMapper _mapper = new(
 		Substitute.For<IObjectSelectorOpener>(),
 		Substitute.For<IEditorLogger>(),
-		Substitute.For<ISolutionSessionProvider>()
+		Substitute.For<ISolutionSessionProvider>(),
+		Substitute.For<IEditorHistory>()
 	);
 
 
@@ -123,7 +125,8 @@ public class EditorElementMapperTests
 		var mapper = new EditorElementMapper(
 			Substitute.For<IObjectSelectorOpener>(),
 			Substitute.For<IEditorLogger>(),
-			sessionProvider
+			sessionProvider,
+			Substitute.For<IEditorHistory>()
 		);
 		var element = new EditorElement(
 			Guid.NewGuid(),

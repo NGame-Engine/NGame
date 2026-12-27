@@ -33,7 +33,7 @@ public sealed class PrefabEntity
 		set
 		{
 			Node[PrefabConventions.Name] = value;
-			_document.MarkChanged();
+			_document.MarkChanged(Id);
 		}
 	}
 

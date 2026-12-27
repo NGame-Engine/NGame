@@ -17,4 +17,6 @@ public class TextEditorViewModel(
 	} = text;
 
 	public bool IsReadOnly { get; } = isReadOnly;
+
+	public Action? Commit { get; set; }
 }

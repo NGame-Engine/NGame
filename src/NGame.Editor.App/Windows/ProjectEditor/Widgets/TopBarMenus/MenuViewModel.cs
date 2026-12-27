@@ -7,6 +7,21 @@ namespace NGame.Editor.App.Windows.ProjectEditor.Widgets.TopBarMenus;
 
 public class MenuViewModel : ReactiveObject
 {
+	public ICommand? Undo { get; set; }
+	public ICommand? Redo { get; set; }
+
+	public string UndoHeader
+	{
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
+	} = "Undo";
+
+	public string RedoHeader
+	{
+		get;
+		set => this.RaiseAndSetIfChanged(ref field, value);
+	} = "Redo";
+
 	public ICommand? SaveScene { get; set; }
 	public ICommand? ReloadProject { get; set; }
 	public ICommand? OpenProjectSettings { get; set; }

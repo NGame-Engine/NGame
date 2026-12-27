@@ -1,6 +1,9 @@
+using ErrorOr;
 using Microsoft.Extensions.Logging;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
+using NGame.Editor.Core.History;
+using NGame.Editor.Core.Persistence;
 
 namespace NGame.Editor.App.Widgets.SceneHierarchies.Services;
 
@@ -8,31 +11,38 @@ namespace NGame.Editor.App.Widgets.SceneHierarchies.Services;
 
 public interface ISceneSaver
 {
-	void SaveCurrentScene();
+	Task<ErrorOr<Success>> SaveCurrentSceneAsync();
 }
 
 
 
 public class SceneSaver(
 	SceneState sceneState,
+	IEditorHistory history,
+	IDocumentPersistence persistence,
 	IEditorLogger editorLogger,
 	ILogger<SceneSaver> logger
 ) : ISceneSaver
 {
-	public void SaveCurrentScene()
+	public async Task<ErrorOr<Success>> SaveCurrentSceneAsync()
 	{
 		var document = sceneState.Document?.Document;
 		if (document == null)
 		{
 			editorLogger.LogError("No scene open", "Open a prefab asset before saving.");
-			return;
+			return Error.Failure("No scene open", "Open a prefab asset before saving.");
 		}
 
-		document
-			.Save()
-			.ThenDo(_ =>
-				logger.LogInformation("Scene saved to {Path}", document.Source.FilePath)
-			)
-			.ElseDo(editorLogger.Log);
+		history.FlushPending();
+		var result = await persistence.SaveAsync(document);
+
+		if (result.IsError)
+		{
+			editorLogger.Log(result.Errors);
+			return result;
+		}
+
+		logger.LogInformation("Scene saved to {Path}", document.Source.FilePath);
+		return result;
 	}
 }

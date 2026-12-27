@@ -2,6 +2,7 @@ using System.Windows.Input;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.ContextMenus.Views;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
+using NGame.Editor.Core.History;
 using NGame.Editor.Core.Projects;
 using ReactiveUI;
 
@@ -17,7 +18,9 @@ public interface IAddComponentMenuEntryFactory
 
 
 public class AddComponentMenuEntryFactory(
-	ISolutionSessionProvider sessionProvider
+	ISolutionSessionProvider sessionProvider,
+	SceneState sceneState,
+	IEditorMutations mutations
 ) : IAddComponentMenuEntryFactory
 {
 	public IEnumerable<MenuEntryViewModel> Create(EntityState entityState)
@@ -50,8 +53,12 @@ public class AddComponentMenuEntryFactory(
 			}
 
 			node!.Command = ReactiveCommand.Create(() =>
-				entityState.Entity.AddComponent(definition.Discriminator)
-			);
+			{
+				var document = sceneState.Document;
+				if (document == null) return;
+
+				mutations.AddComponent(document, entityState.Id, definition.Discriminator);
+			});
 		}
 
 		return roots.Select(x => x.ToMenuEntry());

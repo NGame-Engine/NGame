@@ -7,6 +7,7 @@ using NGame.Editor.App.Widgets.FileBrowsers.Views;
 using NGame.Editor.App.Widgets.Inspectors.Services;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
 using NGame.Editor.App.Widgets.SceneHierarchies.Views;
+using NGame.Editor.Core.History;
 
 namespace NGame.Editor.App.Widgets.Inspectors.InspectorViews;
 
@@ -18,7 +19,10 @@ public class InspectorViewModelInitializer(
 	HierarchyViewModel hierarchyViewModel,
 	IInspectorComponentViewModelMapper inspectorComponentViewModelMapper,
 	DirectoryContentViewModel directoryContentViewModel,
-	IAssetInspectorMapper assetInspectorMapper
+	IAssetInspectorMapper assetInspectorMapper,
+	SceneState sceneState,
+	IEditorHistory history,
+	IEditorMutations mutations
 )
 {
 	private bool _isChangingSelection;
@@ -46,6 +50,18 @@ public class InspectorViewModelInitializer(
 			.ObserveOn(UiThreadScheduler.Capture())
 			.Do(x => inspectorViewModel.UpdateTitle?.Invoke(x))
 			.Subscribe();
+
+		inspectorViewModel
+			.WhenAnyValue(x => x.Title)
+			.Skip(1)
+			.Throttle(TimeSpan.FromMilliseconds(500))
+			.Where(_ => inspectorViewModel.CanEditTitle)
+			.ObserveOn(UiThreadScheduler.Capture())
+			.Subscribe(_ => history.FlushPending());
+
+		sceneState.SceneChanged += PruneSelection;
+		sceneState.ComponentsChanged += RefreshInspector;
+		history.Navigated += _ => RefreshInspector();
 	}
 
 
@@ -65,6 +81,7 @@ public class InspectorViewModelInitializer(
 		{
 			if (selectedEntities.Count > 0)
 			{
+				history.FlushPending();
 				directoryContentViewModel.SelectedItems.Clear();
 			}
 
@@ -89,6 +106,7 @@ public class InspectorViewModelInitializer(
 		_isChangingSelection = true;
 		try
 		{
+			history.FlushPending();
 			hierarchyViewModel.SelectedEntities.Clear();
 
 			ShowDirectoryContentItem(files);
@@ -123,7 +141,22 @@ public class InspectorViewModelInitializer(
 		var entity = selectedEntities.First();
 
 		inspectorViewModel.Title = entity.Name;
-		inspectorViewModel.UpdateTitle = x => entity.Entity.Name = x;
+		inspectorViewModel.UpdateTitle = x =>
+		{
+			var document = sceneState.Document;
+			if (document != null)
+			{
+				mutations.SetEntityName(
+					document,
+					entity.Id,
+					x,
+					$"rename|{document.Document.Source.FilePath}|{entity.Id}"
+				);
+				return;
+			}
+
+			entity.Entity.Name = x;
+		};
 
 		inspectorViewModel.CustomEditors.AddRange(inspectorComponentViewModelMapper.Map(entity));
 	}
@@ -149,5 +182,46 @@ public class InspectorViewModelInitializer(
 
 		inspectorViewModel.Title = file.DisplayName;
 		inspectorViewModel.CustomEditors.AddRange(assetInspectorMapper.Map(file));
+	}
+
+
+	private void RefreshInspector()
+	{
+		if (selectedEntitiesState.SelectedEntities.Count > 0)
+		{
+			ShowEntity(selectedEntitiesState.SelectedEntities.ToArray());
+			return;
+		}
+
+		var files = directoryContentViewModel
+			.SelectedItems
+			.Where(x => !x.IsFolder)
+			.ToArray();
+
+		if (files.Length > 0) ShowDirectoryContentItem(files);
+	}
+
+
+	private void PruneSelection()
+	{
+		var invalid = selectedEntitiesState
+			.SelectedEntities
+			.Where(x => !sceneState.ContainsEntity(x.Id))
+			.ToArray();
+
+		foreach (var entity in invalid)
+		{
+			selectedEntitiesState.SelectedEntities.Remove(entity);
+		}
+
+		var invalidNodes = hierarchyViewModel
+			.SelectedEntities
+			.Where(x => !sceneState.ContainsEntity(x.Id))
+			.ToArray();
+
+		foreach (var node in invalidNodes)
+		{
+			hierarchyViewModel.SelectedEntities.Remove(node);
+		}
 	}
 }

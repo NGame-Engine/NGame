@@ -1,4 +1,5 @@
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
+using NGame.Editor.Core.History;
 
 namespace NGame.Editor.App.Widgets.SceneHierarchies.Services;
 
@@ -11,8 +12,16 @@ public interface IEntityCreator
 
 
 
-public class EntityCreator(SceneState sceneState) : IEntityCreator
+public class EntityCreator(
+	SceneState sceneState,
+	IEditorMutations mutations
+) : IEntityCreator
 {
-	public void CreateEntity(EntityState? parentEntity) =>
-		sceneState.Document?.AddEntity(parentEntity?.Entity, "New Entity");
+	public void CreateEntity(EntityState? parentEntity)
+	{
+		var document = sceneState.Document;
+		if (document == null) return;
+
+		mutations.AddEntity(document, parentEntity?.Id, "New Entity");
+	}
 }

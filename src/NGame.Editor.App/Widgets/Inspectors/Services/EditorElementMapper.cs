@@ -8,6 +8,7 @@ using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Windows.ObjectSelector.Services;
+using NGame.Editor.Core.History;
 using NGame.Editor.Core.Inspection;
 using ReactiveUI;
 
@@ -25,7 +26,8 @@ public interface IEditorElementMapper
 public class EditorElementMapper(
 	IObjectSelectorOpener objectSelectorOpener,
 	IEditorLogger editorLogger,
-	ISolutionSessionProvider sessionProvider
+	ISolutionSessionProvider sessionProvider,
+	IEditorHistory history
 ) : IEditorElementMapper
 {
 	public CustomEditorViewModel Map(EditorElement element, Action? remove = null)
@@ -80,6 +82,21 @@ public class EditorElementMapper(
 				.Select(x => Update(element, x))
 				.Subscribe()
 		);
+
+		viewModel.Disposables.Add(
+			viewModel
+				.WhenAnyValue(x => x.Text)
+				.Skip(1)
+				.Throttle(TimeSpan.FromMilliseconds(500))
+				.ObserveOn(UiThreadScheduler.Capture())
+				.Subscribe(_ => history.FlushPending())
+		);
+
+		viewModel.Commit = () =>
+		{
+			Update(element, viewModel.Text);
+			history.FlushPending();
+		};
 
 		return viewModel;
 	}
