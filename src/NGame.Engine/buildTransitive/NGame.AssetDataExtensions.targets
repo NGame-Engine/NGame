@@ -105,7 +105,6 @@
 
 
     <Target Name="NgCollectAssetDataExtensions"
-            AfterTargets="CoreCompile"
             DependsOnTargets="NgEnsureAssetDataDiscoveryTool;NgDiscoverLocalAssetDataExtensions;NgPrepareAssetDataPackageReferences;NgDiscoverPackageAssetDataExtensions;NgReadProjectAssetDataExtensions"
             Condition="'$(TargetFileName)' != ''">
         <ItemGroup>
@@ -132,7 +131,17 @@
     </Target>
 
 
+    <Target Name="NgCollectAssetDataExtensionsAfterCompile"
+            AfterTargets="CoreCompile"
+            DependsOnTargets="NgCollectAssetDataExtensions"
+            Condition="'$(NgAssetDataTargetsImported)' == 'true'"/>
+
+    <Target Name="NgEnsureAssetDataExtensionsCache"
+            DependsOnTargets="NgCollectAssetDataExtensions"
+            Condition="'$(NgAssetDataTargetsImported)' != 'true'"/>
+
     <Target Name="NgGetAssetDataExtensions"
+            DependsOnTargets="NgEnsureAssetDataExtensionsCache"
             Returns="@(NgAssetDataExtension)">
         <ItemGroup>
             <NgAssetDataExtension Remove="@(NgAssetDataExtension)"/>
