@@ -89,11 +89,12 @@ public class TestEntityAdder(
 				},
 				new GuiRenderer
 				{
-					GuiDefinition = new GameGui
+					GuiDefinition = new GuiDefinition
 					{
 						Id = Guid.Parse("6103f620-0ef5-4a7c-b0bb-a2087ab55b19"),
 					},
 				},
+				new MyGui(),
 			]);
 
 		ecs
@@ -182,7 +183,10 @@ public class TestEntityAdder(
 							Id = textureId,
 						},
 						Sprites =
-							[new Sprite("all", new IntVector4(IntVector2.Zero, textureSize))],
+						[
+							new Sprite("all",
+								new IntVector4(IntVector2.Zero, textureSize))
+						],
 					},
 					SpriteName = "all",
 					Color = color ?? Color32.White,
