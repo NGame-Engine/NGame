@@ -4,5 +4,5 @@ namespace NGame.Plugin.MyraUI;
 
 
 
-[Asset(Discriminator = MyraUIDiscriminators.GuiDefinition)]
+[Asset(Discriminator = MyraUIDiscriminators.GuiDefinition, DataExtensions = [".xmmp"])]
 public class GuiDefinition : Asset;

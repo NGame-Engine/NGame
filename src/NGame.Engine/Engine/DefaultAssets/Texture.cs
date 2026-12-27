@@ -2,7 +2,7 @@ namespace NGame.Engine;
 
 
 
-[Asset(Discriminator = BuiltInDiscriminators.Texture)]
+[Asset(Discriminator = BuiltInDiscriminators.Texture, DataExtensions = [".png"])]
 public class Texture : Asset
 {
 	public WrapMode WrapModeU { get; set; } = WrapMode.Repeat;
