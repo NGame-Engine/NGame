@@ -29,6 +29,7 @@ try
 	{
 		"index" => Index(options),
 		"generate-sidecars" => GenerateSidecars(options),
+		"discover-asset-extensions" => DiscoverAssetExtensions(options),
 		_ => UnknownCommand(command),
 	};
 }
@@ -87,6 +88,31 @@ static int GenerateSidecars(IReadOnlyDictionary<string, string> options)
 }
 
 
+static int DiscoverAssetExtensions(IReadOnlyDictionary<string, string> options)
+{
+	if (!options.TryGetValue("assembly", out var assemblyPath) ||
+		!options.TryGetValue("output", out var outputPath))
+	{
+		WriteUsage();
+		return 1;
+	}
+
+	var references = options.TryGetValue("references", out var referenceListPath)
+		? File.ReadLines(referenceListPath)
+		: [];
+
+	var entries = AssetDataExtensionDiscovery.Discover(assemblyPath, references);
+	AssetDataExtensionList.WriteToFile(outputPath, entries);
+
+	Console.WriteLine(
+		$"Discovered {entries.Count} asset data extension(s) into " +
+		$"'{Path.GetFileName(Path.GetFullPath(outputPath))}'."
+	);
+
+	return 0;
+}
+
+
 static int UnknownCommand(string command)
 {
 	Console.Error.WriteLine($"Unknown command '{command}'.");
@@ -108,4 +134,6 @@ static void WriteUsage()
 		"  ngame index --assets <asset-list> --output <pack-directory> [--root <project-directory>]");
 	Console.Error.WriteLine(
 		"  ngame generate-sidecars --assets <request-list> --pack <pack-name> [--root <project-directory>]");
+	Console.Error.WriteLine(
+		"  ngame discover-asset-extensions --assembly <assembly> --output <extension-list> [--references <reference-list>]");
 }

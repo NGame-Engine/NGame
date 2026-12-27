@@ -24,6 +24,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\NGame.Engine\NGame.Engine.csproj" />
       <ProjectReference Include="..\NGame.Tooling\NGame.Tooling.csproj" />
     </ItemGroup>
 
