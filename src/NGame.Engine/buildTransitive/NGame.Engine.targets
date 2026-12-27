@@ -2,6 +2,7 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 
     <PropertyGroup>
+        <NgAssetDataTargetsImported>true</NgAssetDataTargetsImported>
         <_NgEditorPluginSourceProjectCandidate>$(MSBuildThisFileDirectory)../../NGame.Engine.Editor/NGame.Engine.Editor.csproj</_NgEditorPluginSourceProjectCandidate>
         <NgEditorPluginSourceProject Condition="'$(NgEditorPluginSourceProject)' == '' and Exists('$(_NgEditorPluginSourceProjectCandidate)')">$(_NgEditorPluginSourceProjectCandidate)</NgEditorPluginSourceProject>
         <NgEditorPluginDll Condition="'$(NgEditorPluginDll)' == '' and '$(NgEditorPluginSourceProject)' != ''">$(MSBuildThisFileDirectory)../../NGame.Engine.Editor/bin/$(Configuration)/net10.0/NGame.Engine.Editor.dll</NgEditorPluginDll>
@@ -52,6 +53,28 @@
     </Target>
 
 
+    <Target Name="NgBeforeDiscoverAssetData"
+            DependsOnTargets="NgCollectAssetDataExtensions;NgGetAssetDataExtensions">
+        <ItemGroup>
+            <_NgManualAssetData Remove="@(_NgManualAssetData)"/>
+            <_NgManualAssetData Include="@(NgAssetData)"/>
+        </ItemGroup>
+    </Target>
+
+    <Target Name="NgDiscoverAssetData"
+            DependsOnTargets="NgBeforeDiscoverAssetData"
+            Outputs="$(IntermediateOutputPath)_assetpacks/ng-discovered-asset-data-%(NgAssetDataExtension.DataExtension)">
+        <ItemGroup>
+            <NgAssetData
+                Include="**/*%(NgAssetDataExtension.DataExtension)"
+                Condition="'%(NgAssetDataExtension.DataExtension)' != ''"
+                Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);@(NgAssetExclude);@(_NgManualAssetData)">
+                <Discriminator>%(NgAssetDataExtension.Discriminator)</Discriminator>
+            </NgAssetData>
+        </ItemGroup>
+    </Target>
+
+
     <Target Name="NgFindMissingAssetFiles">
         <ItemGroup>
             <_MissingNgAsset
@@ -77,7 +100,7 @@
     </Target>
 
 
-    <Target Name="NgCollectAssets" DependsOnTargets="NgFindMissingAssetFiles;NgGenerateAssetFiles">
+    <Target Name="NgCollectAssets" DependsOnTargets="NgDiscoverAssetData;NgFindMissingAssetFiles;NgGenerateAssetFiles">
         <Error
             Condition="'$(NgAssetPackIndexTarget)' != '' and '$(NgAssetPackIndexCommand)' != ''"
             Text="NGame: set either NgAssetPackIndexTarget or NgAssetPackIndexCommand, not both."/>
@@ -87,7 +110,7 @@
             <_NgAssetsWithData Include="@(NgAssetData->'%(Identity).ng.json')">
                 <Data>%(NgAssetData.Identity)</Data>
                 <Compiled>%(NgAssetData.Compiled)</Compiled>
-                <DataLink>%(_NgAssetsWithData.Link)</DataLink>
+                <DataLink>%(NgAssetData.Link)</DataLink>
             </_NgAssetsWithData>
 
             <_NgCompiledAsset
@@ -194,7 +217,7 @@
 
     <Target Name="NgIncludeLocalAssetPacks"
             DependsOnTargets="NgGetAssetPack;NgCreateAssetIndex"
-            BeforeTargets="BeforeBuild"
+            AfterTargets="CoreCompile"
             Condition=" '$(OutputType)' != 'Library' ">
         <Message Text="Adding local asset packs..."/>
 
@@ -222,9 +245,11 @@
         <Delete Files="@(_NgLegacyAssetPack)"/>
 
         <ItemGroup>
-            <None Include="@(_NgAssetPackFile)"
-                  Link="%(_NgAssetPackFile.Link)"
-                  CopyToOutputDirectory="PreserveNewest"/>
+            <_NoneWithTargetPath Include="@(_NgAssetPackFile)">
+                <TargetPath>%(_NgAssetPackFile.Link)</TargetPath>
+                <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+                <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+            </_NoneWithTargetPath>
         </ItemGroup>
 
         <Message Text="  Added asset pack '%(_NgAssetPackFile.PackName)'" Importance="low"/>
@@ -235,5 +260,7 @@
     <Target Name="NgClean" BeforeTargets="BeforeClean">
         <RemoveDir Directories="$(IntermediateOutputPath)_assetpacks"/>
     </Target>
+
+    <Import Project="$(MSBuildThisFileDirectory)NGame.AssetDataExtensions.targets"/>
 
 </Project>

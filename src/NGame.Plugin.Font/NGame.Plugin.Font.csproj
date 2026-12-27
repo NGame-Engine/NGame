@@ -23,7 +23,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <NgAssetData Remove="nuget-logo.png" />
+        <NgAssetExclude Include="nuget-logo.png" />
         <None Include="nuget-logo.png" Pack="true" PackagePath=""/>
         <None Include="README.md" Pack="true" PackagePath=""/>
         <None Include="buildTransitive\NGame.Plugin.Font.props" Pack="true" PackagePath="buildTransitive" />

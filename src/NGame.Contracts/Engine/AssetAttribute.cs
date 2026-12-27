@@ -19,6 +19,13 @@ public sealed class AssetAttribute : Attribute
 	/// </summary>
 	public string? Discriminator { get; set; }
 
+	/// <summary>
+	/// File extensions this asset type stores as data files, such as
+	/// <c>.png</c> for a texture. Each extension is normalized to lowercase
+	/// with a leading dot.
+	/// </summary>
+	public string[]? DataExtensions { get; set; }
+
 
 	public static string GetName(Type type) =>
 		GetFrom(type)?.Name ?? type.Name;
@@ -26,6 +33,11 @@ public sealed class AssetAttribute : Attribute
 
 	public static string GetDiscriminator(Type type) =>
 		GetFrom(type)?.Discriminator ?? type.FullName!;
+
+
+	public static IReadOnlyList<string> GetDataExtensions(Type type) =>
+		GetFrom(type)?.DataExtensions?.Select(AssetDataExtensions.Normalize).ToList() ??
+		[];
 
 
 	internal static AssetAttribute? GetFrom(Type type) =>

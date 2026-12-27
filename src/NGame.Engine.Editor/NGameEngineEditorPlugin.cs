@@ -31,8 +31,6 @@ public sealed class NGameEngineEditorPlugin : IEditorPlugin
 		registry.RegisterComponentIcon(BuiltInDiscriminators.Camera, CameraIcon);
 		registry.RegisterFileIcon(".cs", CodeIcon);
 		registry.RegisterFilePreviewProvider(".png", CreatePngPreview);
-		registry.RegisterAssetFileExtension(".png", BuiltInDiscriminators.Texture);
-		registry.RegisterAssetFileExtension(".wav", AudioClipDiscriminator);
 	}
 
 

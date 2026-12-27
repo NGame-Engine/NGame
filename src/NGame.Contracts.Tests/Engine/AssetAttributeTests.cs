@@ -53,6 +53,33 @@ public class AssetAttributeTests
 	}
 
 
+	[Fact]
+	public void GetDataExtensions_NoDeclarations_ReturnsEmpty()
+	{
+		var extensions = AssetAttribute.GetDataExtensions(typeof(ImplicitAsset));
+
+		extensions.Should().BeEmpty();
+	}
+
+
+	[Fact]
+	public void GetDataExtensions_NormalizesDeclaredExtensions()
+	{
+		var extensions = AssetAttribute.GetDataExtensions(typeof(AssetWithExtensions));
+
+		extensions.Should().Equal(".png", ".wav", ".ttf");
+	}
+
+
+	[Fact]
+	public void GetDataExtensions_InvalidDeclaration_Throws()
+	{
+		var act = () => AssetAttribute.GetDataExtensions(typeof(AssetWithInvalidExtension));
+
+		act.Should().Throw<ArgumentException>();
+	}
+
+
 
 	[Asset]
 	private class ImplicitAsset;
@@ -61,4 +88,14 @@ public class AssetAttributeTests
 
 	[Asset(Name = "Abc", Discriminator = "Def")]
 	private class ExplicitAsset;
+
+
+
+	[Asset(DataExtensions = [" PNG ", "wav", ".TTF"])]
+	private class AssetWithExtensions;
+
+
+
+	[Asset(DataExtensions = ["*.png"])]
+	private class AssetWithInvalidExtension;
 }

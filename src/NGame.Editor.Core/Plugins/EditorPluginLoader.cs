@@ -183,11 +183,6 @@ internal static class EditorPluginLoader
 		{
 			session.RegisterFilePreviewProvider(extension, provider);
 		}
-
-		foreach (var (extension, discriminator) in registry.AssetFileExtensions)
-		{
-			session.RegisterAssetFileExtension(extension, discriminator);
-		}
 	}
 
 
@@ -241,7 +236,6 @@ internal static class EditorPluginLoader
 		public List<StagedIcon> Icons { get; } = [];
 		public List<(string Discriminator, EditorPreviewProvider Provider)> AssetPreviewProviders { get; } = [];
 		public List<(string Extension, EditorPreviewProvider Provider)> FilePreviewProviders { get; } = [];
-		public List<(string Extension, string Discriminator)> AssetFileExtensions { get; } = [];
 
 
 		public void RegisterTypeEditor(
@@ -295,12 +289,6 @@ internal static class EditorPluginLoader
 		) =>
 			FilePreviewProviders.Add(
 				(EditorIconLibrary.NormalizeExtension(extension), provider)
-			);
-
-
-		public void RegisterAssetFileExtension(string extension, string discriminator) =>
-			AssetFileExtensions.Add(
-				(EditorIconLibrary.NormalizeExtension(extension), discriminator)
 			);
 
 

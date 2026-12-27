@@ -26,6 +26,7 @@
         <None Include="README.md" Pack="true" PackagePath=""/>
         <None Include="buildTransitive\NGame.Engine.props" Pack="true" PackagePath="buildTransitive" />
         <None Include="buildTransitive\NGame.Engine.targets" Pack="true" PackagePath="buildTransitive" />
+        <None Include="buildTransitive\NGame.AssetDataExtensions.targets" Pack="true" PackagePath="buildTransitive" />
     </ItemGroup>
 
     <ItemGroup>
@@ -87,5 +88,7 @@
                   Visible="false"/>
         </ItemGroup>
     </Target>
+
+    <Import Project="buildTransitive\NGame.AssetDataExtensions.targets" />
 
 </Project>

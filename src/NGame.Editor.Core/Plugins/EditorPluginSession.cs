@@ -13,7 +13,6 @@ internal sealed class EditorPluginSession(
 	private readonly Dictionary<Type, Func<TypeEditorContext, object>> _views = [];
 	private readonly Dictionary<string, EditorPreviewProvider> _assetPreviewProviders = [];
 	private readonly Dictionary<string, EditorPreviewProvider> _filePreviewProviders = [];
-	private readonly Dictionary<string, string> _assetDiscriminatorsByExtension = [];
 	private readonly IEditorIconLibrary _icons = icons ?? new EditorIconLibrary();
 
 
@@ -30,12 +29,6 @@ internal sealed class EditorPluginSession(
 
 	public EditorPreviewProvider? FindFilePreviewProvider(string extension) =>
 		_filePreviewProviders.GetValueOrDefault(
-			EditorIconLibrary.NormalizeExtension(extension)
-		);
-
-
-	public string? FindAssetDiscriminatorForExtension(string extension) =>
-		_assetDiscriminatorsByExtension.GetValueOrDefault(
 			EditorIconLibrary.NormalizeExtension(extension)
 		);
 
@@ -79,12 +72,6 @@ internal sealed class EditorPluginSession(
 			provider;
 
 
-	public void RegisterAssetFileExtension(string extension, string discriminator) =>
-		_assetDiscriminatorsByExtension[
-			EditorIconLibrary.NormalizeExtension(extension)
-		] = discriminator;
-
-
 	public T? GetService<T>() where T : class =>
 		services?.GetService(typeof(T)) as T;
 
@@ -94,6 +81,5 @@ internal sealed class EditorPluginSession(
 		_views.Clear();
 		_assetPreviewProviders.Clear();
 		_filePreviewProviders.Clear();
-		_assetDiscriminatorsByExtension.Clear();
 	}
 }

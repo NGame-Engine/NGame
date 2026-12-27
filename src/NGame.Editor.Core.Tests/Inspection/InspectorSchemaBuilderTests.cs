@@ -369,10 +369,5 @@ public class InspectorSchemaBuilderTests
 
 		public EditorPreviewProvider? FindFilePreviewProvider(string extension) =>
 			null;
-
-		public string? FindAssetDiscriminatorForExtension(string extension)
-		{
-			throw new NotImplementedException();
-		}
 	}
 }
