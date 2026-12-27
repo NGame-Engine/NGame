@@ -1,8 +1,8 @@
 using System.Numerics;
+using Demo.Core.Gui;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Engine;
-using NGame.Platform.Desktop.Demo.Gui;
 using NGame.Plugin.Font;
 using NGame.Plugin.ImGui.NET;
 using NGame.Plugin.MyraUI;
@@ -10,12 +10,33 @@ using NGame.Prefabs;
 using NGame.Rendering;
 using ImGuiApi = ImGuiNET.ImGui;
 
-namespace NGame.Platform.Desktop.Demo;
+namespace Demo.Core;
 
 
 
 public static class SceneSetup
 {
+	public static IHostApplicationBuilder AddDemoCore(
+		this IHostApplicationBuilder builder
+	) =>
+		builder
+			.AddNGame()
+			.AddMyraUI()
+			.AddFontPlugin()
+			.AddImGuiNET()
+			.AddTestEntities();
+
+
+	public static IHost UseDemoCore(this IHost host) =>
+		host
+			.UseNGame()
+			.UseMyraUI()
+			.UseFontPlugin()
+			.UseImGuiNET()
+			.UseNGameTypesInThisAssembly(typeof(SceneSetup).Assembly)
+			.UseTestEntities();
+
+
 	public static IHostApplicationBuilder AddTestEntities(
 		this IHostApplicationBuilder app
 	)

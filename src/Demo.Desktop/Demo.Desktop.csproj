@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <Import Project="../NGame.Engine/buildTransitive/NGame.Engine.props"/>
+    <Import Project="../NGame.Platform.Desktop/buildTransitive/NGame.Platform.Desktop.props"/>
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <RootNamespace>Demo.Desktop</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Demo.Core\Demo.Core.csproj" />
+      <ProjectReference Include="..\NGame.Platform.Desktop\NGame.Platform.Desktop.csproj" />
+    </ItemGroup>
+
+    <Import Project="../NGame.Engine/buildTransitive/NGame.Engine.targets"/>
+
+</Project>

@@ -1,7 +1,7 @@
 using System.Numerics;
 using NGame.Engine;
 
-namespace NGame.Platform.Desktop.Demo;
+namespace Demo.Core;
 
 
 
