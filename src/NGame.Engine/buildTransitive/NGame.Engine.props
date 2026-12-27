@@ -24,6 +24,7 @@
     <ItemGroup>
         <AvailableItemName Include="NgAsset"/>
         <AvailableItemName Include="NgAssetData"/>
+        <AvailableItemName Include="NgAssetExclude"/>
 
         <Content
             Include="appsettings.json"
@@ -37,16 +38,6 @@
             <DependentUpon>$([System.IO.Path]::GetFileNameWithoutExtension('%(Filename)'))</DependentUpon>
         </NgAsset>
     </ItemGroup>
-
-    <ItemGroup>
-        <NgAssetData Include="**/*.wav" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)">
-            <Discriminator>NGame.Engine.AudioClip</Discriminator>
-        </NgAssetData>
-        <NgAssetData Include="**/*.png" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)">
-            <Discriminator>NGame.Engine.Texture</Discriminator>
-        </NgAssetData>
-    </ItemGroup>
-
 
     <ItemGroup Condition="'$(NgPackToolSourceProject)' != ''">
         <_NgPackToolSource

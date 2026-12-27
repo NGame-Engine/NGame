@@ -4,7 +4,7 @@
 
     <Target
         Name="NgAndroidBuild"
-        BeforeTargets="BeforeBuild"
+        AfterTargets="CoreCompile"
         DependsOnTargets="NgGetAssetPack;NgCreateAssetIndex"
         Condition="'$(OutputType)' != 'Library' OR '$(AndroidApplication)' == 'true'">
 
