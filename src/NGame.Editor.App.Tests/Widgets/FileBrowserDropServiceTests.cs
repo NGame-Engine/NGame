@@ -40,9 +40,9 @@ public class FileBrowserDropServiceTests : IDisposable
 
 
 	[Fact]
-	public void CopiesDroppedFiles()
+	public async Task CopiesDroppedFiles()
 	{
-		_service.DropFiles([_source], _destination, false);
+		await _service.DropFilesAsync([_source], _destination, false);
 
 		File.Exists(_source).Should().BeTrue();
 		var destination = Path.Combine(_destination, "source.txt");
@@ -52,9 +52,9 @@ public class FileBrowserDropServiceTests : IDisposable
 
 
 	[Fact]
-	public void MovesDroppedFiles()
+	public async Task MovesDroppedFiles()
 	{
-		_service.DropFiles([_source], _destination, true);
+		await _service.DropFilesAsync([_source], _destination, true);
 
 		File.Exists(_source).Should().BeFalse();
 		var destination = Path.Combine(_destination, "source.txt");
@@ -64,7 +64,52 @@ public class FileBrowserDropServiceTests : IDisposable
 
 
 	[Fact]
-	public void CreatesASidecarWhenCopyingAKnownAssetFile()
+	public async Task OverwriteIsCancelledWhenTheUserDeclines()
+	{
+		var destination = Path.Combine(_destination, "source.txt");
+		File.WriteAllText(destination, "old");
+		var confirmation = Substitute.For<IFileOverwriteConfirmation>();
+		confirmation
+			.ConfirmOverwriteAsync(Arg.Any<IReadOnlyList<string>>())
+			.Returns(false);
+		var service = new FileBrowserDropService(
+			NullLogger<FileBrowserDropService>.Instance,
+			overwriteConfirmation: confirmation
+		);
+
+		await service.DropFilesAsync([_source], _destination, false);
+
+		File.ReadAllText(destination).Should().Be("old");
+		await confirmation
+			.Received(1)
+			.ConfirmOverwriteAsync(Arg.Is<IReadOnlyList<string>>(paths =>
+				paths.Count == 1 && paths[0] == destination
+			));
+	}
+
+
+	[Fact]
+	public async Task OverwriteProceedsWhenTheUserConfirms()
+	{
+		var destination = Path.Combine(_destination, "source.txt");
+		File.WriteAllText(destination, "old");
+		var confirmation = Substitute.For<IFileOverwriteConfirmation>();
+		confirmation
+			.ConfirmOverwriteAsync(Arg.Any<IReadOnlyList<string>>())
+			.Returns(true);
+		var service = new FileBrowserDropService(
+			NullLogger<FileBrowserDropService>.Instance,
+			overwriteConfirmation: confirmation
+		);
+
+		await service.DropFilesAsync([_source], _destination, false);
+
+		File.ReadAllText(destination).Should().Be("content");
+	}
+
+
+	[Fact]
+	public async Task CreatesASidecarWhenCopyingAKnownAssetFile()
 	{
 		var projectDirectory = Path.Combine(_root, "project");
 		var destination = Path.Combine(projectDirectory, "Sprites");
@@ -93,7 +138,7 @@ public class FileBrowserDropServiceTests : IDisposable
 			sessionProvider
 		);
 
-		service.DropFiles([source], destination, false);
+		await service.DropFilesAsync([source], destination, false);
 
 		var sidecarPath = Path.Combine(destination, "hero.png.ng.json");
 		File.Exists(sidecarPath).Should().BeTrue();

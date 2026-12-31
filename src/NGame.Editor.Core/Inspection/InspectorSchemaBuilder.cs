@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using ErrorOr;
 using NGame.Editor.Core.Assets;
+using NGame.Editor.Core.History;
 using NGame.Editor.Core.Plugins;
 using NGame.Editor.Core.Prefabs;
 using NGame.Editor.Core.Projects;
@@ -19,6 +20,13 @@ public interface IInspectorSchemaBuilder
 {
 	EditorElement BuildComponent(PrefabComponent component, Action onChanged);
 
+	EditorElement BuildComponent(
+		PrefabDocument document,
+		Guid entityId,
+		int componentIndex,
+		PrefabComponent component
+	);
+
 	EditorElement BuildAsset(AssetDocument document, Action? onChanged = null);
 }
 
@@ -28,7 +36,8 @@ internal sealed class InspectorSchemaBuilder(
 	ProjectTypes types,
 	IAssetFileIndex assets,
 	JsonSerializerOptions jsonOptions,
-	IEditorPluginHost? plugins = null
+	IEditorPluginHost? plugins = null,
+	IEditorMutations? mutations = null
 ) : IInspectorSchemaBuilder
 {
 	// A number a file carries can be a string, which the game's own
@@ -39,7 +48,35 @@ internal sealed class InspectorSchemaBuilder(
 	};
 
 
-	public EditorElement BuildComponent(PrefabComponent component, Action onChanged)
+	public EditorElement BuildComponent(PrefabComponent component, Action onChanged) =>
+		BuildComponentCore(
+			component,
+			new EditContext(null, null, null, null, onChanged)
+		);
+
+
+	public EditorElement BuildComponent(
+		PrefabDocument document,
+		Guid entityId,
+		int componentIndex,
+		PrefabComponent component
+	) =>
+		BuildComponentCore(
+			component,
+			new EditContext(
+				document.Document,
+				entityId,
+				componentIndex,
+				component.Discriminator,
+				null
+			)
+		);
+
+
+	private EditorElement BuildComponentCore(
+		PrefabComponent component,
+		EditContext context
+	)
 	{
 		var type = types.FindComponentType(component.Discriminator)?.Type;
 
@@ -60,7 +97,8 @@ internal sealed class InspectorSchemaBuilder(
 			component.Node,
 			type,
 			ComponentAttribute.GetName(type),
-			onChanged,
+			context,
+			[],
 			skipPropertyName
 		);
 	}
@@ -76,12 +114,23 @@ internal sealed class InspectorSchemaBuilder(
 			return EditorElement.Unsupported($"Unrecognized asset '{discriminator}'");
 		}
 
+		var context = mutations == null
+			? new EditContext(
+				document,
+				null,
+				null,
+				null,
+				onChanged ?? (() => document.MarkChanged())
+			)
+			: new EditContext(document, null, null, null, null);
+
 		return BuildObject(
 			document.Root,
 			type,
 			AssetAttribute.GetName(type),
-			onChanged ?? document.MarkChanged,
-			skipPropertyName: nameof(Asset.Id)
+			context,
+			[],
+			nameof(Asset.Id)
 		);
 	}
 
@@ -90,7 +139,8 @@ internal sealed class InspectorSchemaBuilder(
 		JsonObject node,
 		Type type,
 		string label,
-		Action onChanged,
+		EditContext context,
+		JsonPathStep[] path,
 		string? skipPropertyName = null
 	)
 	{
@@ -98,7 +148,8 @@ internal sealed class InspectorSchemaBuilder(
 
 		var children = GetEditableProperties(type)
 			.Where(x => x.Name != skipPropertyName)
-			.Select(property => BuildProperty(node, type, property, defaults, onChanged))
+			.Select(property =>
+				BuildProperty(node, type, property, defaults, context, path))
 			.ToArray();
 
 		return EditorElement.Group(label, children);
@@ -110,17 +161,22 @@ internal sealed class InspectorSchemaBuilder(
 		Type ownerType,
 		PropertyInfo property,
 		JsonObject? defaults,
-		Action onChanged
+		EditContext context,
+		JsonPathStep[] path
 	)
 	{
 		var current = node[property.Name] ?? defaults?[property.Name];
+		var propertyPath = path
+			.Append(JsonPathStep.ForProperty(property.Name))
+			.ToArray();
 
 		return BuildValue(
 			property.PropertyType,
 			property.Name,
 			current,
 			value => AssignProperty(node, ownerType, property, value),
-			onChanged
+			context,
+			propertyPath
 		);
 	}
 
@@ -184,42 +240,43 @@ internal sealed class InspectorSchemaBuilder(
 		string label,
 		JsonNode? current,
 		Action<JsonNode?> assign,
-		Action onChanged
+		EditContext context,
+		JsonPathStep[] path
 	)
 	{
 		var underlyingType = Nullable.GetUnderlyingType(valueType) ?? valueType;
 
 		if (IsCustomized(underlyingType))
 		{
-			return BuildPlugin(underlyingType, label, current, assign, onChanged);
+			return BuildPlugin(underlyingType, label, current, assign, context, path);
 		}
 
 		if (typeof(Asset).IsAssignableFrom(valueType))
 		{
-			return BuildAssetReference(valueType, label, current, assign, onChanged);
+			return BuildAssetReference(valueType, label, current, assign, context, path);
 		}
 
 		if (valueType == typeof(bool) || valueType == typeof(bool?))
 		{
-			return BuildBool(label, current, assign, onChanged);
+			return BuildBool(label, current, assign, context, path);
 		}
 
 		if (underlyingType.IsEnum)
 		{
-			return BuildEnum(valueType, label, current, assign, onChanged);
+			return BuildEnum(valueType, label, current, assign, context, path);
 		}
 
 		if (TryGetListElementType(underlyingType, out var elementType))
 		{
-			return BuildList(label, elementType, current, assign, onChanged);
+			return BuildList(label, elementType, current, assign, context, path);
 		}
 
 		if (IsScalar(valueType))
 		{
-			return BuildText(valueType, label, current, assign, onChanged);
+			return BuildText(valueType, label, current, assign, context, path);
 		}
 
-		return BuildJson(label, current, assign, onChanged);
+		return BuildJson(label, current, assign, context, path);
 	}
 
 
@@ -228,7 +285,8 @@ internal sealed class InspectorSchemaBuilder(
 		string label,
 		JsonNode? current,
 		Action<JsonNode?> assign,
-		Action onChanged
+		EditContext context,
+		JsonPathStep[] path
 	)
 	{
 		var info = ReadAssetReference(valueType, current);
@@ -240,8 +298,12 @@ internal sealed class InspectorSchemaBuilder(
 			JsonSerializer.Serialize(info),
 			[],
 			new ValueUpdater(text =>
-				WriteAssetReference(text, assign)
-					.ThenDo(_ => onChanged())
+				CommitMutation(
+					context,
+					path,
+					label,
+					() => WriteAssetReference(text, assign)
+				)
 			)
 		);
 	}
@@ -251,7 +313,8 @@ internal sealed class InspectorSchemaBuilder(
 		string label,
 		JsonNode? current,
 		Action<JsonNode?> assign,
-		Action onChanged
+		EditContext context,
+		JsonPathStep[] path
 	)
 	{
 		var value = current is JsonValue jsonValue &&
@@ -271,9 +334,16 @@ internal sealed class InspectorSchemaBuilder(
 					return Error.Failure($"Unable to parse bool '{text}'");
 				}
 
-				assign(newValue);
-				onChanged();
-				return Result.Success;
+				return CommitMutation(
+					context,
+					path,
+					label,
+					() =>
+					{
+						assign(newValue);
+						return Result.Success;
+					}
+				);
 			})
 		);
 	}
@@ -284,7 +354,8 @@ internal sealed class InspectorSchemaBuilder(
 		string label,
 		JsonNode? current,
 		Action<JsonNode?> assign,
-		Action onChanged
+		EditContext context,
+		JsonPathStep[] path
 	)
 	{
 		var underlyingType = Nullable.GetUnderlyingType(valueType) ?? valueType;
@@ -301,8 +372,12 @@ internal sealed class InspectorSchemaBuilder(
 			FormatValue(current, valueType),
 			[],
 			new ValueUpdater(text =>
-				WriteScalar(valueType, text, assign)
-					.ThenDo(_ => onChanged())
+				CommitMutation(
+					context,
+					path,
+					label,
+					() => WriteScalar(valueType, text, assign)
+				)
 			),
 			options: options
 		);
@@ -314,7 +389,8 @@ internal sealed class InspectorSchemaBuilder(
 		string label,
 		JsonNode? current,
 		Action<JsonNode?> assign,
-		Action onChanged
+		EditContext context,
+		JsonPathStep[] path
 	) =>
 		new(
 			Guid.NewGuid(),
@@ -323,8 +399,13 @@ internal sealed class InspectorSchemaBuilder(
 			FormatValue(current, valueType),
 			[],
 			new ValueUpdater(text =>
-				WriteScalar(valueType, text, assign)
-					.ThenDo(_ => onChanged())
+				CommitMutation(
+					context,
+					path,
+					label,
+					() => WriteScalar(valueType, text, assign),
+					CoalesceKey(context, path)
+				)
 			)
 		);
 
@@ -334,7 +415,8 @@ internal sealed class InspectorSchemaBuilder(
 		string label,
 		JsonNode? current,
 		Action<JsonNode?> assign,
-		Action onChanged
+		EditContext context,
+		JsonPathStep[] path
 	) =>
 		new(
 			Guid.NewGuid(),
@@ -346,9 +428,16 @@ internal sealed class InspectorSchemaBuilder(
 			{
 				if (string.IsNullOrWhiteSpace(text))
 				{
-					assign(null);
-					onChanged();
-					return Result.Success;
+					return CommitMutation(
+						context,
+						path,
+						label,
+						() =>
+						{
+							assign(null);
+							return Result.Success;
+						}
+					);
 				}
 
 				JsonNode? parsed;
@@ -361,9 +450,16 @@ internal sealed class InspectorSchemaBuilder(
 					return Error.Failure($"Invalid JSON for '{label}'", e.Message);
 				}
 
-				assign(parsed);
-				onChanged();
-				return Result.Success;
+				return CommitMutation(
+					context,
+					path,
+					label,
+					() =>
+					{
+						assign(parsed);
+						return Result.Success;
+					}
+				);
 			}),
 			valueType: valueType
 		);
@@ -373,7 +469,8 @@ internal sealed class InspectorSchemaBuilder(
 		string label,
 		JsonNode? current,
 		Action<JsonNode?> assign,
-		Action onChanged
+		EditContext context,
+		JsonPathStep[] path
 	) =>
 		new(
 			Guid.NewGuid(),
@@ -398,9 +495,17 @@ internal sealed class InspectorSchemaBuilder(
 					);
 				}
 
-				assign(parsed);
-				onChanged();
-				return Result.Success;
+				return CommitMutation(
+					context,
+					path,
+					label,
+					() =>
+					{
+						assign(parsed);
+						return Result.Success;
+					},
+					CoalesceKey(context, path)
+				);
 			})
 		);
 
@@ -410,7 +515,8 @@ internal sealed class InspectorSchemaBuilder(
 		Type elementType,
 		JsonNode? current,
 		Action<JsonNode?> assign,
-		Action onChanged
+		EditContext context,
+		JsonPathStep[] path
 	)
 	{
 		var array = current is JsonArray existing
@@ -418,40 +524,75 @@ internal sealed class InspectorSchemaBuilder(
 			: new JsonArray();
 		var attached = false;
 
-		void Commit()
+		void AttachArray()
 		{
-			if (!attached)
-			{
-				assign(array);
-				attached = true;
-			}
+			if (attached) return;
 
-			onChanged();
+			assign(array);
+			attached = true;
 		}
+
+		ErrorOr<Success> RunMutation(Func<ErrorOr<Success>> mutation) =>
+			CommitMutation(
+				context,
+				path,
+				$"Change {label}",
+				() =>
+				{
+					var result = mutation();
+					if (result.IsError) return result;
+
+					AttachArray();
+					return result;
+				}
+			);
 
 		EditorElement BuildEntry(int index)
 		{
 			var item = array[index];
+			var recordPath = context.RecordPathOverride ?? path;
 
 			if (IsCustomized(elementType))
 			{
+				var pluginContext = context with
+				{
+					OnChanged = () =>
+					{
+						AttachArray();
+						context.OnChanged?.Invoke();
+					},
+					RecordPathOverride = recordPath,
+				};
+
 				return BuildPlugin(
 					elementType,
 					"",
 					item,
 					value => array[index] = value,
-					Commit
+					pluginContext,
+					path
 				);
 			}
 
 			if (!CanBuildObject(elementType))
 			{
+				var valueContext = context with
+				{
+					OnChanged = () =>
+					{
+						AttachArray();
+						context.OnChanged?.Invoke();
+					},
+					RecordPathOverride = recordPath,
+				};
+
 				return BuildValue(
 					elementType,
 					"",
 					item,
 					value => array[index] = value,
-					Commit
+					valueContext,
+					path
 				);
 			}
 
@@ -461,25 +602,35 @@ internal sealed class InspectorSchemaBuilder(
 				?? [];
 
 			var entryAttached = ReferenceEquals(item, node);
-
-			void OnEntryChanged()
+			var objectContext = context with
 			{
-				if (!entryAttached)
+				OnChanged = () =>
 				{
-					array[index] = node;
-					entryAttached = true;
-				}
+					if (!entryAttached)
+					{
+						array[index] = node;
+						entryAttached = true;
+					}
 
-				Commit();
-			}
+					AttachArray();
+					context.OnChanged?.Invoke();
+				},
+				RecordPathOverride = recordPath,
+			};
 
-			return BuildObject(node, elementType, elementType.Name, OnEntryChanged);
+			return BuildObject(
+				node,
+				elementType,
+				elementType.Name,
+				objectContext,
+				path
+			);
 		}
 
 		var operations = new ListEditorOperations(
 			array,
 			BuildEntry,
-			Commit,
+			RunMutation,
 			() => CreateDefaultNode(elementType)
 		);
 
@@ -758,10 +909,78 @@ internal sealed class InspectorSchemaBuilder(
 
 
 
+	private ErrorOr<Success> CommitMutation(
+		EditContext context,
+		JsonPathStep[] path,
+		string label,
+		Func<ErrorOr<Success>> mutate,
+		string? coalesceKey = null
+	)
+	{
+		var recordPath = context.RecordPathOverride ?? path;
+
+		if (context.Document != null && mutations != null)
+		{
+			var target = new ValueTarget(
+				context.EntityId,
+				context.ComponentIndex,
+				context.ComponentDiscriminator,
+				recordPath
+			);
+
+			return mutations.SetValue(
+				context.Document,
+				target,
+				$"Change {label}",
+				() =>
+				{
+					var result = mutate();
+					if (!result.IsError) context.OnChanged?.Invoke();
+					return result;
+				},
+				coalesceKey
+			);
+		}
+
+		var legacyResult = mutate();
+		if (!legacyResult.IsError) context.OnChanged?.Invoke();
+		return legacyResult;
+	}
+
+
+	private string? CoalesceKey(EditContext context, JsonPathStep[] path)
+	{
+		if (context.Document == null) return null;
+
+		var recordPath = context.RecordPathOverride ?? path;
+		var pathKey = string.Join(
+			"/",
+			recordPath.Select(step =>
+				step.Property ?? $"[{step.Index}]")
+		);
+
+		return $"{context.Document.Source.FilePath}|{context.EntityId}|" +
+			$"{context.ComponentIndex}|{context.ComponentDiscriminator}|{pathKey}";
+	}
+
+
+	private sealed record EditContext(
+		AssetDocument? Document,
+		Guid? EntityId,
+		int? ComponentIndex,
+		string? ComponentDiscriminator,
+		Action? OnChanged
+	)
+	{
+		public JsonPathStep[]? RecordPathOverride { get; init; }
+	}
+
+
+
 	private sealed class ListEditorOperations(
 		JsonArray array,
 		Func<int, EditorElement> buildEntry,
-		Action commit,
+		Func<Func<ErrorOr<Success>>, ErrorOr<Success>> runMutation,
 		Func<JsonNode?> createDefault
 	) : IListEditorOperations
 	{
@@ -781,11 +1000,12 @@ internal sealed class InspectorSchemaBuilder(
 
 			if (count == array.Count) return Result.Success;
 
-			while (array.Count > count) array.RemoveAt(array.Count - 1);
-			while (array.Count < count) array.Add(createDefault());
-
-			commit();
-			return Result.Success;
+			return runMutation(() =>
+			{
+				while (array.Count > count) array.RemoveAt(array.Count - 1);
+				while (array.Count < count) array.Add(createDefault());
+				return Result.Success;
+			});
 		}
 
 
@@ -805,11 +1025,13 @@ internal sealed class InspectorSchemaBuilder(
 
 			if (fromIndex == toIndex) return Result.Success;
 
-			var item = array[fromIndex];
-			array.RemoveAt(fromIndex);
-			array.Insert(toIndex, item);
-			commit();
-			return Result.Success;
+			return runMutation(() =>
+			{
+				var item = array[fromIndex];
+				array.RemoveAt(fromIndex);
+				array.Insert(toIndex, item);
+				return Result.Success;
+			});
 		}
 	}
 

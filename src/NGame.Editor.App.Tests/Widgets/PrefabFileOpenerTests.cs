@@ -6,6 +6,7 @@ using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Widgets.SceneHierarchies.Services;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
+using NGame.Editor.Core.Documents;
 using NGame.Editor.Core.Projects;
 using NSubstitute;
 
@@ -113,9 +114,14 @@ public class PrefabFileOpenerTests
 
 	private static (PrefabFileOpener Opener, SceneState SceneState, IEditorLogger EditorLogger) Create()
 	{
+		var types = new ProjectTypes([], []);
+		var jsonOptions = new JsonSerializerOptions();
+		var documents = new EditorDocumentStore(types, jsonOptions);
+
 		var session = Substitute.For<ISolutionSession>();
-		session.Types.Returns(new ProjectTypes([], []));
-		session.JsonOptions.Returns(new JsonSerializerOptions());
+		session.Types.Returns(types);
+		session.JsonOptions.Returns(jsonOptions);
+		session.Documents.Returns(documents);
 
 		var sessionProvider = Substitute.For<ISolutionSessionProvider>();
 		sessionProvider.Current.Returns(session);

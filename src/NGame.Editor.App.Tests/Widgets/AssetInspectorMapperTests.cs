@@ -7,6 +7,7 @@ using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.Inspectors.Services;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.Core.Assets;
+using NGame.Editor.Core.Documents;
 using NGame.Editor.Core.Projects;
 using NSubstitute;
 
@@ -26,10 +27,14 @@ public class AssetInspectorMapperTests
 		var assets = Substitute.For<IAssetFileIndex>();
 		assets.Files.Returns([assetFile]);
 
+		var types = new ProjectTypes([], []);
+		var jsonOptions = new JsonSerializerOptions();
+
 		var session = Substitute.For<ISolutionSession>();
 		session.Assets.Returns(assets);
-		session.Types.Returns(new ProjectTypes([], []));
-		session.JsonOptions.Returns(new JsonSerializerOptions());
+		session.Types.Returns(types);
+		session.JsonOptions.Returns(jsonOptions);
+		session.Documents.Returns(new EditorDocumentStore(types, jsonOptions));
 
 		var sessionProvider = Substitute.For<ISolutionSessionProvider>();
 		sessionProvider.Current.Returns(session);

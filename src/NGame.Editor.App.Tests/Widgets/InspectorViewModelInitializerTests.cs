@@ -9,6 +9,7 @@ using NGame.Editor.App.Widgets.Inspectors.InspectorViews;
 using NGame.Editor.App.Widgets.Inspectors.Services;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
 using NGame.Editor.App.Widgets.SceneHierarchies.Views;
+using NGame.Editor.Core.History;
 using NSubstitute;
 
 namespace NGame.Editor.App.Tests.Widgets;
@@ -54,7 +55,10 @@ public class InspectorViewModelInitializerTests
 			hierarchy,
 			componentMapper,
 			directoryContent,
-			assetMapper
+			assetMapper,
+			sceneState,
+			Substitute.For<IEditorHistory>(),
+			Substitute.For<IEditorMutations>()
 		);
 		initializer.Initialize();
 

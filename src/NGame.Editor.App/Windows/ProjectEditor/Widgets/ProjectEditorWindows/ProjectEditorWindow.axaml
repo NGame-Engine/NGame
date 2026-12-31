@@ -12,6 +12,9 @@
 
     <Window.KeyBindings>
         <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveScene}" />
+        <KeyBinding Gesture="Ctrl+Z" Command="{Binding MenuViewModel.Undo}" />
+        <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding MenuViewModel.Redo}" />
+        <KeyBinding Gesture="Ctrl+Y" Command="{Binding MenuViewModel.Redo}" />
     </Window.KeyBindings>
 
     <DockPanel>

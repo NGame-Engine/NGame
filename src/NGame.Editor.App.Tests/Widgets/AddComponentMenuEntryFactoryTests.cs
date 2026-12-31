@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using NGame.Editor.App.Solutions;
 using NGame.Editor.App.Widgets.SceneHierarchies.Services;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
+using NGame.Editor.Core.History;
 using NGame.Editor.Core.Projects;
 using NSubstitute;
 
@@ -44,7 +45,13 @@ public class AddComponentMenuEntryFactoryTests
 		var sessionProvider = Substitute.For<ISolutionSessionProvider>();
 		sessionProvider.Current.Returns(session);
 
-		var factory = new AddComponentMenuEntryFactory(sessionProvider);
+		var sceneState = new SceneState();
+		sceneState.Load(document);
+		var factory = new AddComponentMenuEntryFactory(
+			sessionProvider,
+			sceneState,
+			new EditorHistory()
+		);
 		var entries = factory.Create(entityState).ToList();
 
 		entries.Select(x => x.Header).Should().Equal("NGame", "Flat");

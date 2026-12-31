@@ -57,8 +57,8 @@ public class ProjectEditorWindowContainer(
 		usageRepository.MarkSolutionAsOpened(solutionId);
 
 		ViewModel = viewModelFactory();
-		ViewModel.SaveScene = ReactiveCommand.Create(
-			sceneSaver.SaveCurrentScene,
+		ViewModel.SaveScene = ReactiveCommand.CreateFromTask(
+			async () => await sceneSaver.SaveCurrentSceneAsync(),
 			sessionProvider.CurrentChanged.Select(session => session != null)
 		);
 		ViewModel.UserLayout = userLayoutProvider.GetUserLayout(solutionId);

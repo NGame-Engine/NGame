@@ -26,6 +26,8 @@ public static class FileBrowserSetup
 		builder.AddView<DirectoryContentItemView, DirectoryContentItemViewModel>();
 
 		builder.Services.AddSingleton<IFileBrowserService, FileBrowserService>();
+		builder.Services.AddSingleton<IFileOverwriteConfirmation, FileOverwriteConfirmation>();
+		builder.Services.AddSingleton<IFileMoveBackConfirmation, FileMoveBackConfirmation>();
 		builder.Services.AddSingleton<IFileBrowserDropService, FileBrowserDropService>();
 
 		builder.Services.AddTransient<DirectoryContentInitializer>();

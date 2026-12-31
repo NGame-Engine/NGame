@@ -81,7 +81,7 @@ public partial class DirectoryContentView : UserControl
 	}
 
 
-	private void OnDrop(object? sender, DragEventArgs e)
+	private async void OnDrop(object? sender, DragEventArgs e)
 	{
 		var viewModel = DataContext as DirectoryContentViewModel;
 		var files = FileDropHelper.GetDroppedFiles(e.DataTransfer);
@@ -98,10 +98,10 @@ public partial class DirectoryContentView : UserControl
 			return;
 		}
 
-		_dropService.DropFiles(files, destination, move);
-
 		e.DragEffects = move ? DragDropEffects.Move : DragDropEffects.Copy;
 		e.Handled = true;
+
+		await _dropService.DropFilesAsync(files, destination, move);
 	}
 
 

@@ -125,8 +125,7 @@
         {
           "$type": "NGame/Engine/Transform",
           "Position": "-3;1;0",
-          "Scale": "3;3;1",
-          "EulerAngles": "0;0;0"
+          "Scale": "3;3;1"
         },
         {
           "$type": "NGame/Engine/SpriteRenderer",
@@ -135,8 +134,7 @@
             "Id": "E593F538-90A5-4D45-BD05-F5FF23C96B38"
           },
           "SpriteName": "all",
-          "Color": "#FFFFFFFF",
-          "Pivot": "0.5;0.5"
+          "Color": "#FFFFFFFF"
         }
       ],
       "Id": "66b495b6-4104-49b5-8646-ea4c5d341ea9"

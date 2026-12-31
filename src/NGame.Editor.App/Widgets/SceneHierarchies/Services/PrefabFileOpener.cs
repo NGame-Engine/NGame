@@ -33,9 +33,8 @@ public class PrefabFileOpener(
 			return;
 		}
 
-		AssetDocument
-			.Open(file)
-			.Then(x => new PrefabDocument(x, session.Types, session.JsonOptions))
+		session.Documents
+			.OpenPrefab(file)
 			.ThenEnsure(x => EnsureValid(x, file))
 			.ThenDo(sceneState.Load)
 			.ThenDo(x =>

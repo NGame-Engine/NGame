@@ -15,6 +15,7 @@ using NGame.Editor.App.Windows.ProjectEditor.Services;
 using NGame.Editor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
 using NGame.Editor.App.Windows.ProjectEditor.Widgets.TopBarMenus;
 using NGame.Editor.App.Windows.ProjectSettings.ProjectSettingsWindows;
+using NGame.Editor.Core.History;
 using ReactiveUI;
 
 namespace NGame.Editor.App.Windows.ProjectEditor;
@@ -53,14 +54,48 @@ public static class MenuInstaller
 		IProjectEditorWindow projectEditorWindow,
 		ILauncherWindowOpener launcherWindowOpener,
 		IFilePickerOpener filePickerOpener,
-		IEditorExitService editorExitService
+		IEditorExitService editorExitService,
+		IEditorHistory history
 	)
 	{
 		public void Initialize()
 		{
 			var hasSession = sessionProvider.CurrentChanged.Select(session => session != null);
+			var canUndo = Observable.Create<bool>(observer =>
+			{
+				Action handler = () => observer.OnNext(history.CanUndo);
+				history.Changed += handler;
+				observer.OnNext(history.CanUndo);
+				return System.Reactive.Disposables.Disposable.Create(() =>
+					history.Changed -= handler
+				);
+			});
+			var canRedo = Observable.Create<bool>(observer =>
+			{
+				Action handler = () => observer.OnNext(history.CanRedo);
+				history.Changed += handler;
+				observer.OnNext(history.CanRedo);
+				return System.Reactive.Disposables.Disposable.Create(() =>
+					history.Changed -= handler
+				);
+			});
 
-			menuViewModel.SaveScene = ReactiveCommand.Create(sceneSaver.SaveCurrentScene, hasSession);
+			menuViewModel.Undo = ReactiveCommand.CreateFromTask(
+				async () => await history.UndoAsync(),
+				canUndo
+			);
+			menuViewModel.Redo = ReactiveCommand.CreateFromTask(
+				async () => await history.RedoAsync(),
+				canRedo
+			);
+
+			history.Changed += UpdateHistoryHeaders;
+			UpdateHistoryHeaders();
+
+			menuViewModel.SaveScene = ReactiveCommand.CreateFromTask(
+				async () => await sceneSaver.SaveCurrentSceneAsync(),
+				hasSession
+			);
 			menuViewModel.OpenAboutWindow = ReactiveCommand.Create(aboutWindow.Open);
 			menuViewModel.OpenProjectSettings = ReactiveCommand.Create(projectSettingsWindow.Open);
 			menuViewModel.ReloadProject = ReactiveCommand.CreateFromTask(ReloadProject, hasSession);
@@ -80,6 +115,17 @@ public static class MenuInstaller
 
 			projectEditorWindow.Opened += _ => RefreshRecentGames();
 			RefreshRecentGames();
+		}
+
+
+		private void UpdateHistoryHeaders()
+		{
+			menuViewModel.UndoHeader = history.CanUndo
+				? $"Undo {history.UndoDescription}"
+				: "Undo";
+			menuViewModel.RedoHeader = history.CanRedo
+				? $"Redo {history.RedoDescription}"
+				: "Redo";
 		}
 
 

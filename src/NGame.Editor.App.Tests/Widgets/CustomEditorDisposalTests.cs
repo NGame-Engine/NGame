@@ -4,6 +4,7 @@ using NGame.Editor.App.Widgets.Inspectors.CustomEditorViews;
 using NGame.Editor.App.Widgets.Inspectors.Services;
 using NGame.Editor.App.Widgets.Progress.Data;
 using NGame.Editor.App.Windows.ObjectSelector.Services;
+using NGame.Editor.Core.History;
 using NGame.Editor.Core.Inspection;
 using NSubstitute;
 
@@ -19,7 +20,8 @@ public class CustomEditorDisposalTests
 		var mapper = new EditorElementMapper(
 			Substitute.For<IObjectSelectorOpener>(),
 			Substitute.For<IEditorLogger>(),
-			Substitute.For<ISolutionSessionProvider>()
+			Substitute.For<ISolutionSessionProvider>(),
+			Substitute.For<IEditorHistory>()
 		);
 
 		var element = EditorElement.Group(
@@ -42,7 +44,8 @@ public class CustomEditorDisposalTests
 		var mapper = new EditorElementMapper(
 			Substitute.For<IObjectSelectorOpener>(),
 			Substitute.For<IEditorLogger>(),
-			Substitute.For<ISolutionSessionProvider>()
+			Substitute.For<ISolutionSessionProvider>(),
+			Substitute.For<IEditorHistory>()
 		);
 
 		var operations = Substitute.For<IListEditorOperations>();

@@ -3,6 +3,7 @@ using DynamicData.Binding;
 using NGame.Editor.App.Widgets.ContextMenus.Views;
 using NGame.Editor.App.Widgets.SceneHierarchies.State;
 using NGame.Editor.App.Widgets.SceneHierarchies.Views;
+using NGame.Editor.Core.History;
 using ReactiveUI;
 
 namespace NGame.Editor.App.Widgets.SceneHierarchies.Services;
@@ -18,7 +19,9 @@ public interface IEntityNodeViewModelMapper
 
 public class EntityNodeViewModelMapper(
 	IEntityCreator entityCreator,
-	IAddComponentMenuEntryFactory addComponentMenuEntryFactory
+	IAddComponentMenuEntryFactory addComponentMenuEntryFactory,
+	SceneState sceneState,
+	IEditorMutations mutations
 )
 	: IEntityNodeViewModelMapper
 {
@@ -51,7 +54,13 @@ public class EntityNodeViewModelMapper(
 			),
 			new MenuEntryViewModel(
 				"Delete",
-				ReactiveCommand.Create(entityState.Entity.Remove)
+				ReactiveCommand.Create(() =>
+				{
+					var document = sceneState.Document;
+					if (document == null) return;
+
+					mutations.RemoveEntity(document, entityState.Id);
+				})
 			),
 			new MenuEntryViewModel(
 				"Add component",
