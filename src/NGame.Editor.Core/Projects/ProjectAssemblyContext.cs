@@ -1,0 +1,68 @@
+using System.Reflection;
+using System.Runtime.Loader;
+
+namespace NGame.Editor.Core.Projects;
+
+
+
+internal sealed class ProjectAssemblyContext(IReadOnlyList<string> assemblyPaths)
+	: AssemblyLoadContext(
+		$"NGame.Editor:{Path.GetDirectoryName(assemblyPaths[0])}",
+		isCollectible: true
+	)
+{
+	private readonly AssemblyDependencyResolver[] _resolvers =
+		assemblyPaths
+			.Select(x => new AssemblyDependencyResolver(x))
+			.ToArray();
+
+	private readonly List<string> _probeDirectories = [];
+
+
+	public void AddProbeDirectory(string directory) => _probeDirectories.Add(directory);
+
+
+	protected override Assembly? Load(AssemblyName assemblyName)
+	{
+		try
+		{
+			// Sharing the editor's copy is what makes the engine types of both
+			// sides the same types.
+			return Default.LoadFromAssemblyName(assemblyName);
+		}
+		catch (FileNotFoundException)
+		{
+			// Not part of the editor, so it can only come from the game.
+		}
+
+		foreach (var resolver in _resolvers)
+		{
+			var path = resolver.ResolveAssemblyToPath(assemblyName);
+			if (path == null) continue;
+
+			return LoadFromAssemblyPath(path);
+		}
+
+		foreach (var directory in _probeDirectories)
+		{
+			var candidate = Path.Combine(directory, $"{assemblyName.Name}.dll");
+			if (File.Exists(candidate)) return LoadFromAssemblyPath(candidate);
+		}
+
+		return null;
+	}
+
+
+	protected override IntPtr LoadUnmanagedDll(string unmanagedDllName)
+	{
+		foreach (var resolver in _resolvers)
+		{
+			var path = resolver.ResolveUnmanagedDllToPath(unmanagedDllName);
+			if (path == null) continue;
+
+			return LoadUnmanagedDllFromPath(path);
+		}
+
+		return IntPtr.Zero;
+	}
+}

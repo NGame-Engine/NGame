@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:logListWindows="clr-namespace:NGame.Editor.App.Widgets.Logs.LogListWindow"
+             d:DataContext="{x:Static logListWindows:LogListEntryViewModel.Example}"
+             x:DataType="logListWindows:LogListEntryViewModel"
+             x:Class="NGame.Editor.App.Widgets.Logs.LogListWindow.LogListEntry">
+    <Button Command="{Binding SelectThis}">
+        <StackPanel Orientation="Horizontal">
+            <Label Content="{Binding StatusIcon}" FontSize="28" />
+            <StackPanel>
+                <TextBlock Text="{Binding FirstLine}" Margin="2" />
+                <TextBlock Text="{Binding SecondLine}" Margin="2" />
+            </StackPanel>
+        </StackPanel>
+    </Button>
+</UserControl>

@@ -7,7 +7,8 @@ namespace NGame.Prefabs.Serializers;
 
 internal interface IPrefabInstantiator
 {
-	Entity Instantiate(Guid id);
+	Task<Prefab> LoadAsync(Guid id, CancellationToken ct = default);
+	Guid Instantiate(Prefab prefab);
 }
 
 
@@ -19,38 +20,55 @@ internal class PrefabInstantiator(
 	IEcs ecs
 ) : IPrefabInstantiator
 {
-	public Entity Instantiate(Guid id)
+	public async Task<Prefab> LoadAsync(Guid id, CancellationToken ct = default)
 	{
-		var jsonNode =
-			prefabCache.HasPrefab(id)
-				? prefabCache.GetPrefab(id)
-				: LoadMergedJsonNode(id);
-
-		var deserializedPrefab = prefabSerializer.Deserialize(jsonNode);
-		return InstantiateRecursively(deserializedPrefab);
+		var jsonNode = await GetOrLoadMergedNodeAsync(id, ct);
+		return prefabSerializer.Deserialize(jsonNode);
 	}
 
 
-	private JsonNode LoadMergedJsonNode(Guid id)
+	public Guid Instantiate(Prefab prefab) =>
+		InstantiateRecursively(prefab);
+
+
+	private async Task<JsonNode> GetOrLoadMergedNodeAsync(Guid id, CancellationToken ct)
 	{
-		var prefab = prefabJsonProvider.GetMergedNode(id);
+		if (prefabCache.HasPrefab(id)) return prefabCache.GetPrefab(id);
+
+		var prefab = await prefabJsonProvider.GetMergedNode(id, ct);
 		prefabCache.AddPrefab(id, prefab);
 		return prefab;
 	}
 
 
-	private Entity InstantiateRecursively(Prefab filledPrefab)
+	private Guid InstantiateRecursively(Prefab filledPrefab)
 	{
-		var entity =
+		var entityId =
 			ecs
-				.AddEntity(filledPrefab.Name, filledPrefab.Id)
-				.WithComponents(filledPrefab.Components);
+				.AddEntity(filledPrefab.Name)
+				.WithComponents(filledPrefab.Components)
+				.EntityId;
 
 		foreach (var child in filledPrefab.Children)
 		{
-			InstantiateRecursively(child);
+			var childEntityId = InstantiateRecursively(child);
+			AssignParent(child, childEntityId, entityId);
 		}
 
-		return entity.Entity;
+		return entityId;
+	}
+
+
+	private void AssignParent(
+		Prefab childPrefab,
+		Guid childEntityId,
+		Guid parentEntityId
+	)
+	{
+		var component = childPrefab.Components.FirstOrDefault(x => x is Transform);
+		if (component is not Transform transform) return;
+
+		transform.ParentId = parentEntityId;
+		ecs.UpdateExistingComponent(childEntityId, transform);
 	}
 }

@@ -24,13 +24,13 @@ public static class XUnitLoggerInstaller
 
 
 
-internal class XUnitLogger : ILogger
+internal class XUnitLogger(
+	ITestOutputHelper testOutputHelper,
+	LoggerExternalScopeProvider scopeProvider,
+	string? categoryName
+)
+	: ILogger
 {
-	private readonly ITestOutputHelper _testOutputHelper;
-	private readonly string? _categoryName;
-	private readonly LoggerExternalScopeProvider _scopeProvider;
-
-
 	public static ILogger CreateLogger(ITestOutputHelper testOutputHelper) =>
 		new XUnitLogger(testOutputHelper, new LoggerExternalScopeProvider(), "");
 
@@ -39,23 +39,11 @@ internal class XUnitLogger : ILogger
 		new XUnitLogger<T>(testOutputHelper, new LoggerExternalScopeProvider());
 
 
-	public XUnitLogger(
-		ITestOutputHelper testOutputHelper,
-		LoggerExternalScopeProvider scopeProvider,
-		string? categoryName
-	)
-	{
-		_testOutputHelper = testOutputHelper;
-		_scopeProvider = scopeProvider;
-		_categoryName = categoryName;
-	}
-
-
 	public bool IsEnabled(LogLevel logLevel) => logLevel != LogLevel.None;
 
 
 	public IDisposable BeginScope<TState>(TState state) where TState : notnull =>
-		_scopeProvider.Push(state);
+		scopeProvider.Push(state);
 
 
 	public void Log<TState>(
@@ -68,7 +56,7 @@ internal class XUnitLogger : ILogger
 	{
 		var sb = new StringBuilder();
 		sb.Append(GetLogLevelString(logLevel))
-			.Append(" [").Append(_categoryName).Append("] ")
+			.Append(" [").Append(categoryName).Append("] ")
 			.Append(formatter(state, exception));
 
 		if (exception != null)
@@ -77,13 +65,13 @@ internal class XUnitLogger : ILogger
 		}
 
 		// Append scopes
-		_scopeProvider.ForEachScope((scope, scopeState) =>
+		scopeProvider.ForEachScope((scope, scopeState) =>
 		{
 			scopeState.Append("\n => ");
 			scopeState.Append(scope);
 		}, sb);
 
-		_testOutputHelper.WriteLine(sb.ToString());
+		testOutputHelper.WriteLine(sb.ToString());
 	}
 
 
@@ -97,20 +85,18 @@ internal class XUnitLogger : ILogger
 			LogLevel.Warning => "warn",
 			LogLevel.Error => "fail",
 			LogLevel.Critical => "crit",
-			_ => throw new ArgumentOutOfRangeException(nameof(logLevel))
+			_ => throw new ArgumentOutOfRangeException(nameof(logLevel)),
 		};
 	}
 }
 
 
 
-internal sealed class XUnitLogger<T> : XUnitLogger, ILogger<T>
-{
-	public XUnitLogger(ITestOutputHelper testOutputHelper, LoggerExternalScopeProvider scopeProvider)
-		: base(testOutputHelper, scopeProvider, typeof(T).FullName)
-	{
-	}
-}
+internal sealed class XUnitLogger<T>(
+	ITestOutputHelper testOutputHelper,
+	LoggerExternalScopeProvider scopeProvider
+)
+	: XUnitLogger(testOutputHelper, scopeProvider, typeof(T).FullName), ILogger<T>;
 
 
 

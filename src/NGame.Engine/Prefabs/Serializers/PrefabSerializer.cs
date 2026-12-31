@@ -6,7 +6,7 @@ namespace NGame.Prefabs.Serializers;
 
 
 
-internal interface IPrefabSerializer
+public interface IPrefabSerializer
 {
 	Prefab Deserialize(JsonNode jsonNode);
 }
@@ -36,10 +36,14 @@ internal class PrefabSerializer(
 
 		foreach (var jsonComponent in components)
 		{
+			var discriminatorNode =
+				jsonComponent["$type"] ?? throw new InvalidOperationException(
+					$"Entity {id} has no '$type' on component: {jsonComponent}");
+
+			var discriminator = discriminatorNode.GetValue<string>();
+
 			var componentSerializer =
-				componentSerializerCollection.GetSerializer(jsonComponent)
-				?? throw new InvalidOperationException(
-					$"No serializer for entity {id} component: {jsonComponent}");
+				componentSerializerCollection.GetSerializer(discriminator);
 
 			var component =
 				componentSerializer.Deserialize(jsonComponent) ??

@@ -18,16 +18,9 @@ public static class NGameDesktopPlatformSetup
 			.AddOpenGl2D();
 
 
+
 	extension(IHost app)
 	{
-		public IHost UseNGameDesktopPlatform()
-		{
-			return app
-				.UseDesktopInput()
-				.UseOpenGl2D();
-		}
-
-
 		public void RunDesktopPlatform()
 		{
 			var view = app.Services.GetRequiredService<IView>();

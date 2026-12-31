@@ -1,0 +1,45 @@
+<Solution>
+  <Project Path="src/NGame.Templates/NGame.Templates.csproj" />
+  <Folder Name="/Editor/">
+    <Project Path="src/NGame.Editor/NGame.Editor.csproj" />
+    <Project Path="src/NGame.Editor.App.Tests/NGame.Editor.App.Tests.csproj" />
+    <Project Path="src/NGame.Editor.App/NGame.Editor.App.csproj" />
+    <Project Path="src/NGame.Editor.Core.Tests/NGame.Editor.Core.Tests.csproj" />
+    <Project Path="src/NGame.Editor.Core/NGame.Editor.Core.csproj" />
+  </Folder>
+  <Folder Name="/Engine/">
+    <Project Path="src/NGame.Contracts.Tests/NGame.Contracts.Tests.csproj" />
+    <Project Path="src/NGame.Contracts/NGame.Contracts.csproj" />
+    <Project Path="src/NGame.Engine.AotTest/NGame.Engine.AotTest.csproj" />
+    <Project Path="src/NGame.Engine.SourceGeneration.Tests/NGame.Engine.SourceGeneration.Tests.csproj" />
+    <Project Path="src/NGame.Engine.SourceGeneration/NGame.Engine.SourceGeneration.csproj" />
+    <Project Path="src/NGame.Engine.Editor/NGame.Engine.Editor.csproj" />
+    <Project Path="src/NGame.Engine.Tests/NGame.Engine.Tests.csproj" />
+    <Project Path="src/NGame.Engine/NGame.Engine.csproj" />
+  </Folder>
+  <Folder Name="/Plugins/">
+    <Project Path="src/NGame.Plugin.Font/NGame.Plugin.Font.csproj" />
+    <Project Path="src/NGame.Plugin.Font.Tests/NGame.Plugin.Font.Tests.csproj" />
+    <Project Path="src/NGame.Plugin.ImGui.NET/NGame.Plugin.ImGui.NET.csproj" />
+    <Project Path="src/NGame.Plugin.ImGui.NET.Tests/NGame.Plugin.ImGui.NET.Tests.csproj" />
+    <Project Path="src/NGame.Plugin.MyraUI/NGame.Plugin.MyraUI.csproj" />
+    <Project Path="src/NGame.Plugin.MyraUI.Tests/NGame.Plugin.MyraUI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Platform.Android/">
+    <Project Path="src/NGame.Platform.Android/NGame.Platform.Android.csproj" />
+  </Folder>
+  <Folder Name="/Demo/">
+    <Project Path="src/Demo.Android/Demo.Android.csproj" />
+    <Project Path="src/Demo.Core/Demo.Core.csproj" />
+    <Project Path="src/Demo.Desktop/Demo.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/Platform.Desktop/">
+    <Project Path="src/NGame.Platform.Desktop.Tests/NGame.Platform.Desktop.Tests.csproj" />
+    <Project Path="src/NGame.Platform.Desktop/NGame.Platform.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/Tooling/">
+    <Project Path="src/NGame.Tooling.Cli/NGame.Tooling.Cli.csproj" />
+    <Project Path="src/NGame.Tooling.Tests/NGame.Tooling.Tests.csproj" />
+    <Project Path="src/NGame.Tooling/NGame.Tooling.csproj" />
+  </Folder>
+</Solution>

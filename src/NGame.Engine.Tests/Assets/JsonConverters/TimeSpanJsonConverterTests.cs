@@ -25,7 +25,7 @@ public class TimeSpanJsonConverterTests
 	{
 		// Arrange
 		var json = """{"Duration":null}""";
-		TimeSpan expectedResult = default;
+		TimeSpan expectedResult = TimeSpan.Zero;
 
 		// Act
 		var result = JsonSerializer.Deserialize<TestObject>(json, _serializerOptions);

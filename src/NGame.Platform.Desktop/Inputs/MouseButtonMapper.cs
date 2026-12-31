@@ -1,3 +1,4 @@
+using NGame.Engine;
 using Silk.NET.Input;
 
 namespace NGame.Platform.Desktop.Inputs;
@@ -6,14 +7,14 @@ namespace NGame.Platform.Desktop.Inputs;
 
 public static class MouseButtonMapper
 {
-	public static global::NGame.Engine.MouseButton ToNGameMouseButton(this MouseButton button) =>
+	public static InputId ToInputSlotId(this MouseButton button) =>
 		button switch
 		{
-			MouseButton.Left => Engine.MouseButton.Left,
-			MouseButton.Right => Engine.MouseButton.Right,
-			MouseButton.Middle => Engine.MouseButton.Middle,
-			MouseButton.Button4 => Engine.MouseButton.XButton1,
-			MouseButton.Button5 => Engine.MouseButton.XButton2,
-			_ => Engine.MouseButton.Unknown
+			MouseButton.Left => InputId.MouseLeft,
+			MouseButton.Right => InputId.MouseRight,
+			MouseButton.Middle => InputId.MouseMiddle,
+			MouseButton.Button4 => InputId.MouseXButton1,
+			MouseButton.Button5 => InputId.MouseXButton2,
+			_ => InputId.MouseUnknown,
 		};
 }

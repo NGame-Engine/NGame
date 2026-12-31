@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:logSummaries="clr-namespace:NGame.Editor.App.Widgets.Logs.LogSummaryView"
+             d:DataContext="{x:Static logSummaries:LogSummaryViewModel.Example}"
+             x:DataType="logSummaries:LogSummaryViewModel"
+             x:Class="NGame.Editor.App.Widgets.Logs.LogSummaryView.LogSummary">
+    <StackPanel Orientation="Horizontal">
+        <Label Content="{Binding StatusIcon}" />
+        <Label Content="{Binding Title}" />
+    </StackPanel>
+</UserControl>
+

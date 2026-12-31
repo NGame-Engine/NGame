@@ -1,27 +1,48 @@
-using System.Text.Json.Nodes;
-
 namespace NGame.Prefabs.Serializers;
 
 
 
 internal interface IComponentSerializerCollection
 {
-	void UseSerializer(IComponentSerializer serializer);
-	IComponentSerializer? GetSerializer(JsonNode jsonNode);
+	void Add(ComponentTypeDescriptor componentType);
+	IComponentSerializer GetSerializer(string discriminator);
 }
 
 
 
 internal class ComponentSerializerCollection : IComponentSerializerCollection
 {
-	private readonly List<IComponentSerializer> _componentSerializers = [];
+	private readonly Dictionary<string, ComponentTypeDescriptor> _serializers = [];
 
 
-	public void UseSerializer(IComponentSerializer serializer) =>
-		_componentSerializers.Add(serializer);
+	public void Add(ComponentTypeDescriptor componentType)
+	{
+		if (_serializers.TryGetValue(componentType.Discriminator, out var existing))
+		{
+			throw new InvalidOperationException(
+				$"Discriminator '{componentType.Discriminator}' is already registered for type " +
+				$"'{existing.Type.FullName}'. Cannot register type " +
+				$"'{componentType.Type.FullName}'."
+			);
+		}
+
+		_serializers.Add(componentType.Discriminator, componentType);
+	}
 
 
-	public IComponentSerializer? GetSerializer(JsonNode jsonNode) =>
-		_componentSerializers
-			.FirstOrDefault(x => x.CanSerialize(jsonNode));
+	public IComponentSerializer GetSerializer(string discriminator)
+	{
+		if (_serializers.TryGetValue(discriminator, out var componentType))
+		{
+			return componentType.Serializer;
+		}
+
+		var keys = _serializers.Keys.OrderBy(x => x, StringComparer.Ordinal);
+		var registered = string.Join(", ", keys);
+
+		throw new InvalidOperationException(
+			$"No component serializer is registered for discriminator '{discriminator}'. " +
+			$"Registered discriminators: {registered}."
+		);
+	}
 }

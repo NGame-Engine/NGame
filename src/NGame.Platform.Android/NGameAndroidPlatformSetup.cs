@@ -1,7 +1,6 @@
 using Android.Content.Res;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
-using NGame.Engine;
 using NGame.Platform.Android.Applications;
 
 namespace NGame.Platform.Android;
@@ -32,8 +31,6 @@ public static class NGameAndroidPlatformSetup
 
 		builder.Logging.AddAndroidLogger();
 
-		builder.AddNGame();
-
 		return builder;
 	}
 
@@ -59,8 +56,4 @@ public static class NGameAndroidPlatformSetup
 				false
 			);
 	}
-
-
-	public static IHost UseNGameAndroidPlatform(this IHost app) =>
-		app.UseNGame();
 }

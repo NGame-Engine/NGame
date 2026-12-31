@@ -12,41 +12,74 @@ internal class EcsImplementation(
 	QueryExecutor queryExecutor
 ) : IEcs
 {
-	IEntityBuilder IEcs.AddEntity(string name, Guid? prefabId) =>
-		changeBuffer.AddEntity(new Entity { Name = name, PrefabId = prefabId });
+	IEntityBuilder IEcs.AddEntity(string name) =>
+		changeBuffer.AddEntity(name);
 
 
-	void IEcs.AddNewComponent<TComponent>(Entity entity, TComponent component) =>
-		changeBuffer.AddNewComponent(entity, component);
+	void IEcs.AddNewComponent<TComponent>(Guid entityId, TComponent component) =>
+		changeBuffer.AddNewComponent(entityId, component);
 
 
-	public TComponent? GetOptionalComponent<TComponent>(Entity entity) =>
-		GetComponents(entity)
-			.TryGetComponent<TComponent>(out var component)
-			? component
-			: default;
-
-
-	void IEcs.UpdateExistingComponent<TComponent>(Entity entity, TComponent component)
+	public TComponent? GetOptionalComponent<TComponent>(Guid entityId)
 	{
-		var changeSet = changeBuffer.GetOptionalChangeSet(entity);
-
-		if (changeSet != null)
+		if (changeBuffer.TryGetComponent<TComponent>(entityId, out var pendingComponent))
 		{
-			changeSet.ComponentsToUpdate.Add((typeof(TComponent), component));
-			return;
+			return pendingComponent;
 		}
 
-		world.UpdateComponent(entity, component);
+		if (!world.HasEntity(entityId))
+		{
+			throw new InvalidOperationException(
+				$"Entity with ID {entityId} does not exist");
+		}
+
+		return world.TryGetComponent<TComponent>(entityId, out var component)
+			? component
+			: default;
 	}
 
 
-	void IEcs.DestroyEntity(Entity entity) =>
-		changeBuffer.DestroyKey(entity);
+	public bool HasComponent<TComponent>(Guid entityId)
+	{
+		if (changeBuffer.TryGetComponent<TComponent>(entityId, out _))
+		{
+			return true;
+		}
+
+		if (!world.HasEntity(entityId))
+		{
+			throw new InvalidOperationException(
+				$"Entity with ID {entityId} does not exist");
+		}
+
+		return world.TryGetComponent<TComponent>(entityId, out _);
+	}
 
 
-	void IEcs.ApplyChanges() =>
-		changeBuffer.ApplyChanges();
+	void IEcs.UpdateExistingComponent<TComponent>(
+		Guid entityId,
+		TComponent component
+	)
+	{
+		var changeSet = changeBuffer.GetOptionalChangeSet(entityId);
+
+		if (changeSet != null)
+		{
+			changeSet.UpdateComponent(component);
+			return;
+		}
+
+		world.UpdateComponent(entityId, component);
+	}
+
+
+	bool IEcs.IsAlive(Guid entityId) =>
+		world.HasEntity(entityId)
+		|| changeBuffer.GetOptionalChangeSet(entityId)?.IsNew == true;
+
+
+	void IEcs.DestroyEntity(Guid entityId) =>
+		changeBuffer.DestroyEntity(entityId);
 
 
 	void IEcs.Execute<TQuery, TComponent>(ref TQuery query) =>
@@ -116,12 +149,4 @@ internal class EcsImplementation(
 			TComponent1, TComponent2, TComponent3, TComponent4,
 			TComponent5, TComponent6, TComponent7, TComponent8,
 			TComponent9>(ref query);
-
-
-	private ComponentSet GetComponents(Entity entity) =>
-		changeBuffer.GetComponents(entity)
-		?? world.GetComponents(entity)
-		?? throw new InvalidOperationException(
-			$"Entity with ID {entity.Id} does not exist"
-		);
 }

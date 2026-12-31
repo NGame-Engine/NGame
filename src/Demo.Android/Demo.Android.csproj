@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <Import Project="../NGame.Engine/buildTransitive/NGame.Engine.props"/>
+    <Import Project="../NGame.Platform.Android/buildTransitive/NGame.Platform.Android.props"/>
+
+    <PropertyGroup>
+        <TargetFramework>net10.0-android</TargetFramework>
+        <SupportedOSPlatformVersion>21</SupportedOSPlatformVersion>
+        <OutputType>Exe</OutputType>
+        <RootNamespace>Demo.Android</RootNamespace>
+        <ApplicationId>com.ngame.demo.android</ApplicationId>
+        <ApplicationVersion>1</ApplicationVersion>
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Demo.Core\Demo.Core.csproj" />
+      <ProjectReference Include="..\NGame.Platform.Android\NGame.Platform.Android.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <AndroidAsset Include="..\Demo.Core\appsettings.json" Link="appsettings.json" />
+    </ItemGroup>
+
+    <Import Project="../NGame.Platform.Android/buildTransitive/NGame.Platform.Android.targets"/>
+    <Import Project="../NGame.Engine/buildTransitive/NGame.Engine.targets"/>
+
+</Project>

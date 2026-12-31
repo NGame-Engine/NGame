@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using NGame.Ecs;
 using NGame.Engine;
 
@@ -6,8 +5,8 @@ namespace NGame.Scripts;
 
 
 
-public class ScriptSystem<TScript>(
-	IServiceProvider serviceProvider,
+internal class ScriptSystem<TScript>(
+	ScriptPluginFactory scriptPluginFactory,
 	IEcs ecs
 ) : IScriptSystem<TScript>
 	where TScript : Script
@@ -15,16 +14,15 @@ public class ScriptSystem<TScript>(
 	private readonly RunOnUpdate _runOnUpdate = new();
 
 
-	public void Add(Entity entity, TScript component)
+	public void Add(Guid entityId, TScript component)
 	{
-		component.Plugin =
-			ActivatorUtilities.CreateInstance<ScriptPlugin>(serviceProvider, entity);
+		component.Plugin = scriptPluginFactory.Create(entityId);
 
 		component.OnEnable();
 	}
 
 
-	public void Remove(Entity entity, TScript component) => component.OnDisable();
+	public void Remove(Guid entityId, TScript component) => component.OnDisable();
 
 
 	public void Update()
@@ -37,9 +35,9 @@ public class ScriptSystem<TScript>(
 
 	private class RunOnUpdate : IQuery<TScript>
 	{
-		public void Execute(Span<Entity> entities, Span<TScript> component2Span)
+		public void Execute(Span<Guid> entityIds, Span<TScript> component2Span)
 		{
-			for (int i = 0; i < entities.Length; i++)
+			for (int i = 0; i < entityIds.Length; i++)
 			{
 				component2Span[i].OnUpdate();
 			}

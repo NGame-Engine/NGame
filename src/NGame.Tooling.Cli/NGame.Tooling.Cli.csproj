@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <Description>NGame command line tool</Description>
+
+        <UseAppHost>false</UseAppHost>
+        <RollForward>Major</RollForward>
+
+        <PackAsTool>true</PackAsTool>
+        <ToolCommandName>ngame</ToolCommandName>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\NGame.Tooling\NGame.Tooling.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editorTabViews="clr-namespace:NGame.Editor.App.Widgets.UserLayouts.EditorTabViews"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="editorTabViews:EditorTabControlViewModel"
+             x:Class="NGame.Editor.App.Widgets.UserLayouts.EditorTabViews.EditorTabControl">
+
+    <DockPanel>
+
+        <DockPanel Name="TabBar" DockPanel.Dock="Top">
+
+            <Button
+                Name="AddTabButton"
+                DockPanel.Dock="Right"
+                Content="➕"
+                Margin="3"
+                Padding="6,0"
+                ToolTip.Tip="Add widget"
+                IsEnabled="{Binding HasAvailableWidgets}"
+                Click="OnAddTabButtonClicked" />
+
+            <TabStrip
+                Name="TabStrip"
+                ItemsSource="{Binding Tabs}"
+                SelectedItem="{Binding SelectedTab}">
+
+                <TabStrip.ItemTemplate>
+                    <DataTemplate x:DataType="editorTabViews:EditorTabViewModel">
+                        <TextBlock
+                            Text="{Binding Header}"
+                            FontSize="12" />
+                    </DataTemplate>
+                </TabStrip.ItemTemplate>
+
+            </TabStrip>
+
+        </DockPanel>
+
+        <Panel>
+
+            <Border
+                Name="ContentBorder"
+                BoxShadow="2 2 1 Black"
+                CornerRadius="3"
+                Margin="3"
+                Background="#ff222222">
+                <ContentControl Content="{Binding Content}" />
+            </Border>
+
+            <Border
+                Name="DropHint"
+                IsVisible="False"
+                IsHitTestVisible="False"
+                Margin="3"
+                CornerRadius="3"
+                BorderThickness="1"
+                BorderBrush="#ff99ccff"
+                Background="#5599ccff" />
+
+        </Panel>
+
+    </DockPanel>
+
+</UserControl>

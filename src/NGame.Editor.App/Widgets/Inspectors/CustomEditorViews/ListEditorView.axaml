@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:customEditorViews="clr-namespace:NGame.Editor.App.Widgets.Inspectors.CustomEditorViews"
+             x:Class="NGame.Editor.App.Widgets.Inspectors.CustomEditorViews.ListEditorView"
+             x:DataType="customEditorViews:ListEditorViewModel"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
+
+        <StackPanel>
+                <DockPanel>
+                        <ToggleButton DockPanel.Dock="Left" Width="24" Padding="0"
+                                      IsChecked="{Binding IsExpanded}"
+                                      Content="{Binding ExpandGlyph}" />
+                        <Label Content="{Binding Label}" FontWeight="Bold"
+                               IsVisible="{Binding HasLabel}" />
+                </DockPanel>
+
+                <StackPanel Margin="16,0,0,0" IsVisible="{Binding IsExpanded}">
+                        <DockPanel>
+                                <Label DockPanel.Dock="Left" Width="120" Content="Size" />
+                                <TextBox Name="SizeBox" Text="{Binding SizeText}"
+                                         KeyDown="OnSizeKeyDown" />
+                        </DockPanel>
+
+                        <ItemsControl Name="EntriesControl" ItemsSource="{Binding Entries}">
+                                <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="customEditorViews:ListEntryViewModel">
+                                                <Border Padding="0,2">
+                                                        <DockPanel>
+                                                                <TextBlock DockPanel.Dock="Left" Width="32"
+                                                                           Text="{Binding Index}"
+                                                                           VerticalAlignment="Center" />
+                                                                <Border Name="DragHandle" DockPanel.Dock="Left"
+                                                                        Width="24" Background="Transparent"
+                                                                        ToolTip.Tip="Drag to reorder">
+                                                                        <TextBlock Text="≡"
+                                                                                   HorizontalAlignment="Center"
+                                                                                   VerticalAlignment="Center" />
+                                                                </Border>
+                                                                <ContentControl Content="{Binding Item}" />
+                                                        </DockPanel>
+                                                </Border>
+                                        </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                </StackPanel>
+        </StackPanel>
+
+</UserControl>

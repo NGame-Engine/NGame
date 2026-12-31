@@ -14,7 +14,7 @@ public class ComponentEventSetTests
 		var eventSet = new ComponentEventSet<int>();
 
 		// Act
-		eventSet.InvokeAdded(new Entity(), 123);
+		eventSet.InvokeAdded(Guid.NewGuid(), 123);
 
 
 		// Assert
@@ -30,7 +30,7 @@ public class ComponentEventSetTests
 		eventSet.Added += (_, _) => addedHasBeenCalled = true;
 
 		// Act
-		eventSet.InvokeAdded(new Entity(), 123);
+		eventSet.InvokeAdded(Guid.NewGuid(), 123);
 
 
 		// Assert
@@ -45,7 +45,7 @@ public class ComponentEventSetTests
 		var eventSet = new ComponentEventSet<int>();
 
 		// Act
-		eventSet.InvokeRemoving(new Entity(), 123);
+		eventSet.InvokeRemoving(Guid.NewGuid(), 123);
 
 
 		// Assert
@@ -61,7 +61,7 @@ public class ComponentEventSetTests
 		eventSet.Removing += (_, _) => removingHasBeenCalled = true;
 
 		// Act
-		eventSet.InvokeRemoving(new Entity(), 123);
+		eventSet.InvokeRemoving(Guid.NewGuid(), 123);
 
 
 		// Assert

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using AwesomeAssertions;
 using NGame.Prefabs;
 
 namespace NGame.Engine.Tests.Prefabs.StartupScenes;
@@ -27,8 +28,9 @@ public class SceneAssetsConfigurationTests
 
 
 		// Assert
-		Assert.NotNull(nGameConfiguration.Scenes);
-		Assert.Equal(2, nGameConfiguration.Scenes.Count);
-		Assert.Equal(Guid.Parse("BEF0E660-8BEB-4124-AC58-477307B54CCE"), nGameConfiguration.StartScene);
+		nGameConfiguration.Scenes.Should().NotBeNull();
+		nGameConfiguration.Scenes.Should().HaveCount(2);
+		nGameConfiguration.StartScene.Should()
+			.Be(Guid.Parse("BEF0E660-8BEB-4124-AC58-477307B54CCE"));
 	}
 }

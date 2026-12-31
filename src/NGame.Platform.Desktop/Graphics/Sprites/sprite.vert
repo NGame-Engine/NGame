@@ -1,38 +1,37 @@
 #version 310 es
 
-in vec3 aPosition;
-
-
-layout (binding = 0) readonly buffer GlobalBuffer {
+layout (std140, binding = 0) uniform GlobalBuffer {
     mat4 cameraTransform;
 } globalBuffer;
 
-struct ObjectData {
-    mat4 model;
-    vec4 color;
-    vec4 spriteRectangle;
-    vec4 textureIdAndOffset;
+layout (std140, binding = 1) uniform SpriteRectangle {
+    vec4 spriteRectangles[1024];
 };
-layout (binding = 1) readonly buffer ObjectBuffer {
-    ObjectData objects[];
-} objectBuffer;
 
-uniform int startIndex;
+layout(location = 0) in vec4 aColor;
+layout(location = 1) in vec4 aTransformRow0;
+layout(location = 2) in vec4 aTransformRow1;
+layout(location = 3) in vec4 aTransformRow2;
+layout(location = 4) in vec4 aTransformRow3;
+layout(location = 5) in ivec4 aSpriteRectangleIndex;
+layout(location = 6) in vec2 aPivot;
 
-out vec4 color;
+flat out vec4 color;
 out vec2 frag_texCoords;
 
 void main()
 {
-    ObjectData objectData = objectBuffer.objects[startIndex + gl_InstanceID];
-    color = objectData.color;
-    vec2 offset = objectData.textureIdAndOffset.xy;
+    // Triangle strip corners: (0,0) (1,0) (0,1) (1,1)
+    vec2 corner = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1));
 
-    float relativeFragCoordX = aPosition.x * objectData.spriteRectangle.z;
-    float relativeFragCoordY = (1.0 - aPosition.y) * objectData.spriteRectangle.w;
-    vec2 relativeFragCoord = vec2(relativeFragCoordX, relativeFragCoordY);
-    frag_texCoords = objectData.spriteRectangle.xy + relativeFragCoord;
+    color = aColor;
+    vec2 pivot = aPivot;
 
-    gl_Position = globalBuffer.cameraTransform * objectData.model *
-    vec4(aPosition.xy - offset, aPosition.z, 1.0);
+    vec4 aSpriteRectangle = spriteRectangles[aSpriteRectangleIndex.x];
+    frag_texCoords = aSpriteRectangle.xy + vec2(corner.x, 1.0 - corner.y) * aSpriteRectangle.zw;
+
+    mat4 spriteTransform = mat4(aTransformRow0, aTransformRow1, aTransformRow2, aTransformRow3);
+    vec4 local = vec4(corner - pivot, 0.0, 1.0);
+    vec4 world = spriteTransform * local;
+    gl_Position = globalBuffer.cameraTransform * world;
 }

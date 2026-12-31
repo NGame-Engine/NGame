@@ -1,30 +1,58 @@
+using System.Numerics;
+using NGame.Engine;
+using NGame.Platform.Desktop.Graphics.Apis;
 using Silk.NET.OpenGL;
 
 namespace NGame.Platform.Desktop.Graphics;
 
 
 
-public class GlobalDataBuffer(uint bufferId)
+internal class GlobalDataBufferFactory(LowLevelCalls lowLevelCalls)
+	: IFactory<GlobalDataBuffer>
 {
-	public static GlobalDataBuffer Create(GL gl)
+	public GlobalDataBuffer Create()
 	{
-		var bufferId = gl.GenBuffers(1U);
-		return new GlobalDataBuffer(bufferId);
+		var glBuffer =
+			GlBuffer.Create(
+				lowLevelCalls,
+				BufferTargetARB.UniformBuffer,
+				BufferUsageARB.DynamicDraw,
+				[new SceneBufferObject()]
+			);
+
+		return new GlobalDataBuffer(glBuffer);
+	}
+}
+
+
+
+internal class GlobalDataBuffer(GlBuffer glBuffer)
+{
+	private SceneBufferObject _sceneBufferObject;
+
+	internal Matrix4x4 CameraView { get; private set; }
+	internal Matrix4x4 CameraViewProjection { get; private set; } = Matrix4x4.Identity;
+	internal Frustum CameraFrustum { get; private set; }
+
+
+	internal void UpdateData(
+		Matrix4x4 viewMatrix,
+		Matrix4x4 viewProjection,
+		Frustum cameraFrustum
+	)
+	{
+		_sceneBufferObject.CameraTransform = viewProjection;
+		CameraView = viewMatrix;
+		CameraViewProjection = viewProjection;
+		CameraFrustum = cameraFrustum;
+
+		glBuffer.UpdateData([_sceneBufferObject]);
+		glBuffer.BindBufferBase(0u);
 	}
 
 
-	public void BindBufferBase(GL gl) =>
-		gl.BindBufferBase(BufferTargetARB.ShaderStorageBuffer, 0, bufferId);
-
-
-	internal void UpdateData(GL gl, SceneBufferObject sceneBufferObject)
+	public void Destroy()
 	{
-		gl.BindBuffer(BufferTargetARB.ShaderStorageBuffer, bufferId);
-
-		gl.BufferData(
-			BufferTargetARB.ShaderStorageBuffer,
-			[sceneBufferObject],
-			BufferUsageARB.DynamicDraw
-		);
+		glBuffer.Delete();
 	}
 }
