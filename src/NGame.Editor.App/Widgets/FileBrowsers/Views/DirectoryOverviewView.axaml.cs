@@ -76,7 +76,7 @@ public partial class DirectoryOverviewView : UserControl
 	}
 
 
-	private void OnDrop(object? sender, DragEventArgs e)
+	private async void OnDrop(object? sender, DragEventArgs e)
 	{
 		var files = FileDropHelper.GetDroppedFiles(e.DataTransfer);
 		var directory = FindDirectoryAt(e.GetPosition(this));
@@ -91,14 +91,14 @@ public partial class DirectoryOverviewView : UserControl
 			return;
 		}
 
-		_dropService.DropFiles(
+		e.DragEffects = move ? DragDropEffects.Move : DragDropEffects.Copy;
+		e.Handled = true;
+
+		await _dropService.DropFilesAsync(
 			files,
 			directory.AbsoluteDirectoryPath.PathExport,
 			move
 		);
-
-		e.DragEffects = move ? DragDropEffects.Move : DragDropEffects.Copy;
-		e.Handled = true;
 	}
 
 

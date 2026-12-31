@@ -12,6 +12,7 @@ public interface IEditorDocumentStore : IDisposable
 {
 	ErrorOr<AssetDocument> OpenAsset(AssetFile file);
 	ErrorOr<PrefabDocument> OpenPrefab(AssetFile file);
+	void Invalidate(string filePath);
 }
 
 
@@ -71,6 +72,17 @@ public sealed class EditorDocumentStore(
 				_assetDocuments[file.FilePath] = document;
 				return document;
 			});
+	}
+
+
+	public void Invalidate(string filePath)
+	{
+		var fullPath = Path.GetFullPath(filePath);
+
+		_assetDocuments.Remove(fullPath);
+		_assetDocuments.Remove(filePath);
+		_prefabDocuments.Remove(fullPath);
+		_prefabDocuments.Remove(filePath);
 	}
 
 

@@ -80,8 +80,14 @@ public static class MenuInstaller
 				);
 			});
 
-			menuViewModel.Undo = ReactiveCommand.Create(history.Undo, canUndo);
-			menuViewModel.Redo = ReactiveCommand.Create(history.Redo, canRedo);
+			menuViewModel.Undo = ReactiveCommand.CreateFromTask(
+				async () => await history.UndoAsync(),
+				canUndo
+			);
+			menuViewModel.Redo = ReactiveCommand.CreateFromTask(
+				async () => await history.RedoAsync(),
+				canRedo
+			);
 
 			history.Changed += UpdateHistoryHeaders;
 			UpdateHistoryHeaders();

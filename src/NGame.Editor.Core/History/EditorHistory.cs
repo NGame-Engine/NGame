@@ -23,6 +23,9 @@ public interface IEditorHistory
 
 	void Undo();
 	void Redo();
+	Task UndoAsync();
+	Task RedoAsync();
+	void RecordFileOperation(string description, IFileHistoryOperation operation);
 	void FlushPending();
 	void Clear();
 	void ClearForDocument(AssetDocument document);
@@ -334,51 +337,111 @@ public sealed class EditorHistory(
 	}
 
 
-	public void Undo()
+	public void Undo() => UndoAsync().GetAwaiter().GetResult();
+
+
+	public async Task UndoAsync()
 	{
 		_pendingCoalesce = null;
 
 		if (_undo.Count == 0) return;
 
 		var entry = _undo[^1];
-		_undo.RemoveAt(_undo.Count - 1);
 
-		var result = entry.Change.Revert(entry.Document);
+		if (entry.FileOperation != null)
+		{
+			var outcome = await entry.FileOperation.UndoAsync();
+			if (outcome.IsError)
+			{
+				HandleFileOperationError(entry, "undo", outcome.Errors);
+				return;
+			}
+
+			if (outcome.Value == FileHistoryOutcome.Cancelled) return;
+
+			_undo.RemoveAt(_undo.Count - 1);
+			_redo.Add(entry);
+			NotifyChanged();
+			return;
+		}
+
+		_undo.RemoveAt(_undo.Count - 1);
+		var document = entry.Document!;
+		var result = entry.Change!.Revert(document);
 		if (result.IsError)
 		{
 			HandleApplyError(entry, result.Errors);
 			return;
 		}
 
-		entry.Document.RestoreRevision(entry.BeforeRevision, result.Value);
+		document.RestoreRevision(entry.BeforeRevision, result.Value);
 		_redo.Add(entry);
-		persistence?.ScheduleSave(entry.Document);
+		persistence?.ScheduleSave(document);
 		NotifyChanged();
-		Navigated?.Invoke(entry.Document);
+		Navigated?.Invoke(document);
 	}
 
 
-	public void Redo()
+	public void Redo() => RedoAsync().GetAwaiter().GetResult();
+
+
+	public async Task RedoAsync()
 	{
 		_pendingCoalesce = null;
 
 		if (_redo.Count == 0) return;
 
 		var entry = _redo[^1];
-		_redo.RemoveAt(_redo.Count - 1);
 
-		var result = entry.Change.Apply(entry.Document);
+		if (entry.FileOperation != null)
+		{
+			var outcome = await entry.FileOperation.RedoAsync();
+			if (outcome.IsError)
+			{
+				HandleFileOperationError(entry, "redo", outcome.Errors);
+				return;
+			}
+
+			if (outcome.Value == FileHistoryOutcome.Cancelled) return;
+
+			_redo.RemoveAt(_redo.Count - 1);
+			_undo.Add(entry);
+			NotifyChanged();
+			return;
+		}
+
+		_redo.RemoveAt(_redo.Count - 1);
+		var document = entry.Document!;
+		var result = entry.Change!.Apply(document);
 		if (result.IsError)
 		{
 			HandleApplyError(entry, result.Errors);
 			return;
 		}
 
-		entry.Document.RestoreRevision(entry.AfterRevision, result.Value);
+		document.RestoreRevision(entry.AfterRevision, result.Value);
 		_undo.Add(entry);
-		persistence?.ScheduleSave(entry.Document);
+		persistence?.ScheduleSave(document);
 		NotifyChanged();
-		Navigated?.Invoke(entry.Document);
+		Navigated?.Invoke(document);
+	}
+
+
+	public void RecordFileOperation(string description, IFileHistoryOperation operation)
+	{
+		FlushPending();
+
+		DisposeRedo();
+
+		var entry = new HistoryEntry(description, operation);
+		_undo.Add(entry);
+		if (_undo.Count > MaxDepth)
+		{
+			_undo[0].FileOperation?.Dispose();
+			_undo.RemoveAt(0);
+		}
+
+		NotifyChanged();
 	}
 
 
@@ -387,12 +450,15 @@ public sealed class EditorHistory(
 		var pending = _pendingCoalesce;
 		_pendingCoalesce = null;
 
-		if (pending != null) persistence?.ScheduleSave(pending.Document);
+		if (pending != null) persistence?.ScheduleSave(pending.Document!);
 	}
 
 
 	public void Clear()
 	{
+		foreach (var entry in _undo) entry.FileOperation?.Dispose();
+		foreach (var entry in _redo) entry.FileOperation?.Dispose();
+
 		_undo.Clear();
 		_redo.Clear();
 		_pendingCoalesce = null;
@@ -439,22 +505,23 @@ public sealed class EditorHistory(
 		string? coalesceKey
 	)
 	{
+		var pending = _pendingCoalesce;
 		if (coalesceKey != null &&
-			_pendingCoalesce != null &&
-			_pendingCoalesce.CoalesceKey == coalesceKey &&
-			ReferenceEquals(_pendingCoalesce.Document, document) &&
+			pending != null &&
+			pending.CoalesceKey == coalesceKey &&
+			ReferenceEquals(pending.Document, document) &&
 			_undo.Count > 0 &&
-			ReferenceEquals(_undo[^1], _pendingCoalesce) &&
-			_pendingCoalesce.Change.TryMergeAfter(change, out var merged))
+			ReferenceEquals(_undo[^1], pending) &&
+			pending.Change!.TryMergeAfter(change, out var merged))
 		{
-			_pendingCoalesce.Change = merged;
-			_pendingCoalesce.AfterRevision = afterRevision;
+			pending.Change = merged;
+			pending.AfterRevision = afterRevision;
 			NotifyChanged();
 			return;
 		}
 
 		FlushPending();
-		_redo.Clear();
+		DisposeRedo();
 
 		var entry = new HistoryEntry(
 			document,
@@ -466,7 +533,11 @@ public sealed class EditorHistory(
 		);
 
 		_undo.Add(entry);
-		if (_undo.Count > MaxDepth) _undo.RemoveAt(0);
+		if (_undo.Count > MaxDepth)
+		{
+			_undo[0].FileOperation?.Dispose();
+			_undo.RemoveAt(0);
+		}
 
 		if (coalesceKey != null)
 		{
@@ -483,14 +554,35 @@ public sealed class EditorHistory(
 
 	private void HandleApplyError(HistoryEntry entry, List<Error> errors)
 	{
+		var document = entry.Document!;
 		logger?.LogError(
 			"Unable to apply editor change '{Description}' to {Path}: {Errors}",
 			entry.Description,
-			entry.Document.Source.FilePath,
+			document.Source.FilePath,
 			string.Join(", ", errors.Select(x => x.Description))
 		);
 
-		ClearForDocument(entry.Document);
+		ClearForDocument(document);
+	}
+
+
+	private void HandleFileOperationError(
+		HistoryEntry entry,
+		string action,
+		List<Error> errors
+	) =>
+		logger?.LogError(
+			"Unable to {Action} editor file operation '{Description}': {Errors}",
+			action,
+			entry.Description,
+			string.Join(", ", errors.Select(x => x.Description))
+		);
+
+
+	private void DisposeRedo()
+	{
+		foreach (var entry in _redo) entry.FileOperation?.Dispose();
+		_redo.Clear();
 	}
 
 
@@ -515,20 +607,39 @@ public sealed class EditorHistory(
 	}
 
 
-	private sealed class HistoryEntry(
-		AssetDocument document,
-		string description,
-		IEditorChange change,
-		long beforeRevision,
-		long afterRevision,
-		string? coalesceKey
-	)
+	private sealed class HistoryEntry
 	{
-		public AssetDocument Document { get; } = document;
-		public string Description { get; } = description;
-		public IEditorChange Change { get; set; } = change;
-		public long BeforeRevision { get; } = beforeRevision;
-		public long AfterRevision { get; set; } = afterRevision;
-		public string? CoalesceKey { get; } = coalesceKey;
+		public AssetDocument? Document { get; }
+		public string Description { get; }
+		public IEditorChange? Change { get; set; }
+		public IFileHistoryOperation? FileOperation { get; }
+		public long BeforeRevision { get; }
+		public long AfterRevision { get; set; }
+		public string? CoalesceKey { get; }
+
+
+		public HistoryEntry(
+			AssetDocument document,
+			string description,
+			IEditorChange change,
+			long beforeRevision,
+			long afterRevision,
+			string? coalesceKey
+		)
+		{
+			Document = document;
+			Description = description;
+			Change = change;
+			BeforeRevision = beforeRevision;
+			AfterRevision = afterRevision;
+			CoalesceKey = coalesceKey;
+		}
+
+
+		public HistoryEntry(string description, IFileHistoryOperation operation)
+		{
+			Description = description;
+			FileOperation = operation;
+		}
 	}
 }
