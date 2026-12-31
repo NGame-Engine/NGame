@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NGame.Platform.Desktop.Audio;
 using NGame.Platform.Desktop.Graphics;
 using NGame.Platform.Desktop.Inputs;
 using Silk.NET.Windowing;
@@ -15,7 +16,8 @@ public static class NGameDesktopPlatformSetup
 	) =>
 		builder
 			.AddDesktopInput()
-			.AddOpenGl2D();
+			.AddOpenGl2D()
+			.AddOpenAlAudio();
 
 
 

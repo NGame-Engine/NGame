@@ -1,6 +1,7 @@
 using Demo.Core;
 using Microsoft.Extensions.Hosting;
 using NGame.Platform.Desktop;
+using NGame.Platform.Desktop.Audio;
 using NGame.Platform.Desktop.Graphics;
 using NGame.Platform.Desktop.Inputs;
 
@@ -19,4 +20,5 @@ app
 	.UseDesktopInput()
 	.UseDemoCore()
 	.UseOpenGl2D()
+	.UseOpenAlAudio()
 	.RunDesktopPlatform();

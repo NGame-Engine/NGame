@@ -28,6 +28,8 @@
         <None Include="nuget-logo.png" Pack="true" PackagePath=""/>
         <None Include="README.md" Pack="true" PackagePath=""/>
         <None Include="buildTransitive\NGame.Platform.Desktop.props" Pack="true" PackagePath="buildTransitive" />
+        <None Include="runtimes\**\*" Pack="true" PackagePath="buildTransitive\runtimes\%(RecursiveDir)%(Filename)%(Extension)" />
+        <None Include="licenses\**\*" Pack="true" PackagePath="licenses\%(RecursiveDir)%(Filename)%(Extension)" />
     </ItemGroup>
 
     <ItemGroup>
@@ -36,6 +38,7 @@
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
       <PackageReference Include="Silk.NET.Input" />
+      <PackageReference Include="Silk.NET.OpenAL" />
       <PackageReference Include="Silk.NET.OpenGL" />
       <PackageReference Include="Silk.NET.Windowing" />
       <PackageReference Include="StbImageSharp" />
