@@ -18,6 +18,6 @@ public class DefaultAssetDataExtensionsTests
 		AssetAttribute
 			.GetDataExtensions(typeof(AudioClip))
 			.Should()
-			.Equal([".wav"]);
+			.Equal([".ogg"]);
 	}
 }

@@ -74,113 +74,6 @@ function decodeBase64(base64) {
     return bytes;
 }
 
-function readTag(bytes, offset) {
-    return String.fromCharCode(
-        bytes[offset],
-        bytes[offset + 1],
-        bytes[offset + 2],
-        bytes[offset + 3]
-    );
-}
-
-function decodeWav(bytes) {
-    if (
-        bytes.length < 12 ||
-        readTag(bytes, 0) !== 'RIFF' ||
-        readTag(bytes, 8) !== 'WAVE'
-    ) {
-        throw new Error('File is not a RIFF WAVE file.');
-    }
-
-    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    let format = null;
-    let dataOffset = -1;
-    let dataSize = 0;
-    let offset = 12;
-
-    while (offset + 8 <= bytes.length) {
-        const chunkId = readTag(bytes, offset);
-        const chunkSize = view.getUint32(offset + 4, true);
-        const payloadOffset = offset + 8;
-
-        if (payloadOffset + chunkSize > bytes.length) {
-            throw new Error('WAV chunk extends past the end of the file.');
-        }
-
-        if (chunkId === 'fmt ') {
-            if (chunkSize < 16) {
-                throw new Error('WAV fmt chunk is shorter than 16 bytes.');
-            }
-
-            format = {
-                audioFormat: view.getUint16(payloadOffset, true),
-                channels: view.getUint16(payloadOffset + 2, true),
-                sampleRate: view.getUint32(payloadOffset + 4, true),
-                bitsPerSample: view.getUint16(payloadOffset + 14, true),
-            };
-        } else if (chunkId === 'data') {
-            dataOffset = payloadOffset;
-            dataSize = chunkSize;
-            break;
-        }
-
-        const nextOffset = payloadOffset + chunkSize + (chunkSize & 1);
-        if (nextOffset >= bytes.length) break;
-        offset = nextOffset;
-    }
-
-    if (!format) throw new Error('WAV file has no fmt chunk.');
-    if (dataOffset < 0) throw new Error('WAV file has no data chunk.');
-    if (format.audioFormat !== 1) {
-        throw new Error(`Only PCM WAV files are supported, found format ${format.audioFormat}.`);
-    }
-    if (format.channels !== 1 && format.channels !== 2) {
-        throw new Error('Only mono and stereo WAV files are supported.');
-    }
-    if (format.bitsPerSample !== 8 && format.bitsPerSample !== 16) {
-        throw new Error('Only 8-bit and 16-bit WAV files are supported.');
-    }
-    if (format.sampleRate <= 0) {
-        throw new Error('WAV sample rate must be positive.');
-    }
-    if (dataSize === 0) {
-        throw new Error('WAV file contains no audio data.');
-    }
-
-    const bytesPerSample = format.bitsPerSample / 8;
-    const blockAlign = format.channels * bytesPerSample;
-    if (dataSize % blockAlign !== 0) {
-        throw new Error('WAV data chunk size is not aligned to whole samples.');
-    }
-
-    const frameCount = dataSize / blockAlign;
-    const context = getAudioContext();
-    const buffer = context.createBuffer(
-        format.channels,
-        frameCount,
-        format.sampleRate
-    );
-    const channelData = [];
-    for (let channel = 0; channel < format.channels; channel++) {
-        channelData.push(buffer.getChannelData(channel));
-    }
-
-    let sampleOffset = dataOffset;
-    for (let frame = 0; frame < frameCount; frame++) {
-        for (let channel = 0; channel < format.channels; channel++) {
-            if (format.bitsPerSample === 8) {
-                channelData[channel][frame] = (bytes[sampleOffset++] - 128) / 128;
-            } else {
-                channelData[channel][frame] =
-                    view.getInt16(sampleOffset, true) / 32768;
-                sampleOffset += 2;
-            }
-        }
-    }
-
-    return buffer;
-}
-
 function getAudioVoice(voiceId) {
     const voice = audioVoices.get(voiceId);
     if (!voice) throw new Error(`Audio voice ${voiceId} does not exist.`);
@@ -216,10 +109,31 @@ function stopVoiceSource(voice) {
 }
 
 const audio = {
-    createClip(base64Data) {
+    createClip(base64Pcm, channels, sampleRate) {
         const context = getAudioContext();
-        const bytes = decodeBase64(base64Data);
-        const buffer = decodeWav(bytes);
+        if (channels !== 1 && channels !== 2) {
+            throw new Error('Only mono and stereo audio is supported.');
+        }
+
+        const bytes = decodeBase64(base64Pcm);
+        const bytesPerFrame = channels * 2;
+        if (bytes.length === 0 || bytes.length % bytesPerFrame !== 0) {
+            throw new Error('PCM data is not aligned to whole frames.');
+        }
+
+        const frameCount = bytes.length / bytesPerFrame;
+        const buffer = context.createBuffer(channels, frameCount, sampleRate);
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+        for (let channel = 0; channel < channels; channel++) {
+            const channelData = buffer.getChannelData(channel);
+            let offset = channel * 2;
+            for (let frame = 0; frame < frameCount; frame++) {
+                channelData[frame] = view.getInt16(offset, true) / 32768;
+                offset += bytesPerFrame;
+            }
+        }
+
         const clipId = nextAudioClipId++;
         audioClips.set(clipId, buffer);
         return clipId;

@@ -83,7 +83,7 @@ public class AssetDataExtensionDiscoveryTests : IDisposable
 		entries
 			.Should()
 			.Contain(x =>
-				x.Extension == ".wav" &&
+				x.Extension == ".ogg" &&
 				x.Discriminator == "NGame.Engine.AudioClip"
 			);
 		entries
@@ -173,7 +173,7 @@ public class AssetDataExtensionDiscoveryTests : IDisposable
 		var entries = new[]
 		{
 			new AssetDataExtensionEntry(".png", BuiltInDiscriminators.Texture),
-			new AssetDataExtensionEntry(".wav", "NGame.Engine.AudioClip"),
+			new AssetDataExtensionEntry(".ogg", "NGame.Engine.AudioClip"),
 		};
 
 		AssetDataExtensionList.WriteToFile(path, entries);

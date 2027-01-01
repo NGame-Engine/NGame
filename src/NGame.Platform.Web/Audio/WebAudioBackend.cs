@@ -1,15 +1,28 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using NGame.Audio;
+using NGame.Platform.Audio;
 
 namespace NGame.Platform.Web.Audio;
 
 
 
-internal sealed class WebAudioBackend : IAudioBackend
+internal sealed class WebAudioBackend(IAudioClipDecoder clipDecoder) : IAudioBackend
 {
-	public uint CreateClip(byte[] data)
+	public async ValueTask<uint> CreateClipAsync(
+		ReadOnlyMemory<byte> data,
+		CancellationToken cancellationToken = default
+	)
 	{
-		var clipId = WebAudioInterop.CreateClip(Convert.ToBase64String(data));
+		var decoded = await clipDecoder.DecodeAsync(data, cancellationToken);
+		var pcmBytes = MemoryMarshal
+			.AsBytes(decoded.Samples.AsSpan())
+			.ToArray();
+		var clipId = WebAudioInterop.CreateClip(
+			Convert.ToBase64String(pcmBytes),
+			decoded.Channels,
+			decoded.SampleRate
+		);
 		if (clipId <= 0)
 		{
 			throw new InvalidOperationException("Could not create a Web Audio clip.");

@@ -167,7 +167,7 @@ public class AssetSidecarGeneratorTests
 				path,
 				[
 					"a.png.ng.json|NGame.Engine.Texture",
-					"nested/b.wav.ng.json|NGame.Engine.AudioClip",
+					"nested/b.ogg.ng.json|NGame.Engine.AudioClip",
 				]
 			);
 
@@ -177,7 +177,7 @@ public class AssetSidecarGeneratorTests
 			// Assert
 			requests.Should().Equal(
 				new AssetSidecarRequest("a.png.ng.json", "NGame.Engine.Texture"),
-				new AssetSidecarRequest("nested/b.wav.ng.json", "NGame.Engine.AudioClip")
+				new AssetSidecarRequest("nested/b.ogg.ng.json", "NGame.Engine.AudioClip")
 			);
 		}
 		finally

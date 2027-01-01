@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NGame.Audio;
+using NGame.Platform.Audio;
 
 namespace NGame.Platform.Desktop.Audio;
 
@@ -12,6 +13,7 @@ public static class OpenAlAudioInstaller
 	{
 		public IHostApplicationBuilder AddOpenAlAudio()
 		{
+			builder.AddNGameAudioDecoding();
 			builder.Services.AddSingleton<IAudioBackend, OpenAlAudioBackend>();
 			return builder.AddNGameAudio();
 		}

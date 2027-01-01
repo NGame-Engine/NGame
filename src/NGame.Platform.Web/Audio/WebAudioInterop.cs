@@ -7,7 +7,11 @@ namespace NGame.Platform.Web.Audio;
 internal static partial class WebAudioInterop
 {
 	[JSImport("audio.createClip", "main.js")]
-	internal static partial int CreateClip(string base64Data);
+	internal static partial int CreateClip(
+		string base64Pcm,
+		int channels,
+		int sampleRate
+	);
 
 
 	[JSImport("audio.deleteClip", "main.js")]

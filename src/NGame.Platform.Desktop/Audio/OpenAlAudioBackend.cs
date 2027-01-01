@@ -1,22 +1,25 @@
 using System.Numerics;
 using NGame.Audio;
+using NGame.Platform.Audio;
 using Silk.NET.OpenAL;
 
 namespace NGame.Platform.Desktop.Audio;
 
 
 
-internal sealed unsafe class OpenAlAudioBackend : IAudioBackend
+internal sealed class OpenAlAudioBackend : IAudioBackend
 {
+	private readonly IAudioClipDecoder _clipDecoder;
 	private readonly AL _al;
 	private readonly ALContext _alContext;
-	private Device* _device;
-	private Context* _context;
+	private unsafe Device* _device;
+	private unsafe Context* _context;
 	private bool _disposed;
 
 
-	public OpenAlAudioBackend()
+	public unsafe OpenAlAudioBackend(IAudioClipDecoder clipDecoder)
 	{
+		_clipDecoder = clipDecoder;
 		_alContext = ALContext.GetApi(true);
 		_al = AL.GetApi(true);
 
@@ -56,39 +59,13 @@ internal sealed unsafe class OpenAlAudioBackend : IAudioBackend
 	}
 
 
-	public uint CreateClip(byte[] data)
+	public async ValueTask<uint> CreateClipAsync(
+		ReadOnlyMemory<byte> data,
+		CancellationToken cancellationToken = default
+	)
 	{
-		var pcm = WavDecoder.Decode(data);
-		var format = (pcm.Channels, pcm.BitsPerSample) switch
-		{
-			(1, 8) => BufferFormat.Mono8,
-			(1, 16) => BufferFormat.Mono16,
-			(2, 8) => BufferFormat.Stereo8,
-			(2, 16) => BufferFormat.Stereo16,
-			_ => throw new NotSupportedException("Unsupported WAV sample format."),
-		};
-
-		var buffer = _al.GenBuffer();
-		try
-		{
-			fixed (byte* samples = pcm.Samples)
-			{
-				_al.BufferData(
-					buffer,
-					format,
-					samples,
-					pcm.Samples.Length,
-					pcm.SampleRate
-				);
-			}
-		}
-		catch
-		{
-			_al.DeleteBuffer(buffer);
-			throw;
-		}
-
-		return buffer;
+		var decoded = await _clipDecoder.DecodeAsync(data, cancellationToken);
+		return UploadClip(decoded);
 	}
 
 
@@ -178,7 +155,7 @@ internal sealed unsafe class OpenAlAudioBackend : IAudioBackend
 	}
 
 
-	public void SetListener(Vector3 position, Vector3 forward, Vector3 up)
+	public unsafe void SetListener(Vector3 position, Vector3 forward, Vector3 up)
 	{
 		var openAlPosition = ToOpenAl(position);
 		var openAlForward = ToOpenAl(forward);
@@ -204,7 +181,7 @@ internal sealed unsafe class OpenAlAudioBackend : IAudioBackend
 	}
 
 
-	public void Dispose()
+	public unsafe void Dispose()
 	{
 		if (_disposed) return;
 		_disposed = true;
@@ -224,6 +201,41 @@ internal sealed unsafe class OpenAlAudioBackend : IAudioBackend
 
 		_al.Dispose();
 		_alContext.Dispose();
+	}
+
+
+	private unsafe uint UploadClip(DecodedAudioClip clip)
+	{
+		var format = clip.Channels switch
+		{
+			1 => BufferFormat.Mono16,
+			2 => BufferFormat.Stereo16,
+			_ => throw new NotSupportedException(
+				$"Unsupported channel count {clip.Channels}."
+			),
+		};
+
+		var buffer = _al.GenBuffer();
+		try
+		{
+			fixed (short* samples = clip.Samples)
+			{
+				_al.BufferData(
+					buffer,
+					format,
+					samples,
+					clip.Samples.Length * sizeof(short),
+					clip.SampleRate
+				);
+			}
+		}
+		catch
+		{
+			_al.DeleteBuffer(buffer);
+			throw;
+		}
+
+		return buffer;
 	}
 
 

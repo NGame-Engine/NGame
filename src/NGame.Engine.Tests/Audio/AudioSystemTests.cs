@@ -8,6 +8,7 @@ using NGame.DefaultComponents;
 using NGame.Ecs;
 using NGame.Ecs.ChangeBuffers;
 using NGame.Engine;
+using NGame.UpdateLoop;
 using NSubstitute;
 
 namespace NGame.Engine.Tests.Audio;
@@ -35,7 +36,8 @@ public class AudioSystemTests
 
 		context.Tick();
 
-		context.Backend.CreatedClips.Should().Equal(TestContext.ClipData);
+		context.Backend.CreatedClips.Should().ContainSingle()
+			.Which.Should().Equal(TestContext.ClipData);
 		context.Backend.Voices.Should().ContainSingle();
 		var voice = context.Backend.Voices[0];
 		voice.Positional.Should().BeFalse();
@@ -96,6 +98,33 @@ public class AudioSystemTests
 		context.Backend.Voices.Should().ContainSingle();
 		voice.Loop.Should().BeTrue();
 		voice.Volume.Should().Be(0.25f);
+		context.Backend.PlayedVoices.Should().Equal(voice.Handle);
+	}
+
+
+	[Fact]
+	public void Update_PlaysPendingSourceWhenClipFinishesLoading()
+	{
+		using var context = TestContext.Create();
+		var loading = new TaskCompletionSource<byte[]>();
+		context.AssetProvider
+			.GetDataAsync(ClipId, Arg.Any<CancellationToken>())
+			.Returns(loading.Task);
+		context.AddEntity(
+			new AudioSource
+			{
+				AudioClip = new AudioClip { Id = ClipId },
+				PlayOnEnable = true,
+			}
+		);
+
+		context.Tick();
+		context.Backend.Voices.Should().BeEmpty();
+
+		loading.SetResult(TestContext.ClipData);
+		context.Pump();
+
+		var voice = context.Backend.Voices.Should().ContainSingle().Subject;
 		context.Backend.PlayedVoices.Should().Equal(voice.Handle);
 	}
 
@@ -163,15 +192,21 @@ public class AudioSystemTests
 		private readonly IHost _app;
 
 
-		private TestContext(IHost app, FakeAudioBackend backend)
+		private TestContext(
+			IHost app,
+			FakeAudioBackend backend,
+			IAssetProvider assetProvider
+		)
 		{
 			_app = app;
 			Backend = backend;
+			AssetProvider = assetProvider;
 		}
 
 
 		public IHost App => _app;
 		public FakeAudioBackend Backend { get; }
+		public IAssetProvider AssetProvider { get; }
 		public IEcs Ecs => _app.Services.GetRequiredService<IEcs>();
 
 
@@ -181,7 +216,9 @@ public class AudioSystemTests
 			builder.AddNGame().AddNGameAudio();
 
 			var assetProvider = Substitute.For<IAssetProvider>();
-			assetProvider.GetData(ClipId).Returns(ClipData);
+			assetProvider
+				.GetDataAsync(ClipId, Arg.Any<CancellationToken>())
+				.Returns(Task.FromResult(ClipData));
 
 			var backend = new FakeAudioBackend();
 			builder.Services.AddSingleton(assetProvider);
@@ -190,7 +227,7 @@ public class AudioSystemTests
 			var app = builder.Build();
 			app.UseNGame().UseNGameAudio();
 
-			return new TestContext(app, backend);
+			return new TestContext(app, backend, assetProvider);
 		}
 
 
@@ -220,6 +257,10 @@ public class AudioSystemTests
 		}
 
 
+		public void Pump() =>
+			App.Services.GetRequiredService<IUpdateTimer>().RunUpdates();
+
+
 		private void ApplyChanges() =>
 			App.Services.GetRequiredService<FrameChangeApplier>().Update();
 
@@ -243,10 +284,13 @@ public class AudioSystemTests
 		public (Vector3 Position, Vector3 Forward, Vector3 Up) ListenerPose { get; private set; }
 
 
-		public uint CreateClip(byte[] data)
+		public ValueTask<uint> CreateClipAsync(
+			ReadOnlyMemory<byte> data,
+			CancellationToken cancellationToken = default
+		)
 		{
-			CreatedClips.Add(data);
-			return _nextClipHandle++;
+			CreatedClips.Add(data.ToArray());
+			return ValueTask.FromResult(_nextClipHandle++);
 		}
 
 

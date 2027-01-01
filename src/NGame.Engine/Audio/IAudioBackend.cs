@@ -12,9 +12,13 @@ namespace NGame.Audio;
 public interface IAudioBackend : IDisposable
 {
 	/// <summary>
-	/// Decodes one clip's data and makes it available for playback.
+	/// Decodes one clip's data and makes it available for playback. The data is
+	/// in the engine's canonical audio asset format.
 	/// </summary>
-	uint CreateClip(byte[] data);
+	ValueTask<uint> CreateClipAsync(
+		ReadOnlyMemory<byte> data,
+		CancellationToken cancellationToken = default
+	);
 
 
 	void DeleteClip(uint clipHandle);

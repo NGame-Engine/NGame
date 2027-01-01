@@ -79,7 +79,7 @@ public class ProjectTypeScannerTests
 			.Be(BuiltInDiscriminators.Texture);
 
 		types
-			.FindAssetDiscriminatorForExtension(".wav")
+			.FindAssetDiscriminatorForExtension(".ogg")
 			.Should()
 			.Be("NGame.Engine.AudioClip");
 	}

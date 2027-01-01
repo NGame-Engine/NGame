@@ -1,4 +1,5 @@
 using System.Numerics;
+using Microsoft.Extensions.Logging;
 using NGame.Assets;
 using NGame.Ecs;
 using NGame.Engine;
@@ -15,12 +16,14 @@ namespace NGame.Audio;
 public sealed class AudioSystem(
 	IEcs ecs,
 	IAssetProvider assetProvider,
-	IAudioBackend backend
+	IAudioBackend backend,
+	ILogger<AudioSystem> logger
 ) : IUpdateable, IGlobalSoundPlayer, IDisposable
 {
 	private readonly Dictionary<Guid, VoiceState> _voicesById = [];
 	private readonly Dictionary<Guid, ClipState> _clipsById = [];
 	private readonly List<OneShotVoice> _oneShots = [];
+	private readonly List<PendingOneShot> _pendingOneShots = [];
 	private readonly HashSet<Guid> _seenSources = [];
 	private readonly List<Guid> _removedSourceIds = [];
 	private bool _disposed;
@@ -33,6 +36,7 @@ public sealed class AudioSystem(
 	{
 		UpdateListener();
 		UpdateSources();
+		UpdatePendingOneShots();
 		CleanupOneShots();
 	}
 
@@ -51,27 +55,32 @@ public sealed class AudioSystem(
 
 			var source = ecs.GetComponent<AudioSource>(entityId);
 			ApplySource(entityId, source, false);
-			if (
-				!_voicesById.TryGetValue(entityId, out state) ||
-				!state.HasVoice
-			)
-			{
-				return;
-			}
+			if (!_voicesById.TryGetValue(entityId, out state)) return;
 		}
 
-		backend.PlayVoice(state.VoiceHandle);
+		if (state.HasVoice)
+		{
+			backend.PlayVoice(state.VoiceHandle);
+			return;
+		}
+
+		if (state.ClipId != null)
+		{
+			state.PendingPlay = true;
+		}
 	}
 
 
 	public void Stop(Guid entityId)
 	{
-		if (!_voicesById.TryGetValue(entityId, out var state) || !state.HasVoice)
-		{
-			return;
-		}
+		if (!_voicesById.TryGetValue(entityId, out var state)) return;
 
-		backend.StopVoice(state.VoiceHandle);
+		state.PendingPlay = false;
+
+		if (state.HasVoice)
+		{
+			backend.StopVoice(state.VoiceHandle);
+		}
 	}
 
 
@@ -81,21 +90,33 @@ public sealed class AudioSystem(
 
 		if (AudioSourceLimit <= 0) return;
 
-		while (_oneShots.Count >= AudioSourceLimit)
+		while (_oneShots.Count + _pendingOneShots.Count >= AudioSourceLimit)
 		{
-			DestroyOneShot(0);
+			if (_oneShots.Count > 0)
+			{
+				DestroyOneShot(0);
+			}
+			else
+			{
+				var pending = _pendingOneShots[0];
+				_pendingOneShots.RemoveAt(0);
+				ReleaseClip(pending.ClipId);
+			}
 		}
 
 		var clip = AcquireClip(audioClip.Id);
-		var voiceHandle = backend.CreateVoice(
-			clip.Handle,
-			false,
-			false,
-			1f
-		);
-		backend.PlayVoice(voiceHandle);
-
-		_oneShots.Add(new OneShotVoice(voiceHandle, audioClip.Id));
+		if (clip.IsLoaded)
+		{
+			StartOneShot(audioClip.Id, clip.Handle);
+		}
+		else if (!clip.HasFailed)
+		{
+			_pendingOneShots.Add(new PendingOneShot(audioClip.Id));
+		}
+		else
+		{
+			ReleaseClip(audioClip.Id);
+		}
 	}
 
 
@@ -106,24 +127,32 @@ public sealed class AudioSystem(
 
 		foreach (var state in _voicesById.Values)
 		{
-			DestroyVoice(state);
+			if (state.HasVoice)
+			{
+				backend.StopVoice(state.VoiceHandle);
+				backend.DeleteVoice(state.VoiceHandle);
+			}
 		}
-
-		_voicesById.Clear();
 
 		foreach (var oneShot in _oneShots)
 		{
 			backend.DeleteVoice(oneShot.VoiceHandle);
-			ReleaseClip(oneShot.ClipId);
 		}
 
-		_oneShots.Clear();
-
-		foreach (var clip in _clipsById.Values.ToList())
+		foreach (var clip in _clipsById.Values)
 		{
-			backend.DeleteClip(clip.Handle);
+			clip.Cancellation?.Cancel();
+			clip.Cancellation?.Dispose();
+
+			if (clip.IsLoaded)
+			{
+				backend.DeleteClip(clip.Handle);
+			}
 		}
 
+		_voicesById.Clear();
+		_oneShots.Clear();
+		_pendingOneShots.Clear();
 		_clipsById.Clear();
 	}
 
@@ -196,42 +225,53 @@ public sealed class AudioSystem(
 		if (state.ClipId != clipId)
 		{
 			DestroyVoice(state);
+			state.ClipId = clipId;
+			state.PendingPlay = false;
+			state.Loop = source.Loop;
+			state.Volume = source.Volume;
+			state.PlayOnEnable = source.PlayOnEnable;
 
-			if (clipId is { } newClipId)
+			if (clipId is not { } newClipId) return;
+
+			var clip = AcquireClip(newClipId);
+			if (playOnCreate && source.PlayOnEnable)
 			{
-				var clip = AcquireClip(newClipId);
-				var positional = HasTransform(entityId);
-				var voiceHandle = backend.CreateVoice(
-					clip.Handle,
-					source.Loop,
-					positional,
-					source.Volume
-				);
-
-				state.ClipId = newClipId;
-				state.HasVoice = true;
-				state.VoiceHandle = voiceHandle;
-				state.Loop = source.Loop;
-				state.Volume = source.Volume;
-				state.Positional = positional;
-				state.PlayOnEnable = source.PlayOnEnable;
-
-				if (positional)
-				{
-					state.Position = GetWorldPosition(entityId);
-					backend.SetVoicePosition(voiceHandle, state.Position);
-				}
-
-				if (playOnCreate && source.PlayOnEnable)
-				{
-					backend.PlayVoice(voiceHandle);
-				}
-
-				return;
+				state.PendingPlay = true;
 			}
+
+			if (clip.IsLoaded)
+			{
+				CreateVoice(entityId, state, clip.Handle, state.PendingPlay);
+				state.PendingPlay = false;
+			}
+
+			return;
 		}
 
-		if (!state.HasVoice) return;
+		if (clipId is not { } currentClipId) return;
+
+		if (!state.HasVoice)
+		{
+			if (source.PlayOnEnable && !state.PlayOnEnable)
+			{
+				state.PendingPlay = true;
+			}
+
+			state.PlayOnEnable = source.PlayOnEnable;
+			state.Loop = source.Loop;
+			state.Volume = source.Volume;
+
+			if (
+				_clipsById.TryGetValue(currentClipId, out var clip) &&
+				clip.IsLoaded
+			)
+			{
+				CreateVoice(entityId, state, clip.Handle, state.PendingPlay);
+				state.PendingPlay = false;
+			}
+
+			return;
+		}
 
 		if (source.Loop != state.Loop)
 		{
@@ -271,6 +311,77 @@ public sealed class AudioSystem(
 	}
 
 
+	private void CreateVoice(
+		Guid entityId,
+		VoiceState state,
+		uint clipHandle,
+		bool play
+	)
+	{
+		var positional = HasTransform(entityId);
+		var voiceHandle = backend.CreateVoice(
+			clipHandle,
+			state.Loop,
+			positional,
+			state.Volume
+		);
+
+		state.HasVoice = true;
+		state.VoiceHandle = voiceHandle;
+		state.Positional = positional;
+
+		if (positional)
+		{
+			state.Position = GetWorldPosition(entityId);
+			backend.SetVoicePosition(voiceHandle, state.Position);
+		}
+
+		if (play)
+		{
+			backend.PlayVoice(voiceHandle);
+		}
+	}
+
+
+	private void UpdatePendingOneShots()
+	{
+		for (var i = _pendingOneShots.Count - 1; i >= 0; i--)
+		{
+			var pending = _pendingOneShots[i];
+			if (!_clipsById.TryGetValue(pending.ClipId, out var clip))
+			{
+				_pendingOneShots.RemoveAt(i);
+				continue;
+			}
+
+			if (clip.IsLoaded)
+			{
+				_pendingOneShots.RemoveAt(i);
+				StartOneShot(pending.ClipId, clip.Handle);
+			}
+			else if (clip.HasFailed)
+			{
+				_pendingOneShots.RemoveAt(i);
+				ReleaseClip(pending.ClipId);
+			}
+		}
+	}
+
+
+	private void StartOneShot(Guid clipId, uint clipHandle)
+	{
+		var voiceHandle = backend.CreateVoice(
+			clipHandle,
+			false,
+			false,
+			1f
+		);
+		backend.PlayVoice(voiceHandle);
+
+		_oneShots.Add(new OneShotVoice(voiceHandle, clipId));
+	}
+
+
 	private void CleanupOneShots()
 	{
 		for (var i = _oneShots.Count - 1; i >= 0; i--)
@@ -293,12 +404,12 @@ public sealed class AudioSystem(
 
 	private void DestroyVoice(VoiceState state)
 	{
-		if (!state.HasVoice) return;
-
-		state.HasVoice = false;
-		var handle = state.VoiceHandle;
-		backend.StopVoice(handle);
-		backend.DeleteVoice(handle);
+		if (state.HasVoice)
+		{
+			state.HasVoice = false;
+			backend.StopVoice(state.VoiceHandle);
+			backend.DeleteVoice(state.VoiceHandle);
+		}
 
 		if (state.ClipId is { } clipId)
 		{
@@ -316,10 +427,60 @@ public sealed class AudioSystem(
 			return existingClip;
 		}
 
-		var data = assetProvider.GetData(clipId);
-		var clip = new ClipState(backend.CreateClip(data));
+		var clip = new ClipState(clipId)
+		{
+			ReferenceCount = 1,
+			Cancellation = new CancellationTokenSource(),
+		};
 		_clipsById.Add(clipId, clip);
+		_ = LoadClipAsync(clip, clip.Cancellation.Token);
 		return clip;
+	}
+
+
+	private async Task LoadClipAsync(
+		ClipState clip,
+		CancellationToken cancellationToken
+	)
+	{
+		try
+		{
+			var data = await assetProvider.GetDataAsync(clip.Id, cancellationToken);
+			var handle = await backend.CreateClipAsync(data, cancellationToken);
+
+			if (
+				_disposed ||
+				cancellationToken.IsCancellationRequested ||
+				!_clipsById.TryGetValue(clip.Id, out var currentClip) ||
+				!ReferenceEquals(currentClip, clip)
+			)
+			{
+				if (!_disposed)
+				{
+					backend.DeleteClip(handle);
+				}
+
+				return;
+			}
+
+			clip.Handle = handle;
+			clip.IsLoaded = true;
+		}
+		catch (OperationCanceledException)
+		{
+		}
+		catch (Exception exception)
+		{
+			clip.HasFailed = true;
+			if (!_disposed)
+			{
+				logger.LogError(
+					exception,
+					"Failed to load audio clip {ClipId}",
+					clip.Id
+				);
+			}
+		}
 	}
 
 
@@ -331,7 +492,13 @@ public sealed class AudioSystem(
 		if (clip.ReferenceCount > 0) return;
 
 		_clipsById.Remove(clipId);
-		backend.DeleteClip(clip.Handle);
+		clip.Cancellation?.Cancel();
+		clip.Cancellation?.Dispose();
+
+		if (clip.IsLoaded)
+		{
+			backend.DeleteClip(clip.Handle);
+		}
 	}
 
 
@@ -361,19 +528,25 @@ public sealed class AudioSystem(
 		public bool Positional;
 		public Vector3 Position;
 		public bool PlayOnEnable;
+		public bool PendingPlay;
 	}
 
 
 
-	private sealed class ClipState(uint handle)
+	private sealed class ClipState(Guid id)
 	{
-		public uint Handle { get; } = handle;
-		public int ReferenceCount { get; set; } = 1;
+		public Guid Id { get; } = id;
+		public int ReferenceCount { get; set; }
+		public CancellationTokenSource? Cancellation { get; set; }
+		public bool IsLoaded { get; set; }
+		public bool HasFailed { get; set; }
+		public uint Handle { get; set; }
 	}
 
 
 
 	private readonly record struct OneShotVoice(uint VoiceHandle, Guid ClipId);
+	private readonly record struct PendingOneShot(Guid ClipId);
 
 
 
