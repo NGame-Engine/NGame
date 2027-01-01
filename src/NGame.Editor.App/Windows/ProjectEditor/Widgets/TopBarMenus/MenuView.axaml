@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:topBarMenus="clr-namespace:NGame.Editor.App.Windows.ProjectEditor.Widgets.TopBarMenus"
+             x:Class="NGame.Editor.App.Windows.ProjectEditor.Widgets.TopBarMenus.MenuView"
+             x:DataType="topBarMenus:MenuViewModel"
+             d:DataContext="{x:Static topBarMenus:MenuDesignData.Example}"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
+
+	<Menu Name="Menu">
+		<MenuItem Header="Edit">
+			<MenuItem Header="{Binding UndoHeader}" Command="{Binding Undo}" />
+			<MenuItem Header="{Binding RedoHeader}" Command="{Binding Redo}" />
+		</MenuItem>
+		<MenuItem Header="Environment">
+			<MenuItem Header="Open Game" SubmenuOpened="OnOpenGameSubmenuOpened">
+				<MenuItem Header="Open..." Command="{Binding OpenGame}" />
+				<Separator />
+			</MenuItem>
+			<MenuItem Header="Close Game" Command="{Binding CloseGame}" />
+			<MenuItem Header="Preferences..." Command="{Binding OpenPreferences}" />
+			<MenuItem Header="Exit" Command="{Binding Exit}" />
+		</MenuItem>
+		<MenuItem Header="Project">
+			<MenuItem Header="Reload" Command="{Binding ReloadProject}" />
+			<MenuItem Header="Settings" Command="{Binding OpenProjectSettings}" />
+		</MenuItem>
+		<MenuItem Header="Prefabs">
+			<MenuItem Header="Save" Command="{Binding SaveScene}" />
+		</MenuItem>
+		<MenuItem Header="Help">
+			<MenuItem Header="Open Online Docs" Command="{Binding OpenDocumentation}" />
+			<MenuItem Header="About" Command="{Binding OpenAboutWindow}" />
+		</MenuItem>
+	</Menu>
+
+</UserControl>

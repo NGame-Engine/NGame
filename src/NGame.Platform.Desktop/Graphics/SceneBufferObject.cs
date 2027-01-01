@@ -6,5 +6,6 @@ namespace NGame.Platform.Desktop.Graphics;
 
 internal struct SceneBufferObject
 {
-	public Matrix4x4 cameraTransform;
+	// ReSharper disable once NotAccessedField.Global used by shader
+	public Matrix4x4 CameraTransform;
 }

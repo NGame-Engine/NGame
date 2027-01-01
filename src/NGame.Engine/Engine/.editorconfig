@@ -1,0 +1,6 @@
+# Files here are separated for overview during development,
+# but should all end up in the namespace NGame.Engine.
+# this .editorconfig disables the namespace warnings.
+[*.cs]
+resharper_check_namespace_highlighting = none
+dotnet_diagnostic.IDE0130.severity = none

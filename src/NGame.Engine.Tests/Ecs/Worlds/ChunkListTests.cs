@@ -14,7 +14,7 @@ public class ChunkListTests
 		var archetype = new Archetype([typeof(int), typeof(string)]);
 
 		// Act
-		var chunkList = new ChunkList(archetype);
+		var chunkList = new ChunkList(archetype, new ComponentTypeRegistry());
 
 		// Assert
 		chunkList.HasChunks.Should().BeFalse();
@@ -27,7 +27,7 @@ public class ChunkListTests
 	{
 		// Arrange
 		var archetype = new Archetype([typeof(int), typeof(string)]);
-		var chunkList = new ChunkList(archetype);
+		var chunkList = new ChunkList(archetype, new ComponentTypeRegistry());
 
 		// Act
 		var chunk = chunkList.GetChunkWithSpace();
@@ -45,7 +45,7 @@ public class ChunkListTests
 	{
 		// Arrange
 		var archetype = new Archetype([typeof(int), typeof(string)]);
-		var chunkList = new ChunkList(archetype);
+		var chunkList = new ChunkList(archetype, new ComponentTypeRegistry());
 
 		var chunk1 = chunkList.GetChunkWithSpace();
 		chunkList.GetChunkWithSpace();
@@ -64,17 +64,17 @@ public class ChunkListTests
 	{
 		// Arrange
 		var archetype = new Archetype([typeof(int), typeof(string)]);
-		var chunkList = new ChunkList(archetype);
+		var chunkList = new ChunkList(archetype, new ComponentTypeRegistry());
 
 		var chunk = chunkList.GetChunkWithSpace();
 
 		// Simulate filling up the chunk (not directly testable due to private `_keys`).
 		for (int i = 0; i < chunk.MaxSize; i++)
 		{
-			chunk.AddKey(new Entity(), new Dictionary<Type, object>
+			chunk.AddKey(Guid.NewGuid(), new Dictionary<Type, object>
 			{
 				{ typeof(int), i },
-				{ typeof(string), "Value" + i }
+				{ typeof(string), "Value" + i },
 			});
 		}
 
@@ -94,7 +94,7 @@ public class ChunkListTests
 	{
 		// Arrange
 		var archetype = new Archetype([typeof(int), typeof(string)]);
-		var chunkList = new ChunkList(archetype);
+		var chunkList = new ChunkList(archetype, new ComponentTypeRegistry());
 
 		var chunk = chunkList.GetChunkWithSpace();
 
@@ -114,19 +114,19 @@ public class ChunkListTests
 		Dictionary<Type, object> componentValues = new()
 		{
 			{ typeof(int), 42 },
-			{ typeof(string), "Hello" }
+			{ typeof(string), "Hello" },
 		};
 		var archetype = new Archetype([.. componentValues.Keys]);
-		var chunkList = new ChunkList(archetype);
-		var entity = new Entity();
-		chunkList.GetChunkWithSpace().AddKey(entity, componentValues);
+		var chunkList = new ChunkList(archetype, new ComponentTypeRegistry());
+		var entity = Guid.NewGuid();
+		var rowIndex = chunkList.GetChunkWithSpace().AddKey(entity, componentValues);
 
 		// Act
 		var chunk = chunkList.GetChunkWithSpace();
 
 		// Assert
-		var componentSet = chunk.GetComponentSet(entity);
-		var componentTypes = componentSet.Components.Keys;
+		var componentSet = chunk.GetComponents(rowIndex);
+		var componentTypes = componentSet.Keys;
 		componentTypes.Should().BeEquivalentTo([typeof(int), typeof(string)]);
 	}
 }

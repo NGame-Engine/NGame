@@ -73,19 +73,19 @@ public class PrefabCacheTests
 
 
 	[Fact]
-	public void AddPrefab_AlreadyExists_ThrowsArgumentException()
+	public void AddPrefab_AlreadyExists_ReplacesCachedNode()
 	{
 		// Arrange
 		var prefabCache = new PrefabCache();
 		var id = Guid.NewGuid();
 		var jsonNode1 = JsonNode.Parse("{}")!;
-		var jsonNode2 = JsonNode.Parse("{}")!;
+		var jsonNode2 = JsonNode.Parse("{\"second\": true}")!;
 		prefabCache.AddPrefab(id, jsonNode1);
 
 		// Act
-		var action = () => prefabCache.AddPrefab(id, jsonNode2);
+		prefabCache.AddPrefab(id, jsonNode2);
 
 		// Assert
-		action.Should().Throw<ArgumentException>();
+		prefabCache.GetPrefab(id).Should().BeSameAs(jsonNode2);
 	}
 }

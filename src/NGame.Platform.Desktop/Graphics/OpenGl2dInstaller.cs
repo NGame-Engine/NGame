@@ -1,7 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using NGame.Platform.Desktop.Graphics.Scenes;
+using NGame.Engine;
+using NGame.Platform.Desktop.Graphics.Apis;
+using NGame.Platform.Desktop.Graphics.Rendering;
 using NGame.Platform.Desktop.Graphics.Sprites;
+using NGame.Platform.Desktop.Graphics.TileMaps;
+using NGame.Rendering;
+using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 
@@ -16,26 +21,39 @@ public static class OpenGl2DInstaller
 	)
 	{
 		builder.Services.Configure<WindowSettings>(
-			builder.Configuration.GetSection(WindowSettings.JsonKey)
-		);
+			builder.Configuration.GetSection(WindowSettings.JsonKey));
 
-		builder.Services.AddTransient<ViewFactory>();
-		builder.Services.AddSingleton(services =>
-			services.GetRequiredService<ViewFactory>().Create());
+		builder.Services.AddFactory<IView, ViewFactory>();
 
 		builder.Services.AddSingleton(services =>
 			services.GetRequiredService<IView>().CreateOpenGL());
 
-		builder.Services.AddSingleton(services =>
-			GlobalDataBuffer.Create(services.GetRequiredService<GL>()));
+		builder.Services.AddSingleton<RenderSystem>();
 
-		builder.Services.AddSingleton<OpenGlRenderer>();
+
+		builder.Services.AddSingleton<CameraUpdater>();
+
+
+		builder.Services.AddSingleton<LowLevelCalls>();
 
 		builder.Services.AddSingleton<TextureRegistry>();
+		builder.Services.AddSingleton<TextureAssetLoader>();
+		builder.Services.AddSingleton<ITextureFactory, DesktopTextureFactory>();
 
-		builder
-			.AddCamera()
-			.AddSprites();
+		builder.Services.AddSingleton<ShaderApi>();
+
+
+		builder.Services.AddFactory<GlobalDataBuffer, GlobalDataBufferFactory>();
+
+
+		builder.Services.AddFactory<TileMapPipeline, TileMapPipelineFactory>();
+		builder.Services.AddSingleton<TileMapInstanceFactory>();
+
+
+		builder.Services.AddFactory<SpritePipeline, SpritePipelineFactory>();
+		builder.Services.AddFactory<AtlasBuffer, AtlasBufferFactory>();
+
+		builder.Services.AddFactory<TrianglePipeline, TrianglePipelineFactory>();
 
 
 		builder.Services.AddTransient<ViewEventConnector>();
@@ -47,12 +65,25 @@ public static class OpenGl2DInstaller
 
 	extension(IHost app)
 	{
-		internal IHost UsePipeline<TPipeline>()
-			where TPipeline : IPipeline
+		internal IHost BeforeViewDestroyed<TService>(Action<TService> action)
+			where TService : notnull
 		{
-			var openGlRenderer = app.Services.GetRequiredService<OpenGlRenderer>();
-			var pipeline = app.Services.GetRequiredService<TPipeline>();
-			openGlRenderer.AddPipeline(pipeline);
+			var view = app.Services.GetRequiredService<IView>();
+			var service = app.Services.GetRequiredService<TService>();
+			view.Closing += () => action(service);
+
+			return app;
+		}
+
+
+		public IHost WhenResizingFramebuffer<TService>(
+			Func<TService, Action<Vector2D<int>>> action
+		)
+			where TService : notnull
+		{
+			var lifeCycle = app.Services.GetRequiredService<IView>();
+			var service = app.Services.GetRequiredService<TService>();
+			lifeCycle.FramebufferResize += action(service);
 
 			return app;
 		}
@@ -64,11 +95,14 @@ public static class OpenGl2DInstaller
 				app.Services.GetRequiredService<ViewEventConnector>();
 			viewEventConnector.ConnectViewEvents();
 
-			app
-				.UseCamera()
-				.UseSprites();
-
-			return app;
+			return app
+				.UseAOTNGameTypesInThisAssembly()
+				.UseComponentListener<CameraUpdater, Camera>()
+				.UseComponentListener<TileMapPipeline, TileMapRenderer>()
+				.UseComponentListener<SpritePipeline, SpriteRenderer>()
+				.BeforeViewDestroyed((TextureRegistry x) => x.UnloadAllTextures())
+				.BeforeViewDestroyed((GlobalDataBuffer x) => x.Destroy())
+				.BeforeViewDestroyed((RenderSystem x) => x.Destroy());
 		}
 	}
 }

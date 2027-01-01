@@ -62,6 +62,9 @@ dotnet_style_prefer_auto_properties = true:silent
 dotnet_style_prefer_conditional_expression_over_assignment = true:silent
 dotnet_style_prefer_conditional_expression_over_return = true:silent
 
+# ReSharper properties
+resharper_trailing_comma_in_multiline_lists = true
+
 
 ###############################
 # .NET XML                    #
@@ -69,12 +72,15 @@ dotnet_style_prefer_conditional_expression_over_return = true:silent
 
 # XML project files
 [*.{csproj,vbproj,vcxproj,vcxproj.filters,proj,projitems,shproj}]
-indent_size = 4
+indent_size = 2
+resharper_xmldoc_keep_user_linebreaks = true
+space_before_self_closing = true
 
 # XML config files
 [*.{props,targets,ruleset,config,nuspec,resx,vsixmanifest,vsct}]
-indent_size = 4
+indent_size = 2
 resharper_xmldoc_keep_user_linebreaks = true
+space_before_self_closing = true
 
 
 ###############################

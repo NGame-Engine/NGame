@@ -1,7 +1,7 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using AwesomeAssertions;
+using NGame.Prefabs;
 using NGame.Prefabs.Serializers;
 
 namespace NGame.Engine.Tests.Prefabs.Serializers;
@@ -55,31 +55,17 @@ public class AssetDeserializerTests
 	{
 		// Arrange
 		var componentSerializerCollection = new ComponentSerializerCollection();
-		componentSerializerCollection.UseSerializer(
-			new FunctionComponentSerializer(
+		componentSerializerCollection.Add(
+			new ComponentTypeDescriptor(
+				ComponentSerializer.FromJsonTypeInfo(
+					AssetDeserializerTestsContext.Default.AudioSource
+				),
 				typeof(AudioSource),
-				obj => JsonSerializer.Serialize(obj),
-				node => node.Deserialize<AudioSource>())
-		);
-
-		var assetTypeRegistry = new ComponentSerializerCollection();
-
-		assetTypeRegistry.UseSerializer(
-			new FunctionComponentSerializer(
-				typeof(Prefab),
-				x => JsonSerializer.Serialize(x),
-				x => x.Deserialize<Prefab>()
+				ComponentAttribute.GetDiscriminator(typeof(AudioSource)),
+				ComponentAttribute.GetName(typeof(AudioSource)),
+				size => new AudioSource[size]
 			)
 		);
-
-		assetTypeRegistry.UseSerializer(
-			new FunctionComponentSerializer(
-				typeof(Prefab),
-				x => JsonSerializer.Serialize(x),
-				x => x.Deserialize<Prefab>()
-			)
-		);
-
 
 		var prefabSerializer = new PrefabSerializer(componentSerializerCollection);
 		var jsonNode = JsonNode.Parse(SceneAssetJson)!;
@@ -118,4 +104,5 @@ public class AssetDeserializerTests
 
 
 [JsonSerializable(typeof(AudioClip))]
+[JsonSerializable(typeof(AudioSource))]
 internal partial class AssetDeserializerTestsContext : JsonSerializerContext;

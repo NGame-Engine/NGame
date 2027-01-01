@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        x:Class="NGame.Editor.App.Widgets.FileBrowsers.Dialogs.OverwriteFilesDialog"
+        Icon="/EditorApplicationAssets/app-icon.ico"
+        Title="Overwrite files"
+        SizeToContent="WidthAndHeight"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="160">
+
+	<StackPanel Margin="16" Spacing="16">
+		<TextBlock
+			x:Name="MessageText"
+			MaxWidth="520"
+			TextWrapping="Wrap" />
+		<StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+			<Button Content="Cancel" Click="OnCancelClick" />
+			<Button Content="Overwrite" Click="OnOverwriteClick" />
+		</StackPanel>
+	</StackPanel>
+
+</Window>

@@ -4,11 +4,12 @@ namespace NGame.Ecs.Worlds;
 
 
 
-internal class ChunkList(Archetype archetype)
+internal class ChunkList(Archetype archetype, ComponentTypeRegistry componentTypeRegistry)
 {
 	private readonly List<Chunk> _chunks = [];
 
 
+	public Archetype Archetype => archetype;
 	public Span<Chunk> ChunkSpan => CollectionsMarshal.AsSpan(_chunks);
 	public bool HasChunks => _chunks.Count > 0;
 
@@ -34,7 +35,7 @@ internal class ChunkList(Archetype archetype)
 		var componentArrays =
 			typeIndices
 				.OrderBy(x => x.Value)
-				.Select(x => Array.CreateInstance(x.Key, ChunkSize))
+				.Select(x => componentTypeRegistry.CreateArray(x.Key, ChunkSize))
 				.ToArray();
 
 		return new Chunk(ChunkSize, componentArrays, typeIndices);

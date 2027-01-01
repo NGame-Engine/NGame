@@ -7,7 +7,7 @@ public enum WindowStatus
 	Starting,
 	Running,
 	Deactivated,
-	Stopped
+	Stopped,
 }
 
 

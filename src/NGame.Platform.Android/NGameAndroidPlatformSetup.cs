@@ -1,8 +1,8 @@
 using Android.Content.Res;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
-using NGame.Engine;
 using NGame.Platform.Android.Applications;
+using NGame.Platform.Android.Audio;
 
 namespace NGame.Platform.Android;
 
@@ -31,8 +31,7 @@ public static class NGameAndroidPlatformSetup
 		builder.AddAppSettingsFromFileProvider();
 
 		builder.Logging.AddAndroidLogger();
-
-		builder.AddNGame();
+		builder.AddAndroidAudio();
 
 		return builder;
 	}
@@ -59,8 +58,4 @@ public static class NGameAndroidPlatformSetup
 				false
 			);
 	}
-
-
-	public static IHost UseNGameAndroidPlatform(this IHost app) =>
-		app.UseNGame();
 }

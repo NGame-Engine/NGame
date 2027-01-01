@@ -7,5 +7,5 @@ namespace NGame.Assets;
 public interface IAssetSerializer
 {
 	string Serialize(Asset asset);
-	Asset? Deserialize(string json);
+	Asset? Deserialize(byte[] json);
 }

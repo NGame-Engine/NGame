@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="clr-namespace:NGame.Editor.App.Widgets.FileBrowsers.Views"
+             x:Class="NGame.Editor.App.Widgets.FileBrowsers.Views.DirectoryOverviewView"
+             x:DataType="views:DirectoryOverviewViewModel"
+             d:DataContext="{x:Static views:FileBrowserDesignData.DirectoryOverviewExample}"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
+
+	<ScrollViewer VerticalScrollBarVisibility="Auto">
+		<TreeView
+			ItemsSource="{Binding VisibleRootDirectories}"
+			SelectedItems="{Binding SelectedDirectories}">
+			<TreeView.ItemTemplate>
+				<TreeDataTemplate ItemsSource="{Binding VisibleDirectories}">
+					<Grid
+						Background="Transparent"
+						ToolTip.Tip="{Binding DisplayName}"
+						ContextMenu="{Binding ContextMenu, Converter={StaticResource ContextMenuConverter}}">
+						<Border
+							Background="#5599ccff"
+							IsHitTestVisible="False"
+							IsVisible="{Binding IsDropTarget}" />
+						<StackPanel Orientation="Horizontal" Spacing="4">
+							<Image Width="16" Height="16" Source="{Binding Image}" Stretch="Uniform" />
+							<TextBlock VerticalAlignment="Center" Text="{Binding DisplayName}" />
+						</StackPanel>
+					</Grid>
+				</TreeDataTemplate>
+			</TreeView.ItemTemplate>
+		</TreeView>
+	</ScrollViewer>
+
+</UserControl>

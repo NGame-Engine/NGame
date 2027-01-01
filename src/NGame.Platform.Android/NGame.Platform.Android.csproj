@@ -14,7 +14,7 @@
         <Description>A Game Engine Embracing the .NET Ecosystem</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageIcon>nuget-logo.png</PackageIcon>
-        <PackageTags>$(PackageTags) Android</PackageTags>
+        <PackageTags>$(PackageTags);Android</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>
@@ -27,10 +27,16 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
         <PackageReference Include="Microsoft.Extensions.Logging.Configuration" />
-        <PackageReference Include="Microsoft.SourceLink.Gitea" PrivateAssets="All" />
+        <PackageReference Include="Microsoft.SourceLink.GitHub">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
     </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\NGame.Engine\NGame.Engine.csproj" />
+      <ProjectReference Include="..\NGame.Platform\NGame.Platform.csproj" />
     </ItemGroup>
+
+    <Import Project="..\NGame.Engine\buildTransitive\NGame.AssetDataExtensions.targets" />
 </Project>

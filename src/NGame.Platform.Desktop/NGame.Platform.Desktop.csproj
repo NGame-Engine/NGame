@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <Import Project="../NGame.Engine/buildTransitive/NGame.Engine.props"/>
     <Import Project="./buildTransitive/NGame.Platform.Desktop.props"/>
@@ -16,7 +16,7 @@
         <Description>A Game Engine Embracing the .NET Ecosystem</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageIcon>nuget-logo.png</PackageIcon>
-        <PackageTags>$(PackageTags) Desktop</PackageTags>
+        <PackageTags>$(PackageTags);Desktop</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>
@@ -24,15 +24,21 @@
     </ItemGroup>
 
     <ItemGroup>
-        <NgAssetData Remove="nuget-logo.png" />
+        <NgAssetExclude Include="nuget-logo.png" />
         <None Include="nuget-logo.png" Pack="true" PackagePath=""/>
         <None Include="README.md" Pack="true" PackagePath=""/>
         <None Include="buildTransitive\NGame.Platform.Desktop.props" Pack="true" PackagePath="buildTransitive" />
+        <None Include="runtimes\**\*" Pack="true" PackagePath="buildTransitive\runtimes\%(RecursiveDir)%(Filename)%(Extension)" />
+        <None Include="licenses\**\*" Pack="true" PackagePath="licenses\%(RecursiveDir)%(Filename)%(Extension)" />
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Microsoft.SourceLink.Gitea" PrivateAssets="All" />
+      <PackageReference Include="Microsoft.SourceLink.GitHub">
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
       <PackageReference Include="Silk.NET.Input" />
+      <PackageReference Include="Silk.NET.OpenAL" />
       <PackageReference Include="Silk.NET.OpenGL" />
       <PackageReference Include="Silk.NET.Windowing" />
       <PackageReference Include="StbImageSharp" />
@@ -40,6 +46,14 @@
 
     <ItemGroup>
       <ProjectReference Include="..\NGame.Engine\NGame.Engine.csproj" />
+      <ProjectReference Include="..\NGame.Platform\NGame.Platform.csproj" />
+      <ProjectReference Include="..\NGame.Engine.SourceGeneration\NGame.Engine.SourceGeneration.csproj"
+                        OutputItemType="Analyzer"
+                        ReferenceOutputAssembly="false" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Include="**/*.frag;**/*.vert" />
     </ItemGroup>
 
     <Import Project="../NGame.Engine/buildTransitive/NGame.Engine.targets"/>

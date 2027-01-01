@@ -1,71 +1,77 @@
 using NGame.Ecs.Worlds;
-using NGame.Engine;
 
 namespace NGame.Ecs.ChangeBuffers;
 
 
 
-internal class ChangeBuffer(World world)
+internal class ChangeBuffer(
+	World world,
+	EntityNameRegistry entityNameRegistry
+)
 {
 	private readonly Queue<ChangeSet> _changeSets = [];
+	private readonly Dictionary<Guid, ChangeSet> _changeSetsByEntity = [];
 
 
-	public ChangeSet? GetOptionalChangeSet(Entity entity) =>
-		_changeSets.FirstOrDefault(x => x.Entity == entity);
+	public ChangeSet? GetOptionalChangeSet(Guid entityId) =>
+		_changeSetsByEntity.GetValueOrDefault(entityId);
 
 
-	public ComponentSet? GetComponents(Entity entity) =>
-		_changeSets
-			.Where(x => x.Entity == entity)
-			.Select(x => x.ComponentsToAdd)
-			.FirstOrDefault();
-
-
-	public IEntityBuilder AddEntity(Entity key)
+	public bool TryGetComponent<TComponent>(Guid entityId, out TComponent? component)
 	{
-		var changeSet = ChangeSet.Create(key);
-		changeSet.CreateEntity = true;
-		_changeSets.Enqueue(changeSet);
-		return new EntityBuilder(key, changeSet);
-	}
-
-
-	public void AddNewComponent<TComponent>(Entity key, TComponent component)
-		where TComponent : notnull
-	{
-		var changeSet = GetChangeSet(key);
-		changeSet.ComponentsToAdd.Components.Add(typeof(TComponent), component);
-	}
-
-
-	public void AddNewComponents(Entity key, IEnumerable<object> components)
-	{
-		var changeSet = GetChangeSet(key);
-		foreach (var component in components)
+		if (_changeSetsByEntity.TryGetValue(entityId, out var changeSet) &&
+			changeSet.TryGetComponent(out component))
 		{
-			changeSet.ComponentsToAdd.AddComponent(component);
+			return true;
 		}
+
+		component = default;
+		return false;
 	}
 
 
-	public void UpdateComponent<TComponent>(Entity entity, TComponent component)
+	public IEntityBuilder AddEntity(string name)
+	{
+		var entityId = Guid.NewGuid();
+		entityNameRegistry.Add(entityId, name);
+
+		var changeSet = ChangeSet.ForNewEntity(entityId);
+		Enqueue(changeSet);
+		return new EntityBuilder(entityId, changeSet);
+	}
+
+
+	public void AddNewComponent<TComponent>(Guid entityId, TComponent component)
 		where TComponent : notnull
 	{
-		var changeSet = GetChangeSet(entity);
-		changeSet.ComponentsToUpdate.Add((typeof(TComponent), component));
+		var changeSet = GetChangeSet(entityId);
+		var type = typeof(TComponent);
+		var componentsToAdd = changeSet.ComponentsToAdd;
+		if (componentsToAdd.TryAdd(type, component)) return;
+
+		throw new InvalidOperationException(
+			$"Entity {entityId} already has a pending add for component type {type}.");
 	}
 
 
-	public void DestroyComponent<TComponent>(Entity key)
+	public void UpdateComponent<TComponent>(Guid entityId, TComponent component)
+		where TComponent : notnull
 	{
-		var changeSet = GetChangeSet(key);
-		changeSet.ComponentsToDestroy.Add(typeof(TComponent));
+		var changeSet = GetChangeSet(entityId);
+		changeSet.UpdateComponent(component);
 	}
 
 
-	public void DestroyKey(Entity key)
+	public void DestroyComponent<TComponent>(Guid entityId)
 	{
-		var changeSet = GetChangeSet(key);
+		var changeSet = GetChangeSet(entityId);
+		changeSet.DestroyComponent<TComponent>();
+	}
+
+
+	public void DestroyEntity(Guid entityId)
+	{
+		var changeSet = GetChangeSet(entityId);
 		changeSet.DestroyEntity = true;
 	}
 
@@ -74,57 +80,49 @@ internal class ChangeBuffer(World world)
 	{
 		while (_changeSets.TryDequeue(out var changeSet))
 		{
-			var entity = changeSet.Entity;
+			var entityId = changeSet.EntityId;
+			_changeSetsByEntity.Remove(entityId);
 
-			if (changeSet.DestroyEntity)
+			if (changeSet.IsNew)
 			{
-				if (changeSet.CreateEntity) continue;
-				world.DestroyKey(entity);
-				continue;
-			}
-
-
-			var componentsToAdd = changeSet.ComponentsToAdd.Components;
-			var componentsToUpdate = changeSet.ComponentsToUpdate;
-
-			if (changeSet.CreateEntity)
-			{
-				foreach (var updateEntry in componentsToUpdate)
-				{
-					componentsToAdd[updateEntry.Item1] = updateEntry.Item2;
-				}
-
-				world.AddNewEntity(entity, componentsToAdd);
+				world.AddNewEntity(entityId, changeSet.ComponentsToAdd);
 			}
 			else
 			{
-				foreach (var entry in componentsToAdd)
-				{
-					world.AddNewComponent(entity, entry.Key, entry.Value);
-				}
+				world.AddNewComponents(entityId, changeSet.ComponentsToAdd);
 
-				foreach (var updateEntry in componentsToUpdate)
+				foreach (var (type, value) in changeSet.ComponentsToUpdate)
 				{
-					world.UpdateComponent(entity, updateEntry.Item1, updateEntry.Item2);
+					world.UpdateComponent(entityId, type, value);
 				}
 			}
-
 
 			foreach (var type in changeSet.ComponentsToDestroy)
 			{
-				world.DestroyComponent(entity, type);
+				world.DestroyComponent(entityId, type);
 			}
+
+			if (!changeSet.DestroyEntity) continue;
+
+			world.DestroyEntity(entityId);
+			entityNameRegistry.Remove(entityId);
 		}
 	}
 
 
-	private ChangeSet GetChangeSet(Entity entity)
+	private ChangeSet GetChangeSet(Guid entityId)
 	{
-		var changeSet = _changeSets.FirstOrDefault(x => x.Entity == entity);
-		if (changeSet != null) return changeSet;
+		if (_changeSetsByEntity.TryGetValue(entityId, out var changeSet)) return changeSet;
 
-		changeSet = ChangeSet.Create(entity);
-		_changeSets.Enqueue(changeSet);
+		changeSet = ChangeSet.ForExistingEntity(entityId);
+		Enqueue(changeSet);
 		return changeSet;
+	}
+
+
+	private void Enqueue(ChangeSet changeSet)
+	{
+		_changeSets.Enqueue(changeSet);
+		_changeSetsByEntity[changeSet.EntityId] = changeSet;
 	}
 }

@@ -1,16 +1,52 @@
 ﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <_NgOpenAlRuntimeIdentifier>$(RuntimeIdentifier)</_NgOpenAlRuntimeIdentifier>
+    <_NgOpenAlRuntimeIdentifier Condition="'$(_NgOpenAlRuntimeIdentifier)' == '' and '$(NETCoreSdkRuntimeIdentifier)' != ''">$(NETCoreSdkRuntimeIdentifier)</_NgOpenAlRuntimeIdentifier>
+    <_NgOpenAlHostOs Condition="'$(_NgOpenAlRuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">win</_NgOpenAlHostOs>
+    <_NgOpenAlHostOs Condition="'$(_NgOpenAlRuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux</_NgOpenAlHostOs>
+    <_NgOpenAlHostOs Condition="'$(_NgOpenAlRuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">osx</_NgOpenAlHostOs>
+    <_NgOpenAlHostArch Condition="'$(_NgOpenAlRuntimeIdentifier)' == ''">$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString().ToLowerInvariant())</_NgOpenAlHostArch>
+    <_NgOpenAlRuntimeIdentifier Condition="'$(_NgOpenAlRuntimeIdentifier)' == ''">$(_NgOpenAlHostOs)-$(_NgOpenAlHostArch)</_NgOpenAlRuntimeIdentifier>
+    <_NgOpenAlNativeName Condition="'$(_NgOpenAlRuntimeIdentifier)' == 'win-x86'">soft_oal.dll</_NgOpenAlNativeName>
+    <_NgOpenAlNativeName Condition="'$(_NgOpenAlRuntimeIdentifier)' == 'win-x64'">soft_oal.dll</_NgOpenAlNativeName>
+    <_NgOpenAlNativeName Condition="'$(_NgOpenAlRuntimeIdentifier)' == 'win-arm64'">soft_oal.dll</_NgOpenAlNativeName>
+    <_NgOpenAlNativeName Condition="'$(_NgOpenAlRuntimeIdentifier)' == 'linux-x64'">libopenal.so</_NgOpenAlNativeName>
+    <_NgOpenAlNativeName Condition="'$(_NgOpenAlRuntimeIdentifier)' == 'linux-arm64'">libopenal.so</_NgOpenAlNativeName>
+    <_NgOpenAlNativeName Condition="'$(_NgOpenAlRuntimeIdentifier)' == 'osx-x64'">libopenal.dylib</_NgOpenAlNativeName>
+    <_NgOpenAlNativeName Condition="'$(_NgOpenAlRuntimeIdentifier)' == 'osx-arm64'">libopenal.dylib</_NgOpenAlNativeName>
 
+    <_NgOpenAlNativeRoot Condition="Exists('$(MSBuildThisFileDirectory)../runtimes')">$(MSBuildThisFileDirectory)../runtimes/</_NgOpenAlNativeRoot>
+    <_NgOpenAlNativeRoot Condition="'$(_NgOpenAlNativeRoot)' == ''">$(MSBuildThisFileDirectory)runtimes/</_NgOpenAlNativeRoot>
+    <_NgOpenAlNativePath>$(_NgOpenAlNativeRoot)$(_NgOpenAlRuntimeIdentifier)/native/$(_NgOpenAlNativeName)</_NgOpenAlNativePath>
+  </PropertyGroup>
 
-    <ItemGroup>
-        <Shader
-            Include="**/*.comp;**/*.vert;**/*.frag"
-            Exclude="$(BaseOutputPath)/**/*;$(BaseIntermediateOutputPath)**/*"
-            Visible="false"/>
+  <ItemGroup Condition="Exists('$(_NgOpenAlNativePath)')">
+    <None Include="$(_NgOpenAlNativePath)">
+      <Link>$(_NgOpenAlNativeName)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <Visible>false</Visible>
+    </None>
+  </ItemGroup>
 
-        <NgAssetData Include="@(Shader)" Visible="true">
-            <Discriminator>NGame.Plugin.OpenGl2d.Shader</Discriminator>
-        </NgAssetData>
-    </ItemGroup>
-
-
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)../licenses/OpenAL-Soft/COPYING.txt">
+      <Link>licenses/OpenAL-Soft/COPYING.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <Visible>false</Visible>
+    </None>
+    <None Include="$(MSBuildThisFileDirectory)../licenses/OpenAL-Soft/BSD-3Clause.txt">
+      <Link>licenses/OpenAL-Soft/BSD-3Clause.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <Visible>false</Visible>
+    </None>
+    <None Include="$(MSBuildThisFileDirectory)../licenses/OpenAL-Soft/NOTICE.md">
+      <Link>licenses/OpenAL-Soft/NOTICE.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <Visible>false</Visible>
+    </None>
+  </ItemGroup>
 </Project>

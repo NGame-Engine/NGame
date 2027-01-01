@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:customEditorViews="clr-namespace:NGame.Editor.App.Widgets.Inspectors.CustomEditorViews"
+             x:Class="NGame.Editor.App.Widgets.Inspectors.CustomEditorViews.EnumEditorView"
+             x:DataType="customEditorViews:EnumEditorViewModel"
+             mc:Ignorable="d" d:DesignWidth="300" d:DesignHeight="30">
+
+	<DockPanel>
+		<Label DockPanel.Dock="Left" Width="120" Content="{Binding Label}"
+		       IsVisible="{Binding HasLabel}" />
+		<ComboBox
+			x:Name="Editor"
+			ItemsSource="{Binding FilteredOptions}"
+			SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
+			Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+			IsEditable="True"
+			IsTextSearchEnabled="False"
+			HorizontalAlignment="Stretch" />
+	</DockPanel>
+
+</UserControl>

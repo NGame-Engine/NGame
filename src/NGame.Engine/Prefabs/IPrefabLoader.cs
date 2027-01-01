@@ -6,6 +6,7 @@ namespace NGame.Prefabs;
 
 public interface IPrefabLoader
 {
-	Entity Instantiate(Prefab prefab);
+	Task<Prefab> LoadAsync(Guid id, CancellationToken ct = default);
+	Guid Instantiate(Prefab prefab);
 	void LoadStartSceneFromConfiguration();
 }

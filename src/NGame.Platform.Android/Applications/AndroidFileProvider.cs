@@ -77,7 +77,20 @@ public class AssetManagerFileInfo(
 	public DateTimeOffset LastModified =>
 		DateTimeOffset.UnixEpoch;
 
-	public bool IsDirectory => false;
+	public bool IsDirectory
+	{
+		get
+		{
+			try
+			{
+				return assetManager.List(subpath)?.Length > 0;
+			}
+			catch
+			{
+				return false;
+			}
+		}
+	}
 
 
 	public Stream CreateReadStream() =>
