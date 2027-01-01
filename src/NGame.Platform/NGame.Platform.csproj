@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <IsTrimmable>true</IsTrimmable>
+        <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <PackageId>NGame.Platform</PackageId>
+        <VersionPrefix>0.0.1</VersionPrefix>
+        <Description>Shared code for NGame platform implementations</Description>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageIcon>nuget-logo.png</PackageIcon>
+        <PackageTags>$(PackageTags);Platform</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="NGame.Platform.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="nuget-logo.png" Pack="true" PackagePath=""/>
+        <None Include="README.md" Pack="true" PackagePath=""/>
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Concentus" />
+      <PackageReference Include="Microsoft.SourceLink.GitHub">
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\NGame.Engine\NGame.Engine.csproj" />
+    </ItemGroup>
+
+</Project>

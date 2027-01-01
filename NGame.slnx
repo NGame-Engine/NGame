@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="src/NGame.Platform/NGame.Platform.csproj" />
+  <Project Path="src/NGame.Platform.Tests/NGame.Platform.Tests.csproj" />
   <Project Path="src/NGame.Templates/NGame.Templates.csproj" />
   <Folder Name="/Editor/">
     <Project Path="src/NGame.Editor/NGame.Editor.csproj" />

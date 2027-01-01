@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\NGame.Engine\NGame.Engine.csproj" />
+    <ProjectReference Include="..\NGame.Platform\NGame.Platform.csproj" />
     <ProjectReference Include="..\NGame.Engine.SourceGeneration\NGame.Engine.SourceGeneration.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false" />
