@@ -22,7 +22,20 @@ internal class ScriptSystem<TScript>(
 	}
 
 
-	public void Remove(Guid entityId, TScript component) => component.OnDisable();
+	public void Remove(Guid entityId, TScript component)
+	{
+		try
+		{
+			component.OnDisable();
+		}
+		finally
+		{
+			if (component.Plugin is ScriptPlugin scriptPlugin)
+			{
+				scriptPluginFactory.Release(scriptPlugin);
+			}
+		}
+	}
 
 
 	public void Update()
