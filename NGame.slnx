@@ -32,6 +32,7 @@
   </Folder>
   <Folder Name="/Platform.Android/">
     <Project Path="src/NGame.Platform.Android/NGame.Platform.Android.csproj" />
+    <Project Path="src/NGame.Platform.Android.Tests/NGame.Platform.Android.Tests.csproj" />
   </Folder>
   <Folder Name="/Demo/">
     <Project Path="src/Demo.Android/Demo.Android.csproj" />

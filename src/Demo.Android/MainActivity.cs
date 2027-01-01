@@ -1,6 +1,7 @@
 using Demo.Core;
 using Microsoft.Extensions.Hosting;
 using NGame.Platform.Android;
+using NGame.Platform.Android.Audio;
 
 namespace Demo.Android;
 
@@ -21,7 +22,21 @@ public class MainActivity : Activity
 			.AddNGameAndroidPlatform(Assets);
 
 		_host = builder.Build();
-		_host.UseDemoCore();
+		_host.UseDemoCore().UseAndroidAudio();
+	}
+
+
+	protected override void OnResume()
+	{
+		base.OnResume();
+		_host?.ResumeAndroidAudio();
+	}
+
+
+	protected override void OnPause()
+	{
+		_host?.PauseAndroidAudio();
+		base.OnPause();
 	}
 
 
