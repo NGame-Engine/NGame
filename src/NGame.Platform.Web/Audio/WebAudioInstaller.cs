@@ -1,0 +1,26 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using NGame.Audio;
+
+namespace NGame.Platform.Web.Audio;
+
+
+
+public static class WebAudioInstaller
+{
+	extension(IHostApplicationBuilder builder)
+	{
+		public IHostApplicationBuilder AddWebAudio()
+		{
+			builder.Services.AddSingleton<IAudioBackend, WebAudioBackend>();
+			return builder.AddNGameAudio();
+		}
+	}
+
+
+
+	extension(IHost app)
+	{
+		public IHost UseWebAudio() => app.UseNGameAudio();
+	}
+}
