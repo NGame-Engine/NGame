@@ -79,10 +79,15 @@ public sealed class VulkanGraphicsSession : IDisposable
 		ThrowIfDisposed();
 
 		if (_desiredExtent.Width == 0 || _desiredExtent.Height == 0) return;
-		if (!_swapChain.BeginFrame(clearColor, out var target)) return;
+		if (!_swapChain.BeginFrame(out var target)) return;
 
-		_renderer.Render(in target, in view, passes);
+		_renderer.BeginFrame(target.FrameSlot);
+		_renderer.Collect(in target, in view, passes);
+		_renderer.FlushUploads(in target);
+		_swapChain.BeginRenderPass(clearColor, in target);
+		_renderer.Draw(in target);
 		_swapChain.EndFrame();
+		_renderer.EndFrame();
 	}
 
 

@@ -18,8 +18,6 @@ internal readonly record struct VulkanRenderTarget(
 
 internal sealed class VulkanRenderer : ITextureFactory, IDisposable
 {
-	private const int FramesInFlight = 2;
-
 	private readonly VulkanGraphicsContext _context;
 	private readonly RenderList _renderList = new(3);
 	private readonly VulkanTextureRegistry _textures;
@@ -45,25 +43,32 @@ internal sealed class VulkanRenderer : ITextureFactory, IDisposable
 			context,
 			renderPass,
 			_textures,
-			FramesInFlight
+			VulkanFrameConstants.FramesInFlight
 		);
 		_tileMapPipeline = new VulkanTileMapPipeline(
 			context,
 			renderPass,
 			_textures,
-			FramesInFlight
+			VulkanFrameConstants.FramesInFlight
 		);
 		_trianglePipeline = new VulkanTrianglePipeline(
 			context,
 			renderPass,
 			_textures,
 			whiteTexture,
-			FramesInFlight
+			VulkanFrameConstants.FramesInFlight
 		);
 	}
 
 
-	public void Render(
+	public void BeginFrame(int frameSlot)
+	{
+		ThrowIfDisposed();
+		_textures.BeginFrame(frameSlot);
+	}
+
+
+	public void Collect(
 		in VulkanRenderTarget target,
 		in CameraRenderState view,
 		ReadOnlySpan<IRenderPass> passes
@@ -94,12 +99,6 @@ internal sealed class VulkanRenderer : ITextureFactory, IDisposable
 
 		_renderList.SortAndGroup();
 
-		VulkanGraphicsPipelineHelper.SetFullViewport(
-			_context,
-			target.CommandBuffer,
-			target.Extent
-		);
-
 		_spritePipeline.Prepare(
 			_renderList.GetPipelineItems(0),
 			target.FrameSlot,
@@ -114,6 +113,25 @@ internal sealed class VulkanRenderer : ITextureFactory, IDisposable
 			_renderList.GetPipelineItems(2),
 			target.FrameSlot,
 			in view
+		);
+	}
+
+
+	public void FlushUploads(in VulkanRenderTarget target)
+	{
+		ThrowIfDisposed();
+		_textures.FlushUploads(target.CommandBuffer, target.FrameSlot);
+	}
+
+
+	public void Draw(in VulkanRenderTarget target)
+	{
+		ThrowIfDisposed();
+
+		VulkanGraphicsPipelineHelper.SetFullViewport(
+			_context,
+			target.CommandBuffer,
+			target.Extent
 		);
 
 		foreach (var run in _renderList.Runs)
@@ -147,6 +165,12 @@ internal sealed class VulkanRenderer : ITextureFactory, IDisposable
 					break;
 			}
 		}
+	}
+
+
+	public void EndFrame()
+	{
+		_textures.EndFrame();
 	}
 
 
@@ -233,4 +257,3 @@ internal sealed class VulkanRenderer : ITextureFactory, IDisposable
 		if (_disposed) throw new ObjectDisposedException(nameof(VulkanRenderer));
 	}
 }
-

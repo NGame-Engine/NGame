@@ -1,4 +1,3 @@
-using NGame.Rendering.Vulkan.Base;
 using NGame.Rendering.Vulkan.Devices;
 using Silk.NET.Vulkan;
 
@@ -12,7 +11,7 @@ public class QueueManagerFactory(
 	QueueFamilyConfiguration queueFamilyConfiguration
 )
 {
-	public unsafe QueueManager Create()
+	public QueueManager Create()
 	{
 		var graphicsFamilyIndex = queueFamilyConfiguration.GraphicsFamilyIndex;
 		var graphicsQueue = vk.GetDeviceQueue(vkDevice, graphicsFamilyIndex, 0);
@@ -30,59 +29,9 @@ public class QueueManagerFactory(
 				);
 
 
-		var dedicatedTransferFamilyIndex =
-			queueFamilyConfiguration.DedicatedTransferFamilyIndex;
-		var transferQueueWrapper =
-			// TODO use transfer queue if present
-			dedicatedTransferFamilyIndex == null || true
-				? graphicsQueueWrapper
-				: new VkQueue(
-					dedicatedTransferFamilyIndex.Value,
-					vk.GetDeviceQueue(vkDevice, dedicatedTransferFamilyIndex.Value, 0)
-				);
-
-		var commandPoolCreateInfo =
-			new CommandPoolCreateInfo
-			{
-				SType = StructureType.CommandPoolCreateInfo,
-				QueueFamilyIndex = transferQueueWrapper.FamilyIndex,
-				Flags = CommandPoolCreateFlags.ResetCommandBufferBit
-			};
-
-		vk.CreateCommandPool(
-				vkDevice,
-				in commandPoolCreateInfo,
-				null,
-				out var transferCommandPool
-			)
-			.EnsureSuccess();
-
-		var commandBufferAllocateInfo =
-			new CommandBufferAllocateInfo
-			{
-				SType = StructureType.CommandBufferAllocateInfo,
-				Level = CommandBufferLevel.Primary,
-				CommandPool = transferCommandPool,
-				CommandBufferCount = 1
-			};
-
-		vk.AllocateCommandBuffers(
-				vkDevice,
-				in commandBufferAllocateInfo,
-				out CommandBuffer transferCommandBuffer
-			)
-			.EnsureSuccess();
-
-
 		return new QueueManager(
-			vk,
-			vkDevice,
 			graphicsQueueWrapper,
-			presentQueueWrapper,
-			transferQueueWrapper,
-			transferCommandPool,
-			transferCommandBuffer
+			presentQueueWrapper
 		);
 	}
 }
-

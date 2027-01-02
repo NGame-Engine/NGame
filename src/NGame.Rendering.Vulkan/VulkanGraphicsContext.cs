@@ -213,7 +213,12 @@ internal sealed class VulkanGraphicsContext : IDisposable
 			new ImageExtensionAdapter(vk, device),
 			memorySpotAllocator
 		);
-		var stagingBuffer = new StagingBuffer(vk, device, bufferAllocator, queueManager);
+		var stagingBuffer = new StagingBuffer(
+			vk,
+			device,
+			bufferAllocator,
+			VulkanFrameConstants.FramesInFlight
+		);
 
 		return new VulkanGraphicsContext(
 			options,
@@ -249,7 +254,6 @@ internal sealed class VulkanGraphicsContext : IDisposable
 		}
 
 		StagingBuffer.Dispose();
-		((IDisposable)QueueManager).Dispose();
 		((IDisposable)Device).Dispose();
 		_instanceDisposer.Dispose();
 	}

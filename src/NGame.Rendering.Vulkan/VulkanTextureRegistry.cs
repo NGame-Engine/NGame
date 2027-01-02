@@ -33,6 +33,10 @@ internal sealed class VulkanTextureEntry(
 	public DescriptorSet DescriptorSet { get; } = descriptorSet;
 	public int MipLevels { get; } = mipLevels;
 	public byte[] Pixels { get; set; } = [];
+	public bool HasPendingUpload { get; set; }
+	public bool PendingUploadHasData { get; set; }
+	public bool Uploaded { get; set; }
+	public uint UsedFrameMask { get; set; }
 }
 
 
@@ -44,7 +48,11 @@ internal sealed class VulkanTextureRegistry
 	private readonly VulkanGraphicsContext _context;
 	private readonly DescriptorSetLayout _textureDescriptorSetLayout;
 	private readonly Dictionary<uint, VulkanTextureEntry> _entries = [];
+	private readonly List<VulkanTextureEntry> _pendingUploads = [];
+	private readonly List<VulkanTextureEntry> _retiredEntries = [];
+	private readonly List<VulkanTextureEntry>[] _slotUsed;
 	private uint _nextHandle = 1;
+	private int _currentFrameSlot = -1;
 	private bool _disposed;
 
 
@@ -54,6 +62,12 @@ internal sealed class VulkanTextureRegistry
 	public VulkanTextureRegistry(VulkanGraphicsContext context)
 	{
 		_context = context;
+		_slotUsed = new List<VulkanTextureEntry>[VulkanFrameConstants.FramesInFlight];
+		for (var slot = 0; slot < _slotUsed.Length; slot++)
+		{
+			_slotUsed[slot] = [];
+		}
+
 		_textureDescriptorSetLayout = VulkanDescriptorHelper.CreateLayout(
 			context.Vk,
 			context.Device,
@@ -201,20 +215,7 @@ internal sealed class VulkanTextureRegistry
 		};
 
 		_entries.Add(handle, entry);
-
-		if (!pixels.IsEmpty)
-		{
-			UploadImage(entry, rgba, transitionFromShaderRead: false);
-		}
-		else
-		{
-			TransitionImage(
-				image,
-				ImageLayout.Undefined,
-				ImageLayout.ShaderReadOnlyOptimal,
-				(uint)mipLevels
-			);
-		}
+		EnqueueUpload(entry, hasData: !pixels.IsEmpty);
 
 		return new VulkanTexture2D(key, format, this);
 	}
@@ -249,7 +250,6 @@ internal sealed class VulkanTextureRegistry
 		}
 
 		var rgba = VulkanTexturePixelConverter.ToRgba(pixels, format, width * height);
-		_context.WaitIdle();
 
 		var pixelsArray = entry.Pixels;
 		for (var row = 0; row < height; row++)
@@ -260,7 +260,7 @@ internal sealed class VulkanTextureRegistry
 				.CopyTo(pixelsArray.AsSpan(destinationOffset, width * 4));
 		}
 
-		UploadImage(entry, pixelsArray, transitionFromShaderRead: true);
+		EnqueueUpload(entry, hasData: true);
 	}
 
 
@@ -296,7 +296,78 @@ internal sealed class VulkanTextureRegistry
 			throw new InvalidOperationException("Texture has been disposed.");
 		}
 
-		return GetEntry(vulkanTexture.Key);
+		var entry = GetEntry(vulkanTexture.Key);
+		MarkUsed(entry, _currentFrameSlot);
+		return entry;
+	}
+
+
+	public void BeginFrame(int frameSlot)
+	{
+		ThrowIfDisposed();
+		if ((uint)frameSlot >= (uint)_slotUsed.Length)
+		{
+			throw new ArgumentOutOfRangeException(nameof(frameSlot));
+		}
+
+		ReleaseFrame(frameSlot);
+		_currentFrameSlot = frameSlot;
+	}
+
+
+	public void EndFrame()
+	{
+		_currentFrameSlot = -1;
+	}
+
+
+	public void FlushUploads(CommandBuffer commandBuffer, int frameSlot)
+	{
+		ThrowIfDisposed();
+		if (_pendingUploads.Count == 0) return;
+
+		ulong totalStagingBytes = 0;
+		foreach (var entry in _pendingUploads)
+		{
+			if (entry.PendingUploadHasData)
+			{
+				totalStagingBytes += AlignUp((ulong)entry.Pixels.Length);
+			}
+		}
+
+		_context.StagingBuffer.BeginBatch(frameSlot, totalStagingBytes);
+
+		foreach (var entry in _pendingUploads)
+		{
+			var transitionFromShaderRead = entry.Uploaded;
+			if (entry.PendingUploadHasData)
+			{
+				RecordFullUpload(
+					commandBuffer,
+					frameSlot,
+					entry,
+					transitionFromShaderRead
+				);
+			}
+			else
+			{
+				RecordTransition(
+					commandBuffer,
+					entry,
+					transitionFromShaderRead
+						? ImageLayout.ShaderReadOnlyOptimal
+						: ImageLayout.Undefined,
+					ImageLayout.ShaderReadOnlyOptimal
+				);
+			}
+
+			entry.Uploaded = true;
+			entry.HasPendingUpload = false;
+			entry.PendingUploadHasData = false;
+			MarkUsed(entry, frameSlot);
+		}
+
+		_pendingUploads.Clear();
 	}
 
 
@@ -306,7 +377,12 @@ internal sealed class VulkanTextureRegistry
 		if (key.Generation != Generation) return;
 		if (!_entries.Remove(key.Handle, out var entry)) return;
 
-		_context.WaitIdle();
+		if (entry.HasPendingUpload || entry.UsedFrameMask != 0)
+		{
+			_retiredEntries.Add(entry);
+			return;
+		}
+
 		DestroyEntry(entry);
 	}
 
@@ -315,7 +391,11 @@ internal sealed class VulkanTextureRegistry
 	{
 		if (_disposed) return;
 
-		if (_entries.Count > 0)
+		if (
+			_entries.Count > 0 ||
+			_retiredEntries.Count > 0 ||
+			_pendingUploads.Count > 0
+		)
 		{
 			_context.WaitIdle();
 		}
@@ -326,6 +406,19 @@ internal sealed class VulkanTextureRegistry
 		}
 
 		_entries.Clear();
+
+		foreach (var entry in _retiredEntries)
+		{
+			DestroyEntry(entry);
+		}
+
+		_retiredEntries.Clear();
+		_pendingUploads.Clear();
+
+		foreach (var slotUsed in _slotUsed)
+		{
+			slotUsed.Clear();
+		}
 	}
 
 
@@ -406,80 +499,150 @@ internal sealed class VulkanTextureRegistry
 		};
 
 
-	private unsafe void TransitionImage(
-		VkImageAllocation image,
-		ImageLayout oldLayout,
-		ImageLayout newLayout,
-		uint mipLevels
-	)
+	private void EnqueueUpload(VulkanTextureEntry entry, bool hasData)
 	{
-		_context.QueueManager.SubmitTransferCommands(commandBuffer =>
-		{
-			var barrier = CreateImageBarrier(
-				image.Image,
-				oldLayout,
-				newLayout,
-				0,
-				mipLevels,
-				oldLayout == ImageLayout.Undefined
-					? 0
-					: AccessFlags.ShaderReadBit,
-				newLayout == ImageLayout.TransferDstOptimal
-					? AccessFlags.TransferWriteBit
-					: AccessFlags.ShaderReadBit
-			);
+		entry.PendingUploadHasData |= hasData;
+		if (entry.HasPendingUpload) return;
 
-			_context.Vk.CmdPipelineBarrier(
-				commandBuffer,
-				oldLayout == ImageLayout.Undefined
-					? PipelineStageFlags.TopOfPipeBit
-					: PipelineStageFlags.FragmentShaderBit,
-				newLayout == ImageLayout.TransferDstOptimal
-					? PipelineStageFlags.TransferBit
-					: PipelineStageFlags.FragmentShaderBit,
-				0,
-				0,
-				null,
-				0,
-				null,
-				1,
-				in barrier
-			);
-		});
+		entry.HasPendingUpload = true;
+		_pendingUploads.Add(entry);
 	}
 
 
-	private unsafe void UploadImage(
+	private void MarkUsed(VulkanTextureEntry entry, int frameSlot)
+	{
+		if ((uint)frameSlot >= (uint)_slotUsed.Length) return;
+
+		var mask = 1u << frameSlot;
+		if ((entry.UsedFrameMask & mask) != 0) return;
+
+		entry.UsedFrameMask |= mask;
+		_slotUsed[frameSlot].Add(entry);
+	}
+
+
+	private void ReleaseFrame(int frameSlot)
+	{
+		var mask = 1u << frameSlot;
+		var used = _slotUsed[frameSlot];
+		foreach (var entry in used)
+		{
+			entry.UsedFrameMask &= ~mask;
+		}
+		used.Clear();
+
+		for (var index = _retiredEntries.Count - 1; index >= 0; index--)
+		{
+			var entry = _retiredEntries[index];
+			if (entry.HasPendingUpload || entry.UsedFrameMask != 0) continue;
+
+			DestroyEntry(entry);
+			_retiredEntries.RemoveAt(index);
+		}
+	}
+
+
+	private unsafe void RecordTransition(
+		CommandBuffer commandBuffer,
 		VulkanTextureEntry entry,
-		byte[] rgba,
+		ImageLayout oldLayout,
+		ImageLayout newLayout
+	)
+	{
+		var image = entry.Image.VkImage;
+		var barrier = CreateImageBarrier(
+			image.Image,
+			oldLayout,
+			newLayout,
+			0,
+			(uint)entry.MipLevels,
+			oldLayout == ImageLayout.Undefined
+				? 0
+				: AccessFlags.ShaderReadBit,
+			newLayout == ImageLayout.TransferDstOptimal
+				? AccessFlags.TransferWriteBit
+				: AccessFlags.ShaderReadBit
+		);
+
+		_context.Vk.CmdPipelineBarrier(
+			commandBuffer,
+			oldLayout == ImageLayout.Undefined
+				? PipelineStageFlags.TopOfPipeBit
+				: PipelineStageFlags.FragmentShaderBit,
+			newLayout == ImageLayout.TransferDstOptimal
+				? PipelineStageFlags.TransferBit
+				: PipelineStageFlags.FragmentShaderBit,
+			0,
+			0,
+			null,
+			0,
+			null,
+			1,
+			in barrier
+		);
+	}
+
+
+	private unsafe void RecordFullUpload(
+		CommandBuffer commandBuffer,
+		int frameSlot,
+		VulkanTextureEntry entry,
 		bool transitionFromShaderRead
 	)
 	{
 		var image = entry.Image.VkImage;
 		var mipLevels = (uint)entry.MipLevels;
 
-		_context.QueueManager.SubmitTransferCommands(commandBuffer =>
+		RecordTransition(
+			commandBuffer,
+			entry,
+			transitionFromShaderRead
+				? ImageLayout.ShaderReadOnlyOptimal
+				: ImageLayout.Undefined,
+			ImageLayout.TransferDstOptimal
+		);
+
+		var stagingSlice = _context.StagingBuffer.Write(frameSlot, entry.Pixels);
+		var bufferImageCopy = new BufferImageCopy
+		{
+			BufferOffset = stagingSlice.Offset,
+			BufferRowLength = 0,
+			BufferImageHeight = 0,
+			ImageSubresource =
+			{
+				AspectMask = ImageAspectFlags.ColorBit,
+				MipLevel = 0,
+				BaseArrayLayer = 0,
+				LayerCount = 1
+			},
+			ImageOffset = new Offset3D(0, 0, 0),
+			ImageExtent = image.Extent
+		};
+
+		_context.Vk.CmdCopyBufferToImage(
+			commandBuffer,
+			stagingSlice.Buffer,
+			image.Image,
+			ImageLayout.TransferDstOptimal,
+			1,
+			in bufferImageCopy
+		);
+
+		if (mipLevels == 1)
 		{
 			var barrier = CreateImageBarrier(
 				image.Image,
-				transitionFromShaderRead
-					? ImageLayout.ShaderReadOnlyOptimal
-					: ImageLayout.Undefined,
 				ImageLayout.TransferDstOptimal,
+				ImageLayout.ShaderReadOnlyOptimal,
 				0,
-				mipLevels,
-				transitionFromShaderRead
-					? AccessFlags.ShaderReadBit
-					: 0,
-				AccessFlags.TransferWriteBit
+				1,
+				AccessFlags.TransferWriteBit,
+				AccessFlags.ShaderReadBit
 			);
-
 			_context.Vk.CmdPipelineBarrier(
 				commandBuffer,
-				transitionFromShaderRead
-					? PipelineStageFlags.FragmentShaderBit
-					: PipelineStageFlags.TopOfPipeBit,
 				PipelineStageFlags.TransferBit,
+				PipelineStageFlags.FragmentShaderBit,
 				0,
 				0,
 				null,
@@ -488,40 +651,17 @@ internal sealed class VulkanTextureRegistry
 				1,
 				in barrier
 			);
-		});
+			return;
+		}
 
-		_context.StagingBuffer.CopyDataToImage(rgba, image.Image, image.Extent);
+		GenerateMipmaps(commandBuffer, image, mipLevels);
+	}
 
-		_context.QueueManager.SubmitTransferCommands(commandBuffer =>
-		{
-			if (mipLevels == 1)
-			{
-				var barrier = CreateImageBarrier(
-					image.Image,
-					ImageLayout.TransferDstOptimal,
-					ImageLayout.ShaderReadOnlyOptimal,
-					0,
-					1,
-					AccessFlags.TransferWriteBit,
-					AccessFlags.ShaderReadBit
-				);
-				_context.Vk.CmdPipelineBarrier(
-					commandBuffer,
-					PipelineStageFlags.TransferBit,
-					PipelineStageFlags.FragmentShaderBit,
-					0,
-					0,
-					null,
-					0,
-					null,
-					1,
-					in barrier
-				);
-				return;
-			}
 
-			GenerateMipmaps(commandBuffer, image, mipLevels);
-		});
+	private static ulong AlignUp(ulong value)
+	{
+		const ulong alignment = 16;
+		return (value + alignment - 1) & ~(alignment - 1);
 	}
 
 

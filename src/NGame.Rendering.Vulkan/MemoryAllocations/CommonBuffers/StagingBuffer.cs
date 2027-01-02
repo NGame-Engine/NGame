@@ -1,7 +1,5 @@
 using System.Numerics;
-using System.Runtime.InteropServices;
 using NGame.Rendering.Vulkan.Devices;
-using NGame.Rendering.Vulkan.Engine.Queues;
 using NGame.Rendering.Vulkan.MemoryAllocations.BufferAllocations;
 using NGame.Rendering.Vulkan.MemoryAllocations.MemoryAllocations;
 using Silk.NET.Vulkan;
@@ -11,173 +9,147 @@ namespace NGame.Rendering.Vulkan.MemoryAllocations.CommonBuffers;
 
 
 
-public class StagingBuffer(
+internal readonly record struct StagingBufferSlice(
+	Buffer Buffer,
+	ulong Offset,
+	ulong Size
+);
+
+
+
+internal sealed class StagingBuffer(
 	Vk vk,
 	VkDevice vkDevice,
 	BufferAllocator bufferAllocator,
-	QueueManager queueManager
+	int frameSlotCount
 ) : IDisposable
 {
-	private VkBuffer? VkBuffer { get; set; }
-	private bool IsHostCoherent { get; set; }
-	private IntPtr MappedPointer { get; set; }
+	private const ulong Alignment = 16;
+
+	private readonly StagingSlot[] _slots = CreateSlots(frameSlotCount);
 
 
-	public unsafe void CopyDataToBuffer<TUnmanaged>(
-		TUnmanaged[] items,
-		Buffer destinationBuffer,
-		ulong offset
-	) where TUnmanaged : unmanaged
+	public void BeginBatch(int frameSlot, ulong requiredSize)
 	{
-		var bytes = MemoryMarshal.AsBytes(items.AsSpan());
-		var sizeInByte = bytes.Length;
-		var vkBuffer = GetVkBuffer(sizeInByte);
+		var slot = GetSlot(frameSlot);
+		slot.UsedBytes = 0;
 
-		var mappedBuffer = new Span<byte>((void*)MappedPointer, sizeInByte);
-		bytes.CopyTo(mappedBuffer);
+		if (requiredSize == 0) return;
 
-		if (IsHostCoherent == false)
+		var requiredCapacity = AlignUp(requiredSize);
+		if (slot.Buffer is { } existing && existing.Size.InByte >= requiredCapacity)
 		{
-			var mappedMemoryRange =
-				new MappedMemoryRange
-				{
-					SType = StructureType.MappedMemoryRange,
-					Memory = vkBuffer.DeviceMemorySpot.VkDeviceMemory.DeviceMemory,
-					Size = (ulong)sizeInByte,
-					Offset = 0
-				};
-
-			vk.FlushMappedMemoryRanges(
-				vkDevice,
-				1,
-				in mappedMemoryRange
-			);
+			return;
 		}
 
-		queueManager.SubmitTransferCommands(commandBuffer =>
-		{
-			var bufferCopy =
-				new BufferCopy
-				{
-					Size = (ulong)sizeInByte,
-					DstOffset = offset
-				};
+		ReleaseSlot(slot);
 
-			vk.CmdCopyBuffer(
-				commandBuffer,
-				vkBuffer.Buffer,
-				destinationBuffer,
-				1,
-				in bufferCopy
-			);
-		});
-	}
-
-
-	public unsafe void CopyDataToImage(
-		ReadOnlySpan<byte> data,
-		Image destinationImage,
-		Extent3D extent
-	)
-	{
-		var sizeInByte = data.Length;
-		var vkBuffer = GetVkBuffer(sizeInByte);
-
-		var mappedBuffer = new Span<byte>((void*)MappedPointer, sizeInByte);
-		data.CopyTo(mappedBuffer);
-
-		if (IsHostCoherent == false)
-		{
-			var mappedMemoryRange =
-				new MappedMemoryRange
-				{
-					SType = StructureType.MappedMemoryRange,
-					Memory = vkBuffer.DeviceMemorySpot.VkDeviceMemory.DeviceMemory,
-					Size = (ulong)sizeInByte,
-					Offset = 0
-				};
-
-			vk.FlushMappedMemoryRanges(
-				vkDevice,
-				1,
-				in mappedMemoryRange
-			);
-		}
-
-		queueManager.SubmitTransferCommands(commandBuffer =>
-		{
-			var bufferImageCopy =
-				new BufferImageCopy
-				{
-					BufferOffset = 0,
-					BufferRowLength = 0,
-					BufferImageHeight = 0,
-					ImageSubresource =
-					{
-						AspectMask = ImageAspectFlags.ColorBit,
-						MipLevel = 0,
-						BaseArrayLayer = 0,
-						LayerCount = 1
-					},
-					ImageOffset = new Offset3D(0, 0, 0),
-					ImageExtent = extent
-				};
-
-			vk.CmdCopyBufferToImage(
-				commandBuffer,
-				vkBuffer.Buffer,
-				destinationImage,
-				ImageLayout.TransferDstOptimal,
-				1,
-				in bufferImageCopy
-			);
-		});
-	}
-
-
-	private VkBuffer GetVkBuffer(int requiredSize)
-	{
-		if ((int?)VkBuffer?.Size.InByte > requiredSize) return VkBuffer;
-
-		Dispose();
-
-		VkBuffer =
-			bufferAllocator.CreateBuffer(
+		var buffer = bufferAllocator.CreateBuffer(
 				new BufferCreateInfo
 				{
 					SType = StructureType.BufferCreateInfo,
-					Size = BitOperations.RoundUpToPowerOf2((ulong)requiredSize),
+					Size = BitOperations.RoundUpToPowerOf2(requiredCapacity),
 					Usage = BufferUsageFlags.TransferSrcBit,
 					SharingMode = SharingMode.Exclusive
 				},
 				new AllocationCreateInfo
 				{
-					HostAccess = HostAccess.SequentialWrite
+					HostAccess = HostAccess.SequentialWrite,
+					FlagsRequired = MemoryPropertyFlags.HostCoherentBit
 				},
 				nameof(StagingBuffer)
 			)
 			?? throw new InvalidOperationException();
 
+		slot.Buffer = buffer;
+		slot.MappedPointer = buffer.DeviceMemorySpot.MapMemory(vk, vkDevice);
+	}
 
-		IsHostCoherent =
-			VkBuffer
-				.DeviceMemorySpot
-				.VkDeviceMemory
-				.VkMemoryType
-				.HasFlag(MemoryPropertyFlags.HostCoherentBit);
 
-		MappedPointer = VkBuffer.DeviceMemorySpot.MapMemory(vk, vkDevice);
+	public unsafe StagingBufferSlice Write(
+		int frameSlot,
+		ReadOnlySpan<byte> data
+	)
+	{
+		var slot = GetSlot(frameSlot);
+		if (slot.Buffer is not { } buffer)
+		{
+			throw new InvalidOperationException("Staging buffer batch has not been started.");
+		}
 
-		return VkBuffer;
+		var offset = AlignUp(slot.UsedBytes);
+		var size = (ulong)data.Length;
+		if (offset + size > buffer.Size.InByte)
+		{
+			throw new InvalidOperationException("Staging buffer batch capacity exceeded.");
+		}
+
+		var mapped = new Span<byte>((void*)(slot.MappedPointer + (nint)offset), data.Length);
+		data.CopyTo(mapped);
+		slot.UsedBytes = offset + size;
+
+		return new StagingBufferSlice(buffer.Buffer, offset, size);
 	}
 
 
 	public void Dispose()
 	{
-		if (VkBuffer == null) return;
+		foreach (var slot in _slots)
+		{
+			ReleaseSlot(slot);
+		}
+	}
 
-		VkBuffer.DeviceMemorySpot.UnmapMemory(vk, vkDevice);
-		bufferAllocator.FreeBuffer(VkBuffer);
+
+	private StagingSlot GetSlot(int frameSlot)
+	{
+		if ((uint)frameSlot >= (uint)_slots.Length)
+		{
+			throw new ArgumentOutOfRangeException(nameof(frameSlot));
+		}
+
+		return _slots[frameSlot];
+	}
+
+
+	private void ReleaseSlot(StagingSlot slot)
+	{
+		if (slot.Buffer == null) return;
+
+		slot.Buffer.DeviceMemorySpot.UnmapMemory(vk, vkDevice);
+		bufferAllocator.FreeBuffer(slot.Buffer);
+		slot.Buffer = null;
+		slot.MappedPointer = 0;
+		slot.UsedBytes = 0;
+	}
+
+
+	private static StagingSlot[] CreateSlots(int count)
+	{
+		if (count <= 0)
+		{
+			throw new ArgumentOutOfRangeException(nameof(count));
+		}
+
+		var slots = new StagingSlot[count];
+		for (var index = 0; index < slots.Length; index++)
+		{
+			slots[index] = new StagingSlot();
+		}
+
+		return slots;
+	}
+
+
+	private static ulong AlignUp(ulong value) =>
+		(value + Alignment - 1) & ~(Alignment - 1);
+
+
+
+	private sealed class StagingSlot
+	{
+		public VkBuffer? Buffer { get; set; }
+		public nint MappedPointer { get; set; }
+		public ulong UsedBytes { get; set; }
 	}
 }
-

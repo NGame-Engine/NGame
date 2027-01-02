@@ -11,8 +11,6 @@ namespace NGame.Rendering.Vulkan;
 
 internal sealed class VulkanSwapChain : IDisposable
 {
-	private const int MaxFramesInFlight = 2;
-
 	private readonly VulkanGraphicsContext _context;
 	private readonly KhrSwapchain _khrSwapchain;
 	private readonly SurfaceFormatKHR _surfaceFormat;
@@ -32,7 +30,7 @@ internal sealed class VulkanSwapChain : IDisposable
 	public RenderPass RenderPass => _renderPass;
 	public Extent2D Extent => _extent;
 	public SurfaceFormatKHR SurfaceFormat => _surfaceFormat;
-	public int FrameCount => MaxFramesInFlight;
+	public int FrameCount => VulkanFrameConstants.FramesInFlight;
 
 
 	public VulkanSwapChain(
@@ -74,7 +72,6 @@ internal sealed class VulkanSwapChain : IDisposable
 
 
 	public unsafe bool BeginFrame(
-		Vector4 clearColor,
 		out VulkanRenderTarget target
 	)
 	{
@@ -142,6 +139,19 @@ internal sealed class VulkanSwapChain : IDisposable
 		};
 		vk.BeginCommandBuffer(commandBuffer, in beginInfo).EnsureSuccess();
 
+		target = new VulkanRenderTarget(commandBuffer, _currentFrameIndex, _extent);
+		return true;
+	}
+
+
+	public unsafe void BeginRenderPass(
+		Vector4 clearColor,
+		in VulkanRenderTarget target
+	)
+	{
+		ThrowIfDisposed();
+
+		var commandBuffer = target.CommandBuffer;
 		var clearValue = new ClearValue
 		{
 			Color = new ClearColorValue
@@ -157,7 +167,7 @@ internal sealed class VulkanSwapChain : IDisposable
 		{
 			SType = StructureType.RenderPassBeginInfo,
 			RenderPass = _renderPass,
-			Framebuffer = _images[imageIndex].Framebuffer,
+			Framebuffer = _images[_currentImageIndex].Framebuffer,
 			RenderArea =
 			{
 				Offset = { X = 0, Y = 0 },
@@ -167,14 +177,11 @@ internal sealed class VulkanSwapChain : IDisposable
 			PClearValues = &clearValue
 		};
 
-		vk.CmdBeginRenderPass(
+		_context.Vk.CmdBeginRenderPass(
 			commandBuffer,
 			in renderPassBeginInfo,
 			SubpassContents.Inline
 		);
-
-		target = new VulkanRenderTarget(commandBuffer, _currentFrameIndex, _extent);
-		return true;
 	}
 
 
@@ -230,7 +237,7 @@ internal sealed class VulkanSwapChain : IDisposable
 			in presentInfo
 		);
 
-		_currentFrameIndex = (_currentFrameIndex + 1) % MaxFramesInFlight;
+		_currentFrameIndex = (_currentFrameIndex + 1) % VulkanFrameConstants.FramesInFlight;
 
 		if (
 			presentResult == Result.ErrorOutOfDateKhr ||
@@ -517,7 +524,7 @@ internal sealed class VulkanSwapChain : IDisposable
 		vk.CreateCommandPool(device, in commandPoolCreateInfo, null, out _commandPool)
 			.EnsureSuccess();
 
-		var commandBuffers = new CommandBuffer[MaxFramesInFlight];
+		var commandBuffers = new CommandBuffer[VulkanFrameConstants.FramesInFlight];
 		vk.AllocateCommandBuffers(
 			device,
 			[
@@ -532,8 +539,8 @@ internal sealed class VulkanSwapChain : IDisposable
 			commandBuffers
 		).EnsureSuccess();
 
-		var frames = new FrameResources[MaxFramesInFlight];
-		for (var index = 0; index < MaxFramesInFlight; index++)
+		var frames = new FrameResources[VulkanFrameConstants.FramesInFlight];
+		for (var index = 0; index < VulkanFrameConstants.FramesInFlight; index++)
 		{
 			var semaphoreCreateInfo = new SemaphoreCreateInfo
 			{
