@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using ErrorOr;
+using Microsoft.Extensions.Logging;
 using NGame.Editor.Core.Assets;
 using NGame.Editor.Core.History;
 using NGame.Editor.Core.Palettes;
@@ -17,7 +18,6 @@ public interface ISolutionSessionFactory
 	Task<ErrorOr<ISolutionSession>> Create(
 		string solutionFilePath,
 		string? mainProjectFilePath,
-		Action<string> log,
 		CancellationToken ct = default
 	);
 }
@@ -25,9 +25,11 @@ public interface ISolutionSessionFactory
 
 
 internal sealed class SolutionSessionFactory(
+	ILogger<SolutionSessionFactory> logger,
 	ISolutionLayoutReader layoutReader,
 	ISolutionBuilder solutionBuilder,
 	IServiceProvider services,
+	EditorPluginLoader editorPluginLoader,
 	IEditorHistory history,
 	IEditorMutations mutations
 ) : ISolutionSessionFactory
@@ -35,27 +37,26 @@ internal sealed class SolutionSessionFactory(
 	public async Task<ErrorOr<ISolutionSession>> Create(
 		string solutionFilePath,
 		string? mainProjectFilePath,
-		Action<string> log,
 		CancellationToken ct = default
 	)
 	{
-		var layoutResult = await layoutReader.Read(solutionFilePath, log, ct);
+		var layoutResult = await layoutReader.Read(solutionFilePath, ct);
 		if (layoutResult.IsError) return layoutResult.Errors;
 
 		var layout = layoutResult.Value;
 
-		var mainProject = ResolveMainProject(layout, mainProjectFilePath, log);
+		var mainProject = ResolveMainProject(layout, mainProjectFilePath);
 
 		var projectsToBuild = mainProject is null
 			? layout.Projects.Select(x => x.FilePath).ToList()
 			: [mainProject.FilePath];
 
-		var buildResult = await solutionBuilder.Build(projectsToBuild, log, ct);
+		var buildResult = await solutionBuilder.Build(projectsToBuild, ct);
 		if (buildResult.IsError) return buildResult.Errors;
 
 		var assemblyPaths = buildResult.Value;
 
-		return Load(layout, mainProject, assemblyPaths, log, services, history, mutations);
+		return Load(layout, mainProject, assemblyPaths);
 	}
 
 
@@ -63,10 +64,9 @@ internal sealed class SolutionSessionFactory(
 	// enough and the heads of the other platforms stay untouched. Only projects
 	// listed in the solution are candidates; folders inside the solution
 	// directory are not scanned.
-	internal static SolutionProject? ResolveMainProject(
+	internal SolutionProject? ResolveMainProject(
 		SolutionLayout layout,
-		string? mainProjectFilePath,
-		Action<string> log
+		string? mainProjectFilePath
 	)
 	{
 		if (mainProjectFilePath is not null)
@@ -75,7 +75,7 @@ internal sealed class SolutionSessionFactory(
 
 			if (mainProject is { ProducesExecutable: true }) return mainProject;
 
-			log(
+			logger.LogError(
 				mainProject is null
 					? $"'{mainProjectFilePath}' is not a project of {Path.GetFileName(layout.FilePath)}"
 					: $"'{mainProjectFilePath}' does not produce an executable"
@@ -86,21 +86,17 @@ internal sealed class SolutionSessionFactory(
 	}
 
 
-	private static ErrorOr<ISolutionSession> Load(
+	private  ErrorOr<ISolutionSession> Load(
 		SolutionLayout layout,
 		SolutionProject? mainProject,
-		IReadOnlyList<string> assemblyPaths,
-		Action<string> log,
-		IServiceProvider services,
-		IEditorHistory history,
-		IEditorMutations mutations
+		IReadOnlyList<string> assemblyPaths
 	)
 	{
 		var context = new ProjectAssemblyContext(assemblyPaths);
 
 		try
 		{
-			var assemblies = LoadProjectAssemblies(context, assemblyPaths, log);
+			var assemblies = LoadProjectAssemblies(context, assemblyPaths);
 
 			// The loader would hand the game this editor's Contracts whatever it
 			// asks for, so the version is checked here instead.
@@ -122,10 +118,9 @@ internal sealed class SolutionSessionFactory(
 			var types = ProjectTypeScanner.Scan(assemblies);
 			var jsonOptions = CreateJsonOptions(assemblies);
 			var palettes = new PaletteIndex(assets, types, jsonOptions);
-			var plugins = EditorPluginLoader.Load(
+			var plugins = editorPluginLoader.Load(
 				context,
 				assemblyPaths,
-				log,
 				services
 			);
 
@@ -151,10 +146,9 @@ internal sealed class SolutionSessionFactory(
 	}
 
 
-	private static List<Assembly> LoadProjectAssemblies(
+	private  List<Assembly> LoadProjectAssemblies(
 		ProjectAssemblyContext context,
-		IReadOnlyList<string> assemblyPaths,
-		Action<string> log
+		IReadOnlyList<string> assemblyPaths
 	)
 	{
 		var roots = new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
@@ -168,7 +162,7 @@ internal sealed class SolutionSessionFactory(
 			// can compile to the same one.
 			if (!projectAssemblyNames.Add(assemblyName.Name!))
 			{
-				log(
+				logger.LogInformation(
 					$"Skipped '{Path.GetFileName(assemblyPath)}': " +
 					$"another project already produced '{assemblyName.Name}'"
 				);

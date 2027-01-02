@@ -48,8 +48,7 @@ public sealed class SolutionSessionProvider(
 		await sessionFactory
 			.Create(
 				solutionId.SolutionFilePath.PathExport,
-				mainProjectPath,
-				line => logger.LogInformation("{Line}", line)
+				mainProjectPath
 			)
 			.ThenDo(session =>
 			{

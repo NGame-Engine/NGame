@@ -1,4 +1,5 @@
 using System.Reflection;
+using Microsoft.Extensions.Logging;
 using NGame.Editor;
 using NGame.Editor.Core.Icons;
 using NGame.Editor.Core.Projects;
@@ -7,15 +8,14 @@ namespace NGame.Editor.Core.Plugins;
 
 
 
-internal static class EditorPluginLoader
+internal class EditorPluginLoader(ILogger<EditorPluginLoader> logger)
 {
 	public const string PluginDirectoryName = "ngame-editor-plugins";
 
 
-	public static EditorPluginSession Load(
+	public EditorPluginSession Load(
 		ProjectAssemblyContext context,
 		IReadOnlyList<string> assemblyPaths,
-		Action<string> log,
 		IServiceProvider? services = null
 	)
 	{
@@ -46,19 +46,18 @@ internal static class EditorPluginLoader
 
 		foreach (var pluginPath in pluginPaths)
 		{
-			LoadPlugin(pluginPath, context, session, loadedAssemblyNames, log, services);
+			LoadPlugin(pluginPath, context, session, loadedAssemblyNames, services);
 		}
 
 		return session;
 	}
 
 
-	private static void LoadPlugin(
+	private  void LoadPlugin(
 		string pluginPath,
 		ProjectAssemblyContext context,
 		EditorPluginSession session,
 		HashSet<string> loadedAssemblyNames,
-		Action<string> log,
 		IServiceProvider? services
 	)
 	{
@@ -71,7 +70,7 @@ internal static class EditorPluginLoader
 		}
 		catch (Exception e) when (e is BadImageFormatException or IOException)
 		{
-			log($"Skipped editor plugin '{fileName}': {e.Message}");
+			logger.LogWarning($"Skipped editor plugin '{fileName}': {e.Message}");
 			return;
 		}
 
@@ -84,7 +83,7 @@ internal static class EditorPluginLoader
 		}
 		catch (Exception e) when (e is BadImageFormatException or IOException)
 		{
-			log($"Skipped editor plugin '{fileName}': {e.Message}");
+			logger.LogError($"Skipped editor plugin '{fileName}': {e.Message}");
 			return;
 		}
 
@@ -92,7 +91,7 @@ internal static class EditorPluginLoader
 
 		if (!EditorApiCompatibility.IsSupported(requiredVersion))
 		{
-			log(
+			logger.LogError(
 				$"Skipped editor plugin '{assemblyName}': it was built against " +
 				$"NGame.Editor {Format(requiredVersion)}, and this editor has " +
 				$"{Format(EditorApiCompatibility.EditorVersion)}"
@@ -107,7 +106,7 @@ internal static class EditorPluginLoader
 		}
 		catch (Exception e) when (e is BadImageFormatException or IOException)
 		{
-			log($"Unable to load editor plugin '{assemblyName}': {e.Message}");
+			logger.LogError($"Unable to load editor plugin '{assemblyName}': {e.Message}");
 			return;
 		}
 
@@ -121,16 +120,15 @@ internal static class EditorPluginLoader
 
 		foreach (var pluginType in pluginTypes)
 		{
-			ConfigurePlugin(assemblyName, pluginType, session, log, services);
+			ConfigurePlugin(assemblyName, pluginType, session, services);
 		}
 	}
 
 
-	private static void ConfigurePlugin(
+	private  void ConfigurePlugin(
 		string assemblyName,
 		Type pluginType,
 		EditorPluginSession session,
-		Action<string> log,
 		IServiceProvider? services
 	)
 	{
@@ -140,7 +138,7 @@ internal static class EditorPluginLoader
 		{
 			if (Activator.CreateInstance(pluginType) is not IEditorPlugin plugin)
 			{
-				log($"Unable to create editor plugin '{pluginType.FullName}'");
+				logger.LogError($"Unable to create editor plugin '{pluginType.FullName}'");
 				return;
 			}
 
@@ -148,7 +146,7 @@ internal static class EditorPluginLoader
 		}
 		catch (Exception e)
 		{
-			log(
+			logger.LogError(
 				$"Editor plugin '{assemblyName}' failed: {e.GetType().Name}: {e.Message}"
 			);
 			return;
@@ -162,7 +160,7 @@ internal static class EditorPluginLoader
 			}
 			catch (InvalidOperationException e)
 			{
-				log(e.Message);
+				logger.LogError(e.Message);
 			}
 		}
 
@@ -170,8 +168,7 @@ internal static class EditorPluginLoader
 			assemblyName,
 			pluginType.Assembly,
 			session,
-			registry.Icons,
-			log
+			registry.Icons
 		);
 
 		foreach (var (discriminator, provider) in registry.AssetPreviewProviders)
@@ -186,12 +183,11 @@ internal static class EditorPluginLoader
 	}
 
 
-	private static void CommitIcons(
+	private void CommitIcons(
 		string assemblyName,
 		Assembly pluginAssembly,
 		EditorPluginSession session,
-		IEnumerable<StagedIcon> icons,
-		Action<string> log
+		IEnumerable<StagedIcon> icons
 	)
 	{
 		foreach (var icon in icons)
@@ -199,7 +195,7 @@ internal static class EditorPluginLoader
 			using var stream = pluginAssembly.GetManifestResourceStream(icon.ResourceName);
 			if (stream == null)
 			{
-				log(
+				logger.LogError(
 					$"Editor plugin '{assemblyName}': icon resource " +
 					$"'{icon.ResourceName}' was not found"
 				);

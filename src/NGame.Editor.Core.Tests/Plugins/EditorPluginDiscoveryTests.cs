@@ -35,17 +35,17 @@ public class EditorPluginDiscoveryTests
 		try
 		{
 			var context = new ProjectAssemblyContext([gameAssemblyPath]);
-			var log = new List<string>();
+			var logger = new RecordingLogger<EditorPluginLoader>();
 			var icons = new EditorIconLibrary();
 			var services = Substitute.For<IServiceProvider>();
 			services.GetService(typeof(IEditorIconLibrary)).Returns(icons);
 
 			try
 			{
-				using var session = EditorPluginLoader.Load(
+				var loader = new EditorPluginLoader(logger);
+				using var session = loader.Load(
 					context,
 					[gameAssemblyPath],
-					log.Add,
 					services
 				);
 
@@ -69,7 +69,7 @@ public class EditorPluginDiscoveryTests
 					.Should()
 					.Equal(["NGame.Engine.Editor"]);
 				session.FindFilePreviewProvider(".png").Should().NotBeNull();
-				log.Should().BeEmpty();
+				logger.Entries.Should().BeEmpty();
 			}
 			finally
 			{

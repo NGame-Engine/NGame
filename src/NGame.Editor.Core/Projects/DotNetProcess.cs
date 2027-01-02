@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using Microsoft.Extensions.Logging;
 
 namespace NGame.Editor.Core.Projects;
 
@@ -12,12 +13,11 @@ internal sealed record DotNetProcessResult(int ExitCode, string Output)
 
 
 
-internal static class DotNetProcess
+internal class DotNetProcess(ILogger<DotNetProcess> logger)
 {
-	public static async Task<DotNetProcessResult> Run(
+	public async Task<DotNetProcessResult> Run(
 		IReadOnlyList<string> arguments,
 		string workingDirectory,
-		Action<string> log,
 		CancellationToken ct
 	)
 	{
@@ -60,7 +60,7 @@ internal static class DotNetProcess
 				output.AppendLine(line);
 			}
 
-			log(line);
+			logger.LogInformation(line);
 		}
 	}
 }

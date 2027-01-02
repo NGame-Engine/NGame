@@ -1,5 +1,9 @@
 using AwesomeAssertions;
+using Microsoft.Extensions.Logging;
+using NGame.Editor.Core.History;
+using NGame.Editor.Core.Plugins;
 using NGame.Editor.Core.Projects;
+using NSubstitute;
 
 namespace NGame.Editor.Core.Tests.Projects;
 
@@ -26,7 +30,7 @@ public class SolutionLayoutTests
 			"""
 		);
 
-		var result = await new SolutionLayoutReader().Read(projectFilePath, _ => { });
+		var result = await CreateLayoutReader().Read(projectFilePath);
 
 		var layout = result.Value;
 		layout.FilePath.Should().Be(projectFilePath);
@@ -47,7 +51,7 @@ public class SolutionLayoutTests
 			"""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup /></Project>"""
 		);
 
-		var result = await new SolutionLayoutReader().Read(projectFilePath, _ => { });
+		var result = await CreateLayoutReader().Read(projectFilePath);
 
 		result.Value.OnlyExecutableProject.Should().BeNull();
 	}
@@ -109,8 +113,8 @@ public class SolutionLayoutTests
 		var android = Project("MyGame.Android", producesExecutable: true);
 		var layout = CreateLayout(common, desktop, android);
 
-		SolutionSessionFactory
-			.ResolveMainProject(layout, null, _ => { })
+		CreateSessionFactory()
+			.ResolveMainProject(layout, null)
 			.Should()
 			.Be(desktop);
 	}
@@ -123,11 +127,10 @@ public class SolutionLayoutTests
 		var android = Project("MyGame.Android", producesExecutable: true);
 		var layout = CreateLayout(desktop, android);
 
-		SolutionSessionFactory
+		CreateSessionFactory()
 			.ResolveMainProject(
 				layout,
-				Path.Combine("MyGame.Android", "MyGame.Android.csproj"),
-				_ => { }
+				Path.Combine("MyGame.Android", "MyGame.Android.csproj")
 			)
 			.Should()
 			.Be(android);
@@ -140,17 +143,18 @@ public class SolutionLayoutTests
 		var common = Project("MyGame.Common", producesExecutable: false);
 		var desktop = Project("MyGame.Desktop", producesExecutable: true);
 		var layout = CreateLayout(common, desktop);
-		var logged = new List<string>();
+		var logger = new RecordingLogger<SolutionSessionFactory>();
 
-		SolutionSessionFactory
+		CreateSessionFactory(logger)
 			.ResolveMainProject(
 				layout,
-				Path.Combine("MyGame.Common", "MyGame.Common.csproj"),
-				logged.Add
+				Path.Combine("MyGame.Common", "MyGame.Common.csproj")
 			)
 			.Should()
 			.Be(desktop);
-		logged.Should().ContainSingle();
+		logger.Entries.Should().ContainSingle()
+			.Which.Level.Should()
+			.Be(LogLevel.Error);
 	}
 
 
@@ -159,17 +163,18 @@ public class SolutionLayoutTests
 	{
 		var desktop = Project("MyGame.Desktop", producesExecutable: true);
 		var layout = CreateLayout(desktop);
-		var logged = new List<string>();
+		var logger = new RecordingLogger<SolutionSessionFactory>();
 
-		SolutionSessionFactory
+		CreateSessionFactory(logger)
 			.ResolveMainProject(
 				layout,
-				Path.Combine("Elsewhere", "Other", "Other.csproj"),
-				logged.Add
+				Path.Combine("Elsewhere", "Other", "Other.csproj")
 			)
 			.Should()
 			.Be(desktop);
-		logged.Should().ContainSingle();
+		logger.Entries.Should().ContainSingle()
+			.Which.Level.Should()
+			.Be(LogLevel.Error);
 	}
 
 
@@ -179,8 +184,8 @@ public class SolutionLayoutTests
 		var common = Project("MyGame.Common", producesExecutable: false);
 		var layout = CreateLayout(common);
 
-		SolutionSessionFactory
-			.ResolveMainProject(layout, null, _ => { })
+		CreateSessionFactory()
+			.ResolveMainProject(layout, null)
 			.Should()
 			.BeNull();
 	}
@@ -223,6 +228,24 @@ public class SolutionLayoutTests
 			.Should()
 			.Be(Path.Combine("MyGame.Desktop", "MyGame.Desktop.csproj"));
 	}
+
+
+	private static SolutionLayoutReader CreateLayoutReader() =>
+		new(new DotNetProcess(new RecordingLogger<DotNetProcess>()));
+
+
+	private static SolutionSessionFactory CreateSessionFactory(
+		RecordingLogger<SolutionSessionFactory>? logger = null
+	) =>
+		new(
+			logger ?? new RecordingLogger<SolutionSessionFactory>(),
+			Substitute.For<ISolutionLayoutReader>(),
+			Substitute.For<ISolutionBuilder>(),
+			Substitute.For<IServiceProvider>(),
+			new EditorPluginLoader(new RecordingLogger<EditorPluginLoader>()),
+			Substitute.For<IEditorHistory>(),
+			Substitute.For<IEditorMutations>()
+		);
 
 
 	private static SolutionProject Project(string name, bool producesExecutable) =>

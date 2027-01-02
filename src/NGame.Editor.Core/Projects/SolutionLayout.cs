@@ -13,7 +13,10 @@ public sealed record SolutionProject(string FilePath, bool ProducesExecutable)
 
 
 
-public sealed record SolutionLayout(string FilePath, IReadOnlyList<SolutionProject> Projects)
+public sealed record SolutionLayout(
+	string FilePath,
+	IReadOnlyList<SolutionProject> Projects
+)
 {
 	public string Directory => Path.GetDirectoryName(FilePath)!;
 
@@ -52,21 +55,21 @@ public interface ISolutionLayoutReader
 {
 	Task<ErrorOr<SolutionLayout>> Read(
 		string solutionFilePath,
-		Action<string> log,
 		CancellationToken ct = default
 	);
 }
 
 
 
-internal sealed class SolutionLayoutReader : ISolutionLayoutReader
+internal sealed class SolutionLayoutReader(
+	DotNetProcess dotNetProcess
+) : ISolutionLayoutReader
 {
 	private const string ProjectExtension = ".csproj";
 
 
 	public async Task<ErrorOr<SolutionLayout>> Read(
 		string solutionFilePath,
-		Action<string> log,
 		CancellationToken ct = default
 	)
 	{
@@ -79,7 +82,7 @@ internal sealed class SolutionLayoutReader : ISolutionLayoutReader
 			return Create(absolutePath, [absolutePath]);
 		}
 
-		var listResult = await ListProjectFilePaths(absolutePath, log, ct);
+		var listResult = await ListProjectFilePaths(absolutePath, ct);
 		if (listResult.IsError) return listResult.Errors;
 
 		return Create(absolutePath, listResult.Value);
@@ -98,28 +101,28 @@ internal sealed class SolutionLayoutReader : ISolutionLayoutReader
 		);
 
 
-	private static async Task<ErrorOr<IReadOnlyList<string>>> ListProjectFilePaths(
+	private async Task<ErrorOr<IReadOnlyList<string>>> ListProjectFilePaths(
 		string solutionFilePath,
-		Action<string> log,
 		CancellationToken ct
 	)
 	{
 		var solutionDirectory = Path.GetDirectoryName(solutionFilePath)!;
 
-		var list = await DotNetProcess.Run(
+		var list = await dotNetProcess.Run(
 			["sln", solutionFilePath, "list"],
 			solutionDirectory,
-			log,
 			ct
 		);
 
 		if (!list.IsSuccess)
 		{
-			return Error.Failure("Unable to read the projects of the solution", list.Output);
+			return Error.Failure("Unable to read the projects of the solution",
+				list.Output);
 		}
 
 		var projectFilePaths = list.Output
-			.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+			.Split('\n',
+				StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
 			.Where(x => x.EndsWith(ProjectExtension, StringComparison.OrdinalIgnoreCase))
 			.Select(x => Path.GetFullPath(Path.Combine(solutionDirectory, x)))
 			.ToList();
