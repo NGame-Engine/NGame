@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>NGame.Rendering.Vulkan</RootNamespace>
+    <IsTrimmable>true</IsTrimmable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>NGame.Rendering.Vulkan</PackageId>
+    <VersionPrefix>0.0.1</VersionPrefix>
+    <Description>Vulkan renderer for NGame</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>nuget-logo.png</PackageIcon>
+    <PackageTags>$(PackageTags);Vulkan;Rendering</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="nuget-logo.png" Pack="true" PackagePath=""/>
+    <None Include="README.md" Pack="true" PackagePath=""/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.SourceLink.GitHub">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Silk.NET.Vulkan" />
+    <PackageReference Include="Silk.NET.Vulkan.Extensions.EXT" />
+    <PackageReference Include="Silk.NET.Vulkan.Extensions.KHR" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NGame.Contracts\NGame.Contracts.csproj" />
+    <ProjectReference Include="..\NGame.Engine\NGame.Engine.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <NgVulkanShaderOutputDir>$(MSBuildProjectDirectory)\obj\$(Configuration)\$(TargetFramework)\NgShaders\</NgVulkanShaderOutputDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(NgVulkanShaderOutputDir)sprite.vert.spv" LogicalName="NGame.Rendering.Vulkan.Shaders.sprite.vert.spv" />
+    <EmbeddedResource Include="$(NgVulkanShaderOutputDir)sprite.frag.spv" LogicalName="NGame.Rendering.Vulkan.Shaders.sprite.frag.spv" />
+    <EmbeddedResource Include="$(NgVulkanShaderOutputDir)tilemap.vert.spv" LogicalName="NGame.Rendering.Vulkan.Shaders.tilemap.vert.spv" />
+    <EmbeddedResource Include="$(NgVulkanShaderOutputDir)tilemap.frag.spv" LogicalName="NGame.Rendering.Vulkan.Shaders.tilemap.frag.spv" />
+    <EmbeddedResource Include="$(NgVulkanShaderOutputDir)triangle.vert.spv" LogicalName="NGame.Rendering.Vulkan.Shaders.triangle.vert.spv" />
+    <EmbeddedResource Include="$(NgVulkanShaderOutputDir)triangle.frag.spv" LogicalName="NGame.Rendering.Vulkan.Shaders.triangle.frag.spv" />
+  </ItemGroup>
+
+  <Target Name="NgCompileVulkanShaders" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <GlslcPath Condition="'$(GlslcPath)' == '' and '$(VULKAN_SDK)' != '' and '$(OS)' == 'Windows_NT'">$(VULKAN_SDK)\Bin\glslc.exe</GlslcPath>
+      <GlslcPath Condition="'$(GlslcPath)' == '' and '$(VULKAN_SDK)' != '' and '$(OS)' != 'Windows_NT'">$(VULKAN_SDK)/bin/glslc</GlslcPath>
+    </PropertyGroup>
+    <ItemGroup>
+      <NgVulkanShader Include="Shaders\*.vert;Shaders\*.frag" />
+      <NgVulkanCompiledShader Include="Shaders\Compiled\*.spv" />
+    </ItemGroup>
+    <MakeDir Directories="$(NgVulkanShaderOutputDir)" />
+    <Exec Command="&quot;$(GlslcPath)&quot; &quot;%(NgVulkanShader.FullPath)&quot; -o &quot;$(NgVulkanShaderOutputDir)%(NgVulkanShader.Filename)%(NgVulkanShader.Extension).spv&quot;"
+          Condition="'$(GlslcPath)' != '' and Exists('$(GlslcPath)') and '@(NgVulkanShader)' != ''" />
+    <Copy SourceFiles="@(NgVulkanCompiledShader)"
+          DestinationFolder="$(NgVulkanShaderOutputDir)"
+          SkipUnchangedFiles="true"
+          Condition="('$(GlslcPath)' == '' or !Exists('$(GlslcPath)')) and '@(NgVulkanCompiledShader)' != ''" />
+    <Error Condition="!Exists('$(NgVulkanShaderOutputDir)sprite.vert.spv')"
+           Text="Vulkan shaders could not be compiled: glslc was not found and Shaders\Compiled fallback shaders are missing." />
+  </Target>
+
+</Project>
