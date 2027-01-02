@@ -12,6 +12,7 @@ namespace NGame.Editor.App.Widgets.FileBrowsers.Views;
 public interface IDirectoryOverviewPresenter
 {
 	void ChangeRootDirectory(IAbsoluteDirectoryPath projectDirectory);
+	void RefreshRootDirectory();
 	void AddPath(FileSystemEventArgs e);
 	void ChangeAtPath(FileSystemEventArgs e);
 	void RemovePath(FileSystemEventArgs e);
@@ -36,6 +37,31 @@ public class DirectoryOverviewPresenter(
 
 		AddDirectoryRecursively(directoryOverviewViewModel.RootDirectory, projectDirectory);
 		directoryOverviewViewModel.RefreshFilter();
+	}
+
+
+	public void RefreshRootDirectory()
+	{
+		var root = directoryOverviewViewModel.RootDirectory;
+		if (root == null) return;
+
+		var selectedPaths = directoryOverviewViewModel.SelectedDirectories
+			.Select(x => x.AbsoluteDirectoryPath.PathExport)
+			.ToList();
+
+		ChangeRootDirectory(root.AbsoluteDirectoryPath);
+
+		foreach (var path in selectedPaths)
+		{
+			var directory = FindDirectory(
+				directoryOverviewViewModel.RootDirectory!,
+				DirectoryPath.ParseAbsolute(path)
+			);
+			if (directory != null)
+			{
+				directoryOverviewViewModel.SelectedDirectories.Add(directory);
+			}
+		}
 	}
 
 

@@ -144,14 +144,16 @@ internal sealed class SolutionLayoutReader(
 		try
 		{
 			var outputType = XDocument
-				.Load(projectFilePath)
+				.Load(DotNetProcess.NormalizePath(projectFilePath))
 				.Descendants()
 				.FirstOrDefault(x => x.Name.LocalName == "OutputType")
 				?.Value.Trim();
 
 			return outputType is "Exe" or "WinExe";
 		}
-		catch (Exception e) when (e is IOException or XmlException)
+		catch (Exception e) when (
+			e is IOException or XmlException or UriFormatException
+		)
 		{
 			return false;
 		}

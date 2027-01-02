@@ -43,6 +43,63 @@ public class SolutionLayoutTests
 
 
 	[Fact]
+	public async Task ReadsExecutableProjectFromExtendedWindowsPath()
+	{
+		if (!OperatingSystem.IsWindows()) return;
+
+		using var project = new TempProject();
+		var projectFilePath = project.Write(
+			"MyGame.csproj",
+			"""
+			<Project Sdk="Microsoft.NET.Sdk">
+				<PropertyGroup>
+					<OutputType>Exe</OutputType>
+				</PropertyGroup>
+			</Project>
+			"""
+		);
+		var extendedPath = @"\\?\" + projectFilePath;
+
+		var result = await CreateLayoutReader().Read(extendedPath);
+
+		result.IsError.Should().BeFalse();
+		var solutionProject = result.Value.Projects.Should().ContainSingle().Subject;
+		solutionProject.ProducesExecutable.Should().BeTrue();
+	}
+
+
+	[Fact]
+	public void FindsAndroidAssetProbeDirectories()
+	{
+		using var project = new TempProject();
+		var projectDirectory = Path.Combine(project.Root, "Game");
+		var targetDirectory = Path.Combine(
+			projectDirectory,
+			"bin",
+			"Debug",
+			"net10.0-android"
+		);
+		var assetDirectory = Path.Combine(
+			projectDirectory,
+			"obj",
+			"Debug",
+			"net10.0-android",
+			"android",
+			"assets",
+			"arm64-v8a"
+		);
+		Directory.CreateDirectory(targetDirectory);
+		Directory.CreateDirectory(assetDirectory);
+
+		var directories = ProjectAssemblyContext
+			.FindPlatformDependencyDirectories(Path.Combine(targetDirectory, "Game.dll"))
+			.ToList();
+
+		directories.Should().Equal(assetDirectory);
+	}
+
+
+	[Fact]
 	public async Task TreatsAProjectWithoutAnOutputTypeAsALibrary()
 	{
 		using var project = new TempProject();

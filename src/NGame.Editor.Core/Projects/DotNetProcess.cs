@@ -25,7 +25,7 @@ internal class DotNetProcess(ILogger<DotNetProcess> logger)
 		process.StartInfo = new ProcessStartInfo
 		{
 			FileName = "dotnet",
-			WorkingDirectory = workingDirectory,
+			WorkingDirectory = NormalizePath(workingDirectory),
 			CreateNoWindow = true,
 			UseShellExecute = false,
 			RedirectStandardOutput = true,
@@ -34,7 +34,7 @@ internal class DotNetProcess(ILogger<DotNetProcess> logger)
 
 		foreach (var argument in arguments)
 		{
-			process.StartInfo.ArgumentList.Add(argument);
+			process.StartInfo.ArgumentList.Add(NormalizePath(argument));
 		}
 
 		var output = new StringBuilder();
@@ -62,5 +62,16 @@ internal class DotNetProcess(ILogger<DotNetProcess> logger)
 
 			logger.LogInformation(line);
 		}
+	}
+
+
+	internal static string NormalizePath(string value)
+	{
+		if (!value.StartsWith(@"\\?\", StringComparison.Ordinal)) return value;
+
+		var withoutPrefix = value[4..];
+		return withoutPrefix.StartsWith(@"UNC\", StringComparison.Ordinal)
+			? @"\\" + withoutPrefix[4..]
+			: withoutPrefix;
 	}
 }
