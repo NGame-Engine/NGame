@@ -1,4 +1,4 @@
-using NGame.Engine;
+using NGame.Rendering;
 using Silk.NET.OpenGL;
 
 namespace NGame.Platform.Desktop.Graphics.Apis;

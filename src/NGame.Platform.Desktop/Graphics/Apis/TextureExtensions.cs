@@ -1,4 +1,4 @@
-using NGame.Engine;
+using NGame.Rendering;
 using Silk.NET.OpenGL;
 using TextureWrapMode = Silk.NET.OpenGL.TextureWrapMode;
 
