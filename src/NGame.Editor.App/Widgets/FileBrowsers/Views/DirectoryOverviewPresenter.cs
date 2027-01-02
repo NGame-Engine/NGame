@@ -41,15 +41,21 @@ public class DirectoryOverviewPresenter(
 
 	public void AddPath(FileSystemEventArgs e)
 	{
-		AddPathCore(e);
-		directoryOverviewViewModel.RefreshFilter();
+		if (AddPathCore(e)) directoryOverviewViewModel.RefreshFilter();
 	}
 
 
-	private void AddPathCore(FileSystemEventArgs e)
+	private bool AddPathCore(FileSystemEventArgs e)
 	{
 		var rootViewModel = directoryOverviewViewModel.RootDirectory;
-		if (rootViewModel == null) return;
+		if (rootViewModel == null) return false;
+		if (AssetFileConventions.IsIgnoredPath(
+				rootViewModel.AbsoluteDirectoryPath.PathExport,
+				e.FullPath
+			))
+		{
+			return false;
+		}
 
 		if (Directory.Exists(e.FullPath))
 		{
@@ -57,22 +63,22 @@ public class DirectoryOverviewPresenter(
 			var parent = FindDirectory(rootViewModel, directoryPath.ParentDirectory!);
 			if (parent == null || parent.Directories.Any(x => x.AbsoluteDirectoryPath == directoryPath))
 			{
-				return;
+				return false;
 			}
 
 			var viewModel = CreateDirectoryViewModel(directoryPath);
 			parent.Directories.Add(viewModel);
 			AddDirectoryRecursively(viewModel, directoryPath);
-			return;
+			return true;
 		}
 
-		if (!File.Exists(e.FullPath)) return;
+		if (!File.Exists(e.FullPath)) return false;
 
 		var filePath = FilePath.ParseAbsolute(e.FullPath);
 		var fileParent = FindDirectory(rootViewModel, filePath.ParentDirectory);
-		if (fileParent == null) return;
+		if (fileParent == null) return false;
 
-		AddFile(fileParent, filePath);
+		return AddFile(fileParent, filePath);
 	}
 
 
@@ -87,8 +93,10 @@ public class DirectoryOverviewPresenter(
 		var rootViewModel = directoryOverviewViewModel.RootDirectory;
 		if (rootViewModel == null) return;
 
-		RemovePath(rootViewModel, e.FullPath);
-		directoryOverviewViewModel.RefreshFilter();
+		if (RemovePath(rootViewModel, e.FullPath))
+		{
+			directoryOverviewViewModel.RefreshFilter();
+		}
 	}
 
 
@@ -97,8 +105,11 @@ public class DirectoryOverviewPresenter(
 		var rootViewModel = directoryOverviewViewModel.RootDirectory;
 		if (rootViewModel == null) return;
 
-		RemovePath(rootViewModel, e.OldFullPath);
-		AddPath(new FileSystemEventArgs(WatcherChangeTypes.Created, e.FullPath, e.Name));
+		var changed = RemovePath(rootViewModel, e.OldFullPath);
+		changed |= AddPathCore(
+			new FileSystemEventArgs(WatcherChangeTypes.Created, e.FullPath, e.Name)
+		);
+		if (changed) directoryOverviewViewModel.RefreshFilter();
 	}
 
 
@@ -124,7 +135,7 @@ public class DirectoryOverviewPresenter(
 	}
 
 
-	private void AddFile(DirectoryViewModel directory, IAbsoluteFilePath filePath)
+	private bool AddFile(DirectoryViewModel directory, IAbsoluteFilePath filePath)
 	{
 		var path = filePath.PathExport;
 		var isSidecar = path.EndsWith(AssetFileConventions.SidecarSuffix, StringComparison.Ordinal);
@@ -139,13 +150,14 @@ public class DirectoryOverviewPresenter(
 		else
 		{
 			var sidecarPath = path + AssetFileConventions.SidecarSuffix;
-			if (directory.Files.Any(x => x.AbsoluteFilePath.PathExport == sidecarPath)) return;
-			if (File.Exists(sidecarPath)) return;
+			if (directory.Files.Any(x => x.AbsoluteFilePath.PathExport == sidecarPath)) return false;
+			if (File.Exists(sidecarPath)) return false;
 		}
 
-		if (directory.Files.Any(x => x.AbsoluteFilePath.PathExport == path)) return;
+		if (directory.Files.Any(x => x.AbsoluteFilePath.PathExport == path)) return false;
 
 		directory.Files.Add(CreateFileViewModel(filePath));
+		return true;
 	}
 
 
@@ -185,7 +197,7 @@ public class DirectoryOverviewPresenter(
 	}
 
 
-	private void RemovePath(DirectoryViewModel root, string fullPath)
+	private bool RemovePath(DirectoryViewModel root, string fullPath)
 	{
 		var file = root.Files.FirstOrDefault(x => x.AbsoluteFilePath.PathExport == fullPath);
 		if (file != null)
@@ -201,7 +213,7 @@ public class DirectoryOverviewPresenter(
 				}
 			}
 
-			return;
+			return true;
 		}
 
 		var directory = root.Directories
@@ -210,12 +222,14 @@ public class DirectoryOverviewPresenter(
 		if (directory != null)
 		{
 			root.Directories.Remove(directory);
-			return;
+			return true;
 		}
 
 		foreach (var child in root.Directories)
 		{
-			RemovePath(child, fullPath);
+			if (RemovePath(child, fullPath)) return true;
 		}
+
+		return false;
 	}
 }

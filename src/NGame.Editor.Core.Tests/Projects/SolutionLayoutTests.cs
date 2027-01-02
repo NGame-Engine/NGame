@@ -65,7 +65,7 @@ public class SolutionLayoutTests
 
 
 	[Fact]
-	public void HasNoDefaultProjectWhenSeveralPlatformsExist()
+	public void HasNoOnlyExecutableProjectWhenSeveralPlatformsExist()
 	{
 		var desktop = Project("MyGame.Desktop", producesExecutable: true);
 		var android = Project("MyGame.Android", producesExecutable: true);
@@ -73,6 +73,116 @@ public class SolutionLayoutTests
 		var layout = CreateLayout(desktop, android);
 
 		layout.OnlyExecutableProject.Should().BeNull();
+		layout.ExecutableProjects.Should().Equal(desktop, android);
+		layout.FirstExecutableProject.Should().Be(desktop);
+	}
+
+
+	[Fact]
+	public void FirstExecutableProject_SkipsLeadingLibraries()
+	{
+		var common = Project("MyGame.Common", producesExecutable: false);
+		var desktop = Project("MyGame.Desktop", producesExecutable: true);
+		var android = Project("MyGame.Android", producesExecutable: true);
+		var layout = CreateLayout(common, desktop, android);
+
+		layout.FirstExecutableProject.Should().Be(desktop);
+	}
+
+
+	[Fact]
+	public void ExecutableProjects_IgnoresProjectsNotInTheSolution()
+	{
+		var common = Project("MyGame.Common", producesExecutable: false);
+		var desktop = Project("MyGame.Desktop", producesExecutable: true);
+		var layout = CreateLayout(common, desktop);
+
+		layout.ExecutableProjects.Should().Equal(desktop);
+	}
+
+
+	[Fact]
+	public void ResolveMainProject_DefaultsToFirstExecutableProject()
+	{
+		var common = Project("MyGame.Common", producesExecutable: false);
+		var desktop = Project("MyGame.Desktop", producesExecutable: true);
+		var android = Project("MyGame.Android", producesExecutable: true);
+		var layout = CreateLayout(common, desktop, android);
+
+		SolutionSessionFactory
+			.ResolveMainProject(layout, null, _ => { })
+			.Should()
+			.Be(desktop);
+	}
+
+
+	[Fact]
+	public void ResolveMainProject_UsesStoredExecutableProject()
+	{
+		var desktop = Project("MyGame.Desktop", producesExecutable: true);
+		var android = Project("MyGame.Android", producesExecutable: true);
+		var layout = CreateLayout(desktop, android);
+
+		SolutionSessionFactory
+			.ResolveMainProject(
+				layout,
+				Path.Combine("MyGame.Android", "MyGame.Android.csproj"),
+				_ => { }
+			)
+			.Should()
+			.Be(android);
+	}
+
+
+	[Fact]
+	public void ResolveMainProject_FallsBackFromLibraryToFirstExecutable()
+	{
+		var common = Project("MyGame.Common", producesExecutable: false);
+		var desktop = Project("MyGame.Desktop", producesExecutable: true);
+		var layout = CreateLayout(common, desktop);
+		var logged = new List<string>();
+
+		SolutionSessionFactory
+			.ResolveMainProject(
+				layout,
+				Path.Combine("MyGame.Common", "MyGame.Common.csproj"),
+				logged.Add
+			)
+			.Should()
+			.Be(desktop);
+		logged.Should().ContainSingle();
+	}
+
+
+	[Fact]
+	public void ResolveMainProject_FallsBackFromUnknownProjectToFirstExecutable()
+	{
+		var desktop = Project("MyGame.Desktop", producesExecutable: true);
+		var layout = CreateLayout(desktop);
+		var logged = new List<string>();
+
+		SolutionSessionFactory
+			.ResolveMainProject(
+				layout,
+				Path.Combine("Elsewhere", "Other", "Other.csproj"),
+				logged.Add
+			)
+			.Should()
+			.Be(desktop);
+		logged.Should().ContainSingle();
+	}
+
+
+	[Fact]
+	public void ResolveMainProject_ReturnsNullWhenSolutionHasNoExecutable()
+	{
+		var common = Project("MyGame.Common", producesExecutable: false);
+		var layout = CreateLayout(common);
+
+		SolutionSessionFactory
+			.ResolveMainProject(layout, null, _ => { })
+			.Should()
+			.BeNull();
 	}
 
 

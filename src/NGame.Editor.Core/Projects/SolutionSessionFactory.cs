@@ -59,27 +59,30 @@ internal sealed class SolutionSessionFactory(
 	}
 
 
-	// Building a project builds what it references, so the head of one platform
-	// is enough and the heads of the others stay untouched. Without a chosen
-	// project the only executable one is that head.
-	private static SolutionProject? ResolveMainProject(
+	// Building a project builds what it references, so one platform head is
+	// enough and the heads of the other platforms stay untouched. Only projects
+	// listed in the solution are candidates; folders inside the solution
+	// directory are not scanned.
+	internal static SolutionProject? ResolveMainProject(
 		SolutionLayout layout,
 		string? mainProjectFilePath,
 		Action<string> log
 	)
 	{
-		if (mainProjectFilePath is null) return layout.OnlyExecutableProject;
+		if (mainProjectFilePath is not null)
+		{
+			var mainProject = layout.FindProject(mainProjectFilePath);
 
-		var mainProject = layout.FindProject(mainProjectFilePath);
+			if (mainProject is { ProducesExecutable: true }) return mainProject;
 
-		if (mainProject != null) return mainProject;
+			log(
+				mainProject is null
+					? $"'{mainProjectFilePath}' is not a project of {Path.GetFileName(layout.FilePath)}"
+					: $"'{mainProjectFilePath}' does not produce an executable"
+			);
+		}
 
-		log(
-			$"'{mainProjectFilePath}' is not a project of {Path.GetFileName(layout.FilePath)}, " +
-			"so the editor builds the projects it can"
-		);
-
-		return layout.OnlyExecutableProject;
+		return layout.FirstExecutableProject;
 	}
 
 

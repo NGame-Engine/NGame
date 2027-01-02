@@ -53,6 +53,19 @@ public sealed class SolutionSessionProvider(
 			)
 			.ThenDo(session =>
 			{
+				if (session.MainProject is { } mainProject)
+				{
+					var storedMainProject = session.Layout.ToStoredPath(mainProject);
+					if (!string.Equals(
+							mainProjectPath,
+							storedMainProject,
+							StringComparison.OrdinalIgnoreCase
+						))
+					{
+						usageRepository.SetMainProject(solutionId, storedMainProject);
+					}
+				}
+
 				logger.LogInformation(
 					"Loaded {Projects} projects with {Assets} asset types and {Components} component types",
 					session.Layout.Projects.Count,

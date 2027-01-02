@@ -20,12 +20,16 @@ public class ProjectSettingsViewModel : ReactiveObject
 	{
 		_mainProjectChanged = mainProjectChanged;
 
-		Projects = layout.Projects
+		var executableProjects = layout.ExecutableProjects;
+		var choices = executableProjects.Count > 0
+			? executableProjects
+			: layout.Projects;
+		Projects = choices
 			.Select(x => new SolutionProjectChoiceViewModel(layout, x))
 			.ToList();
 
 		var mainProject = mainProjectPath is null
-			? layout.OnlyExecutableProject
+			? layout.FirstExecutableProject
 			: layout.FindProject(mainProjectPath);
 
 		_mainProject = Projects.FirstOrDefault(x => x.Project == mainProject);

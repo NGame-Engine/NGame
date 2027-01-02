@@ -24,6 +24,14 @@ public sealed record SolutionLayout(string FilePath, IReadOnlyList<SolutionProje
 			: null;
 
 
+	public IReadOnlyList<SolutionProject> ExecutableProjects =>
+		[.. Projects.Where(x => x.ProducesExecutable)];
+
+
+	public SolutionProject? FirstExecutableProject =>
+		Projects.FirstOrDefault(x => x.ProducesExecutable);
+
+
 	public SolutionProject? FindProject(string filePath)
 	{
 		var absolutePath = Path.GetFullPath(Path.Combine(Directory, filePath));

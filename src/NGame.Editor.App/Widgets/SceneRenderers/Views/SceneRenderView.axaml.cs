@@ -14,7 +14,7 @@ public partial class SceneRenderView : UserControl
 	private readonly HashSet<Key> _pressedKeys = [];
 
 	private SceneRenderViewModel _sceneRenderViewModel = null!;
-	private ScenePreviewRenderer _renderer = null!;
+	private ScenePreviewGlControl _renderer = null!;
 
 
 	public SceneRenderView()
@@ -31,10 +31,10 @@ public partial class SceneRenderView : UserControl
 
 		_sceneRenderViewModel = (SceneRenderViewModel)DataContext!;
 
-		_renderer = new ScenePreviewRenderer(_sceneRenderViewModel);
+		_renderer = new ScenePreviewGlControl(_sceneRenderViewModel);
 		RendererBorder.Child = _renderer;
 
-		_sceneRenderViewModel.UpdateVisuals = () => _renderer.InvalidateVisual();
+		_sceneRenderViewModel.UpdateVisuals = () => _renderer.RequestRender();
 		_sceneRenderViewModel.PropertyChanged += OnViewModelChanged;
 	}
 
@@ -60,7 +60,7 @@ public partial class SceneRenderView : UserControl
 
 
 	private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e) =>
-		_renderer.InvalidateVisual();
+		_renderer.RequestRender();
 
 
 	private void UpdateKeyReaction()

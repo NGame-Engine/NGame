@@ -38,7 +38,16 @@ public class MenuViewModel : ReactiveObject
 		private set => this.RaiseAndSetIfChanged(ref field, value);
 	} = [];
 
+	public IReadOnlyList<SwitchProjectViewModel> ExecutableProjects
+	{
+		get;
+		private set => this.RaiseAndSetIfChanged(ref field, value);
+	} = [];
+
 
 	public void SetRecentGames(IEnumerable<RecentGameViewModel> recentGames) =>
 		RecentGames = recentGames.ToList();
+
+	public void SetExecutableProjects(IEnumerable<SwitchProjectViewModel> projects) =>
+		ExecutableProjects = projects.ToList();
 }

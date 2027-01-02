@@ -93,6 +93,10 @@ public sealed class FileBrowserService(
 		// Watcher events arrive on a thread-pool thread; the presenter mutates
 		// observable collections, so marshal them onto the UI thread.
 		_watcherSubscription = ObserveWatcher(watcher)
+			.Where(e => !AssetFileConventions.IsIgnoredPath(
+				solutionDirectory.PathExport,
+				e.FullPath
+			))
 			.ObserveOn(UiThreadScheduler.Capture())
 			.Subscribe(RouteToPresenter);
 
