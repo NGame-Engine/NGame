@@ -229,7 +229,11 @@ internal class World(
 	{
 		var typeSet = GetCanonicalTypeSet(componentTypes);
 
-		if (_archetypes.TryGetValue(typeSet, out var archetype)) return archetype;
+		if (_archetypes.TryGetValue(typeSet, out var archetype) &&
+			_chunkLists.ContainsKey(archetype))
+		{
+			return archetype;
+		}
 
 		var newArchetype = new Archetype([.. componentTypes]);
 		var chunkList = new ChunkList(newArchetype, componentTypeRegistry);

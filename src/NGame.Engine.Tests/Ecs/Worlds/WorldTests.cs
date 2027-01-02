@@ -63,6 +63,33 @@ public class WorldTests
 
 
 	[Fact]
+	public void AddNewEntity_AfterLastEntityOfArchetypeDestroyed_ReusesArchetype()
+	{
+		// Arrange
+		var world = CreateWorld();
+		var firstEntity = Guid.NewGuid();
+		world.AddNewEntity(
+			firstEntity,
+			new Dictionary<Type, object> { { typeof(int), 42 } }
+		);
+		world.DestroyEntity(firstEntity);
+
+		var secondEntity = Guid.NewGuid();
+
+		// Act
+		Action act = () => world.AddNewEntity(
+			secondEntity,
+			new Dictionary<Type, object> { { typeof(int), 7 } }
+		);
+
+		// Assert
+		act.Should().NotThrow();
+		world.TryGetComponent(secondEntity, out int value).Should().BeTrue();
+		value.Should().Be(7);
+	}
+
+
+	[Fact]
 	public void AddNewComponent_ShouldAddComponentToExistingEntity()
 	{
 		// Arrange
