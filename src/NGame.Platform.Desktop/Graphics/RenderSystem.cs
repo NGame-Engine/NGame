@@ -42,7 +42,8 @@ internal class RenderSystem(
 				_renderList,
 				trianglePipeline,
 				lowLevelCalls.ViewportSize,
-				globalDataBuffer.CameraView
+				globalDataBuffer.CameraView,
+				globalDataBuffer.CameraViewProjection
 		);
 		foreach (var renderPass in _renderPasses)
 		{

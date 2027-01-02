@@ -11,11 +11,13 @@ internal sealed class GlRenderFrame(
 	TileMapPipeline tileMapPipeline,
 	TrianglePipeline trianglePipeline,
 	Vector2 viewportSize,
-	Matrix4x4 cameraView
+	Matrix4x4 cameraView,
+	Matrix4x4 cameraViewProjection
 ) : IRenderFrame
 {
 	public Vector2 ViewportSize { get; } = viewportSize;
 	public Matrix4x4 CameraView { get; } = cameraView;
+	public Matrix4x4 CameraViewProjection { get; } = cameraViewProjection;
 
 
 	public void Draw(in TriangleDraw draw) =>

@@ -18,6 +18,10 @@ public interface IRenderFrame
 	Matrix4x4 CameraView { get; }
 
 
+	/// <summary>The current camera's combined view and projection matrix.</summary>
+	Matrix4x4 CameraViewProjection { get; }
+
+
 	/// <summary>
 	/// Returns the camera-space depth of a world position for render ordering.
 	/// </summary>

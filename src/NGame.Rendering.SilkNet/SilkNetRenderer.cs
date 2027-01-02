@@ -125,7 +125,8 @@ public sealed class SilkNetRenderer : ITextureFactory, IDisposable
 			_tileMapPipeline!,
 			_trianglePipeline!,
 			new Vector2(target.Width, target.Height),
-			view.CameraView
+			view.CameraView,
+			view.CameraViewProjection
 		);
 
 		foreach (var pass in passes)
