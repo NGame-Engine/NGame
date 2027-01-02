@@ -21,6 +21,7 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="Singulink.IO.FileSystem" />
     <PackageReference Include="Splat.Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="StbImageSharp" />
   </ItemGroup>
 
   <ItemGroup>
@@ -35,6 +36,7 @@
   <ItemGroup>
     <ProjectReference Include="..\NGame.Editor.Core\NGame.Editor.Core.csproj" />
     <ProjectReference Include="..\NGame.Tooling\NGame.Tooling.csproj" />
+    <ProjectReference Include="..\NGame.Rendering.SilkNet\NGame.Rendering.SilkNet.csproj" />
   </ItemGroup>
 
 </Project>

@@ -23,10 +23,7 @@ internal class PrefabLoader(
 
 	public void LoadStartSceneFromConfiguration()
 	{
-		var sceneAssetsConfiguration = sceneAssetOptions.Value;
-		Validate(sceneAssetsConfiguration);
-
-		var startSceneId = sceneAssetsConfiguration.StartScene;
+		var startSceneId = GetStartSceneId();
 
 		// Runs before the update loop, so the update-loop SynchronizationContext
 		// has nothing that drains it yet. Task.Run gives the load a thread whose
@@ -38,6 +35,27 @@ internal class PrefabLoader(
 
 		prefabInstantiator.Instantiate(prefab);
 		changeBuffer.ApplyChanges();
+	}
+
+
+	public async Task LoadStartSceneFromConfigurationAsync(
+		CancellationToken ct = default
+	)
+	{
+		var startSceneId = GetStartSceneId();
+		var prefab = await prefabInstantiator.LoadAsync(startSceneId, ct);
+
+		prefabInstantiator.Instantiate(prefab);
+		changeBuffer.ApplyChanges();
+	}
+
+
+	private Guid GetStartSceneId()
+	{
+		var sceneAssetsConfiguration = sceneAssetOptions.Value;
+		Validate(sceneAssetsConfiguration);
+
+		return sceneAssetsConfiguration.StartScene;
 	}
 
 

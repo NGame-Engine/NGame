@@ -5,21 +5,35 @@ namespace NGame.Editor.Core.Projects;
 
 
 
-internal sealed class ProjectAssemblyContext(IReadOnlyList<string> assemblyPaths)
-	: AssemblyLoadContext(
-		$"NGame.Editor:{Path.GetDirectoryName(assemblyPaths[0])}",
-		isCollectible: true
-	)
+internal sealed class ProjectAssemblyContext : AssemblyLoadContext
 {
-	private readonly AssemblyDependencyResolver[] _resolvers =
-		assemblyPaths
-			.Select(x => new AssemblyDependencyResolver(x))
-			.ToArray();
-
+	private readonly AssemblyDependencyResolver[] _resolvers;
 	private readonly List<string> _probeDirectories = [];
 
 
-	public void AddProbeDirectory(string directory) => _probeDirectories.Add(directory);
+	public ProjectAssemblyContext(IReadOnlyList<string> assemblyPaths)
+		: base(
+			$"NGame.Editor:{Path.GetDirectoryName(assemblyPaths[0])}",
+			isCollectible: true
+		)
+	{
+		_resolvers =
+			assemblyPaths
+				.Select(x => new AssemblyDependencyResolver(x))
+				.ToArray();
+
+		foreach (var assemblyPath in assemblyPaths)
+		{
+			foreach (var directory in FindPlatformDependencyDirectories(assemblyPath))
+			{
+				AddProbeDirectory(directory);
+			}
+		}
+	}
+
+
+	public void AddProbeDirectory(string directory) =>
+		_probeDirectories.Add(directory);
 
 
 	protected override Assembly? Load(AssemblyName assemblyName)
@@ -64,5 +78,48 @@ internal sealed class ProjectAssemblyContext(IReadOnlyList<string> assemblyPaths
 		}
 
 		return IntPtr.Zero;
+	}
+
+
+	internal static IEnumerable<string> FindPlatformDependencyDirectories(
+		string assemblyPath
+	)
+	{
+		var targetDirectory = Path.GetDirectoryName(
+			DotNetProcess.NormalizePath(assemblyPath)
+		);
+		if (targetDirectory is null) yield break;
+
+		var tfmDirectory = new DirectoryInfo(targetDirectory);
+		if (
+			!tfmDirectory.Name.StartsWith("net", StringComparison.OrdinalIgnoreCase) ||
+			!tfmDirectory.Name.Contains("android", StringComparison.OrdinalIgnoreCase)
+		)
+		{
+			yield break;
+		}
+
+		var configurationDirectory = tfmDirectory.Parent;
+		var binDirectory = configurationDirectory?.Parent;
+		var projectDirectory = binDirectory?.Parent;
+		if (configurationDirectory is null || projectDirectory is null) yield break;
+
+		var assetsDirectory = Path.Combine(
+			projectDirectory.FullName,
+			"obj",
+			configurationDirectory.Name,
+			tfmDirectory.Name,
+			"android",
+			"assets"
+		);
+		if (!Directory.Exists(assetsDirectory)) yield break;
+
+		foreach (
+			var abiDirectory in Directory.EnumerateDirectories(assetsDirectory)
+				.OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
+		)
+		{
+			yield return abiDirectory;
+		}
 	}
 }

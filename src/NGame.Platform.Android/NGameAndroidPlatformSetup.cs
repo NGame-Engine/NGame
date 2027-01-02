@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using NGame.Platform.Android.Applications;
 using NGame.Platform.Android.Audio;
+using NGame.Platform.Android.Rendering;
 
 namespace NGame.Platform.Android;
 
@@ -32,6 +33,7 @@ public static class NGameAndroidPlatformSetup
 
 		builder.Logging.AddAndroidLogger();
 		builder.AddAndroidAudio();
+		builder.AddAndroidOpenGl2D();
 
 		return builder;
 	}

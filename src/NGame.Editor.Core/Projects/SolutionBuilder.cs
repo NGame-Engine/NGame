@@ -1,4 +1,5 @@
 using ErrorOr;
+using Microsoft.Extensions.Logging;
 
 namespace NGame.Editor.Core.Projects;
 
@@ -8,21 +9,22 @@ public interface ISolutionBuilder
 {
 	Task<ErrorOr<IReadOnlyList<string>>> Build(
 		IReadOnlyList<string> projectFilePaths,
-		Action<string> log,
 		CancellationToken ct = default
 	);
 }
 
 
 
-internal sealed class SolutionBuilder : ISolutionBuilder
+internal sealed class SolutionBuilder(
+	ILogger<SolutionBuilder> logger,
+	DotNetProcess dotNetProcess
+) : ISolutionBuilder
 {
 	private const string Configuration = "Debug";
 
 
 	public async Task<ErrorOr<IReadOnlyList<string>>> Build(
 		IReadOnlyList<string> projectFilePaths,
-		Action<string> log,
 		CancellationToken ct = default
 	)
 	{
@@ -30,13 +32,16 @@ internal sealed class SolutionBuilder : ISolutionBuilder
 
 		foreach (var projectFilePath in projectFilePaths)
 		{
-			await BuildProject(projectFilePath, log, ct)
+			await BuildProject(projectFilePath, ct)
 				.ThenDo(assemblyPaths.Add)
 				.ElseDo(errors =>
 				{
 					var errorTitles = errors.Select(error => error.Code);
-					var errorTitlesString = string.Join(Environment.NewLine, errorTitles);
-					log($"{Path.GetFileName(projectFilePath)}: {errorTitlesString}");
+					logger.LogError(
+						"{GetFileName}: {ErrorTitlesString}",
+						Path.GetFileName(projectFilePath),
+						string.Join(Environment.NewLine, errorTitles)
+					);
 				});
 		}
 
@@ -52,9 +57,8 @@ internal sealed class SolutionBuilder : ISolutionBuilder
 	}
 
 
-	private static async Task<ErrorOr<string>> BuildProject(
+	private async Task<ErrorOr<string>> BuildProject(
 		string projectFilePath,
-		Action<string> log,
 		CancellationToken ct
 	)
 	{
@@ -65,10 +69,9 @@ internal sealed class SolutionBuilder : ISolutionBuilder
 
 		var projectDirectory = Path.GetDirectoryName(projectFilePath)!;
 
-		var build = await DotNetProcess.Run(
+		var build = await dotNetProcess.Run(
 			["build", projectFilePath, "-c", Configuration, "--nologo"],
 			projectDirectory,
-			log,
 			ct
 		);
 
@@ -77,7 +80,7 @@ internal sealed class SolutionBuilder : ISolutionBuilder
 			return Error.Failure("Project build failed", build.Output);
 		}
 
-		var targetPath = await DotNetProcess.Run(
+		var targetPath = await dotNetProcess.Run(
 			[
 				"msbuild", projectFilePath,
 				"-getProperty:TargetPath",
@@ -85,7 +88,6 @@ internal sealed class SolutionBuilder : ISolutionBuilder
 				"-nologo",
 			],
 			projectDirectory,
-			_ => { },
 			ct
 		);
 

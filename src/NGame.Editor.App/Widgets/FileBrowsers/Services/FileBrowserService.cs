@@ -40,6 +40,7 @@ public sealed class FileBrowserService(
 	private FileSystemWatcher? _watcher;
 	private IDisposable? _watcherSubscription;
 	private IDisposable? _sessionSubscription;
+	private IDisposable? _refreshSubscription;
 	private SolutionId? SolutionId { get; set; }
 
 
@@ -75,12 +76,14 @@ public sealed class FileBrowserService(
 
 		_watcher?.Dispose();
 		_watcherSubscription?.Dispose();
+		_refreshSubscription?.Dispose();
 
 		var solutionDirectory = solutionId.SolutionFilePath.ParentDirectory;
 
 		var watcher = new FileSystemWatcher(solutionDirectory.PathExport)
 		{
 			IncludeSubdirectories = true,
+			InternalBufferSize = 64 * 1024,
 			NotifyFilter =
 				NotifyFilters.DirectoryName |
 				NotifyFilters.FileName |
@@ -88,11 +91,31 @@ public sealed class FileBrowserService(
 				NotifyFilters.Size,
 		};
 
-		watcher.Error += (_, e) => logger.LogError(e.GetException(), "File watcher error");
+		watcher.Error += (_, e) =>
+		{
+			if (e.GetException() is InternalBufferOverflowException)
+			{
+				logger.LogWarning(
+					"File watcher buffer overflowed; refreshing the file tree."
+				);
+				_refreshSubscription?.Dispose();
+				_refreshSubscription = Observable
+					.Timer(TimeSpan.FromMilliseconds(500))
+					.ObserveOn(UiThreadScheduler.Capture())
+					.Subscribe(_ => directoryOverviewPresenter.RefreshRootDirectory());
+				return;
+			}
+
+			logger.LogError(e.GetException(), "File watcher error");
+		};
 
 		// Watcher events arrive on a thread-pool thread; the presenter mutates
 		// observable collections, so marshal them onto the UI thread.
 		_watcherSubscription = ObserveWatcher(watcher)
+			.Where(e => !AssetFileConventions.IsIgnoredPath(
+				solutionDirectory.PathExport,
+				e.FullPath
+			))
 			.ObserveOn(UiThreadScheduler.Capture())
 			.Subscribe(RouteToPresenter);
 
@@ -139,6 +162,7 @@ public sealed class FileBrowserService(
 	{
 		_sessionSubscription?.Dispose();
 		_watcherSubscription?.Dispose();
+		_refreshSubscription?.Dispose();
 		_watcher?.Dispose();
 	}
 

@@ -25,6 +25,8 @@
 		<MenuItem Header="Project">
 			<MenuItem Header="Reload" Command="{Binding ReloadProject}" />
 			<MenuItem Header="Settings" Command="{Binding OpenProjectSettings}" />
+			<Separator />
+			<MenuItem Header="Switch Project" SubmenuOpened="OnSwitchProjectSubmenuOpened" />
 		</MenuItem>
 		<MenuItem Header="Prefabs">
 			<MenuItem Header="Save" Command="{Binding SaveScene}" />

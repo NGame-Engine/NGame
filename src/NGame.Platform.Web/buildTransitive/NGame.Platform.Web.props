@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+    <PropertyGroup>
+        <WasmBuildNative>true</WasmBuildNative>
+        <EmccExtraLDFlags>$(EmccExtraLDFlags) -lGL -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2</EmccExtraLDFlags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <NativeFileReference Include="$(MSBuildThisFileDirectory)native/ngame_webgl.c"
+                            Condition="Exists('$(MSBuildThisFileDirectory)native/ngame_webgl.c')" />
+    </ItemGroup>
+
+</Project>

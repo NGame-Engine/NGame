@@ -73,6 +73,35 @@ static class Program
 	private static AppBuilder BuildAvaloniaApp()
 		=> AppBuilder.Configure<App>()
 			.UsePlatformDetect()
+			.With(
+				new Win32PlatformOptions
+				{
+					RenderingMode =
+					[
+						Win32RenderingMode.AngleEgl,
+						Win32RenderingMode.Wgl,
+					],
+				}
+			)
+			.With(
+				new X11PlatformOptions
+				{
+					RenderingMode =
+					[
+						X11RenderingMode.Glx,
+						X11RenderingMode.Egl,
+					],
+				}
+			)
+			.With(
+				new AvaloniaNativePlatformOptions
+				{
+					RenderingMode =
+					[
+						AvaloniaNativeRenderingMode.OpenGl,
+					],
+				}
+			)
 			.WithInterFont()
 			.LogToTrace();
 }

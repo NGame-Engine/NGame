@@ -1,3 +1,5 @@
+using NGame.Rendering;
+
 namespace NGame.Engine;
 
 
@@ -14,30 +16,4 @@ public class Texture : Asset
 	public bool GenerateMipMap { get; set; }
 	public int MipmapMinLevel { get; set; }
 	public int MipmapMaxLevel { get; set; } = 8;
-}
-
-
-
-public enum WrapMode
-{
-	Repeat,
-	ClampToBorder,
-	ClampToEdge,
-	MirroredRepeat,
-}
-
-
-
-public enum SamplerFilter
-{
-	Nearest,
-	Linear,
-}
-
-
-
-public enum MipmapMode
-{
-	Nearest,
-	Linear,
 }

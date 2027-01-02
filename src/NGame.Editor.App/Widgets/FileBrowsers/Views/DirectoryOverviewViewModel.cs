@@ -40,11 +40,42 @@ public class DirectoryOverviewViewModel : ReactiveObject
 	public void RefreshFilter()
 	{
 		var filter = SearchFilter;
-		VisibleRootDirectories.Clear();
+		var desired = new List<DirectoryViewModel>();
 
 		foreach (var root in RootDirectories)
 		{
-			if (root.ApplyFilter(filter)) VisibleRootDirectories.Add(root);
+			if (root.ApplyFilter(filter)) desired.Add(root);
+		}
+
+		// Keep existing root instances in place so TreeView selection survives
+		// file system updates.
+		for (var index = VisibleRootDirectories.Count - 1; index >= 0; index--)
+		{
+			if (!desired.Contains(VisibleRootDirectories[index]))
+			{
+				VisibleRootDirectories.RemoveAt(index);
+			}
+		}
+
+		for (var index = 0; index < desired.Count; index++)
+		{
+			if (
+				index < VisibleRootDirectories.Count &&
+				ReferenceEquals(VisibleRootDirectories[index], desired[index])
+			)
+			{
+				continue;
+			}
+
+			var existingIndex = VisibleRootDirectories.IndexOf(desired[index]);
+			if (existingIndex >= 0)
+			{
+				VisibleRootDirectories.Move(existingIndex, index);
+			}
+			else
+			{
+				VisibleRootDirectories.Insert(index, desired[index]);
+			}
 		}
 	}
 }

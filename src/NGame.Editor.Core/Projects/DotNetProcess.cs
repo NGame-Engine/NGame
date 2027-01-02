@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using Microsoft.Extensions.Logging;
 
 namespace NGame.Editor.Core.Projects;
 
@@ -12,12 +13,11 @@ internal sealed record DotNetProcessResult(int ExitCode, string Output)
 
 
 
-internal static class DotNetProcess
+internal class DotNetProcess(ILogger<DotNetProcess> logger)
 {
-	public static async Task<DotNetProcessResult> Run(
+	public async Task<DotNetProcessResult> Run(
 		IReadOnlyList<string> arguments,
 		string workingDirectory,
-		Action<string> log,
 		CancellationToken ct
 	)
 	{
@@ -25,7 +25,7 @@ internal static class DotNetProcess
 		process.StartInfo = new ProcessStartInfo
 		{
 			FileName = "dotnet",
-			WorkingDirectory = workingDirectory,
+			WorkingDirectory = NormalizePath(workingDirectory),
 			CreateNoWindow = true,
 			UseShellExecute = false,
 			RedirectStandardOutput = true,
@@ -34,7 +34,7 @@ internal static class DotNetProcess
 
 		foreach (var argument in arguments)
 		{
-			process.StartInfo.ArgumentList.Add(argument);
+			process.StartInfo.ArgumentList.Add(NormalizePath(argument));
 		}
 
 		var output = new StringBuilder();
@@ -60,7 +60,18 @@ internal static class DotNetProcess
 				output.AppendLine(line);
 			}
 
-			log(line);
+			logger.LogInformation(line);
 		}
+	}
+
+
+	internal static string NormalizePath(string value)
+	{
+		if (!value.StartsWith(@"\\?\", StringComparison.Ordinal)) return value;
+
+		var withoutPrefix = value[4..];
+		return withoutPrefix.StartsWith(@"UNC\", StringComparison.Ordinal)
+			? @"\\" + withoutPrefix[4..]
+			: withoutPrefix;
 	}
 }

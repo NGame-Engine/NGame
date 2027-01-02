@@ -9,16 +9,9 @@ namespace NGame.Platform.Desktop;
 public class ViewFactory(IOptions<WindowSettings> windowOptions) : IFactory<IView>
 {
 	/// <summary>
-	/// OpenGL ES 3.1 allows the much more efficient
-	/// glDrawElementsIndirect and glDrawElementsInstanced,
-	/// 
-	/// is supported on Windows drivers for Intel,
-	/// https://community.intel.com/t5/Graphics/OpenGL-ES-3-2-support-on-Windows/m-p/1642305
-	///
-	/// and is supported on >90% of Android devices.
-	/// https://developer.android.com/about/dashboards/
+	/// OpenGL ES 3.0 is the shared renderer baseline.
 	/// </summary>
-	private static readonly APIVersion ApiVersion = new(3, 1);
+	private static readonly APIVersion ApiVersion = new(3, 0);
 
 
 	public IView Create()

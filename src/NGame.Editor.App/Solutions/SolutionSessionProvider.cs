@@ -45,27 +45,48 @@ public sealed class SolutionSessionProvider(
 
 		var mainProjectPath = usageRepository.Get(solutionId)?.MainProjectPath;
 
-		await sessionFactory
-			.Create(
+		try
+		{
+			var result = await sessionFactory.Create(
 				solutionId.SolutionFilePath.PathExport,
-				mainProjectPath,
-				line => logger.LogInformation("{Line}", line)
-			)
-			.ThenDo(session =>
-			{
-				logger.LogInformation(
-					"Loaded {Projects} projects with {Assets} asset types and {Components} component types",
-					session.Layout.Projects.Count,
-					session.Types.AssetTypes.Count,
-					session.Types.ComponentTypes.Count
-				);
-
-				_current.OnNext(session);
-			})
-			.ElseDo(errors =>
-				errors.ForEach(error =>
-					editorLogger.LogError(error.Code, error.Description))
+				mainProjectPath
 			);
+
+			if (result.IsError)
+			{
+				result.Errors.ForEach(error =>
+					editorLogger.LogError(error.Code, error.Description));
+				return;
+			}
+
+			var session = result.Value;
+			if (session.MainProject is { } mainProject)
+			{
+				var storedMainProject = session.Layout.ToStoredPath(mainProject);
+				if (!string.Equals(
+						mainProjectPath,
+						storedMainProject,
+						StringComparison.OrdinalIgnoreCase
+					))
+				{
+					usageRepository.SetMainProject(solutionId, storedMainProject);
+				}
+			}
+
+			logger.LogInformation(
+				"Loaded {Projects} projects with {Assets} asset types and {Components} component types",
+				session.Layout.Projects.Count,
+				session.Types.AssetTypes.Count,
+				session.Types.ComponentTypes.Count
+			);
+
+			_current.OnNext(session);
+		}
+		catch (Exception e)
+		{
+			logger.LogError(e, "Unable to load solution {Solution}", solutionId);
+			editorLogger.LogError("Unable to load solution", e.Message);
+		}
 	}
 
 

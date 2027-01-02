@@ -19,6 +19,10 @@
     <Project Path="src/NGame.Engine.Tests/NGame.Engine.Tests.csproj" />
     <Project Path="src/NGame.Engine/NGame.Engine.csproj" />
   </Folder>
+  <Folder Name="/Rendering/">
+    <Project Path="src/NGame.Rendering.SilkNet/NGame.Rendering.SilkNet.csproj" />
+    <Project Path="src/NGame.Rendering.SilkNet.Tests/NGame.Rendering.SilkNet.Tests.csproj" />
+  </Folder>
   <Folder Name="/Platform.Web/">
     <Project Path="src/NGame.Platform.Web/NGame.Platform.Web.csproj" />
   </Folder>

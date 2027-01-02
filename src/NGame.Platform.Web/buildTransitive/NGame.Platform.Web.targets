@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+    <Target Name="NgWebCollectAssetPacks"
+            BeforeTargets="ResolveProjectStaticWebAssets"
+            DependsOnTargets="ResolveProjectReferences">
+
+        <MSBuild Projects="@(ProjectReference)"
+                 Targets="NgGetAssetPackFiles"
+                 SkipNonexistentTargets="true"
+                 Properties="Configuration=$(Configuration);Platform=$(Platform)"
+                 Condition="'@(ProjectReference)' != ''">
+            <Output TaskParameter="TargetOutputs" ItemName="_NgWebAssetPackFile" />
+        </MSBuild>
+
+        <ItemGroup>
+            <_NgWebManifestLine Include="@(_NgWebAssetPackFile->'%(Link)')" />
+        </ItemGroup>
+
+        <WriteLinesToFile File="$(IntermediateOutputPath)ngame-web-files.txt"
+                          Lines="@(_NgWebManifestLine)"
+                          Overwrite="true" />
+
+        <ItemGroup>
+            <Content Include="@(_NgWebAssetPackFile)">
+                <Link>wwwroot/%(_NgWebAssetPackFile.Link)</Link>
+                <ContentRoot>%(_NgWebAssetPackFile.RootDir)%(_NgWebAssetPackFile.Directory)</ContentRoot>
+                <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+                <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+            </Content>
+            <Content Include="$(IntermediateOutputPath)ngame-web-files.txt"
+                     Link="wwwroot/ngame-web-files.txt"
+                     ContentRoot="$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))"
+                     CopyToOutputDirectory="PreserveNewest"
+                     CopyToPublishDirectory="PreserveNewest" />
+        </ItemGroup>
+
+    </Target>
+
+</Project>

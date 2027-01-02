@@ -16,6 +16,7 @@ using NGame.Editor.App.Windows.ProjectEditor.Widgets.ProjectEditorWindows;
 using NGame.Editor.App.Windows.ProjectEditor.Widgets.TopBarMenus;
 using NGame.Editor.App.Windows.ProjectSettings.ProjectSettingsWindows;
 using NGame.Editor.Core.History;
+using NGame.Editor.Core.Projects;
 using ReactiveUI;
 
 namespace NGame.Editor.App.Windows.ProjectEditor;
@@ -115,6 +116,48 @@ public static class MenuInstaller
 
 			projectEditorWindow.Opened += _ => RefreshRecentGames();
 			RefreshRecentGames();
+
+			sessionProvider.CurrentChanged
+				.ObserveOn(UiThreadScheduler.Capture())
+				.Subscribe(UpdateExecutableProjects);
+		}
+
+
+		private void UpdateExecutableProjects(ISolutionSession? session)
+		{
+			if (session is null)
+			{
+				menuViewModel.SetExecutableProjects([]);
+				return;
+			}
+
+			var projects = session.Layout.ExecutableProjects
+				.Select(project => new SwitchProjectViewModel(
+					project.Name,
+					project == session.MainProject,
+					ReactiveCommand.CreateFromTask(() => SelectProject(session, project))
+				))
+				.ToList();
+
+			menuViewModel.SetExecutableProjects(projects);
+		}
+
+
+		private async Task SelectProject(
+			ISolutionSession session,
+			SolutionProject project
+		)
+		{
+			if (session.MainProject == project) return;
+
+			var solutionId = projectEditorWindow.SolutionId;
+			if (solutionId is null) return;
+
+			usageRepository.SetMainProject(
+				solutionId,
+				session.Layout.ToStoredPath(project)
+			);
+			await sessionProvider.Load(solutionId);
 		}
 
 

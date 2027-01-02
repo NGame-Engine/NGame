@@ -31,11 +31,13 @@
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
+        <PackageReference Include="StbImageSharp" />
     </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\NGame.Engine\NGame.Engine.csproj" />
       <ProjectReference Include="..\NGame.Platform\NGame.Platform.csproj" />
+      <ProjectReference Include="..\NGame.Rendering.SilkNet\NGame.Rendering.SilkNet.csproj" />
     </ItemGroup>
 
     <Import Project="..\NGame.Engine\buildTransitive\NGame.AssetDataExtensions.targets" />

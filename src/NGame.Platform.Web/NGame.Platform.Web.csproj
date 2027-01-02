@@ -1,25 +1,44 @@
-<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
-    <WasmBuildNative>true</WasmBuildNative>
-    <EmccExtraLDFlags>-lGL -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2</EmccExtraLDFlags>
-  </PropertyGroup>
+<Project Sdk="Microsoft.NET.Sdk">
 
-  <ItemGroup>
-    <StaticWebAssetFingerprintPattern Include="JS" Pattern="*.js" Expression="#[.{fingerprint}]!" />
-  </ItemGroup>
+    <PropertyGroup>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <IsTrimmable>true</IsTrimmable>
+        <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    </PropertyGroup>
 
-  <ItemGroup>
-    <NativeFileReference Include="Native/gl.c" />
-  </ItemGroup>
+    <PropertyGroup>
+        <PackageId>NGame.Platform.Web</PackageId>
+        <VersionPrefix>0.0.1</VersionPrefix>
+        <Description>Web platform for NGame</Description>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageIcon>nuget-logo.png</PackageIcon>
+        <PackageTags>$(PackageTags);Web;WebAssembly;WebGL</PackageTags>
+    </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\NGame.Engine\NGame.Engine.csproj" />
-    <ProjectReference Include="..\NGame.Platform\NGame.Platform.csproj" />
-    <ProjectReference Include="..\NGame.Engine.SourceGeneration\NGame.Engine.SourceGeneration.csproj"
-                      OutputItemType="Analyzer"
-                      ReferenceOutputAssembly="false" />
-  </ItemGroup>
+    <ItemGroup>
+        <None Include="nuget-logo.png" Pack="true" PackagePath=""/>
+        <None Include="README.md" Pack="true" PackagePath=""/>
+        <None Include="buildTransitive\NGame.Platform.Web.props" Pack="true" PackagePath="buildTransitive" />
+        <None Include="buildTransitive\NGame.Platform.Web.targets" Pack="true" PackagePath="buildTransitive" />
+        <None Include="Native\ngame_webgl.c" Pack="true" PackagePath="buildTransitive\native" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Configuration" />
+        <PackageReference Include="Microsoft.SourceLink.GitHub">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="StbImageSharp" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\NGame.Engine\NGame.Engine.csproj" />
+      <ProjectReference Include="..\NGame.Platform\NGame.Platform.csproj" />
+      <ProjectReference Include="..\NGame.Engine.SourceGeneration\NGame.Engine.SourceGeneration.csproj"
+                        OutputItemType="Analyzer"
+                        ReferenceOutputAssembly="false" />
+    </ItemGroup>
+
 </Project>

@@ -16,6 +16,27 @@ public partial class MenuView : UserControl
 	}
 
 
+	private void OnSwitchProjectSubmenuOpened(object? sender, RoutedEventArgs e)
+	{
+		if (sender is not MenuItem switchProjectMenuItem) return;
+		if (switchProjectMenuItem.DataContext is not MenuViewModel viewModel) return;
+
+		switchProjectMenuItem.Items.Clear();
+
+		foreach (var project in viewModel.ExecutableProjects)
+		{
+			switchProjectMenuItem.Items.Add(
+				new MenuItem
+				{
+					Header = project.IsActive ? $"✓ {project.Name}" : project.Name,
+					Command = project.Select,
+					IsEnabled = !project.IsActive,
+				}
+			);
+		}
+	}
+
+
 	private void OnOpenGameSubmenuOpened(object? sender, RoutedEventArgs e)
 	{
 		if (sender is not MenuItem openGameMenuItem) return;
