@@ -1,7 +1,5 @@
 using System.Numerics;
 using NGame.Rendering;
-using NGame.Rendering.SilkNet;
-using Silk.NET.Windowing;
 
 namespace NGame.Platform.Desktop.Graphics;
 
@@ -9,8 +7,7 @@ namespace NGame.Platform.Desktop.Graphics;
 
 internal sealed class DesktopRenderHost : IDisposable
 {
-	private readonly IView _view;
-	private readonly SilkNetRenderer _renderer;
+	private readonly DesktopGraphicsSession _graphicsSession;
 	private readonly SceneCamera _sceneCamera;
 	private readonly AssetTextureCache _assetTextureCache;
 	private readonly RetainingTextureFactory _retainingTextureFactory;
@@ -19,21 +16,19 @@ internal sealed class DesktopRenderHost : IDisposable
 
 
 	public DesktopRenderHost(
-		IView view,
-		SilkNetRenderer renderer,
+		DesktopGraphicsSession graphicsSession,
 		SceneCamera sceneCamera,
 		AssetTextureCache assetTextureCache,
 		RetainingTextureFactory retainingTextureFactory,
 		IEnumerable<IRenderPass> renderPasses
 	)
 	{
-		_view = view;
-		_renderer = renderer;
+		_graphicsSession = graphicsSession;
 		_sceneCamera = sceneCamera;
 		_assetTextureCache = assetTextureCache;
 		_retainingTextureFactory = retainingTextureFactory;
 		_renderPasses = renderPasses.ToArray();
-		_renderer.ContextRestored += OnContextRestored;
+		_graphicsSession.ContextRestored += OnContextRestored;
 	}
 
 
@@ -41,13 +36,11 @@ internal sealed class DesktopRenderHost : IDisposable
 	{
 		if (_disposed) return;
 
-		var framebufferSize = _view.FramebufferSize;
+		var framebufferSize = _graphicsSession.View.FramebufferSize;
 		if (framebufferSize.X <= 0 || framebufferSize.Y <= 0) return;
 
 		var viewportSize = new Vector2(framebufferSize.X, framebufferSize.Y);
 		_sceneCamera.SetViewportSize(viewportSize);
-
-		if (!_renderer.IsInitialized) _renderer.Initialize();
 
 		var cameraState =
 			_sceneCamera.Update()
@@ -56,14 +49,10 @@ internal sealed class DesktopRenderHost : IDisposable
 				Matrix4x4.Identity
 			);
 
-		_renderer.Render(
-			new RenderTarget(
-				0u,
-				framebufferSize.X,
-				framebufferSize.Y,
-				new Vector4(0f, 0f, 0f, 1f)
-			),
-			new RenderView(cameraState.View, cameraState.ViewProjection),
+		_graphicsSession.Render(
+			in cameraState,
+			framebufferSize.X,
+			framebufferSize.Y,
 			_renderPasses
 		);
 	}
@@ -74,7 +63,7 @@ internal sealed class DesktopRenderHost : IDisposable
 		if (_disposed) return;
 		_disposed = true;
 
-		_renderer.ContextRestored -= OnContextRestored;
+		_graphicsSession.ContextRestored -= OnContextRestored;
 		foreach (var renderPass in _renderPasses)
 		{
 			if (renderPass is IDisposable disposable) disposable.Dispose();
@@ -82,7 +71,6 @@ internal sealed class DesktopRenderHost : IDisposable
 
 		_assetTextureCache.Dispose();
 		_retainingTextureFactory.Dispose();
-		_renderer.Dispose();
 	}
 
 

@@ -22,6 +22,8 @@
   <Folder Name="/Rendering/">
     <Project Path="src/NGame.Rendering.SilkNet/NGame.Rendering.SilkNet.csproj" />
     <Project Path="src/NGame.Rendering.SilkNet.Tests/NGame.Rendering.SilkNet.Tests.csproj" />
+    <Project Path="src/NGame.Rendering.Vulkan/NGame.Rendering.Vulkan.csproj" />
+    <Project Path="src/NGame.Rendering.Vulkan.Tests/NGame.Rendering.Vulkan.Tests.csproj" />
   </Folder>
   <Folder Name="/Platform.Web/">
     <Project Path="src/NGame.Platform.Web/NGame.Platform.Web.csproj" />

@@ -16,7 +16,7 @@ public static class NGameDesktopPlatformSetup
 	) =>
 		builder
 			.AddDesktopInput()
-			.AddOpenGl2D()
+			.AddDesktopGraphics()
 			.AddOpenAlAudio();
 
 
