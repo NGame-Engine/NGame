@@ -35,6 +35,22 @@ internal static unsafe class VulkanDescriptorHelper
 		Device device,
 		uint maxSets,
 		params DescriptorPoolSize[] sizes
+	) =>
+		CreatePool(
+			vk,
+			device,
+			DescriptorPoolCreateFlags.None,
+			maxSets,
+			sizes
+		);
+
+
+	public static DescriptorPool CreatePool(
+		Vk vk,
+		Device device,
+		DescriptorPoolCreateFlags flags,
+		uint maxSets,
+		params DescriptorPoolSize[] sizes
 	)
 	{
 		fixed (DescriptorPoolSize* sizesPointer = sizes)
@@ -42,6 +58,7 @@ internal static unsafe class VulkanDescriptorHelper
 			var createInfo = new DescriptorPoolCreateInfo
 			{
 				SType = StructureType.DescriptorPoolCreateInfo,
+				Flags = flags,
 				MaxSets = maxSets,
 				PoolSizeCount = (uint)sizes.Length,
 				PPoolSizes = sizesPointer

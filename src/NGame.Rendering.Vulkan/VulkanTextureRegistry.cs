@@ -60,6 +60,7 @@ internal sealed class VulkanTextureRegistry
 
 	private readonly VulkanGraphicsContext _context;
 	private readonly DescriptorSetLayout _textureDescriptorSetLayout;
+	private readonly VulkanTextureDescriptorPoolAllocator _descriptorPoolAllocator;
 	private readonly Dictionary<uint, VulkanTextureEntry> _entries = [];
 	private readonly List<VulkanTextureEntry> _pendingUploads = [];
 	private readonly List<VulkanTextureEntry> _retiredEntries = [];
@@ -91,6 +92,10 @@ internal sealed class VulkanTextureRegistry
 				DescriptorCount = 1,
 				StageFlags = ShaderStageFlags.FragmentBit
 			}
+		);
+		_descriptorPoolAllocator = new VulkanTextureDescriptorPoolAllocator(
+			context,
+			_textureDescriptorSetLayout
 		);
 	}
 
@@ -189,22 +194,7 @@ internal sealed class VulkanTextureRegistry
 			ImageAspectFlags.ColorBit
 		);
 
-		var descriptorPool = VulkanDescriptorHelper.CreatePool(
-			_context.Vk,
-			_context.Device,
-			1,
-			new DescriptorPoolSize
-			{
-				Type = DescriptorType.CombinedImageSampler,
-				DescriptorCount = 1
-			}
-		);
-		var descriptorSet = VulkanDescriptorHelper.Allocate(
-			_context.Vk,
-			_context.Device,
-			descriptorPool,
-			_textureDescriptorSetLayout
-		);
+		var descriptorSet = _descriptorPoolAllocator.Allocate(out var descriptorPool);
 		VulkanDescriptorHelper.UpdateCombinedImageSampler(
 			_context.Vk,
 			_context.Device,
@@ -462,6 +452,7 @@ internal sealed class VulkanTextureRegistry
 		if (_disposed) return;
 		UnloadAll();
 		_disposed = true;
+		_descriptorPoolAllocator.Dispose();
 		_context.Vk.DestroyDescriptorSetLayout(
 			_context.Device,
 			_textureDescriptorSetLayout,
@@ -499,9 +490,9 @@ internal sealed class VulkanTextureRegistry
 			);
 
 
-	private unsafe void DestroyEntry(VulkanTextureEntry entry)
+	private void DestroyEntry(VulkanTextureEntry entry)
 	{
-		_context.Vk.DestroyDescriptorPool(_context.Device, entry.DescriptorPool, null);
+		_descriptorPoolAllocator.Free(entry.DescriptorPool, entry.DescriptorSet);
 		_context.ImageAllocator.FreeVkImageSampler(entry.Image);
 	}
 
