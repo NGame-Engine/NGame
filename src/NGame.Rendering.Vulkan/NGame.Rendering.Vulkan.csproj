@@ -51,16 +51,22 @@
 
   <Target Name="NgCompileVulkanShaders" BeforeTargets="CoreCompile">
     <PropertyGroup>
-      <GlslcPath>$(VULKAN_SDK)\Bin\glslc.exe</GlslcPath>
+      <GlslcPath Condition="'$(GlslcPath)' == '' and '$(VULKAN_SDK)' != '' and '$(OS)' == 'Windows_NT'">$(VULKAN_SDK)\Bin\glslc.exe</GlslcPath>
+      <GlslcPath Condition="'$(GlslcPath)' == '' and '$(VULKAN_SDK)' != '' and '$(OS)' != 'Windows_NT'">$(VULKAN_SDK)/bin/glslc</GlslcPath>
     </PropertyGroup>
     <ItemGroup>
       <NgVulkanShader Include="Shaders\*.vert;Shaders\*.frag" />
+      <NgVulkanCompiledShader Include="Shaders\Compiled\*.spv" />
     </ItemGroup>
     <MakeDir Directories="$(NgVulkanShaderOutputDir)" />
-    <Error Condition="'@(NgVulkanShader)' != '' and !Exists('$(GlslcPath)')"
-           Text="Vulkan SDK glslc was not found at '$(GlslcPath)'. Install the Vulkan SDK to build NGame.Rendering.Vulkan." />
     <Exec Command="&quot;$(GlslcPath)&quot; &quot;%(NgVulkanShader.FullPath)&quot; -o &quot;$(NgVulkanShaderOutputDir)%(NgVulkanShader.Filename)%(NgVulkanShader.Extension).spv&quot;"
-          Condition="'@(NgVulkanShader)' != '' and Exists('$(GlslcPath)')" />
+          Condition="'$(GlslcPath)' != '' and Exists('$(GlslcPath)') and '@(NgVulkanShader)' != ''" />
+    <Copy SourceFiles="@(NgVulkanCompiledShader)"
+          DestinationFolder="$(NgVulkanShaderOutputDir)"
+          SkipUnchangedFiles="true"
+          Condition="('$(GlslcPath)' == '' or !Exists('$(GlslcPath)')) and '@(NgVulkanCompiledShader)' != ''" />
+    <Error Condition="!Exists('$(NgVulkanShaderOutputDir)sprite.vert.spv')"
+           Text="Vulkan shaders could not be compiled: glslc was not found and Shaders\Compiled fallback shaders are missing." />
   </Target>
 
 </Project>

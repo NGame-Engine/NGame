@@ -6,3 +6,7 @@ Vulkan surface and target extent through `VulkanGraphicsSession`.
 
 `NGame.Platform.Desktop` prefers this backend when Vulkan is available and falls
 back to the shared OpenGL ES renderer otherwise.
+
+Shader sources are compiled with `glslc` when `VULKAN_SDK` is set (or when
+`GlslcPath` is passed explicitly). When `glslc` is unavailable, the checked-in
+precompiled SPIR-V files under `Shaders/Compiled` are embedded instead.
