@@ -71,24 +71,45 @@ internal sealed class StagingBuffer(
 		ReadOnlySpan<byte> data
 	)
 	{
+		var slice = Reserve(frameSlot, (ulong)data.Length);
 		var slot = GetSlot(frameSlot);
-		if (slot.Buffer is not { } buffer)
-		{
-			throw new InvalidOperationException("Staging buffer batch has not been started.");
-		}
-
-		var offset = AlignUp(slot.UsedBytes);
-		var size = (ulong)data.Length;
-		if (offset + size > buffer.Size.InByte)
-		{
-			throw new InvalidOperationException("Staging buffer batch capacity exceeded.");
-		}
-
-		var mapped = new Span<byte>((void*)(slot.MappedPointer + (nint)offset), data.Length);
+		var mapped = new Span<byte>(
+			(void*)(slot.MappedPointer + (nint)slice.Offset),
+			data.Length
+		);
 		data.CopyTo(mapped);
-		slot.UsedBytes = offset + size;
+		return slice;
+	}
 
-		return new StagingBufferSlice(buffer.Buffer, offset, size);
+
+	public unsafe StagingBufferSlice WriteImageRegion(
+		int frameSlot,
+		ReadOnlySpan<byte> source,
+		int sourceRowLengthInBytes,
+		int x,
+		int y,
+		int width,
+		int height
+	)
+	{
+		var regionRowLength = width * 4;
+		var slice = Reserve(frameSlot, (ulong)regionRowLength * (ulong)height);
+		var slot = GetSlot(frameSlot);
+		var mapped = new Span<byte>(
+			(void*)(slot.MappedPointer + (nint)slice.Offset),
+			regionRowLength * height
+		);
+
+		for (var row = 0; row < height; row++)
+		{
+			var sourceOffset = (y + row) * sourceRowLengthInBytes + x * 4;
+			var destinationOffset = row * regionRowLength;
+			source
+				.Slice(sourceOffset, regionRowLength)
+				.CopyTo(mapped.Slice(destinationOffset, regionRowLength));
+		}
+
+		return slice;
 	}
 
 
@@ -98,6 +119,25 @@ internal sealed class StagingBuffer(
 		{
 			ReleaseSlot(slot);
 		}
+	}
+
+
+	private StagingBufferSlice Reserve(int frameSlot, ulong size)
+	{
+		var slot = GetSlot(frameSlot);
+		if (slot.Buffer is not { } buffer)
+		{
+			throw new InvalidOperationException("Staging buffer batch has not been started.");
+		}
+
+		var offset = AlignUp(slot.UsedBytes);
+		if (offset + size > buffer.Size.InByte)
+		{
+			throw new InvalidOperationException("Staging buffer batch capacity exceeded.");
+		}
+
+		slot.UsedBytes = offset + size;
+		return new StagingBufferSlice(buffer.Buffer, offset, size);
 	}
 
 

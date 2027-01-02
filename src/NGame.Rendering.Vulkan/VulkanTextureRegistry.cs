@@ -1,4 +1,5 @@
 using NGame.Rendering.Vulkan.Base;
+using NGame.Rendering.Vulkan.MemoryAllocations.CommonBuffers;
 using NGame.Rendering.Vulkan.MemoryAllocations.ImageAllocations;
 using NGame.Rendering.Vulkan.MemoryAllocations.MemoryAllocations;
 using Silk.NET.Vulkan;
@@ -13,6 +14,15 @@ internal readonly record struct VulkanTextureKey(
 	int Width,
 	int Height,
 	int Generation
+);
+
+
+
+internal readonly record struct VulkanPixelRegion(
+	int X,
+	int Y,
+	int Width,
+	int Height
 );
 
 
@@ -34,8 +44,11 @@ internal sealed class VulkanTextureEntry(
 	public int MipLevels { get; } = mipLevels;
 	public byte[] Pixels { get; set; } = [];
 	public bool HasPendingUpload { get; set; }
-	public bool PendingUploadHasData { get; set; }
+	public bool PendingFullUpload { get; set; }
+	public bool PendingTransition { get; set; }
+	public VulkanPixelRegion? PendingRegion { get; set; }
 	public bool Uploaded { get; set; }
+	public bool Initialized { get; set; }
 	public uint UsedFrameMask { get; set; }
 }
 
@@ -215,7 +228,9 @@ internal sealed class VulkanTextureRegistry
 		};
 
 		_entries.Add(handle, entry);
-		EnqueueUpload(entry, hasData: !pixels.IsEmpty);
+		entry.PendingFullUpload = !pixels.IsEmpty;
+		entry.PendingTransition = pixels.IsEmpty;
+		EnqueueUpload(entry);
 
 		return new VulkanTexture2D(key, format, this);
 	}
@@ -260,7 +275,20 @@ internal sealed class VulkanTextureRegistry
 				.CopyTo(pixelsArray.AsSpan(destinationOffset, width * 4));
 		}
 
-		EnqueueUpload(entry, hasData: true);
+		if (!entry.Initialized)
+		{
+			entry.PendingFullUpload = true;
+			entry.PendingRegion = null;
+		}
+		else if (!entry.PendingFullUpload)
+		{
+			var region = new VulkanPixelRegion(x, y, width, height);
+			entry.PendingRegion = entry.PendingRegion is { } pendingRegion
+				? Union(pendingRegion, region)
+				: region;
+		}
+
+		EnqueueUpload(entry);
 	}
 
 
@@ -329,9 +357,13 @@ internal sealed class VulkanTextureRegistry
 		ulong totalStagingBytes = 0;
 		foreach (var entry in _pendingUploads)
 		{
-			if (entry.PendingUploadHasData)
+			if (entry.PendingFullUpload)
 			{
 				totalStagingBytes += AlignUp((ulong)entry.Pixels.Length);
+			}
+			else if (entry.PendingRegion is { } region)
+			{
+				totalStagingBytes += AlignUp((ulong)region.Width * 4UL * (ulong)region.Height);
 			}
 		}
 
@@ -339,31 +371,34 @@ internal sealed class VulkanTextureRegistry
 
 		foreach (var entry in _pendingUploads)
 		{
-			var transitionFromShaderRead = entry.Uploaded;
-			if (entry.PendingUploadHasData)
+			var oldLayout = entry.Uploaded
+				? ImageLayout.ShaderReadOnlyOptimal
+				: ImageLayout.Undefined;
+
+			if (entry.PendingFullUpload)
 			{
-				RecordFullUpload(
-					commandBuffer,
-					frameSlot,
-					entry,
-					transitionFromShaderRead
-				);
+				RecordFullUpload(commandBuffer, frameSlot, entry, oldLayout);
+				entry.Initialized = true;
 			}
-			else
+			else if (entry.PendingRegion is { } region)
+			{
+				RecordRegionUpload(commandBuffer, frameSlot, entry, region, oldLayout);
+			}
+			else if (entry.PendingTransition)
 			{
 				RecordTransition(
 					commandBuffer,
 					entry,
-					transitionFromShaderRead
-						? ImageLayout.ShaderReadOnlyOptimal
-						: ImageLayout.Undefined,
+					oldLayout,
 					ImageLayout.ShaderReadOnlyOptimal
 				);
 			}
 
 			entry.Uploaded = true;
 			entry.HasPendingUpload = false;
-			entry.PendingUploadHasData = false;
+			entry.PendingFullUpload = false;
+			entry.PendingTransition = false;
+			entry.PendingRegion = null;
 			MarkUsed(entry, frameSlot);
 		}
 
@@ -499,13 +534,25 @@ internal sealed class VulkanTextureRegistry
 		};
 
 
-	private void EnqueueUpload(VulkanTextureEntry entry, bool hasData)
+	private void EnqueueUpload(VulkanTextureEntry entry)
 	{
-		entry.PendingUploadHasData |= hasData;
 		if (entry.HasPendingUpload) return;
 
 		entry.HasPendingUpload = true;
 		_pendingUploads.Add(entry);
+	}
+
+
+	private static VulkanPixelRegion Union(
+		VulkanPixelRegion first,
+		VulkanPixelRegion second
+	)
+	{
+		var left = Math.Min(first.X, second.X);
+		var top = Math.Min(first.Y, second.Y);
+		var right = Math.Max(first.X + first.Width, second.X + second.Width);
+		var bottom = Math.Max(first.Y + first.Height, second.Y + second.Height);
+		return new VulkanPixelRegion(left, top, right - left, bottom - top);
 	}
 
 
@@ -583,11 +630,65 @@ internal sealed class VulkanTextureRegistry
 	}
 
 
-	private unsafe void RecordFullUpload(
+	private void RecordFullUpload(
 		CommandBuffer commandBuffer,
 		int frameSlot,
 		VulkanTextureEntry entry,
-		bool transitionFromShaderRead
+		ImageLayout oldLayout
+	)
+	{
+		var stagingSlice = _context.StagingBuffer.Write(frameSlot, entry.Pixels);
+		RecordUpload(
+			commandBuffer,
+			stagingSlice,
+			entry,
+			oldLayout,
+			new Offset3D(0, 0, 0),
+			entry.Image.VkImage.Extent
+		);
+	}
+
+
+	private void RecordRegionUpload(
+		CommandBuffer commandBuffer,
+		int frameSlot,
+		VulkanTextureEntry entry,
+		VulkanPixelRegion region,
+		ImageLayout oldLayout
+	)
+	{
+		var stagingSlice = _context.StagingBuffer.WriteImageRegion(
+			frameSlot,
+			entry.Pixels,
+			entry.Key.Width * 4,
+			region.X,
+			region.Y,
+			region.Width,
+			region.Height
+		);
+		RecordUpload(
+			commandBuffer,
+			stagingSlice,
+			entry,
+			oldLayout,
+			new Offset3D(region.X, region.Y, 0),
+			new Extent3D
+			{
+				Width = (uint)region.Width,
+				Height = (uint)region.Height,
+				Depth = 1
+			}
+		);
+	}
+
+
+	private unsafe void RecordUpload(
+		CommandBuffer commandBuffer,
+		StagingBufferSlice stagingSlice,
+		VulkanTextureEntry entry,
+		ImageLayout oldLayout,
+		Offset3D imageOffset,
+		Extent3D imageExtent
 	)
 	{
 		var image = entry.Image.VkImage;
@@ -596,13 +697,10 @@ internal sealed class VulkanTextureRegistry
 		RecordTransition(
 			commandBuffer,
 			entry,
-			transitionFromShaderRead
-				? ImageLayout.ShaderReadOnlyOptimal
-				: ImageLayout.Undefined,
+			oldLayout,
 			ImageLayout.TransferDstOptimal
 		);
 
-		var stagingSlice = _context.StagingBuffer.Write(frameSlot, entry.Pixels);
 		var bufferImageCopy = new BufferImageCopy
 		{
 			BufferOffset = stagingSlice.Offset,
@@ -615,8 +713,8 @@ internal sealed class VulkanTextureRegistry
 				BaseArrayLayer = 0,
 				LayerCount = 1
 			},
-			ImageOffset = new Offset3D(0, 0, 0),
-			ImageExtent = image.Extent
+			ImageOffset = imageOffset,
+			ImageExtent = imageExtent
 		};
 
 		_context.Vk.CmdCopyBufferToImage(
