@@ -89,7 +89,13 @@ internal sealed class TextureRegistry(GlApi lowLevel)
 
 	public uint ResolveHandle(ITexture2D? texture)
 	{
-		if (texture is not SilkNetTexture2D glTexture)
+		var resolved = texture;
+		while (resolved is ITexture2DProxy proxy)
+		{
+			resolved = proxy.InnerTexture;
+		}
+
+		if (resolved is not SilkNetTexture2D glTexture)
 		{
 			throw new InvalidOperationException(
 				"Texture was not created by this renderer."

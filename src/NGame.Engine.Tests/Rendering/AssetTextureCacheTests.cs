@@ -65,4 +65,25 @@ public class AssetTextureCacheTests
 		assetProvider.Received(2).GetData(textureId);
 		decoder.Decodes.Should().Be(2);
 	}
+
+
+	[Fact]
+	public void Get_WithRetainingFactory_CreatesAssetTextureOnInnerFactory()
+	{
+		var textureId = Guid.NewGuid();
+		var texture = new Texture { Id = textureId };
+		var assetProvider = Substitute.For<IAssetProvider>();
+		assetProvider.GetData(textureId).Returns([1, 2, 3]);
+		var inner = new RecordingTextureFactory();
+		using var retaining = new RetainingTextureFactory(inner);
+		using var cache = new AssetTextureCache(
+			assetProvider,
+			retaining,
+			new FakeImageDecoder()
+		);
+
+		var result = cache.Get(texture);
+
+		result.Should().BeSameAs(inner.LastTexture);
+	}
 }

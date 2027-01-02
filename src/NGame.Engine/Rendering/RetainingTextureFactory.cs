@@ -14,6 +14,8 @@ public sealed class RetainingTextureFactory(
 	private readonly List<RetainedTexture> _textures = [];
 	private bool _disposed;
 
+	internal ITextureFactory Inner => inner;
+
 
 	public ITexture2D CreateTexture(
 		int width,
@@ -133,7 +135,7 @@ internal sealed class RetainedTexture(
 	bool generateMipmaps,
 	ITexture2D current,
 	byte[]? pixels
-) : ITexture2D
+) : ITexture2DProxy
 {
 	private ITexture2D _current = current;
 	private byte[]? _pixels = pixels;
@@ -143,6 +145,7 @@ internal sealed class RetainedTexture(
 	public int Width { get; } = width;
 	public int Height { get; } = height;
 	public TextureFormat Format { get; } = format;
+	public ITexture2D InnerTexture => _current;
 
 
 	public void Update(
@@ -172,10 +175,12 @@ internal sealed class RetainedTexture(
 
 		var bytesPerPixel = Format == TextureFormat.Rgba8 ? 4 : 1;
 		var expectedLength = updateWidth * updateHeight * bytesPerPixel;
-		if (updatePixels.Length != expectedLength)
+		if (updatePixels.Length < expectedLength)
 		{
 			throw new ArgumentException(
-				"Updated pixels do not match the texture format.",
+				$"Updated pixels do not match the texture format. " +
+				$"Expected at least {expectedLength}, got {updatePixels.Length} " +
+				$"for {updateWidth}x{updateHeight} {Format}.",
 				nameof(updatePixels)
 			);
 		}

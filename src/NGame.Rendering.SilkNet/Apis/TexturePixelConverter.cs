@@ -12,7 +12,7 @@ internal static class TexturePixelConverter
 	{
 		if (format == TextureFormat.Rgba8)
 		{
-			if (pixels.Length != pixelCount * 4)
+			if (pixels.Length < pixelCount * 4)
 			{
 				throw new ArgumentException(
 					"Rgba8 texture data must contain four bytes per pixel.",

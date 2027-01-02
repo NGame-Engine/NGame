@@ -1,6 +1,7 @@
+using System.Numerics;
 using NGame.ApplicationLifecycle;
 using NGame.Platform.Desktop.Graphics;
-using NGame.Platform.Desktop.Graphics.Apis;
+using NGame.Rendering;
 using NGame.UpdateLoop;
 using Silk.NET.Windowing;
 
@@ -11,21 +12,20 @@ namespace NGame.Platform.Desktop;
 internal class ViewEventConnector(
 	IUpdateTimer updateTimer,
 	IView view,
-	LowLevelCalls lowLevelCalls,
 	DefaultInGameLifeCycle defaultInGameLifeCycle,
-	CameraUpdater cameraUpdater,
-	RenderSystem renderSystem
+	SceneCamera sceneCamera,
+	DesktopRenderHost renderHost
 )
 {
 	public void ConnectViewEvents()
 	{
-		lowLevelCalls.SetViewPort(view.FramebufferSize.ToIntVector2());
-
-		view.Resize += vector2D => lowLevelCalls.SetViewPort(vector2D.ToIntVector2());
-
-		view.Resize += cameraUpdater.SetScreenSize;
+		sceneCamera.SetViewportSize(
+			new Vector2(view.FramebufferSize.X, view.FramebufferSize.Y)
+		);
+		view.FramebufferResize += size =>
+			sceneCamera.SetViewportSize(new Vector2(size.X, size.Y));
 		view.Update += _ => updateTimer.RunUpdates();
-		view.Render += _ => renderSystem.Draw();
+		view.Render += _ => renderHost.Render();
 
 		view.FocusChanged += isFocusedNow =>
 		{
@@ -33,6 +33,10 @@ internal class ViewEventConnector(
 			else defaultInGameLifeCycle.Deactivate();
 		};
 
-		view.Closing += defaultInGameLifeCycle.Destroy;
+		view.Closing += () =>
+		{
+			renderHost.Dispose();
+			defaultInGameLifeCycle.Destroy();
+		};
 	}
 }

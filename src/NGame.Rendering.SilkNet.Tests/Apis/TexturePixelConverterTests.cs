@@ -31,4 +31,13 @@ public class TexturePixelConverterTests
 
 		act.Should().Throw<ArgumentException>();
 	}
+
+
+	[Fact]
+	public void ToRgba_AllowsTrailingBytesForRgba8()
+	{
+		var act = TexturePixelConverter.ToRgba([1, 2, 3, 4, 5], TextureFormat.Rgba8, 1);
+
+		act.Should().Equal(1, 2, 3, 4, 5);
+	}
 }

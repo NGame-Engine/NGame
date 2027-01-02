@@ -17,6 +17,10 @@ public sealed class AssetTextureCache(
 ) : IDisposable
 {
 	private readonly Dictionary<Texture, ITexture2D> _textures = [];
+	private readonly ITextureFactory _textureFactory =
+		textureFactory is RetainingTextureFactory retaining
+			? retaining.Inner
+			: textureFactory;
 
 
 	public ITexture2D Get(Texture texture)
@@ -57,7 +61,7 @@ public sealed class AssetTextureCache(
 		var encodedData = assetProvider.GetData(texture.Id);
 		var image = imageDecoder.Decode(encodedData);
 
-		return textureFactory.CreateTexture(
+		return _textureFactory.CreateTexture(
 			image.Width,
 			image.Height,
 			TextureFormat.Rgba8,
