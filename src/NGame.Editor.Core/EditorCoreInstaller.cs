@@ -23,7 +23,7 @@ public static class EditorCoreInstaller
 			builder.Services.AddSingleton<IDocumentPersistence, DocumentPersistence>();
 			builder.Services.AddSingleton<EditorPluginLoader>();
 			builder.Services.AddSingleton<DotNetProcess>();
-			
+
 			builder.Services.AddSingleton<EditorHistory>();
 			builder.Services.AddSingleton<IEditorHistory>(services =>
 				services.GetRequiredService<EditorHistory>());

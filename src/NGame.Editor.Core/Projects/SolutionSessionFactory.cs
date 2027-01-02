@@ -86,7 +86,7 @@ internal sealed class SolutionSessionFactory(
 	}
 
 
-	private  ErrorOr<ISolutionSession> Load(
+	private ErrorOr<ISolutionSession> Load(
 		SolutionLayout layout,
 		SolutionProject? mainProject,
 		IReadOnlyList<string> assemblyPaths
@@ -146,7 +146,7 @@ internal sealed class SolutionSessionFactory(
 	}
 
 
-	private  List<Assembly> LoadProjectAssemblies(
+	private List<Assembly> LoadProjectAssemblies(
 		ProjectAssemblyContext context,
 		IReadOnlyList<string> assemblyPaths
 	)

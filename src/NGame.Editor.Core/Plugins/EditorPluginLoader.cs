@@ -53,7 +53,7 @@ internal class EditorPluginLoader(ILogger<EditorPluginLoader> logger)
 	}
 
 
-	private  void LoadPlugin(
+	private void LoadPlugin(
 		string pluginPath,
 		ProjectAssemblyContext context,
 		EditorPluginSession session,
@@ -125,7 +125,7 @@ internal class EditorPluginLoader(ILogger<EditorPluginLoader> logger)
 	}
 
 
-	private  void ConfigurePlugin(
+	private void ConfigurePlugin(
 		string assemblyName,
 		Type pluginType,
 		EditorPluginSession session,
