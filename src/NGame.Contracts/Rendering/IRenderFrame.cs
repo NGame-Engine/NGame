@@ -29,4 +29,16 @@ public interface IRenderFrame
 	/// Adds a batch of triangles to the frame's shared render list.
 	/// </summary>
 	void Draw(in TriangleDraw draw);
+
+
+	/// <summary>
+	/// Adds a sprite to the frame's shared render list.
+	/// </summary>
+	void Draw(in SpriteDraw draw);
+
+
+	/// <summary>
+	/// Adds a tilemap to the frame's shared render list.
+	/// </summary>
+	void Draw(in TileMapDraw draw);
 }

@@ -18,4 +18,16 @@ internal sealed class RenderFrame(
 
 	public void Draw(in TriangleDraw draw) =>
 			trianglePipeline.Add(renderList, in draw);
+
+
+	public void Draw(in SpriteDraw draw) =>
+		throw new NotSupportedException(
+			"Sprite draws are handled by the shared NGame.Rendering.SilkNet renderer."
+		);
+
+
+	public void Draw(in TileMapDraw draw) =>
+		throw new NotSupportedException(
+			"Tilemap draws are handled by the shared NGame.Rendering.SilkNet renderer."
+		);
 }
