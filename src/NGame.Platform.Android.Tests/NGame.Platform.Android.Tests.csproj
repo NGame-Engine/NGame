@@ -28,10 +28,12 @@
     </ItemGroup>
 
     <!-- The Android project targets net10.0-android, so host-runnable tests compile
-         its platform-independent mixer sources directly. -->
+         its platform-independent sources directly. -->
     <ItemGroup>
         <Compile Include="..\NGame.Platform.Android\Audio\Mixing\**\*.cs"
                  LinkBase="Audio\Mixing" />
+        <Compile Include="..\NGame.Platform.Android\Rendering\AndroidTextureFactorySwitcher.cs"
+                 LinkBase="Rendering" />
     </ItemGroup>
 
 </Project>
